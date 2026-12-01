@@ -251,6 +251,7 @@
   };
   /* The account (or its numbers) changed: redraw. */
   if (AUTH) AUTH.onChange(function (why) {
+    if (why === "signedIn" || why === "loaded") restoreDraft();
     applyStatic();
     if (why === "signedIn") { toast(s().welcome); var then = afterLogin; afterLogin = null; if ($("#dlg").open) $("#dlg").close(); if (then) { then(); return; } }
     if (why === "signedOut" && navKey() === "my") { location.hash = "#check"; return; }
@@ -295,6 +296,31 @@
     "피곤하니까 쉬세요.": { en: "You're tired, so get some rest.", ja: "疲れているので、休んでください。", zh: "你累了，休息一下吧。" }
   };
   var draft = { text: SAMPLES[0].text, level: null, nuance: null, preset: null, custom: "", checked: null };
+  /* Checking needs an account (2026-12-01). Logging in with Google or an email link reloads the page,
+     so the typed sentence and situation are kept in sessionStorage and put back afterwards;
+     a Check pressed before login runs by itself once the account is loaded. */
+  var DRAFT_KEY = "nk_draft_before_login", autoRun = null;
+  function keepDraft(run) {
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ text: draft.text, level: draft.level, nuance: draft.nuance, voice: voiceDraft.text, run: run || null })); } catch (e) {}
+  }
+  function needLogin(run) {
+    if (user()) return false;
+    keepDraft(run);
+    toast(s().loginToCheck);
+    openDlg("login");
+    return true;
+  }
+  function restoreDraft() {
+    var d = null;
+    try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch (e) {}
+    if (!d) return;
+    if (typeof d.text === "string") draft.text = d.text;
+    if (d.level !== undefined) draft.level = d.level;
+    if (d.nuance !== undefined) draft.nuance = d.nuance;
+    if (typeof d.voice === "string") voiceDraft.text = d.voice;
+    /* keep it until the account is there, so a run waiting for login isn't lost */
+    if (user()) { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {} autoRun = d.run; }
+  }
   function setPreset(k) {
     var sp = splitKey(k);
     if (sp.nuance === "custom") sp.nuance = null; /* Custom is now a question to a native speaker, not a filter */
@@ -485,6 +511,7 @@
     /* Daily free checks: 5 a day, back at midnight in the visitor's own time zone. */
     var freeNote = h("p", "note sp free-left"); c.appendChild(freeNote);
     function paintFreeCheck() {
+      if (!user()) { freeNote.textContent = s().checkLoginFirst(ST.FREE_CHECK); return; }
       var n = ST.freeCheckLeft();
       freeNote.textContent = n ? s().checkFreeLeft(n, ST.FREE_CHECK) : (user() ? s().checkFreeDoneUser(ST.FREE_CHECK) : s().checkFreeDone(ST.FREE_CHECK));
     }
@@ -519,6 +546,7 @@
     function run(charge) {
       draft.text = ta.value;
       var text = ta.value.trim();
+      if (charge && text && needLogin("check")) return;
       if (charge && text && !ST.useFreeCheck()) {
         /* Today's free checks are used up: guests are asked to sign up, members pay 1 credit. */
         if (!user()) { renderFreeUsedUp(res); paintFreeCheck(); return; }
@@ -554,6 +582,7 @@
     }
     refreshCheck = function () { if (document.body.contains(res)) show(); };
     show();
+    if (autoRun === "check" && user()) { autoRun = null; run(true); }
   }
   /* A newer teacher list arrived from the Google Sheet: redraw the open answer. */
   var refreshCheck = null, refreshTrending = null;
@@ -1283,6 +1312,7 @@
       return true;
     }
     function paintFree() {
+      if (!user()) { left.textContent = S.aiLoginFirst; go.textContent = S.runAiFree; return; }
       var n = ST.freeAiLeft();
       left.textContent = n ? S.aiFreeLeft(n) : S.aiFreeDone;
       /* stays clickable when used up: a click opens the top-up popup */
@@ -1297,6 +1327,7 @@
       var steps = h("ol", "steps"); S.aiSteps.forEach(function (x) { steps.appendChild(h("li", null, x)); }); res.appendChild(steps);
     }
     function runAi() {
+      if (needLogin(null)) return;
       if (!ST.freeAiLeft()) { openUpsell(openTutor); return; }
       if (!ready()) return;
       if (!ST.useFreeAi()) { paintFree(); openUpsell(openTutor); return; }

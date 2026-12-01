@@ -1582,6 +1582,23 @@
     deletedReal: "账号已删除。"
   });
 
+  /* Checking needs an account (2026-12-01). */
+  extend(I18N.en, {
+    loginToCheck: "Please log in to check. It's free: 5 sentence checks and 3 voice checks every day.",
+    checkLoginFirst: function (max) { return "Log in to check · " + max + " free checks every day"; },
+    aiLoginFirst: "Log in to use 3 free voice checks a day. (Logging in reloads the page, so record after you log in.)"
+  });
+  extend(I18N.ja, {
+    loginToCheck: "チェックするにはログインしてください。無料で、毎日 文のチェック5回・音声チェック3回が使えます。",
+    checkLoginFirst: function (max) { return "ログインするとチェックできます · 毎日 " + max + " 回無料"; },
+    aiLoginFirst: "ログインすると毎日3回まで無料で音声チェックできます。（ログインでページが再読み込みされるので、録音はログイン後にしてください）"
+  });
+  extend(I18N.zh, {
+    loginToCheck: "请先登录再检查。免费：每天可检查句子 5 次、语音 3 次。",
+    checkLoginFirst: function (max) { return "登录后即可检查 · 每天免费 " + max + " 次"; },
+    aiLoginFirst: "登录后每天可免费检查语音 3 次。（登录会刷新页面，请登录后再录音）"
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

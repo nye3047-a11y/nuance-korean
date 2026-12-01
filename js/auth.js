@@ -1,0 +1,118 @@
+/*
+ * auth.js — real accounts with Supabase (2026-12-01).
+ *
+ * Login: Google, or a one-time login link by email (Apple later). The browser only knows the public
+ * "publishable" key; every table is locked so a learner reads only their own rows, and credits /
+ * free uses change ONLY through the server function charge() (see supabase/schema.sql).
+ *
+ * While logged in, js/state.js takes the balance, the credit history and today's free uses from here.
+ * History and saved notes still live in this browser (next step: move them to the server too).
+ * If the Supabase library can't load, the site keeps working as a guest.
+ */
+(function (root) {
+  "use strict";
+  var SB_URL = "https://mgzhnxntdqwlautwzrhu.supabase.co";
+  var SB_KEY = "sb_publishable_Ysb7orGhf80hmWYNMmAcmg_f87O8Bxy"; /* public by design */
+  var BACK_KEY = "nk_back_hash";
+
+  var sb = null;
+  try {
+    if (root.supabase && root.supabase.createClient) {
+      sb = root.supabase.createClient(SB_URL, SB_KEY, {
+        auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+    }
+  } catch (e) { sb = null; }
+
+  var listeners = [], current = null, loadedFor = null;
+  function notify(evt) { listeners.forEach(function (f) { try { f(evt); } catch (e) {} }); }
+  function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } }
+  /* Where Google / the email link brings the learner back: this page without the #hash (the hash is restored after). */
+  function backUrl() { return location.origin + location.pathname; }
+  function remember() { try { sessionStorage.setItem(BACK_KEY, location.hash || "#check"); } catch (e) {} }
+  function hasBack() { try { return !!sessionStorage.getItem(BACK_KEY); } catch (e) { return false; } }
+  function restoreUrl() {
+    var back = "#check";
+    try { back = sessionStorage.getItem(BACK_KEY) || location.hash || "#check"; sessionStorage.removeItem(BACK_KEY); } catch (e) {}
+    if (/[?&](code|error)=/.test(location.search)) history.replaceState(null, "", backUrl() + back);
+    return back;
+  }
+
+  function ST() { return root.JE && root.JE.state; }
+
+  /* Profile + today's free uses + credit history → state.js */
+  function load(user, why) {
+    if (!sb || !user) return Promise.resolve();
+    return Promise.all([
+      sb.from("profiles").select("credits, created_at").eq("id", user.id).maybeSingle(),
+      sb.rpc("free_left", { tz: tz() }),
+      sb.from("credit_ledger").select("id, delta, kind, note, created_at").order("created_at", { ascending: false }).limit(100)
+    ]).then(function (r) {
+      var prof = r[0].data, free = r[1].data || {}, ledger = r[2].data || [];
+      if (!prof) return;
+      var st = ST();
+      if (st) st.serverSet({
+        id: user.id, email: user.email, joinedAt: Date.parse(prof.created_at) || Date.now(),
+        credits: prof.credits, freeCheck: free.free_check, freeAi: free.free_ai, ledger: ledger
+      });
+      notify(why || "loaded");
+    });
+  }
+
+  if (sb) {
+    sb.auth.onAuthStateChange(function (event, session) {
+      var u = session && session.user;
+      current = u || null;
+      /* Supabase asks not to call it again inside this callback: do the loading a moment later. */
+      setTimeout(function () {
+        if (u) {
+          var first = loadedFor !== u.id;
+          loadedFor = u.id;
+          /* Back from Google / the email link: return to the screen the learner was on. */
+          if (event === "SIGNED_IN" && hasBack()) { var back = restoreUrl(); if (location.hash !== back) location.hash = back; }
+          if (first || event === "SIGNED_IN" || event === "USER_UPDATED") load(u, first && event === "SIGNED_IN" ? "signedIn" : "loaded");
+        } else {
+          loadedFor = null;
+          if (/[?&](code|error)=/.test(location.search)) restoreUrl();
+          var st = ST();
+          if (st && st.serverClear()) notify("signedOut");
+        }
+      }, 0);
+    });
+  }
+
+  var api = {
+    available: !!sb,
+    user: function () { return current; },
+    onChange: function (f) { listeners.push(f); },
+    google: function () {
+      if (!sb) return Promise.resolve({ error: { message: "unavailable" } });
+      remember();
+      return sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: backUrl() } });
+    },
+    emailLink: function (email) {
+      if (!sb) return Promise.resolve({ error: { message: "unavailable" } });
+      remember();
+      return sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: backUrl(), shouldCreateUser: true } });
+    },
+    signOut: function () { return sb ? sb.auth.signOut() : Promise.resolve(); },
+    /* kind: check / ai / voice / custom. Resolves the server's answer ({ok, credits, free_check, free_ai} or {ok:false, error}). */
+    charge: function (kind, note, req) {
+      if (!sb) return Promise.resolve({ ok: false, error: "unavailable" });
+      return sb.rpc("charge", { kind: kind, tz: tz(), note: note ? String(note).slice(0, 300) : null, p_req: req || null })
+        .then(function (r) { return r.error ? { ok: false, error: r.error.message } : r.data; },
+              function () { return { ok: false, error: "network" }; });
+    },
+    refresh: function () { return current ? load(current, "loaded") : Promise.resolve(); },
+    deleteMe: function () {
+      if (!sb) return Promise.resolve({ error: { message: "unavailable" } });
+      return sb.rpc("delete_me").then(function (r) {
+        if (r.error) return r;
+        return sb.auth.signOut().then(function () { return {}; });
+      });
+    }
+  };
+
+  root.JE = root.JE || {};
+  root.JE.auth = api;
+})(this);

@@ -654,3 +654,14 @@ dialog.site-report { width: min(520px, 94vw); }
 .prose p, .prose li { line-height: 1.65; }
 .prose ul { padding-left: 20px; margin: 8px 0 0; }
 .prose li + li { margin-top: 6px; }
+
+/* login dialog (real accounts, 2026-12-01) */
+.auth-box { max-width: 380px; }
+.auth-box h2 { margin-bottom: 4px; }
+.google-btn { width: 100%; justify-content: center; gap: 10px; margin-top: 16px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; display: inline-flex; align-items: center; }
+.google-btn:hover { background: #f7f8f8; }
+.auth-or { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; color: var(--muted); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; border-top: 1px solid var(--hairline); }
+.auth-msg { padding: 10px 12px; border-radius: 8px; background: var(--ok-bg); color: var(--ok-fg); }
+.auth-msg.bad { background: var(--bad-bg); color: var(--bad-fg); }
+

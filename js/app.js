@@ -217,26 +217,52 @@
     renderChrome();
   }
 
-  /* ---------- auth (simulated: stores the email only) ---------- */
-  var mode = "login", afterLogin = null;
+  /* ---------- auth (real accounts, 2026-12-01): Google or an email login link, via js/auth.js ----------
+     One dialog for both "Log in" and "Sign up": the account is made the first time someone logs in. */
+  var mode = "login", afterLogin = null, AUTH = JE.auth;
   function setDlgMode(m) {
     mode = m;
-    var su = m === "signup";
-    $("#dlgTitle").textContent = su ? s().createAccount : s().login;
-    $("#dlgGo").textContent = su ? s().signup : s().login;
-    $("#dlgSwap").textContent = su ? s().haveAccount : s().createAccount;
+    var S = s();
+    $("#dlgTitle").textContent = m === "signup" ? S.authSignupTitle : S.authLoginTitle;
+    $("#dlgLead").textContent = S.authLead;
+    $("#gTxt").textContent = S.authGoogle;
+    $("#orTxt").textContent = S.authOr;
+    $("#dlgGo").textContent = S.authEmailBtn;
+    $("#authNoteTxt").textContent = S.authNoteReal;
   }
-  function openDlg(m, then) { afterLogin = then || null; setDlgMode(m); $("#dlg").showModal(); }
-  $("#dlgSwap").onclick = function (e) { e.preventDefault(); setDlgMode(mode === "login" ? "signup" : "login"); };
+  function dlgMsg(txt, bad) { var m = $("#dlgMsg"); m.textContent = txt || ""; m.hidden = !txt; m.className = "note sp auth-msg" + (bad ? " bad" : ""); }
+  function openDlg(m, then) { afterLogin = then || null; setDlgMode(m); dlgMsg(""); $("#dlg").showModal(); }
   $("#dlgCancel").onclick = function () { $("#dlg").close(); };
+  $("#gBtn").onclick = function () {
+    if (!AUTH || !AUTH.available) { dlgMsg(s().authUnavailable, true); return; }
+    dlgMsg(s().authGoing);
+    AUTH.google().then(function (r) { if (r && r.error) dlgMsg(s().authFailed, true); });
+  };
   $("#authForm").onsubmit = function (e) {
     e.preventDefault();
-    ST.login($("#em").value.trim());
-    $("#dlg").close(); $("#authForm").reset();
-    applyStatic(); toast(s().welcome);
-    var then = afterLogin; afterLogin = null;
-    if (then) then(); else route();
+    var email = $("#em").value.trim();
+    if (!AUTH || !AUTH.available) { dlgMsg(s().authUnavailable, true); return; }
+    $("#dlgGo").disabled = true;
+    AUTH.emailLink(email).then(function (r) {
+      $("#dlgGo").disabled = false;
+      if (r && r.error) dlgMsg(/rate|limit/i.test(r.error.message || "") ? s().authTooMany : s().authFailed, true);
+      else dlgMsg(s().authLinkSent(email));
+    });
   };
+  /* The account (or its numbers) changed: redraw. */
+  if (AUTH) AUTH.onChange(function (why) {
+    applyStatic();
+    if (why === "signedIn") { toast(s().welcome); var then = afterLogin; afterLogin = null; if ($("#dlg").open) $("#dlg").close(); if (then) { then(); return; } }
+    if (why === "signedOut" && navKey() === "my") { location.hash = "#check"; return; }
+    route();
+  });
+  window.addEventListener("nk-state", function () { renderChrome(); });
+  window.addEventListener("nk-charge-failed", function (e) {
+    var err = e.detail && e.detail.error;
+    toast(err === "not_enough_credits" ? s().notEnough(1) : err === "no_free_left" ? s().aiFreeDone : s().chargeFailed);
+  });
+  /* A real account saved in this browser but the login library could not load: show as a guest. */
+  if ((!AUTH || !AUTH.available) && ST.get().user && ST.get().user.server) ST.serverClear();
 
   function cardById(id) { return CARDS.filter(function (c) { return c.id === id; })[0]; }
   function typeLabel(type) { return type === "particle" ? s().particle : s().ending; }
@@ -1796,7 +1822,8 @@
       var row = h("div", "pack" + (i === 1 ? " best" : ""));
       var t = h("div"); t.appendChild(h("b", null, S.packLabel(p))); t.appendChild(h("span", null, "$" + p.price));
       row.appendChild(t);
-      row.appendChild(btn(i === 1 ? "pri" : "", S.buyDemo, function () { ST.topUp(p); toast(S.boughtToast(p.credits)); renderChrome(); route(); }));
+      if (ST.isServer()) { var soon = btn("", S.buySoon); soon.disabled = true; row.appendChild(soon); }
+      else row.appendChild(btn(i === 1 ? "pri" : "", S.buyDemo, function () { ST.topUp(p); toast(S.boughtToast(p.credits)); renderChrome(); route(); }));
       packs.appendChild(row);
     });
     up.appendChild(packs);
@@ -1810,7 +1837,7 @@
       return [fmtDate(u.at), what, String(u.credits)];
     }, [1]));
     var pay = table(S.purchasesTitle, cr.purchases, function (p) {
-      return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : S.purchaseTopup, "+" + p.credits, money(p.amount)];
+      return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : p.kind === "admin" ? S.purchaseAdmin : S.purchaseTopup, "+" + p.credits, money(p.amount)];
     }, []);
     /* Until a real top-up exists, show clearly labelled sample rows so the layout is visible. */
     if (!cr.purchases.some(function (p) { return p.kind === "topup"; })) {
@@ -1878,16 +1905,25 @@
     b.appendChild(rows);
     var act = h("div", "row sp");
     act.appendChild(btn("", S.logout, function () { ST.logout(); applyStatic(); location.hash = "#check"; toast(S.loggedOut); }));
-    var pw = btn("", S.setPassword, function () { toast(S.setPasswordDemo); });
-    act.appendChild(pw);
-    act.appendChild(btn("link danger", S.setReset, function () { ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.resetDone); }));
+    var real = ST.isServer();
+    if (!real) {
+      act.appendChild(btn("", S.setPassword, function () { toast(S.setPasswordDemo); }));
+      act.appendChild(btn("link danger", S.setReset, function () { ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.resetDone); }));
+    }
     b.appendChild(act);
     var del = h("div", "danger-zone");
     del.appendChild(h("b", null, S.setDelete));
-    del.appendChild(h("p", "note", S.setDeleteNote));
-    del.appendChild(btn("danger-btn", S.setDelete, function () { ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.resetDone); }));
+    del.appendChild(h("p", "note", ST.isServer() ? S.setDeleteNoteReal : S.setDeleteNote));
+    del.appendChild(btn("danger-btn", S.setDelete, function () {
+      if (!real) { ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.resetDone); return; }
+      if (!window.confirm(S.deleteConfirm)) return;
+      AUTH.deleteMe().then(function (r) {
+        if (r && r.error) { toast(S.chargeFailed); return; }
+        ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.deletedReal);
+      });
+    }));
     b.appendChild(del);
-    b.appendChild(h("p", "note sp", S.authNote));
+    b.appendChild(h("p", "note sp", real ? S.authNoteReal : S.authNote));
     g.appendChild(b);
     w.appendChild(g);
   }

@@ -10,7 +10,10 @@
  *   requests  → tutor voice  [{ id, text, ask, status, at }]
  *   history   → queries      [{ id, kind: "check"|"voice", mode?: "ai"|"tutor", text, corrected?, issues?, preset?, ask?, at }]
  *   settings  → user prefs   { lang, defaultPreset, autoSave }
- * Nothing here is real authentication or payment.
+ * Guests: everything stays in this browser (demo).
+ * Logged in with a real account (js/auth.js, 2026-12-01): the balance, the credit history and today's
+ * free uses come from the server, and every spend goes through the server's charge() (the local numbers
+ * are only a copy; the server has the final say). History and notes still stay in this browser for now.
  */
 (function (root) {
   "use strict";
@@ -55,6 +58,25 @@
   }
 
   var state = load();
+  /* Real account (Supabase): null for guests. freeCheck / freeAi = today's free uses left, from the server. */
+  var server = null;
+  /* Tell the page that the account or the numbers changed (app.js redraws the header etc.). */
+  function changed() { try { root.dispatchEvent(new Event("nk-state")); } catch (e) {} }
+  /* Spend on the server. The page already updated its copy; the server's answer replaces it. */
+  function serverCharge(kind, note, req) {
+    if (!root.JE || !root.JE.auth) return;
+    root.JE.auth.charge(kind, note, req).then(function (r) {
+      if (!server) return;
+      if (r && r.ok) {
+        state.credits.balance = r.credits; server.freeCheck = r.free_check; server.freeAi = r.free_ai;
+        save(); changed();
+      } else {
+        try { root.dispatchEvent(new CustomEvent("nk-charge-failed", { detail: r })); } catch (e) {}
+        root.JE.auth.refresh();
+      }
+    });
+  }
+  var pendingReq = null; /* id made when paying for a native request, used by addRequest right after */
   function save() { write(state); }
   /* Today's date in the visitor's local time zone, e.g. "2026-11-26". */
   function localDay() {
@@ -79,6 +101,29 @@
   var api = {
     longId: longId,
     get: function () { return state; },
+    isServer: function () { return !!server; },
+
+    /* ----- real account (called by js/auth.js) ----- */
+    serverSet: function (info) {
+      server = { id: info.id, freeCheck: info.freeCheck, freeAi: info.freeAi };
+      state.user = { email: info.email, joinedAt: info.joinedAt, server: true, id: info.id };
+      state.credits.balance = info.credits;
+      state.credits.usage = (info.ledger || []).filter(function (x) { return x.delta < 0; }).map(function (x) {
+        return { id: "s" + x.id, kind: x.kind === "voice" ? "tutor" : x.kind === "check" ? "" : x.kind, text: x.note || "", credits: x.delta, at: Date.parse(x.created_at) };
+      });
+      state.credits.purchases = (info.ledger || []).filter(function (x) { return x.delta > 0; }).map(function (x) {
+        return { id: "s" + x.id, kind: x.kind === "welcome" ? "welcome" : x.kind === "purchase" ? "topup" : "admin", credits: x.delta, amount: 0, at: Date.parse(x.created_at) };
+      });
+      save(); changed();
+    },
+    /* Returns true if a real account was logged out here. */
+    serverClear: function () {
+      if (!server && !(state.user && state.user.server)) return false;
+      server = null;
+      state.user = null; state.credits = { balance: 0, usage: [], purchases: [] };
+      save(); changed();
+      return true;
+    },
 
     /* ----- account ----- */
     login: function (email) {
@@ -90,7 +135,10 @@
       }
       save();
     },
-    logout: function () { state.user = null; save(); },
+    logout: function () {
+      if (server || (state.user && state.user.server)) { if (root.JE && root.JE.auth) root.JE.auth.signOut(); api.serverClear(); return; }
+      state.user = null; save();
+    },
     resetDemo: function () { var lang = state.settings.lang, used = state.freeAiUsed, daily = state.daily; state = blank(); state.settings.lang = lang; state.freeAiUsed = used; state.daily = daily; save(); },
 
     /* ----- settings ----- */
@@ -101,6 +149,12 @@
     /* One credit per check while logged in. Guests use the free demo. */
     spend: function (text) {
       if (!state.user) return true;
+      if (server) {
+        if (state.credits.balance <= 0) return false;
+        state.credits.balance -= 1; save();
+        serverCharge("check", text);
+        return true;
+      }
       if (state.credits.balance <= 0) return false;
       state.credits.balance -= 1;
       state.credits.usage.unshift({ id: uid(), text: text, credits: -1, at: Date.now() });
@@ -111,6 +165,13 @@
     /* Paid features (voice checks). kind is a short label key shown in the usage log. */
     spendN: function (n, kind, text) {
       if (!state.user || state.credits.balance < n) return false;
+      if (server) {
+        /* The server creates the request row together with the charge, so the request id is made here. */
+        pendingReq = { id: longId(), text: text };
+        state.credits.balance -= n; save();
+        serverCharge(kind === "tutor" ? "voice" : kind, text, { id: pendingReq.id, text: text });
+        return true;
+      }
       state.credits.balance -= n;
       state.credits.usage.unshift({ id: uid(), kind: kind, text: text, credits: -n, at: Date.now() });
       state.credits.usage = state.credits.usage.slice(0, MAX_USAGE);
@@ -124,14 +185,16 @@
        Kept in this browser only: clearing site data also resets them (needs a server to enforce). */
     FREE_CHECK: FREE_CHECK,
     FREE_AI: FREE_AI,
-    freeCheckLeft: function () { return Math.max(0, FREE_CHECK - today().check); },
+    freeCheckLeft: function () { return server ? Math.max(0, server.freeCheck || 0) : Math.max(0, FREE_CHECK - today().check); },
     useFreeCheck: function () {
       if (api.freeCheckLeft() <= 0) return false;
+      if (server) { server.freeCheck--; serverCharge("check"); return true; }
       today().check++; save(); return true;
     },
-    freeAiLeft: function () { return Math.max(0, FREE_AI - today().ai); },
+    freeAiLeft: function () { return server ? Math.max(0, server.freeAi || 0) : Math.max(0, FREE_AI - today().ai); },
     useFreeAi: function () {
       if (api.freeAiLeft() <= 0) return false;
+      if (server) { server.freeAi--; serverCharge("ai"); return true; }
       today().ai++; save(); return true;
     },
     /* Native voice feedback requests. id is a long random code: the site asks the
@@ -139,7 +202,9 @@
        reply (from the sheet, once "Done"): { audio: Drive file id, comment, at }. */
     /* extra (optional): { kind: "custom", preset } for a written question from Check (2026-11-30). */
     addRequest: function (text, ask, extra) {
-      var req = { id: longId(), text: text, ask: ask || "", status: "waiting", at: Date.now() };
+      var id = pendingReq && pendingReq.text === text ? pendingReq.id : longId();
+      pendingReq = null;
+      var req = { id: id, text: text, ask: ask || "", status: "waiting", at: Date.now() };
       if (extra) Object.keys(extra).forEach(function (k) { req[k] = extra[k]; });
       state.requests.unshift(req);
       state.requests = state.requests.slice(0, 50);
@@ -176,6 +241,7 @@
       return entry;
     },
     topUp: function (pack) {
+      if (server) return false; /* real accounts: no demo top-up (payments come later) */
       state.credits.balance += pack.credits;
       state.credits.purchases.unshift({ id: uid(), kind: "topup", credits: pack.credits, amount: pack.price, at: Date.now() });
       save();

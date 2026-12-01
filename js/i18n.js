@@ -1479,11 +1479,11 @@
           li: ["Why: a native Korean teacher reviews the answers and fixes the checker.", "Sentences that many people check may appear in Trending Question, without who wrote them.", "Please don't type names, phone numbers, addresses or other personal information into a sentence."] },
         { h: "2. Reports", p: ["“Report a problem” on a Check result sends the sentence, our answer and your comment, without your name or email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width) and any screenshots or videos you attach. If you are logged in, your email is included so we can reply."] },
         { h: "3. Questions for a native speaker", p: ["When you ask a native speaker (voice feedback or a custom question), we save your recording or question, the sentence, your note, the tone you chose, your language and your email. The tutor uses them only to answer you."] },
-        { h: "4. Kept only in your browser", p: ["Your demo login (email), history, saved notes, credits, settings and your own recordings stay in this browser on this device. They are not sent to us. Clearing your browser's site data deletes them."] },
-        { h: "5. Where it is stored and who sees it", p: ["What we receive is stored in the site owner's Google account (Google Sheets and Google Drive). Only the site owner can open it. We don't share it with anyone else."],
+        { h: "4. Your account", p: ["If you log in (with Google or an email link), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). With Google we receive only your email address, not your Google password or contacts.", "Your history, saved notes, settings and your own recordings still stay only in this browser on this device. Clearing your browser's site data deletes them."] },
+        { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else."],
           li: ["The site is hosted on GitHub Pages, and fonts come from Google Fonts. Like any website, these services may see your IP address when your browser loads the page.", "There are no ads, no analytics and no tracking cookies. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences."] },
         { h: "6. How long we keep it", p: ["We keep checked sentences, reports and requests while the service runs, to improve the checker. You can ask us to delete them at any time."] },
-        { h: "7. Your choices", li: ["Ask us to see or delete what you sent: use More › Report and tell us the sentence or request (and the email you used).", "Delete what is kept in your browser: My page › Settings, or clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
+        { h: "7. Your choices", li: ["Ask us to see or delete what you sent: use More › Report and tell us the sentence or request (and the email you used).", "Delete your account: My page › Settings › Delete account. Delete what is kept in your browser: clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
         { h: "8. Changes", p: ["If we change how we use your information, we will update this page and the date above."] }
       ]
     }
@@ -1502,11 +1502,11 @@
           li: ["理由：韓国語ネイティブの講師が答えを確認し、判定を改善するためです。", "多くの人がチェックした文は、書いた人がわからない形で Trending Question に表示されることがあります。", "文の中に名前、電話番号、住所などの個人情報を書かないでください。"] },
         { h: "2. 報告", p: ["Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメントを送ります。名前やメールアドレスは送りません。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画を送ります。ログイン中は返信のためにメールアドレスも送ります。"] },
         { h: "3. ネイティブへの質問", p: ["ネイティブに質問すると（音声フィードバック・カスタム質問）、録音または質問、文、メモ、選んだ口調、言語、メールアドレスを保存します。講師はあなたへの返信にだけ使います。"] },
-        { h: "4. ブラウザの中だけに保存されるもの", p: ["デモのログイン（メールアドレス）、履歴、保存したノート、クレジット、設定、自分の録音は、この端末のブラウザにだけ保存され、私たちには送られません。ブラウザのサイトデータを消すと削除されます。"] },
-        { h: "5. 保存場所と見られる人", p: ["受け取った情報はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
+        { h: "4. アカウント", p: ["ログインすると（Google またはメールのリンク）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google からはメールアドレスだけを受け取り、Google のパスワードや連絡先は受け取りません。", "履歴、保存したノート、設定、自分の録音は、今もこの端末のブラウザにだけ保存されます。ブラウザのサイトデータを消すと削除されます。"] },
+        { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
           li: ["サイトは GitHub Pages で公開し、フォントは Google Fonts から読み込みます。一般的なウェブサイトと同じく、ページを読み込むときにこれらのサービスが IP アドレスを見ることがあります。", "広告、アクセス解析、追跡クッキーはありません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。"] },
         { h: "6. 保存期間", p: ["チェックした文、報告、依頼は、判定を改善するためにサービスの運営中は保存します。いつでも削除を依頼できます。"] },
-        { h: "7. あなたができること", li: ["送った内容の確認・削除：More › Report から、文や依頼の内容（と使ったメールアドレス）を書いて送ってください。", "ブラウザに保存された内容の削除：My page › Settings、またはこのサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
+        { h: "7. あなたができること", li: ["送った内容の確認・削除：More › Report から、文や依頼の内容（と使ったメールアドレス）を書いて送ってください。", "アカウントの削除：My page › Settings › アカウント削除。ブラウザに保存された内容の削除：このサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
         { h: "8. 変更", p: ["情報の使い方を変えるときは、このページと上の日付を更新します。"] }
       ]
     }
@@ -1525,14 +1525,61 @@
           li: ["原因：韩语母语老师会审核答案并改进检查规则。", "很多人检查过的句子可能会出现在 Trending Question 中，但不会显示是谁写的。", "请不要在句子里写姓名、电话、地址等个人信息。"] },
         { h: "2. 反馈问题", p: ["检查结果中的“Report a problem”会发送句子、网站的答案和你的说明，不发送姓名或邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）以及你附上的截图或视频。如果已登录，也会发送邮箱以便回复你。"] },
         { h: "3. 向母语者提问", p: ["向母语者提问（语音反馈或自定义问题）时，我们会保存你的录音或问题、句子、备注、所选语气、语言和邮箱。老师只用它们来回复你。"] },
-        { h: "4. 只保存在你的浏览器里", p: ["演示登录（邮箱）、记录、保存的笔记、点数、设置和你自己的录音只保存在这台设备的浏览器中，不会发送给我们。清除浏览器的网站数据就会删除。"] },
-        { h: "5. 保存位置和可查看的人", p: ["我们收到的内容保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中。只有网站运营者可以打开，不会分享给其他人。"],
+        { h: "4. 你的账号", p: ["登录后（Google 或邮箱链接），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。通过 Google 我们只获取你的邮箱地址，不会获取 Google 密码或联系人。", "记录、保存的笔记、设置和你自己的录音仍然只保存在这台设备的浏览器中。清除浏览器的网站数据就会删除。"] },
+        { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。"],
           li: ["网站托管在 GitHub Pages，字体来自 Google Fonts。和所有网站一样，浏览器加载页面时，这些服务可能会看到你的 IP 地址。", "没有广告、没有访问统计，也没有追踪 Cookie。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。"] },
         { h: "6. 保存多久", p: ["为了改进检查规则，检查过的句子、反馈和请求会在服务运营期间保存。你可以随时要求删除。"] },
-        { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：通过 More › Report 告诉我们句子或请求内容（以及使用的邮箱）。", "删除浏览器里保存的内容：My page › Settings，或清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
+        { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：通过 More › Report 告诉我们句子或请求内容（以及使用的邮箱）。", "删除账号：My page › Settings › 删除账户。删除浏览器里保存的内容：清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
         { h: "8. 变更", p: ["如果我们改变信息的使用方式，会更新本页面和上面的日期。"] }
       ]
     }
+  });
+
+  /* Real accounts (Supabase, 2026-12-01): Google or an email login link. */
+  extend(I18N.en, {
+    authLoginTitle: "Log in", authSignupTitle: "Create your account",
+    authLead: "Use Google, or get a one-time login link by email. No password needed.",
+    authGoogle: "Continue with Google", authOr: "or with your email", authEmailBtn: "Email me a login link",
+    authNoteReal: "New here? Your account is made the first time you log in, with 20 free credits. We only receive your email address.",
+    authUnavailable: "Login isn't available right now. Please reload the page and try again.",
+    authGoing: "Opening Google…", authFailed: "Login didn't work. Please try again.",
+    authTooMany: "Too many login emails were sent just now. Please wait a few minutes, or use Google.",
+    authLinkSent: function (e) { return "Check your inbox: we sent a login link to " + e + ". Open it on this device and browser."; },
+    chargeFailed: "Something went wrong with your credits. We reloaded your balance; please try again.",
+    buySoon: "Coming soon", purchaseAdmin: "Added by Nuance Korean",
+    setDeleteNoteReal: "This permanently deletes your account, credits and requests on our server. It can't be undone.",
+    deleteConfirm: "Delete your account permanently? Your credits and requests will be gone. This can't be undone.",
+    deletedReal: "Your account was deleted."
+  });
+  extend(I18N.ja, {
+    authLoginTitle: "ログイン", authSignupTitle: "アカウント作成",
+    authLead: "Google で続けるか、メールで1回限りのログインリンクを受け取ってください。パスワードは不要です。",
+    authGoogle: "Google で続ける", authOr: "またはメールで", authEmailBtn: "ログインリンクをメールで受け取る",
+    authNoteReal: "初めての方は、最初のログイン時にアカウントが作られ、無料クレジット20がもらえます。受け取るのはメールアドレスだけです。",
+    authUnavailable: "今はログインできません。ページを再読み込みしてもう一度お試しください。",
+    authGoing: "Google を開いています…", authFailed: "ログインできませんでした。もう一度お試しください。",
+    authTooMany: "ログインメールの送信が多すぎます。数分待つか、Google をお使いください。",
+    authLinkSent: function (e) { return "メールを確認してください：" + e + " にログインリンクを送りました。この端末・このブラウザで開いてください。"; },
+    chargeFailed: "クレジットの処理で問題が起きました。残高を読み込み直しました。もう一度お試しください。",
+    buySoon: "準備中", purchaseAdmin: "Nuance Korean からの付与",
+    setDeleteNoteReal: "サーバー上のアカウント、クレジット、依頼が完全に削除されます。元に戻せません。",
+    deleteConfirm: "アカウントを完全に削除しますか？クレジットと依頼も消え、元に戻せません。",
+    deletedReal: "アカウントを削除しました。"
+  });
+  extend(I18N.zh, {
+    authLoginTitle: "登录", authSignupTitle: "创建账号",
+    authLead: "使用 Google，或通过邮箱获取一次性登录链接。不需要密码。",
+    authGoogle: "使用 Google 继续", authOr: "或使用邮箱", authEmailBtn: "把登录链接发到我的邮箱",
+    authNoteReal: "第一次登录时会自动创建账号，并赠送 20 点免费点数。我们只获取你的邮箱地址。",
+    authUnavailable: "现在无法登录。请刷新页面后再试。",
+    authGoing: "正在打开 Google…", authFailed: "登录失败，请再试一次。",
+    authTooMany: "刚才发送的登录邮件太多。请等几分钟，或使用 Google 登录。",
+    authLinkSent: function (e) { return "请查看邮箱：登录链接已发送到 " + e + "。请在这台设备的这个浏览器中打开。"; },
+    chargeFailed: "点数处理出现问题。已重新读取余额，请再试一次。",
+    buySoon: "即将推出", purchaseAdmin: "Nuance Korean 赠送",
+    setDeleteNoteReal: "这会永久删除服务器上的账号、点数和请求，无法恢复。",
+    deleteConfirm: "确定永久删除账号吗？点数和请求都会消失，无法恢复。",
+    deletedReal: "账号已删除。"
   });
 
   root.JE = root.JE || {};

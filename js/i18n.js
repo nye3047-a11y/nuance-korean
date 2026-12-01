@@ -23,7 +23,7 @@
       footTagline: "A checker for the particles and endings that make Korean sound natural.",
       footProduct: "Product",
       footAbout: "How it works",
-      footReview: "Cards marked Draft are not native-reviewed yet",
+      footReview: "Grammar cards marked ✅ are reviewed by a native Korean tutor",
       footVoice: "Voices are always labelled: native recording or AI voice",
       planCta: ["Start free", "Choose Learner", "Contact us"],
       featured: "Most popular",
@@ -114,7 +114,7 @@
       footTagline: "韓国語を自然にする助詞と語尾をチェックするサービスです。",
       footProduct: "サービス",
       footAbout: "しくみ",
-      footReview: "「下書き」のカードはまだネイティブ未確認です",
+      footReview: "✅ の文法カードは韓国語ネイティブの講師が確認済みです",
       footVoice: "音声はネイティブ録音かAI音声かを必ず表示します",
       planCta: ["無料で始める", "学習者プランを選ぶ", "お問い合わせ"],
       featured: "人気",
@@ -205,7 +205,7 @@
       footTagline: "检查让韩语更自然的助词和词尾。",
       footProduct: "产品",
       footAbout: "工作方式",
-      footReview: "标有“草稿”的语法卡尚未经过母语者审核",
+      footReview: "标有 ✅ 的语法卡已由韩语母语老师审核",
       footVoice: "语音会标明是母语者录音还是AI语音",
       planCta: ["免费开始", "选择学习者方案", "联系我们"],
       featured: "最受欢迎",
@@ -1463,6 +1463,77 @@
   I18N.en.nuanceChips.custom = ["Custom · Ask a native", ""];
   I18N.ja.nuanceChips.custom = ["Custom · ネイティブに質問", ""];
   I18N.zh.nuanceChips.custom = ["Custom · 向母语者提问", ""];
+
+  /* Privacy page #privacy (2026-12-01). Draft written for the site owner to check; not legal advice. */
+  extend(I18N.en, {
+    footPrivacy: "Privacy",
+    privacyLink: "Privacy policy",
+    footer: "Nuance Korean is a small site run by one Korean tutor. Login and credits are a demo. Korean stays Korean; explanations follow your language.",
+    privacy: {
+      eyebrow: "Privacy",
+      title: "What we keep, and why",
+      lead: "Nuance Korean is run by one Korean tutor. We keep only what we need to check your Korean and answer you. We don't show ads, sell data or use tracking cookies.",
+      updated: "Last updated: December 1, 2026",
+      sections: [
+        { h: "1. Sentence Check", p: ["When you press Check, we save the sentence, the tone and nuance you chose, our answer, your explanation language and the time. We don't save your name or email."],
+          li: ["Why: a native Korean teacher reviews the answers and fixes the checker.", "Sentences that many people check may appear in Trending Question, without who wrote them.", "Please don't type names, phone numbers, addresses or other personal information into a sentence."] },
+        { h: "2. Reports", p: ["“Report a problem” on a Check result sends the sentence, our answer and your comment, without your name or email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width) and any screenshots or videos you attach. If you are logged in, your email is included so we can reply."] },
+        { h: "3. Questions for a native speaker", p: ["When you ask a native speaker (voice feedback or a custom question), we save your recording or question, the sentence, your note, the tone you chose, your language and your email. The tutor uses them only to answer you."] },
+        { h: "4. Kept only in your browser", p: ["Your demo login (email), history, saved notes, credits, settings and your own recordings stay in this browser on this device. They are not sent to us. Clearing your browser's site data deletes them."] },
+        { h: "5. Where it is stored and who sees it", p: ["What we receive is stored in the site owner's Google account (Google Sheets and Google Drive). Only the site owner can open it. We don't share it with anyone else."],
+          li: ["The site is hosted on GitHub Pages, and fonts come from Google Fonts. Like any website, these services may see your IP address when your browser loads the page.", "There are no ads, no analytics and no tracking cookies. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences."] },
+        { h: "6. How long we keep it", p: ["We keep checked sentences, reports and requests while the service runs, to improve the checker. You can ask us to delete them at any time."] },
+        { h: "7. Your choices", li: ["Ask us to see or delete what you sent: use More › Report and tell us the sentence or request (and the email you used).", "Delete what is kept in your browser: My page › Settings, or clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
+        { h: "8. Changes", p: ["If we change how we use your information, we will update this page and the date above."] }
+      ]
+    }
+  });
+  extend(I18N.ja, {
+    footPrivacy: "プライバシー",
+    privacyLink: "プライバシーポリシー",
+    footer: "Nuance Korean は韓国語講師1人が運営する小さなサイトです。ログインとクレジットはデモです。韓国語は韓国語のまま、説明はあなたの言語で表示されます。",
+    privacy: {
+      eyebrow: "プライバシー",
+      title: "保存する情報とその理由",
+      lead: "Nuance Korean は韓国語講師1人が運営しています。韓国語のチェックと返信に必要なものだけを保存します。広告、データの販売、追跡クッキーはありません。",
+      updated: "最終更新：2026年12月1日",
+      sections: [
+        { h: "1. 文のチェック", p: ["Check を押すと、文、選んだ口調とニュアンス、サイトの答え、説明の言語、時刻を保存します。名前やメールアドレスは保存しません。"],
+          li: ["理由：韓国語ネイティブの講師が答えを確認し、判定を改善するためです。", "多くの人がチェックした文は、書いた人がわからない形で Trending Question に表示されることがあります。", "文の中に名前、電話番号、住所などの個人情報を書かないでください。"] },
+        { h: "2. 報告", p: ["Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメントを送ります。名前やメールアドレスは送りません。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画を送ります。ログイン中は返信のためにメールアドレスも送ります。"] },
+        { h: "3. ネイティブへの質問", p: ["ネイティブに質問すると（音声フィードバック・カスタム質問）、録音または質問、文、メモ、選んだ口調、言語、メールアドレスを保存します。講師はあなたへの返信にだけ使います。"] },
+        { h: "4. ブラウザの中だけに保存されるもの", p: ["デモのログイン（メールアドレス）、履歴、保存したノート、クレジット、設定、自分の録音は、この端末のブラウザにだけ保存され、私たちには送られません。ブラウザのサイトデータを消すと削除されます。"] },
+        { h: "5. 保存場所と見られる人", p: ["受け取った情報はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
+          li: ["サイトは GitHub Pages で公開し、フォントは Google Fonts から読み込みます。一般的なウェブサイトと同じく、ページを読み込むときにこれらのサービスが IP アドレスを見ることがあります。", "広告、アクセス解析、追跡クッキーはありません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。"] },
+        { h: "6. 保存期間", p: ["チェックした文、報告、依頼は、判定を改善するためにサービスの運営中は保存します。いつでも削除を依頼できます。"] },
+        { h: "7. あなたができること", li: ["送った内容の確認・削除：More › Report から、文や依頼の内容（と使ったメールアドレス）を書いて送ってください。", "ブラウザに保存された内容の削除：My page › Settings、またはこのサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
+        { h: "8. 変更", p: ["情報の使い方を変えるときは、このページと上の日付を更新します。"] }
+      ]
+    }
+  });
+  extend(I18N.zh, {
+    footPrivacy: "隐私",
+    privacyLink: "隐私政策",
+    footer: "Nuance Korean 是由一位韩语老师运营的小型网站。登录和点数是演示功能。韩语保持韩语原样，说明使用你的语言。",
+    privacy: {
+      eyebrow: "隐私",
+      title: "我们保存什么，以及原因",
+      lead: "Nuance Korean 由一位韩语老师运营。我们只保存检查你的韩语和回复你所需要的内容。没有广告，不出售数据，也不使用追踪 Cookie。",
+      updated: "最后更新：2026年12月1日",
+      sections: [
+        { h: "1. 句子检查", p: ["按下 Check 时，我们会保存句子、你选择的语气和语感、网站的答案、说明语言和时间。不保存你的姓名或邮箱。"],
+          li: ["原因：韩语母语老师会审核答案并改进检查规则。", "很多人检查过的句子可能会出现在 Trending Question 中，但不会显示是谁写的。", "请不要在句子里写姓名、电话、地址等个人信息。"] },
+        { h: "2. 反馈问题", p: ["检查结果中的“Report a problem”会发送句子、网站的答案和你的说明，不发送姓名或邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）以及你附上的截图或视频。如果已登录，也会发送邮箱以便回复你。"] },
+        { h: "3. 向母语者提问", p: ["向母语者提问（语音反馈或自定义问题）时，我们会保存你的录音或问题、句子、备注、所选语气、语言和邮箱。老师只用它们来回复你。"] },
+        { h: "4. 只保存在你的浏览器里", p: ["演示登录（邮箱）、记录、保存的笔记、点数、设置和你自己的录音只保存在这台设备的浏览器中，不会发送给我们。清除浏览器的网站数据就会删除。"] },
+        { h: "5. 保存位置和可查看的人", p: ["我们收到的内容保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中。只有网站运营者可以打开，不会分享给其他人。"],
+          li: ["网站托管在 GitHub Pages，字体来自 Google Fonts。和所有网站一样，浏览器加载页面时，这些服务可能会看到你的 IP 地址。", "没有广告、没有访问统计，也没有追踪 Cookie。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。"] },
+        { h: "6. 保存多久", p: ["为了改进检查规则，检查过的句子、反馈和请求会在服务运营期间保存。你可以随时要求删除。"] },
+        { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：通过 More › Report 告诉我们句子或请求内容（以及使用的邮箱）。", "删除浏览器里保存的内容：My page › Settings，或清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
+        { h: "8. 变更", p: ["如果我们改变信息的使用方式，会更新本页面和上面的日期。"] }
+      ]
+    }
+  });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

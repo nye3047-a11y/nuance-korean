@@ -56,6 +56,13 @@
     sec.appendChild(w);
     return { el: sec, inner: w };
   }
+  /* A small note paragraph that ends with a link to the privacy page (opens in a new tab so dialogs stay open). */
+  function privNote(txt) {
+    var p = h("p", "note", txt + " ");
+    var a = link("", s().privacyLink, "#privacy"); a.target = "_blank"; a.rel = "noopener";
+    p.appendChild(a);
+    return p;
+  }
   function heroBlock(view, eyebrow, title, lead) {
     var hero = section("hero");
     if (eyebrow) hero.inner.appendChild(h("p", "eyebrow", eyebrow));
@@ -457,7 +464,7 @@
     }
     paintFreeCheck();
     c.appendChild(h("p", "note", s().rulesNote));
-    if (JE.sheet && JE.sheet.enabled) c.appendChild(h("p", "note", s().sheetNote));
+    if (JE.sheet && JE.sheet.enabled) c.appendChild(privNote(s().sheetNote));
 
     var res = h("div", "card result-card"); res.id = "res"; res.setAttribute("aria-live", "polite");
     g.appendChild(c); g.appendChild(res); tool.inner.appendChild(g); view.appendChild(tool.el);
@@ -951,7 +958,7 @@
     row.appendChild(btn("", S.upLater, function () { d.close(); }));
     d.appendChild(row);
     d.appendChild(h("p", "note", S.customAskWhere));
-    d.appendChild(h("p", "note", S.customAskConsent));
+    d.appendChild(privNote(S.customAskConsent));
     d.showModal();
     q.focus();
   }
@@ -1001,7 +1008,7 @@
     }));
     row.appendChild(btn("", S.upLater, function () { d.close(); }));
     d.appendChild(row);
-    d.appendChild(h("p", "note", S.reportPrivacy));
+    d.appendChild(privNote(S.reportPrivacy));
     d.showModal();
     sel.focus();
   }
@@ -1113,7 +1120,7 @@
       }).then(function () { d.close(); toast(S.srSent); });
     });
     d.appendChild(send);
-    d.appendChild(h("p", "note", S.srPrivacy));
+    d.appendChild(privNote(S.srPrivacy));
     d.showModal();
     ta.focus();
   }
@@ -1358,7 +1365,7 @@
       row.appendChild(btn("", S.upLater, function () { d.close(); }));
       d.appendChild(row);
       d.appendChild(h("p", "note", S.tutorUsesLeft));
-      d.appendChild(h("p", "note", S.tutorConsent));
+      d.appendChild(privNote(S.tutorConsent));
       d.showModal();
     }
   }
@@ -1885,6 +1892,20 @@
     w.appendChild(g);
   }
 
+  /* ---------- privacy (2026-12-01) ---------- */
+  function vPrivacy(view) {
+    var P = s().privacy;
+    var top = heroBlock(view, P.eyebrow, P.title, P.lead);
+    top.appendChild(h("p", "note", P.updated));
+    var sec = section("privacy"), box = h("div", "prose");
+    P.sections.forEach(function (x) {
+      box.appendChild(h("h2", null, x.h));
+      (x.p || []).forEach(function (t) { box.appendChild(h("p", null, t)); });
+      if (x.li) { var ul = h("ul"); x.li.forEach(function (t) { ul.appendChild(h("li", null, t)); }); box.appendChild(ul); }
+    });
+    sec.inner.appendChild(box); view.appendChild(sec.el);
+  }
+
   /* ---------- router ---------- */
   function route() {
     var r = currentRoute(), view = $("#view");
@@ -1897,6 +1918,7 @@
     else if (r === "voice") vVoice(view);
     else if (r === "trending") vTrending(view);
     else if (r === "pricing") vPricing(view);
+    else if (r === "privacy") vPrivacy(view);
     else if (r === "my" || r.indexOf("my-") === 0) vMy(view, r.slice(3) || "history");
     else vCheck(view);
   }

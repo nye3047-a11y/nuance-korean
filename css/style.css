@@ -646,3 +646,11 @@ dialog.site-report { width: min(520px, 94vw); }
 .sr-file img, .sr-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: var(--surface-card); display: flex; align-items: center; justify-content: center; }
 .sr-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr-send { width: 100%; margin-top: var(--s-lg); }
+
+/* privacy page (2026-12-01) */
+.prose { max-width: 720px; }
+.prose h2 { font-size: 22px; margin: 32px 0 8px; }
+.prose h2:first-child { margin-top: 0; }
+.prose p, .prose li { line-height: 1.65; }
+.prose ul { padding-left: 20px; margin: 8px 0 0; }
+.prose li + li { margin-top: 6px; }

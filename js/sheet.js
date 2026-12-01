@@ -48,11 +48,25 @@
     return normText(text) + "\u0000" + normPreset(preset);
   }
 
+  /* Every POST carries a random id for this browser (cid). The sheet script uses it only to limit how many
+     rows one browser can add per hour (anti-spam, 2026-12-01). It is not saved in the sheet. */
+  function clientId() {
+    var k = "nk_cid_v1", id = "";
+    try { id = root.localStorage.getItem(k) || ""; } catch (e) {}
+    if (!/^[a-z0-9]{12,40}$/.test(id)) {
+      id = (root.JE && root.JE.state && root.JE.state.longId) ? root.JE.state.longId() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      id = id.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 40);
+      try { root.localStorage.setItem(k, id); } catch (e) {}
+    }
+    return id;
+  }
+  function payload(obj) { obj.cid = clientId(); return JSON.stringify(obj); }
+
   function log(entry) {
     if (!SHEET_URL || !root.fetch) return;
     try {
       /* text/plain + no-cors: a "simple" request Apps Script accepts from any page. We don't need the reply. */
-      fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(entry) })
+      fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload(entry) })
         .catch(function () {});
     } catch (e) { /* offline or blocked: the check still works */ }
   }
@@ -77,7 +91,7 @@
     if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
     function post(audio, mime) {
       req.type = "voiceRequest"; req.audio = audio || ""; req.mime = mime || "";
-      return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(req) })
+      return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload(req) })
         .then(function () { return true; }, function () { return false; });
     }
     if (!req.audioUrl) return post();
@@ -95,7 +109,7 @@
   function sendCustom(req) {
     if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
     req.type = "customQuestion";
-    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(req) })
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload(req) })
       .then(function () { return true; }, function () { return false; });
   }
 
@@ -103,7 +117,7 @@
   function sendReport(rep) {
     if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
     rep.type = "report";
-    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rep) })
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload(rep) })
       .then(function () { return true; }, function () { return false; });
   }
 
@@ -111,7 +125,7 @@
   function sendSiteReport(rep) {
     if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
     rep.type = "siteReport";
-    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rep) })
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload(rep) })
       .then(function () { return true; }, function () { return false; });
   }
 

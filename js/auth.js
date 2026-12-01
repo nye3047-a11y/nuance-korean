@@ -6,7 +6,8 @@
  * free uses change ONLY through the server function charge() (see supabase/schema.sql).
  *
  * While logged in, js/state.js takes the balance, the credit history and today's free uses from here.
- * History and saved notes still live in this browser (next step: move them to the server too).
+ * History, saved notes and the native-request list are saved on the server too (2026-12-01), so they show
+ * on every device the learner logs in from.
  * If the Supabase library can't load, the site keeps working as a guest.
  */
 (function (root) {
@@ -46,14 +47,20 @@
     return Promise.all([
       sb.from("profiles").select("credits, created_at").eq("id", user.id).maybeSingle(),
       sb.rpc("free_left", { tz: tz() }),
-      sb.from("credit_ledger").select("id, delta, kind, note, created_at").order("created_at", { ascending: false }).limit(100)
+      sb.from("credit_ledger").select("id, delta, kind, note, created_at").order("created_at", { ascending: false }).limit(100),
+      sb.from("history").select("id, kind, data, created_at").order("created_at", { ascending: false }).limit(500),
+      sb.from("notes").select("id, source, text, data, bookmarked, saved_at").order("saved_at", { ascending: false }).limit(200),
+      sb.from("requests").select("id, kind, text, ask, preset, created_at").order("created_at", { ascending: false }).limit(50)
     ]).then(function (r) {
       var prof = r[0].data, free = r[1].data || {}, ledger = r[2].data || [];
+      /* null = could not read (keep what this browser has); [] = really empty */
+      var hist = r[3].error ? null : r[3].data || [], notes = r[4].error ? null : r[4].data || [], reqs = r[5].error ? null : r[5].data || [];
       if (!prof) return;
       var st = ST();
       if (st) st.serverSet({
         id: user.id, email: user.email, joinedAt: Date.parse(prof.created_at) || Date.now(),
-        credits: prof.credits, freeCheck: free.free_check, freeAi: free.free_ai, ledger: ledger
+        credits: prof.credits, freeCheck: free.free_check, freeAi: free.free_ai, ledger: ledger,
+        history: hist, notes: notes, requests: reqs
       });
       notify(why || "loaded");
     });
@@ -102,6 +109,23 @@
       return sb.rpc("charge", { kind: kind, tz: tz(), note: note ? String(note).slice(0, 300) : null, p_req: req || null })
         .then(function (r) { return r.error ? { ok: false, error: r.error.message } : r.data; },
               function () { return { ok: false, error: "network" }; });
+    },
+    /* ---- history / notes on the server (only the owner can read or write their rows) ---- */
+    addHistory: function (entry) {
+      if (!sb || !current) return Promise.resolve(false);
+      var data = {}; for (var k in entry) if (k !== "srv") data[k] = entry[k];
+      return sb.from("history").insert({ id: entry.id, kind: entry.kind === "voice" ? "voice" : "check", data: data, created_at: new Date(entry.at).toISOString() })
+        .then(function (r) { return !r.error; }, function () { return false; });
+    },
+    saveNote: function (note) {
+      if (!sb || !current) return Promise.resolve(false);
+      var data = {}; for (var k in note) if (k !== "srv") data[k] = note[k];
+      return sb.from("notes").upsert({ id: note.id, source: note.source || "check", text: note.text, data: data, bookmarked: !!note.bookmarked, saved_at: new Date(note.savedAt || Date.now()).toISOString() }, { onConflict: "user_id,source,text" })
+        .then(function (r) { return !r.error; }, function () { return false; });
+    },
+    removeNote: function (id) {
+      if (!sb || !current) return Promise.resolve(false);
+      return sb.from("notes").delete().eq("id", id).then(function (r) { return !r.error; }, function () { return false; });
     },
     refresh: function () { return current ? load(current, "loaded") : Promise.resolve(); },
     deleteMe: function () {

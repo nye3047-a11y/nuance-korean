@@ -13,7 +13,9 @@
  * Guests: everything stays in this browser (demo).
  * Logged in with a real account (js/auth.js, 2026-12-01): the balance, the credit history and today's
  * free uses come from the server, and every spend goes through the server's charge() (the local numbers
- * are only a copy; the server has the final say). History and notes still stay in this browser for now.
+ * are only a copy; the server has the final say). History, saved notes and the native-request list are
+ * also saved on the server (2026-12-01): this browser keeps a copy, and items saved before logging in are
+ * uploaded once at the next login. Logging out removes the account's copy from this browser.
  */
 (function (root) {
   "use strict";
@@ -97,6 +99,60 @@
     return out;
   }
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  /* uuid for rows saved on the server (history, notes) */
+  function uuid() {
+    var c = root.crypto || root.msCrypto;
+    if (c && c.randomUUID) return c.randomUUID();
+    var b = new Uint8Array(16);
+    if (c && c.getRandomValues) c.getRandomValues(b); else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+  function A() { return root.JE && root.JE.auth; }
+  /* Merge the server's history / notes / requests with this browser's copy (called at every account load). */
+  function mergeServer(info) {
+    if (info.history) {
+      var local = state.history.filter(function (e) { return !e.srv; }); /* saved before logging in */
+      var hist = info.history.map(function (r) {
+        var e = {}; for (var k in (r.data || {})) e[k] = r.data[k];
+        e.id = r.id; e.at = Date.parse(r.created_at) || e.at; e.kind = e.kind || r.kind; e.srv = true; return e;
+      });
+      local.forEach(function (e) {
+        var keepAudio = e.audioKey || (e.hasAudio && e.mode === "ai" ? e.id : null);
+        e.id = uuid(); if (keepAudio) e.audioKey = keepAudio; e.srv = true;
+        if (A()) A().addHistory(e);
+        hist.push(e);
+      });
+      hist.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+      state.history = hist.slice(0, MAX_HISTORY);
+    }
+    if (info.notes) {
+      var localN = state.notes.filter(function (n) { return !n.srv; });
+      var notes = info.notes.map(function (r) {
+        var n = {}; for (var k in (r.data || {})) n[k] = r.data[k];
+        n.id = r.id; n.source = r.source; n.text = r.text; n.bookmarked = r.bookmarked; n.savedAt = Date.parse(r.saved_at) || n.savedAt; n.srv = true; return n;
+      });
+      localN.forEach(function (n) {
+        var same = notes.filter(function (x) { return x.text === n.text && x.source === (n.source || "check"); })[0];
+        if (same) return; /* the account already has this sentence */
+        n.id = uuid(); n.source = n.source || "check"; n.srv = true;
+        if (A()) A().saveNote(n);
+        notes.push(n);
+      });
+      notes.sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
+      state.notes = notes.slice(0, MAX_NOTES);
+    }
+    if (info.requests) {
+      /* the server knows which requests the account paid for; replies still come from the Google Sheet by id */
+      var have = {}; state.requests.forEach(function (q) { have[q.id] = q; q.srv = q.srv || false; });
+      info.requests.forEach(function (r) {
+        if (have[r.id]) { have[r.id].srv = true; return; }
+        state.requests.push({ id: r.id, kind: r.kind === "custom" ? "custom" : undefined, text: r.text, ask: r.ask || "", preset: r.preset || undefined, status: "waiting", at: Date.parse(r.created_at) || Date.now(), srv: true });
+      });
+      state.requests.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    }
+  }
 
   var api = {
     longId: longId,
@@ -114,6 +170,7 @@
       state.credits.purchases = (info.ledger || []).filter(function (x) { return x.delta > 0; }).map(function (x) {
         return { id: "s" + x.id, kind: x.kind === "welcome" ? "welcome" : x.kind === "purchase" ? "topup" : "admin", credits: x.delta, amount: 0, at: Date.parse(x.created_at) };
       });
+      mergeServer(info);
       save(); changed();
     },
     /* Returns true if a real account was logged out here. */
@@ -121,6 +178,10 @@
       if (!server && !(state.user && state.user.server)) return false;
       server = null;
       state.user = null; state.credits = { balance: 0, usage: [], purchases: [] };
+      /* the account's history, notes and requests stay on the server, not in this browser */
+      state.history = state.history.filter(function (e) { return !e.srv; });
+      state.notes = state.notes.filter(function (n) { return !n.srv; });
+      state.requests = state.requests.filter(function (q) { return !q.srv; });
       save(); changed();
       return true;
     },
@@ -202,9 +263,11 @@
        reply (from the sheet, once "Done"): { audio: Drive file id, comment, at }. */
     /* extra (optional): { kind: "custom", preset } for a written question from Check (2026-11-30). */
     addRequest: function (text, ask, extra) {
-      var id = pendingReq && pendingReq.text === text ? pendingReq.id : longId();
+      var paid = pendingReq && pendingReq.text === text;
+      var id = paid ? pendingReq.id : longId();
       pendingReq = null;
       var req = { id: id, text: text, ask: ask || "", status: "waiting", at: Date.now() };
+      if (paid && server) req.srv = true; /* charge() made the same row on the server */
       if (extra) Object.keys(extra).forEach(function (k) { req[k] = extra[k]; });
       state.requests.unshift(req);
       state.requests = state.requests.slice(0, 50);
@@ -234,7 +297,8 @@
     /* Everything the user checked (Check and Voice Feedback), newest first. Logged-in only. */
     addHistory: function (entry) {
       if (!state.user) return;
-      entry.id = uid(); entry.at = Date.now();
+      entry.id = server ? uuid() : uid(); entry.at = Date.now();
+      if (server) { entry.srv = true; if (A()) A().addHistory(entry); }
       state.history.unshift(entry);
       state.history = state.history.slice(0, MAX_HISTORY);
       save();
@@ -256,7 +320,7 @@
     /* Adds or updates a note for this sentence. bookmarked: user pressed "Save to notes". */
     saveNote: function (result, text, situation, bookmarked, source) {
       var existing = api.findNote(text, source);
-      var note = existing || { id: uid(), bookmarked: false };
+      var note = existing || { id: server ? uuid() : uid(), bookmarked: false };
       note.source = source || "check";
       note.text = text;
       note.corrected = result.correctedText;
@@ -268,10 +332,15 @@
       note.savedAt = Date.now();
       if (!existing) state.notes.unshift(note);
       state.notes = state.notes.slice(0, MAX_NOTES);
+      if (server) {
+        if (!/^[0-9a-f-]{36}$/.test(note.id)) note.id = uuid();
+        note.srv = true; if (A()) A().saveNote(note);
+      }
       save();
       return note;
     },
     removeNote: function (id) {
+      if (server && A()) A().removeNote(id);
       state.notes = state.notes.filter(function (n) { return n.id !== id; });
       save();
     }

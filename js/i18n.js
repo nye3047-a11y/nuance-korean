@@ -1,0 +1,1469 @@
+/*
+ * i18n.js — UI text for each language.
+ * Rule from CLAUDE.md §5: translate the explanations and the UI, never the Korean
+ * being learned. Korean examples inside messages are passed in as arguments.
+ * ja / zh are AI drafts and have not been checked by a native speaker yet.
+ */
+(function (root) {
+  "use strict";
+  var q = function (w, r) { return "“" + w + "” → “" + r + "”: "; };
+  var qj = function (w, r) { return "「" + w + "」→「" + r + "」："; };
+
+  var I18N = {
+    en: {
+      langName: "English",
+      menu: "Menu",
+      close: "Close",
+      heroEyebrow: "For learners of Korean",
+      seeAll: "See all cards",
+      readCard: "Read card →",
+      ctaTitle: "Explanations you can trust, not just answers.",
+      ctaBody: "Every grammar card shows whether a native teacher has checked it, so you always know what you’re learning from.",
+      ctaBtn: "Check a sentence",
+      footTagline: "A checker for the particles and endings that make Korean sound natural.",
+      footProduct: "Product",
+      footAbout: "How it works",
+      footReview: "Cards marked Draft are not native-reviewed yet",
+      footVoice: "Voices are always labelled: native recording or AI voice",
+      planCta: ["Start free", "Choose Learner", "Contact us"],
+      featured: "Most popular",
+      navCheck: "Check", navCards: "Grammar cards", navPricing: "Pricing", navHistory: "History",
+      login: "Log in", signup: "Sign up", logout: "Log out", cancel: "Cancel",
+      email: "Email", password: "Password",
+      createAccount: "Create an account", haveAccount: "I already have an account",
+      authNote: "Draft only: no real authentication.",
+      welcome: "Welcome!", loggedOut: "Logged out",
+      footer: "Draft site. Login is simulated and nothing leaves your browser. Korean stays Korean; explanations follow your language.",
+
+      heroTitle: "Check the small words that make Korean sound right.",
+      heroLead: "Particles (조사) and endings (어미) are where learners slip most. Type a sentence, add the situation if you like, and see what to fix and why.",
+      yourSentence: "Your sentence",
+      tryExample: "Try an example",
+      situation: "Situation (optional)",
+      situationPh: "e.g. Telling a close friend about what happened yesterday",
+      check: "Check",
+      typeToBegin: "Type a sentence to begin.",
+      checked: "Checked sentence",
+      particle: "조사 · Particle", ending: "어미 · Ending",
+      issues: function (n) { return n === 1 ? "1 issue to fix" : n + " issues to fix"; },
+      noIssue: "No issues found by these rules.",
+      tryThis: "Try this",
+      why: "Why",
+      needsReview: "Not sure · needs review",
+      listen: "Listen", browserVoice: "AI voice (browser)",
+      openCard: "Open grammar card", report: "Report a problem",
+      toastReport: "Thanks! In the full app this goes to the review queue.",
+      noVoice: "No Korean voice found on this device.",
+      popularCards: "Popular grammar cards",
+      rulesNote: "This checker runs on a few hand-written rules, not AI. It can miss mistakes, and items marked “needs review” may be wrong.",
+
+      sitUsed: "Situation used",
+      sitNotUsed: "Situation noted, but these rules couldn’t use it",
+      noSit: "No situation given: judged from the sentence alone",
+      assumedPast: "Assumed: already happened (past)",
+      assumedPastSit: "From your situation: already happened (past)",
+      assumedFormal: "From your situation: someone to speak politely to",
+      assumedCasual: "From your situation: someone close",
+      adviceTooCasual: "Your situation suggests someone you should be polite to, but the sentence ends in casual speech (반말). Consider -아요/어요 or -습니다.",
+      adviceTooStiff: "With someone close, -습니다 can sound stiff. -아요/어요 or casual speech (반말) is more natural.",
+
+      msg: {
+        tense: function (w, r, sit) { return q(w, r) + "the situation is already over, so use the past form -았/었는데 instead of -는데." + (sit ? " (Based on your situation note.)" : ""); },
+        adj: function (w, r) { return q(w, r) + "this is an adjective (a describing word). Adjectives take -(으)ㄴ데, not -는데."; },
+        obj: function (w, r) { return q(w, r) + "use 를 after a vowel and 을 after a final consonant (받침)."; },
+        topic: function (w, r) { return q(w, r) + "use 는 after a vowel and 은 after a final consonant (받침)."; },
+        subj: function (w, r) { return q(w, r) + "use 가 after a vowel and 이 after a final consonant (받침)."; },
+        place: function (w, r) { return q(w, r) + "the verb is an action, so the place where it happens takes 에서. 에 is for destinations, times and where something exists."; },
+        reason: function (w, r) { return q(w, r) + "the sentence ends with a request or suggestion, and -아/어서 can’t be followed by one. Use -(으)니까."; }
+      },
+
+      cardsTitle: "Grammar cards",
+      cardsLead: "Short, concrete explanations of the particles and endings learners mix up most.",
+      all: "All", particles: "Particles", endings: "Endings",
+      backToCards: "← All grammar cards",
+      draftBadge: "Draft · not yet native-reviewed",
+      howToAttach: "How to attach",
+      commonMistake: "Common mistake",
+      examples: "Examples",
+
+      pricingTitle: "Pricing",
+      pricingLead: "Draft plans for discussion. Prices are placeholders, not final.",
+      plans: [
+        ["Free", "$0", "", ["A few checks a day", "All grammar cards"]],
+        ["Learner", "$7", "/ month", ["Unlimited checks", "Saved history", "Native voice on popular sentences"]],
+        ["Teacher", "TBD", "", ["For classes", "Team seats"]]
+      ],
+
+      historyTitle: "History",
+      historyLogin: "Log in to keep your past checks.",
+      historyEmpty: "No checks yet. Run one from the Check page.",
+      toFix: function (n) { return n + " to fix"; },
+      noIssues: "No issues"
+    },
+
+    ja: {
+      langName: "日本語",
+      menu: "メニュー",
+      close: "閉じる",
+      heroEyebrow: "韓国語学習者のために",
+      seeAll: "すべてのカードを見る",
+      readCard: "カードを読む →",
+      ctaTitle: "答えだけでなく、信頼できる説明を。",
+      ctaBody: "文法カードには、ネイティブ講師が確認したかどうかが必ず表示されます。何をもとに学んでいるのか、いつでも分かります。",
+      ctaBtn: "文をチェックする",
+      footTagline: "韓国語を自然にする助詞と語尾をチェックするサービスです。",
+      footProduct: "サービス",
+      footAbout: "しくみ",
+      footReview: "「下書き」のカードはまだネイティブ未確認です",
+      footVoice: "音声はネイティブ録音かAI音声かを必ず表示します",
+      planCta: ["無料で始める", "学習者プランを選ぶ", "お問い合わせ"],
+      featured: "人気",
+      navCheck: "チェック", navCards: "文法カード", navPricing: "料金", navHistory: "履歴",
+      login: "ログイン", signup: "新規登録", logout: "ログアウト", cancel: "キャンセル",
+      email: "メールアドレス", password: "パスワード",
+      createAccount: "アカウントを作成", haveAccount: "アカウントをお持ちの方",
+      authNote: "試作版のため、実際の認証は行いません。",
+      welcome: "ようこそ！", loggedOut: "ログアウトしました",
+      footer: "試作版サイトです。ログインは模擬で、データはブラウザの外に送られません。韓国語は韓国語のまま、説明はあなたの言語で表示されます。",
+
+      heroTitle: "韓国語を自然にする「小さな言葉」をチェック。",
+      heroLead: "助詞（조사）と語尾（어미）は学習者が最もつまずくところです。文を入力し、必要なら状況も書いて、直すところとその理由を確認しましょう。",
+      yourSentence: "あなたの文",
+      tryExample: "例を試す",
+      situation: "状況（任意）",
+      situationPh: "例：親しい友達に昨日の出来事を話している",
+      check: "チェックする",
+      typeToBegin: "文を入力してください。",
+      checked: "チェックした文",
+      particle: "조사 · 助詞", ending: "어미 · 語尾",
+      issues: function (n) { return "修正が必要：" + n + "件"; },
+      noIssue: "このルールでは問題は見つかりませんでした。",
+      tryThis: "こう直してみましょう",
+      why: "理由",
+      needsReview: "確信なし · 確認待ち",
+      listen: "聞く", browserVoice: "AI音声（ブラウザ）",
+      openCard: "文法カードを開く", report: "問題を報告",
+      toastReport: "ありがとうございます。正式版ではレビュー待ちに送られます。",
+      noVoice: "この端末に韓国語の音声がありません。",
+      popularCards: "よく見られる文法カード",
+      rulesNote: "このチェックはAIではなく、手書きのいくつかのルールで動いています。見落としがあり、「確認待ち」の項目は間違っている可能性があります。",
+
+      sitUsed: "状況を反映",
+      sitNotUsed: "状況は受け取りましたが、このルールでは使えませんでした",
+      noSit: "状況の入力なし：文だけで判断しました",
+      assumedPast: "推定：すでに終わったこと（過去）",
+      assumedPastSit: "状況より：すでに終わったこと（過去）",
+      assumedFormal: "状況より：丁寧に話すべき相手",
+      assumedCasual: "状況より：親しい相手",
+      adviceTooCasual: "状況から丁寧に話すべき相手のようですが、文がタメ口（반말）で終わっています。-아요/어요 か -습니다 を検討してください。",
+      adviceTooStiff: "親しい相手には -습니다 は堅く聞こえることがあります。-아요/어요 かタメ口（반말）のほうが自然です。",
+
+      msg: {
+        tense: function (w, r, sit) { return qj(w, r) + "もう終わった出来事なので、-는데ではなく過去形の-았/었는데を使います。" + (sit ? "（入力された状況に基づく判断）" : ""); },
+        adj: function (w, r) { return qj(w, r) + "これは形容詞です。形容詞には -는데 ではなく -(으)ㄴ데 を付けます。"; },
+        obj: function (w, r) { return qj(w, r) + "母音で終わる語には를、パッチム（받침）のある語には을を付けます。"; },
+        topic: function (w, r) { return qj(w, r) + "母音で終わる語には는、パッチム（받침）のある語には은を付けます。"; },
+        subj: function (w, r) { return qj(w, r) + "母音で終わる語には가、パッチム（받침）のある語には이を付けます。"; },
+        place: function (w, r) { return qj(w, r) + "動作を表す動詞なので、その動作をする場所には에서を使います。에は行き先・時間・存在する場所に使います。"; },
+        reason: function (w, r) { return qj(w, r) + "文が依頼や提案で終わっています。-아/어서の後ろに依頼・提案は来られないので、-(으)니까を使います。"; }
+      },
+
+      cardsTitle: "文法カード",
+      cardsLead: "学習者が混同しやすい助詞と語尾を、短く具体的に説明します。",
+      all: "すべて", particles: "助詞", endings: "語尾",
+      backToCards: "← 文法カード一覧",
+      draftBadge: "下書き · ネイティブ未確認",
+      howToAttach: "付け方",
+      commonMistake: "よくある間違い",
+      examples: "例文",
+
+      pricingTitle: "料金",
+      pricingLead: "検討用の料金案です。価格は仮のもので、確定ではありません。",
+      plans: [
+        ["無料", "$0", "", ["1日数回のチェック", "すべての文法カード"]],
+        ["学習者", "$7", "/ 月", ["チェック無制限", "履歴の保存", "人気の文にネイティブ音声"]],
+        ["講師", "未定", "", ["クラス向け", "チーム利用"]]
+      ],
+
+      historyTitle: "履歴",
+      historyLogin: "ログインすると、過去のチェックを保存できます。",
+      historyEmpty: "まだチェックがありません。チェックページから始めましょう。",
+      toFix: function (n) { return "修正 " + n + "件"; },
+      noIssues: "問題なし"
+    },
+
+    zh: {
+      langName: "中文",
+      menu: "菜单",
+      close: "关闭",
+      heroEyebrow: "为韩语学习者打造",
+      seeAll: "查看全部语法卡",
+      readCard: "阅读语法卡 →",
+      ctaTitle: "不只是答案，更是可信的讲解。",
+      ctaBody: "每张语法卡都会标明是否经过母语教师审核，让你清楚自己在学什么。",
+      ctaBtn: "检查句子",
+      footTagline: "检查让韩语更自然的助词和词尾。",
+      footProduct: "产品",
+      footAbout: "工作方式",
+      footReview: "标有“草稿”的语法卡尚未经过母语者审核",
+      footVoice: "语音会标明是母语者录音还是AI语音",
+      planCta: ["免费开始", "选择学习者方案", "联系我们"],
+      featured: "最受欢迎",
+      navCheck: "检查", navCards: "语法卡", navPricing: "价格", navHistory: "记录",
+      login: "登录", signup: "注册", logout: "退出", cancel: "取消",
+      email: "邮箱", password: "密码",
+      createAccount: "创建账号", haveAccount: "我已有账号",
+      authNote: "仅为草稿，没有真正的登录验证。",
+      welcome: "欢迎！", loggedOut: "已退出",
+      footer: "这是草稿网站。登录是模拟的，数据不会离开你的浏览器。韩语保持韩语原样，说明使用你的语言。",
+
+      heroTitle: "检查让韩语听起来自然的“小词”。",
+      heroLead: "助词（조사）和词尾（어미）是学习者最容易出错的地方。输入句子，可以再写上情境，看看哪里要改、为什么。",
+      yourSentence: "你的句子",
+      tryExample: "试试示例",
+      situation: "情境（可选）",
+      situationPh: "例如：正在向好朋友讲昨天发生的事",
+      check: "检查",
+      typeToBegin: "请输入一个句子。",
+      checked: "检查的句子",
+      particle: "조사 · 助词", ending: "어미 · 词尾",
+      issues: function (n) { return "需要修改：" + n + "处"; },
+      noIssue: "按这些规则，没有发现问题。",
+      tryThis: "试试这样改",
+      why: "原因",
+      needsReview: "不确定 · 待审核",
+      listen: "朗读", browserVoice: "AI语音（浏览器）",
+      openCard: "打开语法卡", report: "反馈问题",
+      toastReport: "谢谢！完整版中这会进入审核队列。",
+      noVoice: "此设备上没有韩语语音。",
+      popularCards: "热门语法卡",
+      rulesNote: "这个检查器用的是几条手写规则，不是AI。它可能漏掉错误，标有“待审核”的内容也可能不对。",
+
+      sitUsed: "已参考情境",
+      sitNotUsed: "已记录情境，但这些规则无法使用它",
+      noSit: "没有填写情境：只根据句子判断",
+      assumedPast: "推测：已经发生的事（过去）",
+      assumedPastSit: "根据情境：已经发生的事（过去）",
+      assumedFormal: "根据情境：需要说敬语的对象",
+      assumedCasual: "根据情境：关系亲近的对象",
+      adviceTooCasual: "从情境看，对方是需要礼貌说话的人，但句子用的是非敬语（반말）结尾。可以考虑用 -아요/어요 或 -습니다。",
+      adviceTooStiff: "对亲近的人用 -습니다 可能显得生硬。用 -아요/어요 或非敬语（반말）更自然。",
+
+      msg: {
+        tense: function (w, r, sit) { return qj(w, r) + "这件事已经结束了，所以要用过去式 -았/었는데，而不是 -는데。" + (sit ? "（根据你填写的情境判断）" : ""); },
+        adj: function (w, r) { return qj(w, r) + "这是形容词。形容词后面用 -(으)ㄴ데，不用 -는데。"; },
+        obj: function (w, r) { return qj(w, r) + "词尾是元音时用 를，有收音（받침）时用 을。"; },
+        topic: function (w, r) { return qj(w, r) + "词尾是元音时用 는，有收音（받침）时用 은。"; },
+        subj: function (w, r) { return qj(w, r) + "词尾是元音时用 가，有收音（받침）时用 이。"; },
+        place: function (w, r) { return qj(w, r) + "这个动词表示动作，所以做这个动作的地点要用 에서。에 用于目的地、时间和存在的地点。"; },
+        reason: function (w, r) { return qj(w, r) + "句子以请求或建议结尾，而 -아/어서 后面不能接请求或建议，要用 -(으)니까。"; }
+      },
+
+      cardsTitle: "语法卡",
+      cardsLead: "简短、具体地讲解学习者最容易混淆的助词和词尾。",
+      all: "全部", particles: "助词", endings: "词尾",
+      backToCards: "← 全部语法卡",
+      draftBadge: "草稿 · 尚未经母语者审核",
+      howToAttach: "接法",
+      commonMistake: "常见错误",
+      examples: "例句",
+
+      pricingTitle: "价格",
+      pricingLead: "供讨论的价格草案。价格只是暂定，并非最终价格。",
+      plans: [
+        ["免费", "$0", "", ["每天几次检查", "全部语法卡"]],
+        ["学习者", "$7", "/ 月", ["无限次检查", "保存记录", "热门句子提供母语者录音"]],
+        ["教师", "待定", "", ["用于课堂", "团队账号"]]
+      ],
+
+      historyTitle: "记录",
+      historyLogin: "登录后可以保存检查记录。",
+      historyEmpty: "还没有检查记录。去检查页面试试吧。",
+      toFix: function (n) { return n + " 处要改"; },
+      noIssues: "没有问题"
+    }
+  };
+
+  /* ---------- Nuance Korean additions (situation presets, nuance, lessons, my page) ---------- */
+  var PACKS = [{ credits: 50, price: 5 }, { credits: 120, price: 10 }, { credits: 300, price: 20 }];
+  function extend(t, o) { for (var k in o) t[k] = o[k]; }
+
+  extend(I18N.en, {
+    navLessons: "Lessons", navMy: "My page",
+    sitLabel: "Who is this for?", sitOptional: "optional",
+    presets: { friend: "Close friend", work: "Coworker / Boss", family: "Family / Parents", polite: "Polite / Stranger", diary: "Diary / Note", custom: "Custom" },
+    customLabel: "Extra context (optional)",
+    customPh: "e.g. Talking about last weekend",
+    assumedPreset: function (name) { return "Situation: " + name; },
+    nuanceTitle: "Nuance note",
+    nuance: {
+      tense: "-는데 makes it sound like it is happening right now as you speak. -았/었는데 puts it in the past, as finished background for what comes next.",
+      adj: "With an adjective, -(으)ㄴ데 sets a description up as background (“it’s nice, so…”). It feels softer than stating it outright.",
+      obj: "Only the sound changes here: 을 and 를 mean exactly the same thing. Getting it right just makes you sound fluent.",
+      topic: "은/는 makes this the topic, and often adds a hint of contrast: “as for me… (others may differ)”.",
+      subj: "이/가 points at who or what (often new information). 은/는 here would turn it into a topic or a contrast instead.",
+      place: "With 에 the place sounds like a destination. With 에서 it becomes the stage where the action happens.",
+      reason: "-(으)니까 sounds like “since…, please…”: a reason the listener should act on. -아/어서 just states a natural cause."
+    },
+    level: {
+      formal: "Ends in -습니다: formal. Right for work, presentations and strangers, but stiff with friends.",
+      polite: "Ends in -아요/어요: polite and warm. Safe with almost anyone you don’t know well.",
+      casual: "Casual speech (반말): close and relaxed. Use it with close friends, younger people or family.",
+      plain: "Plain -다 style: written Korean, like a diary, notes or an essay. It sounds blunt when spoken."
+    },
+    adviceDiaryStyle: "Diaries and notes usually use the plain -다 style (예: 재미있었다), not -요 or -습니다.",
+    saveNote: "Save to notes", savedNote: "Saved",
+    savedToast: "Saved to My page → Saved notes",
+    loginToSave: "Log in to save notes. (Demo: any email works.)",
+    outOfCredits: "You’re out of credits. Top up to keep checking.",
+    topUpNow: "Top up",
+    creditsLeft: function (n) { return n === 1 ? "1 credit left" : n + " credits left"; },
+
+    lessonsEyebrow: "Lessons",
+    lessonsTitle: "Learn with a native Korean teacher.",
+    lessonsLead: "One-to-one lessons for the parts an app can’t fully teach: tone, nuance, and how Koreans actually talk to friends, family and coworkers.",
+    lessonFeatures: [
+      ["Conversation coaching", "Practise real situations, from chatting with friends to talking to your boss, and get corrected on the spot."],
+      ["Writing feedback", "Send diaries, messages or emails. Get line-by-line corrections with the reason for each change."],
+      ["Particle & ending clinic", "Focused sessions on 은/는 vs 이/가, 에 vs 에서, -는데 and the endings you keep mixing up."]
+    ],
+    sampleTitle: "Sample feedback",
+    sampleLead: "This is the kind of note you get after a writing lesson.",
+    sampleStudent: "You wrote", sampleTeacher: "Teacher’s note",
+    sampleNote: "Two small fixes make this sound natural. The meeting is already over, so -았/었는데 fits better. And 너무 is fine with friends, but in a message to your teacher, 정말 sounds more polite.",
+    bookTitle: "Book a lesson",
+    bookBody: "Lessons are booked through an external tutoring site. Pick a time that works for you.",
+    bookBtn: "Book on italki",
+    bookNote: "Opens an external site. This is a placeholder link until the real teacher profile is added.",
+
+    myTitle: "My page",
+    myLogin: "Log in to see your saved notes, credits and settings. (Demo: any email works.)",
+    tabNotes: "Saved notes", tabCredits: "Credits & billing", tabSettings: "Settings",
+    notesLead: "Sentences you checked, with what changed and why. Mistakes are saved automatically; press “Save to notes” to bookmark any result.",
+    filterAll: "All", filterSaved: "Bookmarked",
+    noteTags: { topicSubj: "은/는 vs 이/가", obj: "을/를", place: "에 vs 에서", past: "Past & background endings", reason: "-아서 vs -니까", style: "Speech level" },
+    notesEmpty: "No saved notes yet. Check a sentence and it will show up here.",
+    notesEmptyFilter: "No notes with this tag yet.",
+    remove: "Remove", bookmarkedLbl: "Bookmarked", autoLbl: "Auto-saved", noMistakes: "No mistakes",
+    balanceLbl: "Credit balance",
+    creditsUnit: function (n) { return n === 1 ? "credit" : "credits"; },
+    perCheck: "1 check = 1 credit. Grammar cards are always free.",
+    topUpTitle: "Top up",
+    packs: PACKS,
+    packLabel: function (p) { return p.credits + " credits"; },
+    buyDemo: "Buy (demo)",
+    boughtToast: function (n) { return "Demo purchase: +" + n + " credits"; },
+    usageTitle: "Usage history", purchasesTitle: "Payments & purchases",
+    purchaseWelcome: "Welcome credits", purchaseTopup: "Top-up", free: "Free",
+    nothingYet: "Nothing yet.", seePlans: "See plans",
+    billingNote: "Demo only: no real payment is taken.",
+    setLangTitle: "Explanation language", setLangHelp: "Korean sentences and examples always stay in Korean.",
+    setAccountTitle: "Account", setEmail: "Email",
+    setDefaultPreset: "Default situation", setNone: "None",
+    setAutoSave: "Auto-save sentences with mistakes to Saved notes",
+    setReset: "Reset demo data", resetDone: "Demo data cleared",
+    dateFmt: "en-US"
+  });
+
+  extend(I18N.ja, {
+    navLessons: "レッスン", navMy: "マイページ",
+    sitLabel: "誰に向けた文ですか？", sitOptional: "任意",
+    presets: { friend: "親しい友達", work: "同僚・上司", family: "家族・両親", polite: "丁寧に・初対面", diary: "日記・メモ", custom: "自由入力" },
+    customLabel: "補足（任意）",
+    customPh: "例：先週末の話をしている",
+    assumedPreset: function (name) { return "状況：" + name; },
+    nuanceTitle: "ニュアンスメモ",
+    nuance: {
+      tense: "-는데 だと、話している今まさに起きているように聞こえます。-았/었는데 にすると、後ろにつながる「もう終わった背景」になります。",
+      adj: "形容詞に -(으)ㄴ데 を付けると、その様子を背景として示します（「いい天気だから…」）。言い切るよりやわらかい印象です。",
+      obj: "ここは音だけの違いです。을と를の意味はまったく同じですが、正しく使うと自然に聞こえます。",
+      topic: "은/는 はそれを話題にし、「私は（ほかの人は違うかも）」のような対比のニュアンスも加わります。",
+      subj: "이/가 は「誰が・何が」を指し示します（新しい情報）。ここで은/는を使うと、話題や対比の意味になります。",
+      place: "에 だと場所が「行き先」に聞こえます。에서 にすると、動作が行われる「舞台」になります。",
+      reason: "-(으)니까 は「…だから、…してね」と、相手に行動を促す理由になります。-아/어서 は自然な原因を述べるだけです。"
+    },
+    level: {
+      formal: "-습니다 で終わる、かしこまった言い方です。仕事・発表・初対面向けで、友達には硬く聞こえます。",
+      polite: "-아요/어요 で終わる、丁寧でやわらかい言い方です。あまり親しくない相手にも安心して使えます。",
+      casual: "タメ口（반말）です。親しい友達、年下、家族に使います。",
+      plain: "-다 体の書き言葉です。日記・メモ・作文向けで、話すとぶっきらぼうに聞こえます。"
+    },
+    adviceDiaryStyle: "日記やメモでは、-요 や -습니다 ではなく -다 体（例：재미있었다）を使うのが一般的です。",
+    saveNote: "ノートに保存", savedNote: "保存済み",
+    savedToast: "マイページ →「保存したノート」に保存しました",
+    loginToSave: "ノートを保存するにはログインしてください（デモ：どのメールでも可）。",
+    outOfCredits: "クレジットがありません。チャージして続けましょう。",
+    topUpNow: "チャージ",
+    creditsLeft: function (n) { return "残り " + n + " クレジット"; },
+
+    lessonsEyebrow: "レッスン",
+    lessonsTitle: "ネイティブ講師と学ぶ韓国語。",
+    lessonsLead: "アプリだけでは身につきにくい、トーンやニュアンス、友達・家族・同僚との実際の話し方を1対1で学べます。",
+    lessonFeatures: [
+      ["会話コーチング", "友達とのおしゃべりから上司との会話まで、実際の場面を練習し、その場で直してもらえます。"],
+      ["作文フィードバック", "日記・メッセージ・メールを送ると、直した理由つきで1行ずつ添削します。"],
+      ["助詞・語尾クリニック", "은/는 と 이/가、에 と 에서、-는데 など、混同しやすい部分に集中するレッスンです。"]
+    ],
+    sampleTitle: "フィードバックの例",
+    sampleLead: "作文レッスンの後には、このようなメモが届きます。",
+    sampleStudent: "あなたの文", sampleTeacher: "講師のメモ",
+    sampleNote: "2か所直すと自然になります。会ったのはもう終わったことなので -았/었는데 がぴったりです。また 너무 は友達には問題ありませんが、先生へのメッセージなら 정말 のほうが丁寧です。",
+    bookTitle: "レッスンを予約",
+    bookBody: "レッスンは外部の講師予約サイトで予約します。都合のよい時間を選んでください。",
+    bookBtn: "italki で予約",
+    bookNote: "外部サイトが開きます。講師プロフィールが決まるまでの仮リンクです。",
+
+    myTitle: "マイページ",
+    myLogin: "保存したノート、クレジット、設定を見るにはログインしてください（デモ：どのメールでも可）。",
+    tabNotes: "保存したノート", tabCredits: "クレジットと支払い", tabSettings: "設定",
+    notesLead: "チェックした文と、直したところ・その理由です。間違いは自動で保存され、「ノートに保存」でどの結果もブックマークできます。",
+    filterAll: "すべて", filterSaved: "ブックマーク",
+    noteTags: { topicSubj: "은/는 と 이/가", obj: "을/를", place: "에 と 에서", past: "過去・背景の語尾", reason: "-아서 と -니까", style: "話し方のレベル" },
+    notesEmpty: "保存したノートはまだありません。文をチェックするとここに表示されます。",
+    notesEmptyFilter: "このタグのノートはまだありません。",
+    remove: "削除", bookmarkedLbl: "ブックマーク", autoLbl: "自動保存", noMistakes: "間違いなし",
+    balanceLbl: "クレジット残高",
+    creditsUnit: function () { return "クレジット"; },
+    perCheck: "1回のチェック = 1クレジット。文法カードはいつでも無料です。",
+    topUpTitle: "チャージ",
+    packs: PACKS,
+    packLabel: function (p) { return p.credits + " クレジット"; },
+    buyDemo: "購入（デモ）",
+    boughtToast: function (n) { return "デモ購入：+" + n + " クレジット"; },
+    usageTitle: "利用履歴", purchasesTitle: "支払い・購入履歴",
+    purchaseWelcome: "ウェルカムクレジット", purchaseTopup: "チャージ", free: "無料",
+    nothingYet: "まだありません。", seePlans: "プランを見る",
+    billingNote: "デモのため、実際の支払いは発生しません。",
+    setLangTitle: "説明の言語", setLangHelp: "韓国語の文と例文は、いつも韓国語のまま表示されます。",
+    setAccountTitle: "アカウント", setEmail: "メールアドレス",
+    setDefaultPreset: "いつもの状況", setNone: "なし",
+    setAutoSave: "間違いのある文を「保存したノート」に自動保存する",
+    setReset: "デモデータをリセット", resetDone: "デモデータを消去しました",
+    dateFmt: "ja-JP"
+  });
+
+  extend(I18N.zh, {
+    navLessons: "课程", navMy: "我的",
+    sitLabel: "这句话是对谁说的？", sitOptional: "可选",
+    presets: { friend: "好朋友", work: "同事 / 上司", family: "家人 / 父母", polite: "礼貌 / 陌生人", diary: "日记 / 笔记", custom: "自定义" },
+    customLabel: "补充说明（可选）",
+    customPh: "例如：在讲上周末的事",
+    assumedPreset: function (name) { return "情境：" + name; },
+    nuanceTitle: "语感提示",
+    nuance: {
+      tense: "-는데 听起来像是说话的此刻正在发生；-았/었는데 则把它放到过去，作为后面内容的已结束背景。",
+      adj: "形容词加 -(으)ㄴ데，是把这个状态当作背景（“天气很好，所以……”），比直接说出来更柔和。",
+      obj: "这里只是发音的区别：을 和 를 意思完全一样，用对了听起来更地道。",
+      topic: "은/는 把它变成话题，常常还带有对比的意味：“至于我……（别人可能不一样）”。",
+      subj: "이/가 指出“是谁 / 是什么”（常是新信息）；这里用 은/는 就会变成话题或对比。",
+      place: "用 에，地点听起来像目的地；用 에서，它就成了动作发生的舞台。",
+      reason: "-(으)니까 听起来像“既然……，请……”，是希望对方采取行动的理由；-아/어서 只是陈述自然的原因。"
+    },
+    level: {
+      formal: "以 -습니다 结尾：正式。适合工作、发表和陌生人，对朋友说会显得生硬。",
+      polite: "以 -아요/어요 结尾：礼貌又亲切，对不太熟的人也可以放心使用。",
+      casual: "非敬语（반말）：亲近随意，用于好朋友、比自己年纪小的人或家人。",
+      plain: "-다 体：书面语，适合日记、笔记或作文，说出来会显得生硬。"
+    },
+    adviceDiaryStyle: "日记和笔记一般用 -다 体（例：재미있었다），而不是 -요 或 -습니다。",
+    saveNote: "保存到笔记", savedNote: "已保存",
+    savedToast: "已保存到 我的 → 已保存笔记",
+    loginToSave: "登录后才能保存笔记（演示：任何邮箱都可以）。",
+    outOfCredits: "点数用完了，充值后可以继续检查。",
+    topUpNow: "充值",
+    creditsLeft: function (n) { return "剩余 " + n + " 点"; },
+
+    lessonsEyebrow: "课程",
+    lessonsTitle: "跟韩语母语老师一起学。",
+    lessonsLead: "一对一课程，学习应用难以完全教会的部分：语气、语感，以及韩国人和朋友、家人、同事之间真正的说话方式。",
+    lessonFeatures: [
+      ["会话辅导", "练习真实场景，从和朋友聊天到跟上司说话，当场纠正。"],
+      ["写作反馈", "发来日记、消息或邮件，逐句修改并说明每处修改的原因。"],
+      ["助词与词尾专项", "集中练习 은/는 和 이/가、에 和 에서、-는데 等你总是混淆的部分。"]
+    ],
+    sampleTitle: "反馈示例",
+    sampleLead: "写作课后，你会收到这样的笔记。",
+    sampleStudent: "你写的", sampleTeacher: "老师的笔记",
+    sampleNote: "改两处就自然了。见面已经结束了，所以用 -았/었는데 更合适。另外 너무 对朋友说没问题，但发给老师的消息里用 정말 更礼貌。",
+    bookTitle: "预约课程",
+    bookBody: "课程通过外部的家教预约网站预约，选择适合你的时间即可。",
+    bookBtn: "在 italki 预约",
+    bookNote: "将打开外部网站。在添加真正的老师资料前，这是一个临时链接。",
+
+    myTitle: "我的",
+    myLogin: "登录后可以查看已保存笔记、点数和设置（演示：任何邮箱都可以）。",
+    tabNotes: "已保存笔记", tabCredits: "点数与付款", tabSettings: "设置",
+    notesLead: "你检查过的句子，以及改了哪里、为什么。错误会自动保存；按“保存到笔记”可以收藏任何结果。",
+    filterAll: "全部", filterSaved: "已收藏",
+    noteTags: { topicSubj: "은/는 和 이/가", obj: "을/를", place: "에 和 에서", past: "过去与背景词尾", reason: "-아서 和 -니까", style: "说话层级" },
+    notesEmpty: "还没有保存的笔记。检查一个句子后就会显示在这里。",
+    notesEmptyFilter: "这个标签下还没有笔记。",
+    remove: "删除", bookmarkedLbl: "已收藏", autoLbl: "自动保存", noMistakes: "没有错误",
+    balanceLbl: "点数余额",
+    creditsUnit: function () { return "点"; },
+    perCheck: "检查 1 次 = 1 点。语法卡永远免费。",
+    topUpTitle: "充值",
+    packs: PACKS,
+    packLabel: function (p) { return p.credits + " 点"; },
+    buyDemo: "购买（演示）",
+    boughtToast: function (n) { return "演示购买：+" + n + " 点"; },
+    usageTitle: "使用记录", purchasesTitle: "付款与购买记录",
+    purchaseWelcome: "欢迎点数", purchaseTopup: "充值", free: "免费",
+    nothingYet: "还没有记录。", seePlans: "查看方案",
+    billingNote: "仅为演示，不会真的扣款。",
+    setLangTitle: "说明语言", setLangHelp: "韩语句子和例句始终保持韩语原样。",
+    setAccountTitle: "账号", setEmail: "邮箱",
+    setDefaultPreset: "默认情境", setNone: "无",
+    setAutoSave: "把有错误的句子自动保存到“已保存笔记”",
+    setReset: "重置演示数据", resetDone: "演示数据已清除",
+    dateFmt: "zh-CN"
+  });
+
+  /* ---------- Step 1 (2026-11-25): English top menu, level rewrite, new placeholder pages ---------- */
+  var NAV_EN = { navReport: "Report", navCheck: "Sentence Check", navVoice: "Voice Feedback", navTrending: "Trending Question", navLessons: "Lessons", navCards: "Grammar cards", navPricing: "Pricing", navMy: "My page", navMore: "More" };
+  ["en", "ja", "zh"].forEach(function (l) { extend(I18N[l], NAV_EN); });
+
+  extend(I18N.en, {
+    footMenu: "Menu", footMore: "More",
+    levelName: { casual: "반말 · casual", polite: "해요체 · polite", formal: "합니다체 · formal / business", plain: "-다 style · diary" },
+    appliedTag: function (sit, lvl) { return "Applied: " + sit + (lvl ? " → " + lvl : ""); },
+    msgLevel: function (w, r, to) {
+      var why = { casual: "with someone close, casual speech (반말) sounds natural; -요 or -습니다 feels distant.",
+        polite: "this listener expects polite speech, so add -요 (해요체).",
+        formal: "for a boss or business setting, the formal -습니다/-ㅂ니다 ending (합니다체) is the safest choice.",
+        plain: "diaries and notes use the plain -다 style, not spoken -요 or -습니다." };
+      return "“" + w + "” → “" + r + "”: " + why[to];
+    },
+    msgPronoun: function (w, r, to) {
+      return "“" + w + "” → “" + r + "”: " + (to === "polite" || to === "formal"
+        ? "use the humble 저/제 when you speak politely." : "저 is the humble “I”; with 반말 or in a diary, 나/내 matches.");
+    },
+    levelShift: {
+      casual: "Dropping 요 makes the sentence warm and close. The same words to a boss would sound rude.",
+      polite: "Adding 요 keeps it friendly but respectful: right for people you aren’t close to.",
+      formal: "-습니다 sounds crisp and professional, like a report or a meeting. To a friend it would sound cold.",
+      plain: "The -다 style is how Koreans write to themselves: neutral, no listener to be polite to."
+    },
+    voiceEyebrow: "Coming soon", voiceTitle: "Voice Feedback",
+    voiceLead: "Read a Korean sentence out loud and get feedback on pronunciation, rhythm and how your particles and endings sound in speech.",
+    voicePoints: ["Record a sentence from your checks or saved notes", "Compare with a native or AI voice, clearly labelled", "Get notes on linking sounds, like 먹어요 [머거요]"],
+    trendingEyebrow: "What learners ask", trendingTitle: "Trending Question",
+    trendingLead: "The particle and ending questions learners ask most, each answered with a grammar card.",
+    trendingQs: [
+      ["eun-neun", "저는 or 제가? When do I use 은/는 and when 이/가?"],
+      ["e-eseo", "학교에 or 학교에서? Why does the place particle change?"],
+      ["past-neunde", "Why is 만나는데 wrong when I talk about yesterday?"],
+      ["aseo-nikka", "Why can’t I say 피곤해서 쉬세요?"],
+      ["neunde", "좋는데 or 좋은데? How does -는데 work with adjectives?"]
+    ],
+    readAnswer: "Read the answer →", tryInCheck: "Try a sentence in Check"
+  });
+
+  extend(I18N.ja, {
+    footMenu: "メニュー", footMore: "その他",
+    levelName: { casual: "반말 · タメ口", polite: "해요체 · 丁寧", formal: "합니다체 · かしこまった / ビジネス", plain: "-다 体 · 日記" },
+    appliedTag: function (sit, lvl) { return "反映：" + sit + (lvl ? " → " + lvl : ""); },
+    msgLevel: function (w, r, to) {
+      var why = { casual: "親しい相手にはタメ口（반말）が自然です。-요 や -습니다 は距離を感じさせます。",
+        polite: "この相手には丁寧な言い方が合うので、-요（해요体）を付けます。",
+        formal: "上司やビジネスの場では、-습니다/-ㅂ니다（합니다体）がいちばん無難です。",
+        plain: "日記やメモでは、話し言葉の -요 や -습니다 ではなく -다 体を使います。" };
+      return "「" + w + "」→「" + r + "」：" + why[to];
+    },
+    msgPronoun: function (w, r, to) {
+      return "「" + w + "」→「" + r + "」：" + (to === "polite" || to === "formal"
+        ? "丁寧に話すときは、へりくだった 저/제 を使います。" : "저 はへりくだった「私」です。タメ口や日記では 나/내 が合います。");
+    },
+    levelShift: {
+      casual: "요 を取ると、温かく親しい感じになります。同じ言い方を上司にすると失礼に聞こえます。",
+      polite: "요 を付けると、親しみやすさを残しつつ丁寧になります。あまり親しくない相手にぴったりです。",
+      formal: "-습니다 は報告や会議のように、きちんとした印象です。友達に使うと冷たく聞こえます。",
+      plain: "-다 体は自分のために書く文体です。気をつかう相手がいない、中立的な言い方です。"
+    },
+    voiceEyebrow: "近日公開", voiceTitle: "Voice Feedback",
+    voiceLead: "韓国語の文を声に出して読むと、発音やリズム、助詞・語尾が話し言葉でどう聞こえるかのフィードバックがもらえます。",
+    voicePoints: ["チェックした文や保存したノートから文を録音", "ネイティブ音声かAI音声かを明示して聞き比べ", "먹어요 [머거요] のような音のつながりのメモ"],
+    trendingEyebrow: "学習者のよくある質問", trendingTitle: "Trending Question",
+    trendingLead: "学習者がよく聞く助詞・語尾の質問を、文法カードで答えます。",
+    trendingQs: [
+      ["eun-neun", "저는 と 제가、은/는 と 이/가 はどう使い分けますか？"],
+      ["e-eseo", "학교에 と 학교에서、場所の助詞はなぜ変わるのですか？"],
+      ["past-neunde", "昨日の話で 만나는데 が間違いなのはなぜですか？"],
+      ["aseo-nikka", "피곤해서 쉬세요 と言えないのはなぜですか？"],
+      ["neunde", "좋는데 と 좋은데、形容詞の -는데 はどうなりますか？"]
+    ],
+    readAnswer: "答えを読む →", tryInCheck: "Check で文を試す"
+  });
+
+  extend(I18N.zh, {
+    footMenu: "菜单", footMore: "更多",
+    levelName: { casual: "반말 · 非敬语", polite: "해요체 · 礼貌", formal: "합니다체 · 正式 / 商务", plain: "-다 体 · 日记" },
+    appliedTag: function (sit, lvl) { return "已套用：" + sit + (lvl ? " → " + lvl : ""); },
+    msgLevel: function (w, r, to) {
+      var why = { casual: "对亲近的人用非敬语（반말）更自然，-요 或 -습니다 会显得有距离感。",
+        polite: "对这个对象应该礼貌地说话，所以加上 -요（해요体）。",
+        formal: "对上司或在商务场合，用 -습니다/-ㅂ니다（합니다体）最稳妥。",
+        plain: "日记和笔记用 -다 体，不用口语的 -요 或 -습니다。" };
+      return "「" + w + "」→「" + r + "」：" + why[to];
+    },
+    msgPronoun: function (w, r, to) {
+      return "「" + w + "」→「" + r + "」：" + (to === "polite" || to === "formal"
+        ? "礼貌说话时，用谦称 저/제。" : "저 是谦称的“我”；用非敬语或写日记时，用 나/내 更合适。");
+    },
+    levelShift: {
+      casual: "去掉 요，句子听起来亲切、随意。同样的话对上司说会显得没礼貌。",
+      polite: "加上 요，既友好又有礼貌，适合不太熟的人。",
+      formal: "-습니다 听起来干脆、专业，像汇报或开会。对朋友说会显得冷淡。",
+      plain: "-다 体是写给自己看的文体，没有需要客气的对象，语气中性。"
+    },
+    voiceEyebrow: "即将推出", voiceTitle: "Voice Feedback",
+    voiceLead: "把韩语句子读出来，获得关于发音、节奏，以及助词和词尾在口语中听起来如何的反馈。",
+    voicePoints: ["从检查过的句子或已保存笔记中选句录音", "和母语者语音或AI语音对比（会明确标示）", "获得连音提示，例如 먹어요 [머거요]"],
+    trendingEyebrow: "学习者常问", trendingTitle: "Trending Question",
+    trendingLead: "学习者最常问的助词和词尾问题，每个都用语法卡来回答。",
+    trendingQs: [
+      ["eun-neun", "저는 还是 제가？什么时候用 은/는，什么时候用 이/가？"],
+      ["e-eseo", "학교에 还是 학교에서？为什么地点助词会变？"],
+      ["past-neunde", "讲昨天的事时，为什么 만나는데 是错的？"],
+      ["aseo-nikka", "为什么不能说 피곤해서 쉬세요？"],
+      ["neunde", "좋는데 还是 좋은데？形容词怎么接 -는데？"]
+    ],
+    readAnswer: "查看答案 →", tryInCheck: "去 Check 试一句"
+  });
+
+
+  /* ---------- Step 2 (2026-11-25): Trending, Voice Feedback, Lessons, My page ---------- */
+  extend(I18N.en, {
+    trendingLead: "The particle and ending questions learners ask most. Read the short nuance note, then load the example into Check and see it fixed.",
+    trending: [
+      { q: "저은 or 저는? Why does 은/는 change?", p: "은 follows a final consonant (책은), 는 follows a vowel (저는). The meaning is the same; only the sound changes." },
+      { q: "카페에 or 카페에서 when I meet a friend there?", p: "에 marks where you go or where something is. When an action happens at the place, use 에서." },
+      { q: "Why is 만나는데 wrong when I talk about yesterday?", p: "-는데 sounds like it’s happening now. For finished background, use -았/었는데: 만났는데." },
+      { q: "Why can’t I say 피곤해서 쉬세요?", p: "-아/어서 can’t lead into a request. Use -(으)니까 when the reason asks the listener to act: 피곤하니까 쉬세요." },
+      { q: "좋는데 or 좋은데?", p: "Adjectives take -(으)ㄴ데, not -는데. 좋은데 sets up “it’s nice, so…” as soft background." },
+      { q: "Why does 봤어 sound rude to my boss?", p: "봤어 is 반말 (casual). To a boss, the formal 봤습니다 or polite 봤어요 shows respect." }
+    ],
+    nuanceLbl: "Nuance", tryInCheckBtn: "Try in Check", loadedToast: "Loaded into Check",
+
+    voiceResultTitle: "AI voice feedback", youSaid: "You said",
+    voiceEmpty: "Record or upload your voice, write what you said, and press the button. The AI answer appears here right away, with a spoken version.",
+    aiAnswerLbl: "AI voice answer", pronTitle: "Pronunciation (demo)",
+    tutorUsesVoice: "Uses the voice and sentence from the box above.",
+    runAiFree: "Check my voice (free)",
+    voiceEyebrow: "Speak it out loud", voiceTitle: "Voice Feedback",
+    voiceLead: "Hear how a sentence should sound, then check your own voice. Start with a quick AI check, or ask a native tutor for a personal voice comment.",
+    practiceLbl: "What did you say? Write the sentence you spoke",
+    practicePh: "e.g. 어제 친구를 만났는데 재미있었어요.",
+    voiceInLbl: "Your voice", uploadBtn: "Upload audio file", orLbl: "or",
+    audioFromFile: function (n) { return "File: " + n; }, audioFromRec: "Your recording",
+    needSentence: "Write the sentence you spoke first.",
+    aiFreeBadge: "Free", aiFreeSub: "5 checks",
+    aiFreeLeft: function (n) { return n + " of 5 free checks left"; },
+    aiFreeDone: "You’ve used all 5 free AI checks. Try Native Korean Voice Feedback for more.",
+    aiVoiceTitle: "AI Voice Check",
+    aiVoiceBody: "Record or upload your voice and get a quick check on whether your particles and endings sound natural. The first 5 checks are free.",
+    aiSteps: ["Record or upload your voice", "Write the sentence you spoke", "Get an instant AI answer, spoken aloud"],
+    listenModel: "Listen", recordBtn: "Record", stopBtn: "Stop", recording: "Recording…", recorded: "Recording ready", playMine: "Play mine",
+    runAiBtn: function (n) { return "Run AI check · " + n + " credits"; },
+    aiDemoResult: "Demo result: particles and endings were clear, and the sentence ending rose and fell naturally. Real speech scoring isn’t connected yet.",
+    aiNeedRecord: "Record or upload your voice first.",
+    tutorVoiceTitle: "Native Korean Voice Feedback",
+    tutorVoiceBody: "Send your recording to a native Korean speaker: a Korean citizen who has lived in Korea for over 30 years. They record a personal voice comment on your pronunciation, particles, endings and tone, and send it back to you.",
+    tutorTurnaround: "Reply within 12 hours (weekdays). You’ll find it in My page.",
+    tutorAskLbl: "What should the tutor listen for? (optional)",
+    tutorAskPh: "e.g. Does my pronunciation sound natural?",
+    runTutorBtn: function (n) { return "Request tutor feedback · " + n + " credits"; },
+    tutorSent: "Request sent. A tutor will reply within 12 hours (demo).",
+    costLbl: function (n) { return n === 1 ? "1 credit" : n + " credits"; },
+    perUse: "per use", demoTag: "Demo",
+    loginToUse: "Log in to use credits. (Demo: any email works.)",
+    notEnough: function (n) { return "This needs " + n + " credits. Top up to continue."; },
+    requestsTitle: "Your tutor requests", reqWaiting: "Waiting for tutor",
+    usageAi: "AI Voice Check", usageTutor: "Native Korean Voice Feedback",
+    micBlocked: "Microphone not available here, so this is a simulated recording.",
+
+    tutorTitle: "About Tutor",
+    tutorName: "Korean teacher & web developer",
+    tutorBio: ["Hi! I’m a native Korean teacher, and I’m also the web developer who designed and built Nuance Korean.",
+      "I made this site because learners kept asking me the same questions about particles and endings. In lessons, I help you hear the nuance behind them: why one small word changes how a sentence feels."],
+    tutorPlaceholder: "Draft: name, photo and your own words to be added.",
+    tutorFacts: ["Native Korean speaker and Korean teacher", "Web developer behind Nuance Korean", "Focus: particles, endings and speech levels"],
+    approachTitle: "How lessons work",
+    approachSteps: [["Write", "Send a few sentences or a diary entry before class."], ["Fix", "We go through each particle and ending, and why it changes."], ["Speak", "You say the corrected sentences out loud until they feel natural."]],
+    sample2Student: "사장님, 내일 시간 있어?", sample2Fixed: "사장님, 내일 시간 있으세요?",
+    sample2Note: "The grammar is fine, but 있어 is 반말. To a boss, add the honorific -(으)세요: 있으세요?",
+
+    filterParticle: "조사 · Particle", filterEnding: "어미 · Ending",
+    costsTitle: "What credits buy",
+    costRows: [["Sentence check", 1], ["AI Voice Check", "Free · 5 checks"], ["Native Korean Voice Feedback", 5]],
+    sampleRowsNote: "Sample rows: your real payments will appear here.",
+    samplePayments: [["Starter pack · 50 credits", "$5.00"], ["Value pack · 120 credits", "$10.00"]],
+    setPassword: "Change password", setPasswordDemo: "Not available in the demo.",
+    setDelete: "Delete account", setDeleteNote: "In the demo this clears everything stored in this browser."
+  });
+
+  extend(I18N.ja, {
+    trendingLead: "学習者がよく聞く助詞・語尾の質問です。短いニュアンスを読んでから、例文を Check に読み込んで直し方を確認できます。",
+    trending: [
+      { q: "저은 と 저는、なぜ 은/는 が変わるの？", p: "パッチムがあれば 은（책은）、母音なら 는（저는）。意味は同じで、音だけが変わります。" },
+      { q: "カフェで友達に会うとき、카페에 と 카페에서 どっち？", p: "에 は行き先や存在する場所。場所で動作をするなら 에서 を使います。" },
+      { q: "昨日の話で 만나는데 が間違いなのはなぜ？", p: "-는데 は今起きている感じになります。終わった背景には -았/었는데（만났는데）を使います。" },
+      { q: "피곤해서 쉬세요 と言えないのはなぜ？", p: "-아/어서 の後にお願いは続けられません。相手に行動を求める理由には -(으)니까 を使います：피곤하니까 쉬세요。" },
+      { q: "좋는데 と 좋은데、どっち？", p: "形容詞には -는데 ではなく -(으)ㄴ데 が付きます。좋은데 は「いいから…」というやわらかい前置きです。" },
+      { q: "上司に 봤어 と言うと失礼なのはなぜ？", p: "봤어 はタメ口（반말）です。上司にはかしこまった 봤습니다 か丁寧な 봤어요 を使います。" }
+    ],
+    nuanceLbl: "ニュアンス", tryInCheckBtn: "Check で試す", loadedToast: "Check に読み込みました",
+
+    voiceResultTitle: "AI 音声フィードバック", youSaid: "あなたの文",
+    voiceEmpty: "声を録音またはアップロードし、話した文を書いてボタンを押してください。AI の答えと音声がすぐにここに表示されます。",
+    aiAnswerLbl: "AI 音声の答え", pronTitle: "発音（デモ）",
+    tutorUsesVoice: "上の欄の音声と文を使います。",
+    runAiFree: "声をチェック（無料）",
+    voiceEyebrow: "声に出して練習", voiceTitle: "Voice Feedback",
+    voiceLead: "文がどう聞こえるべきかを聞いて、自分の声をチェックします。まずは AI チェック、またはネイティブ講師に音声コメントを頼めます。",
+    practiceLbl: "何と言いましたか？話した文を書いてください",
+    practicePh: "例：어제 친구를 만났는데 재미있었어요.",
+    voiceInLbl: "あなたの音声", uploadBtn: "音声ファイルをアップロード", orLbl: "または",
+    audioFromFile: function (n) { return "ファイル：" + n; }, audioFromRec: "あなたの録音",
+    needSentence: "先に話した文を書いてください。",
+    aiFreeBadge: "無料", aiFreeSub: "5回まで",
+    aiFreeLeft: function (n) { return "無料チェック残り " + n + " / 5 回"; },
+    aiFreeDone: "無料の AI チェック5回を使い切りました。さらに練習するなら Native Korean Voice Feedback をどうぞ。",
+    aiVoiceTitle: "AI Voice Check",
+    aiVoiceBody: "自分の声を録音またはアップロードすると、助詞や語尾が自然に聞こえるかをすぐにチェックします。最初の5回は無料です。",
+    aiSteps: ["声を録音またはアップロードする", "話した文を書く", "AI の答えを音声ですぐに聞く"],
+    listenModel: "聞く", recordBtn: "録音", stopBtn: "停止", recording: "録音中…", recorded: "録音できました", playMine: "自分の録音を聞く",
+    runAiBtn: function (n) { return "AI チェック · " + n + " クレジット"; },
+    aiDemoResult: "デモ結果：助詞と語尾ははっきり聞こえ、文末のイントネーションも自然でした。実際の音声採点はまだ接続されていません。",
+    aiNeedRecord: "先に録音するか、音声ファイルをアップロードしてください。",
+    tutorVoiceTitle: "Native Korean Voice Feedback",
+    tutorVoiceBody: "録音を、韓国籍で韓国に30年以上住んでいるネイティブスピーカーに送ります。発音・助詞・語尾・トーンについて、本人が直接録音した音声コメントをお届けします。",
+    tutorTurnaround: "12時間以内（平日）に返信します。My page で確認できます。",
+    tutorAskLbl: "講師に聞いてほしいポイント（任意）",
+    tutorAskPh: "例：発音は自然に聞こえますか？",
+    runTutorBtn: function (n) { return "講師にフィードバックを依頼 · " + n + " クレジット"; },
+    tutorSent: "依頼を送りました。12時間以内に講師から返信が届きます（デモ）。",
+    costLbl: function (n) { return n + " クレジット"; },
+    perUse: "1回あたり", demoTag: "デモ",
+    loginToUse: "クレジットを使うにはログインしてください。（デモ：どのメールでも可）",
+    notEnough: function (n) { return n + " クレジット必要です。チャージしてください。"; },
+    requestsTitle: "講師への依頼", reqWaiting: "講師の返信待ち",
+    usageAi: "AI Voice Check", usageTutor: "Native Korean Voice Feedback",
+    micBlocked: "ここではマイクが使えないため、録音はシミュレーションです。",
+
+    tutorTitle: "About Tutor",
+    tutorName: "韓国語講師 & Web開発者",
+    tutorBio: ["こんにちは！韓国語ネイティブの講師で、Nuance Korean を設計・開発した Web 開発者でもあります。",
+      "学習者から助詞や語尾について同じ質問をたくさん受けたことが、このサイトを作ったきっかけです。レッスンでは、小さな一語で文の印象がどう変わるのか、そのニュアンスを一緒に聞き取っていきます。"],
+    tutorPlaceholder: "下書きです。名前・写真・ご本人の言葉を追加予定です。",
+    tutorFacts: ["韓国語ネイティブの韓国語講師", "Nuance Korean の Web 開発者", "得意分野：助詞・語尾・話し方のレベル"],
+    approachTitle: "レッスンの流れ",
+    approachSteps: [["書く", "授業の前に、いくつかの文や日記を送ります。"], ["直す", "助詞と語尾を一つずつ、なぜ変わるのかと一緒に確認します。"], ["話す", "直した文を自然に言えるまで声に出して練習します。"]],
+    sample2Student: "사장님, 내일 시간 있어?", sample2Fixed: "사장님, 내일 시간 있으세요?",
+    sample2Note: "文法は合っていますが、있어 はタメ口です。上司には尊敬の -(으)세요 を付けて 있으세요? と言います。",
+
+    filterParticle: "조사 · 助詞", filterEnding: "어미 · 語尾",
+    costsTitle: "クレジットの使い道",
+    costRows: [["文のチェック", 1], ["AI Voice Check", "無料 · 5回まで"], ["Native Korean Voice Feedback", 5]],
+    sampleRowsNote: "サンプル表示です。実際のお支払いはここに表示されます。",
+    samplePayments: [["スターターパック · 50 クレジット", "$5.00"], ["お得パック · 120 クレジット", "$10.00"]],
+    setPassword: "パスワード変更", setPasswordDemo: "デモでは使えません。",
+    setDelete: "アカウント削除", setDeleteNote: "デモでは、このブラウザに保存されたデータをすべて消します。"
+  });
+
+  extend(I18N.zh, {
+    trendingLead: "学习者最常问的助词和词尾问题。先读简短的语感说明，再把例句载入 Check 看看怎么改。",
+    trending: [
+      { q: "저은 还是 저는？为什么 은/는 会变？", p: "有收音用 은（책은），元音结尾用 는（저는）。意思一样，只是发音不同。" },
+      { q: "在咖啡馆见朋友，用 카페에 还是 카페에서？", p: "에 表示去的地方或存在的地点。在某处做动作时用 에서。" },
+      { q: "讲昨天的事时，为什么 만나는데 是错的？", p: "-는데 听起来像正在发生。已经结束的背景用 -았/었는데：만났는데。" },
+      { q: "为什么不能说 피곤해서 쉬세요？", p: "-아/어서 后面不能接请求。理由是要对方去做某事时，用 -(으)니까：피곤하니까 쉬세요。" },
+      { q: "좋는데 还是 좋은데？", p: "形容词接 -(으)ㄴ데，不接 -는데。좋은데 是“挺好的，所以…”这样柔和的铺垫。" },
+      { q: "为什么对上司说 봤어 不礼貌？", p: "봤어 是非敬语（반말）。对上司要用正式的 봤습니다 或礼貌的 봤어요。" }
+    ],
+    nuanceLbl: "语感", tryInCheckBtn: "在 Check 中试试", loadedToast: "已载入 Check",
+
+    voiceResultTitle: "AI 语音反馈", youSaid: "你说的",
+    voiceEmpty: "录音或上传你的声音，写下你说的句子，然后点按钮。AI 的回答和语音会马上显示在这里。",
+    aiAnswerLbl: "AI 语音回答", pronTitle: "发音（演示）",
+    tutorUsesVoice: "使用上方填写的语音和句子。",
+    runAiFree: "检查我的发音（免费）",
+    voiceEyebrow: "大声说出来", voiceTitle: "Voice Feedback",
+    voiceLead: "先听句子应该怎么说，再检查自己的发音。可以先用 AI 快速检查，也可以请母语老师给你语音点评。",
+    practiceLbl: "你说了什么？请写下你说的句子",
+    practicePh: "例如：어제 친구를 만났는데 재미있었어요.",
+    voiceInLbl: "你的语音", uploadBtn: "上传音频文件", orLbl: "或",
+    audioFromFile: function (n) { return "文件：" + n; }, audioFromRec: "你的录音",
+    needSentence: "请先写下你说的句子。",
+    aiFreeBadge: "免费", aiFreeSub: "5 次",
+    aiFreeLeft: function (n) { return "免费检查还剩 " + n + " / 5 次"; },
+    aiFreeDone: "5 次免费 AI 检查已用完。想继续练习可以试试 Native Korean Voice Feedback。",
+    aiVoiceTitle: "AI Voice Check",
+    aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。前 5 次免费。",
+    aiSteps: ["录音或上传你的声音", "写下你说的句子", "马上听到 AI 的语音回答"],
+    listenModel: "听", recordBtn: "录音", stopBtn: "停止", recording: "录音中…", recorded: "录音完成", playMine: "听我的录音",
+    runAiBtn: function (n) { return "运行 AI 检查 · " + n + " 积分"; },
+    aiDemoResult: "演示结果：助词和词尾清楚，句尾语调自然。真正的语音评分尚未接入。",
+    aiNeedRecord: "请先录音或上传音频文件。",
+    tutorVoiceTitle: "Native Korean Voice Feedback",
+    tutorVoiceBody: "把录音发给拥有韩国国籍、在韩国生活 30 年以上的韩语母语者。对方会就你的发音、助词、词尾和语气亲自录制语音点评并发送给你。",
+    tutorTurnaround: "12 小时内（工作日）回复，可在 My page 查看。",
+    tutorAskLbl: "希望老师重点听什么？（选填）",
+    tutorAskPh: "例如：我的发音听起来自然吗？",
+    runTutorBtn: function (n) { return "请老师点评 · " + n + " 积分"; },
+    tutorSent: "已发送请求。老师会在 12 小时内回复（演示）。",
+    costLbl: function (n) { return n + " 积分"; },
+    perUse: "每次", demoTag: "演示",
+    loginToUse: "登录后才能使用积分。（演示：任意邮箱均可）",
+    notEnough: function (n) { return "需要 " + n + " 积分，请先充值。"; },
+    requestsTitle: "你的老师点评请求", reqWaiting: "等待老师回复",
+    usageAi: "AI Voice Check", usageTutor: "Native Korean Voice Feedback",
+    micBlocked: "这里无法使用麦克风，所以是模拟录音。",
+
+    tutorTitle: "About Tutor",
+    tutorName: "韩语老师 & 网页开发者",
+    tutorBio: ["你好！我是韩语母语老师，也是设计并开发 Nuance Korean 的网页开发者。",
+      "学习者总是问我关于助词和词尾的相同问题，所以我做了这个网站。在课上，我会帮你听出其中的语感：一个小小的词怎样改变整句话的感觉。"],
+    tutorPlaceholder: "草稿：之后会加上姓名、照片和本人的介绍。",
+    tutorFacts: ["韩语母语者、韩语老师", "Nuance Korean 的网页开发者", "专长：助词、词尾和说话层级"],
+    approachTitle: "课程怎么上",
+    approachSteps: [["写", "课前发几句话或一篇日记。"], ["改", "逐个讲解助词和词尾，以及为什么要改。"], ["说", "把改好的句子大声说出来，直到自然为止。"]],
+    sample2Student: "사장님, 내일 시간 있어?", sample2Fixed: "사장님, 내일 시간 있으세요?",
+    sample2Note: "语法没错，但 있어 是非敬语。对上司要加尊敬的 -(으)세요：있으세요?",
+
+    filterParticle: "조사 · 助词", filterEnding: "어미 · 词尾",
+    costsTitle: "积分用途",
+    costRows: [["句子检查", 1], ["AI Voice Check", "免费 · 5 次"], ["Native Korean Voice Feedback", 5]],
+    sampleRowsNote: "示例数据：你的真实付款会显示在这里。",
+    samplePayments: [["入门包 · 50 积分", "$5.00"], ["超值包 · 120 积分", "$10.00"]],
+    setPassword: "修改密码", setPasswordDemo: "演示版暂不可用。",
+    setDelete: "删除账户", setDeleteNote: "演示版中会清除这个浏览器里保存的所有数据。"
+  });
+
+
+  /* ---------- Trending from real learner sentences (2026-11-25) ---------- */
+  extend(I18N.en, {
+    trendingEyebrow: "What learners type",
+    trendingLead: "Sentences learners check most, with the particle or ending that trips them up. Load one into Check to see the fix.",
+    trendSampleTag: "Sample list",
+    trendSampleNote: "For now these are common learner mistakes we picked. Once the site has real visitors, this list will show the sentences checked most in the last 3 months.",
+    trendLiveTag: function (d) { return "Most checked · last " + Math.round(d / 30) + " months"; },
+    trendLiveNote: function (u) { return "Counted from real checks in the last 3 months" + (u ? " · updated " + u : "") + ". A sentence shows once it has been checked at least twice; empty places are filled with sample sentences."; },
+    trendCount: function (n) { return "Checked " + n + " times"; },
+    trendWhy: "Why"
+  });
+  extend(I18N.ja, {
+    trendingEyebrow: "学習者がよく書く文",
+    trendingLead: "学習者がよくチェックする文と、つまずきやすい助詞・語尾です。Check に読み込むと直し方が見られます。",
+    trendSampleTag: "サンプル",
+    trendSampleNote: "今は学習者によくある間違いを選んで載せています。サイトの利用者が増えたら、最近3か月で最もチェックされた文を表示します。",
+    trendLiveTag: function (d) { return "よくチェックされた文・直近" + Math.round(d / 30) + "か月"; },
+    trendLiveNote: function (u) { return "直近3か月の実際のチェック数から集計" + (u ? "・更新 " + u : "") + "。2回以上チェックされた文を表示し、足りない分はサンプルの文で埋めています。"; },
+    trendCount: function (n) { return n + "回チェック"; },
+    trendWhy: "理由"
+  });
+  extend(I18N.zh, {
+    trendingEyebrow: "学习者常写的句子",
+    trendingLead: "学习者最常检查的句子，以及容易出错的助词和词尾。载入 Check 就能看到怎么改。",
+    trendSampleTag: "示例",
+    trendSampleNote: "目前这些是我们挑选的学习者常见错误。网站有了真实访客后，这里会显示最近 3 个月被检查最多的句子。",
+    trendLiveTag: function (d) { return "最常检查 · 最近 " + Math.round(d / 30) + " 个月"; },
+    trendLiveNote: function (u) { return "根据最近 3 个月的真实检查次数统计" + (u ? " · 更新于 " + u : "") + "。被检查 2 次以上的句子才会显示，空位用示例句补上。"; },
+    trendCount: function (n) { return "检查了 " + n + " 次"; },
+    trendWhy: "原因"
+  });
+  /* Free AI checks used up → top-up popup that leads to Pricing (2026-11-25) */
+  extend(I18N.en, {
+    aiFreeDone: "You’ve used all 5 free AI checks. Top up credits to keep practicing.",
+    runAiOut: "Get more checks",
+    upTitle: "Your 5 free checks are used up",
+    upBody: "Nice practice! To keep checking your voice, top up credits. See the plans and credit packs on the Pricing page.",
+    upPricing: "See pricing", upLater: "Not now"
+  });
+  extend(I18N.ja, {
+    aiFreeDone: "無料の AI チェック5回を使い切りました。続けるにはクレジットをチャージしてください。",
+    runAiOut: "チェックを追加する",
+    upTitle: "無料チェック5回を使い切りました",
+    upBody: "よく練習しましたね。声のチェックを続けるにはクレジットのチャージが必要です。料金プランとクレジットは Pricing ページで確認できます。",
+    upPricing: "料金を見る", upLater: "あとで"
+  });
+  extend(I18N.zh, {
+    aiFreeDone: "5 次免费 AI 检查已用完。充值积分即可继续练习。",
+    runAiOut: "获取更多检查次数",
+    upTitle: "5 次免费检查已用完",
+    upBody: "练得不错！想继续检查发音，需要充值积分。可以在 Pricing 页面查看套餐和积分包。",
+    upPricing: "查看价格", upLater: "以后再说"
+  });
+  /* 저/나/너 + 가 → 제가/내가/네가: the word itself changes, so explain that instead. */
+  var PRON_GA_MSG = {
+    en: "저, 나 and 너 change shape before 가: 제가, 내가, 네가.",
+    ja: "저・나・너 は 가 の前で形が変わります：제가、내가、네가。",
+    zh: "저、나、너 在 가 前面会变形：제가、내가、네가。"
+  };
+  ["en", "ja", "zh"].forEach(function (l) {
+    var base = I18N[l].msg.subj;
+    I18N[l].msg.subj = function (w, r, sit) {
+      if (/^(제가|내가|네가)$/.test(r)) return (l === "en" ? q : qj)(w, r) + PRON_GA_MSG[l];
+      return base(w, r, sit);
+    };
+  });
+
+
+  /* ---------- Native Confirmed badge (2026-11-25) ---------- */
+  ["en", "ja", "zh"].forEach(function (l) { I18N[l].nativeOkLabel = "Native Confirmed"; });
+  extend(I18N.en, { nativeOkBody: "A native Korean speaker has checked this sentence by hand." });
+  extend(I18N.ja, { nativeOkBody: "韓国語ネイティブが直接確認した文です。" });
+  extend(I18N.zh, { nativeOkBody: "这句话已由韩语母语者亲自核对。" });
+
+
+  /* ---------- Answer only after pressing Check (2026-11-25) ---------- */
+  extend(I18N.en, { pressCheck: "Type a sentence, choose the context, then press Check." });
+  extend(I18N.ja, { pressCheck: "文を入力し、場面を選んでから Check を押してください。" });
+  extend(I18N.zh, { pressCheck: "输入句子，选择情境，然后按 Check。" });
+
+
+  /* ---------- AI answer + native cross-check note on Check (2026-11-25) ---------- */
+  extend(I18N.en, { crossCheck: "AI answers first, then a native Korean speaker cross-checks the answer, so you get help that is both fast and accurate. Sentences already checked show ✅ Native Confirmed." });
+  extend(I18N.ja, { crossCheck: "まず AI が答え、その答えを韓国語ネイティブがもう一度クロスチェックするので、速くて正確な答えが得られます。確認済みの文には ✅ Native Confirmed が付きます。" });
+  extend(I18N.zh, { crossCheck: "先由 AI 回答，再由韩语母语者交叉核对，让你得到又快又准确的答案。已核对的句子会显示 ✅ Native Confirmed。" });
+
+
+  /* ---------- My page History (2026-11-25) ---------- */
+  extend(I18N.en, {
+    tabHistory: "History",
+    historyLead: "Every sentence you checked while logged in, newest first. Check and Voice Feedback are kept apart.",
+    histAll: "All", histCheck: "Check", histVoice: "Voice Feedback",
+    histAi: "AI voice check", histTutor: "Native Korean feedback",
+    histEmpty: "Nothing yet. Sentences you check in Check or Voice Feedback will show up here.",
+    histEmptyFilter: "Nothing in this category yet.",
+    histAsk: "Your note:", histCards: "Grammar cards:", histNoCard: "No grammar card for this yet"
+  });
+  extend(I18N.ja, {
+    tabHistory: "履歴",
+    historyLead: "ログイン中にチェックした文をすべて新しい順に表示します。Check と Voice Feedback は分けて見られます。",
+    histAll: "すべて", histCheck: "Check", histVoice: "Voice Feedback",
+    histAi: "AI 音声チェック", histTutor: "ネイティブのフィードバック",
+    histEmpty: "まだありません。Check や Voice Feedback でチェックした文がここに表示されます。",
+    histEmptyFilter: "このカテゴリにはまだありません。",
+    histAsk: "メモ：", histCards: "文法カード：", histNoCard: "この項目の文法カードはまだありません"
+  });
+  extend(I18N.zh, {
+    tabHistory: "记录",
+    historyLead: "登录后检查过的所有句子，按时间从新到旧排列。Check 和 Voice Feedback 分开显示。",
+    histAll: "全部", histCheck: "Check", histVoice: "Voice Feedback",
+    histAi: "AI 语音检查", histTutor: "母语者点评",
+    histEmpty: "还没有记录。在 Check 或 Voice Feedback 中检查的句子会显示在这里。",
+    histEmptyFilter: "这个分类还没有记录。",
+    histAsk: "备注：", histCards: "语法卡：", histNoCard: "此项暂无语法卡"
+  });
+
+
+  /* ---------- Misspelled past forms: 와써 → 왔어 (2026-11-25) ---------- */
+  I18N.en.msg.spell = function (w, r) { return q(w, r) + "past forms are written as one syllable: 오+았 → 왔, 가+았 → 갔. After ㅆ the ending is 어, not 써 (했어, 왔어)."; };
+  I18N.ja.msg.spell = function (w, r) { return qj(w, r) + "過去形は1文字にまとめて書きます：오+았 → 왔、가+았 → 갔。ㅆ の後は 써 ではなく 어 です（했어、왔어）。"; };
+  I18N.zh.msg.spell = function (w, r) { return qj(w, r) + "过去式要合成一个字来写：오+았 → 왔，가+았 → 갔。ㅆ 后面接 어，不是 써（했어、왔어）。"; };
+  I18N.en.nuance.spell = "This is a spelling slip, not a meaning change. 왔어 and 갔어 sound like “wass-eo”, which is why 왔써 is a common typo.";
+  I18N.ja.nuance.spell = "意味の違いではなく、つづりの間違いです。왔어 は「ワッソ」と聞こえるので 왔써 と書きやすいのです。";
+  I18N.zh.nuance.spell = "这是拼写错误，意思没有变化。왔어 读起来像“wass-eo”，所以很多人会误写成 왔써。";
+
+
+  /* ---------- Saved notes: Sentences / Voice Feedback (2026-11-25) ---------- */
+  extend(I18N.en, {
+    notesLead: "Your mistakes, with what changed and why. Check notes come from the Check page, Voice Feedback notes from AI voice checks. Mistakes are saved automatically.",
+    notesSentences: "Check", notesVoice: "Voice Feedback",
+    notesEmptyVoice: "No voice notes yet. Mistakes from AI voice checks will show up here."
+  });
+  extend(I18N.ja, {
+    notesLead: "間違えたところと、その直し方・理由です。Check は Check ページから、Voice Feedback は AI 音声チェックから保存されます。間違いは自動で保存されます。",
+    notesSentences: "Check", notesVoice: "Voice Feedback",
+    notesEmptyVoice: "音声のノートはまだありません。AI 音声チェックの間違いがここに表示されます。"
+  });
+  extend(I18N.zh, {
+    notesLead: "你的错误，以及改了什么、为什么。Check 来自 Check 页面，Voice Feedback 来自 AI 语音检查。错误会自动保存。",
+    notesSentences: "Check", notesVoice: "Voice Feedback",
+    notesEmptyVoice: "还没有语音笔记。AI 语音检查中的错误会显示在这里。"
+  });
+
+  /* Check result: hover tips on particles / endings / fixes */
+  extend(I18N.en, {
+    tipBad: "Needs a fix", tipOk: "Corrected",
+    tipPart: "A particle attaches to a noun and shows its role in the sentence (topic, subject, object, place…).",
+    tipEnd: "An ending attaches to a verb or adjective stem and carries tense, linking and politeness."
+  });
+  extend(I18N.ja, {
+    tipBad: "直す必要あり", tipOk: "修正後",
+    tipPart: "助詞は名詞に付いて、文の中での役割（主題・主語・目的語・場所など）を示します。",
+    tipEnd: "語尾は動詞・形容詞の語幹に付いて、時制・つなぎ・丁寧さを表します。"
+  });
+  extend(I18N.zh, {
+    tipBad: "需要修改", tipOk: "修改后",
+    tipPart: "助词接在名词后面，表示它在句中的作用（话题、主语、宾语、地点等）。",
+    tipEnd: "词尾接在动词或形容词词干后面，表示时态、连接和礼貌程度。"
+  });
+
+  /* Check result status tag */
+  extend(I18N.en, { statusCorrect: "✓ Correct", statusIncorrect: function (n) { return "✕ Incorrect · " + n; } });
+  extend(I18N.ja, { statusCorrect: "✓ 正しい", statusIncorrect: function (n) { return "✕ 間違い · " + n; } });
+  extend(I18N.zh, { statusCorrect: "✓ 正确", statusIncorrect: function (n) { return "✕ 错误 · " + n; } });
+
+  /* Daily free uses (2026-11-26): Check 5 a day, AI Voice Check 3 a day, back at midnight in the
+     learner's own time zone. Overrides the older "5 free AI checks" wording above. */
+  extend(I18N.en, {
+    checkFreeLeft: function (n, max) { return n + " of " + max + " free checks left today · back at midnight your time"; },
+    checkFreeDone: function (max) { return "You’ve used today’s " + max + " free checks. They come back at midnight your time. Sign up to keep checking with credits."; },
+    checkFreeDoneUser: function (max) { return "Today’s " + max + " free checks are used. Each check now uses 1 credit until midnight your time."; },
+    aiFreeSub: "3 checks a day",
+    aiFreeLeft: function (n) { return n + " of 3 free checks left today · back at midnight your time"; },
+    aiFreeDone: "You’ve used today’s 3 free AI checks. They come back at midnight your time, or top up credits to keep practicing.",
+    aiVoiceBody: "Record or upload your voice and get a quick check on whether your particles and endings sound natural. 3 checks a day are free.",
+    upTitle: "Today’s 3 free checks are used up",
+    upBody: "Nice practice! Your free checks come back at midnight your time. To keep checking now, top up credits. See the plans and credit packs on the Pricing page.",
+    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["AI Voice Check", "Free · 3 a day"], ["Native Korean Voice Feedback", 5]]
+  });
+  extend(I18N.ja, {
+    checkFreeLeft: function (n, max) { return "今日の無料チェック残り " + n + " / " + max + " 回 · 現地時間の0時に戻ります"; },
+    checkFreeDone: function (max) { return "今日の無料チェック" + max + "回を使い切りました。現地時間の0時にまた使えます。登録するとクレジットで続けられます。"; },
+    checkFreeDoneUser: function (max) { return "今日の無料チェック" + max + "回を使い切りました。現地時間の0時までは1回1クレジットです。"; },
+    aiFreeSub: "1日3回まで",
+    aiFreeLeft: function (n) { return "今日の無料チェック残り " + n + " / 3 回 · 現地時間の0時に戻ります"; },
+    aiFreeDone: "今日の無料 AI チェック3回を使い切りました。現地時間の0時にまた使えます。今すぐ続けるならクレジットをチャージしてください。",
+    aiVoiceBody: "声を録音またはアップロードすると、助詞や語尾が自然に聞こえるかをすぐにチェックします。1日3回まで無料です。",
+    upTitle: "今日の無料チェック3回を使い切りました",
+    upBody: "よく練習しましたね。無料チェックは現地時間の0時に戻ります。今すぐ続けるにはクレジットのチャージが必要です。料金プランとクレジットは Pricing ページで確認できます。",
+    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["AI Voice Check", "無料 · 1日3回"], ["Native Korean Voice Feedback", 5]]
+  });
+  extend(I18N.zh, {
+    checkFreeLeft: function (n, max) { return "今天的免费检查还剩 " + n + " / " + max + " 次 · 当地时间午夜恢复"; },
+    checkFreeDone: function (max) { return "今天的 " + max + " 次免费检查已用完，当地时间午夜会恢复。注册后可以用积分继续检查。"; },
+    checkFreeDoneUser: function (max) { return "今天的 " + max + " 次免费检查已用完。到当地时间午夜前，每次检查使用 1 积分。"; },
+    aiFreeSub: "每天 3 次",
+    aiFreeLeft: function (n) { return "今天的免费检查还剩 " + n + " / 3 次 · 当地时间午夜恢复"; },
+    aiFreeDone: "今天的 3 次免费 AI 检查已用完，当地时间午夜会恢复。想现在继续，可以充值积分。",
+    aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。每天前 3 次免费。",
+    upTitle: "今天的 3 次免费检查已用完",
+    upBody: "练得不错！免费检查会在当地时间午夜恢复。想现在继续，需要充值积分。可以在 Pricing 页面查看套餐和积分包。",
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5]]
+  });
+
+  /* Native Korean Voice Feedback request uses the recording on the left (2026-11-27) */
+  extend(I18N.en, {
+    tutorUseThis: function (n) { return "Ask a native speaker about this recording · " + n + " credits"; },
+    tutorUsesLeft: "Uses the recording and sentence you entered on the left.",
+    tutorNeedLeft: "Record or upload your voice on the left first."
+  });
+  extend(I18N.ja, {
+    tutorUseThis: function (n) { return "この録音をネイティブに聞いてもらう · " + n + " クレジット"; },
+    tutorUsesLeft: "左側で入力した録音と文を使います。",
+    tutorNeedLeft: "まず左側で声を録音するか、ファイルをアップロードしてください。"
+  });
+  extend(I18N.zh, {
+    tutorUseThis: function (n) { return "请母语者听这段录音 · " + n + " 积分"; },
+    tutorUsesLeft: "会使用你在左侧录的音和写的句子。",
+    tutorNeedLeft: "请先在左侧录音或上传音频。"
+  });
+
+  /* Native feedback prompt after the AI answer + popup (2026-11-27) */
+  extend(I18N.en, {
+    nativePromptTitle: "Want more feedback from a native speaker?",
+    nativePromptBody: "A native Korean speaker listens to this recording and sends you a personal voice comment.",
+    nativePromptBtn: function (n) { return "Ask a native speaker · " + n + " credits"; },
+    tutorSendingLbl: "You’ll send"
+  });
+  extend(I18N.ja, {
+    nativePromptTitle: "ネイティブにもっと詳しく聞いてみませんか？",
+    nativePromptBody: "韓国語ネイティブがこの録音を聞いて、音声でコメントを返します。",
+    nativePromptBtn: function (n) { return "ネイティブに聞く · " + n + " クレジット"; },
+    tutorSendingLbl: "送る内容"
+  });
+  extend(I18N.zh, {
+    nativePromptTitle: "想听听母语者的更多反馈吗？",
+    nativePromptBody: "韩语母语者会听这段录音，并用语音给你点评。",
+    nativePromptBtn: function (n) { return "请母语者听 · " + n + " 积分"; },
+    tutorSendingLbl: "将要发送"
+  });
+
+  /* Used-up popup also offers native feedback (2026-11-27) */
+  extend(I18N.en, {
+    nativeUpBody: "Your AI checks are back at midnight. Want feedback now? A native Korean speaker can listen to your recording.",
+    tutorNeedSentence: "Write the sentence you spoke on the left first.",
+    upBody: "Nice practice! Your free checks come back at midnight your time."
+  });
+  extend(I18N.ja, {
+    nativeUpBody: "AI チェックは0時に戻ります。今すぐフィードバックが欲しいなら、韓国語ネイティブが録音を聞いてくれます。",
+    tutorNeedSentence: "まず左側に、話した文を書いてください。",
+    upBody: "よく練習しましたね。無料チェックは現地時間の0時に戻ります。"
+  });
+  extend(I18N.zh, {
+    nativeUpBody: "AI 检查会在午夜恢复。想现在就得到反馈？韩语母语者可以听你的录音。",
+    tutorNeedSentence: "请先在左侧写下你说的句子。",
+    upBody: "练得不错！免费检查会在当地时间午夜恢复。"
+  });
+
+  /* Native request: recording is really sent and stored (2026-11-27) */
+  extend(I18N.en, {
+    tutorConsent: "By sending, you agree that your recording, sentence, note and email are stored for the tutor to give feedback. They are not shared with anyone else.",
+    tutorSent: "Request sent. A native speaker will reply within 12 hours (weekdays)."
+  });
+  extend(I18N.ja, {
+    tutorConsent: "送信すると、録音・文・メモ・メールアドレスが講師のフィードバックのために保存されることに同意したことになります。ほかの人には共有されません。",
+    tutorSent: "依頼を送りました。12時間以内（平日）にネイティブから返信が届きます。"
+  });
+  extend(I18N.zh, {
+    tutorConsent: "发送即表示你同意保存你的录音、句子、备注和邮箱，供老师给出反馈。这些内容不会分享给其他人。",
+    tutorSent: "请求已发送。母语者会在 12 小时内（工作日）回复。"
+  });
+
+  /* My page → Native feedback tab (2026-11-27) */
+  extend(I18N.en, {
+    tabNative: "Native feedback", nativeNoteLbl: "Your note",
+    nativeLead: "Your requests to a native Korean speaker and their voice replies. Replies usually arrive within 12 hours (weekdays).",
+    nativeEmpty: "No native feedback requests yet. After an AI voice check, you can ask a native speaker about your recording.",
+    nativeGoVoice: "Go to Voice Feedback",
+    nativeDone: "Replied", nativeNew: "New",
+    nativeYouSent: "You sent", nativeReplyTitle: "Native speaker’s reply",
+    nativeVoiceBadge: "Native recording",
+    nativeWaitingNote: "A native speaker will listen and reply here.",
+    nativeChecking: "Checking for new replies…",
+    nativeGotNew: function (n) { return n === 1 ? "1 new reply!" : n + " new replies!"; }
+  });
+  extend(I18N.ja, {
+    tabNative: "ネイティブのフィードバック", nativeNoteLbl: "メモ",
+    nativeLead: "韓国語ネイティブへの依頼と、音声での返信です。返信はふつう12時間以内（平日）に届きます。",
+    nativeEmpty: "まだ依頼はありません。AI 音声チェックのあと、録音についてネイティブに聞くことができます。",
+    nativeGoVoice: "Voice Feedback へ",
+    nativeDone: "返信あり", nativeNew: "新着",
+    nativeYouSent: "送った内容", nativeReplyTitle: "ネイティブからの返信",
+    nativeVoiceBadge: "ネイティブ録音",
+    nativeWaitingNote: "ネイティブが聞いて、ここに返信します。",
+    nativeChecking: "新しい返信を確認しています…",
+    nativeGotNew: function (n) { return "新しい返信が " + n + " 件あります！"; }
+  });
+  extend(I18N.zh, {
+    tabNative: "母语者反馈", nativeNoteLbl: "你的备注",
+    nativeLead: "你发给韩语母语者的请求和语音回复。回复通常在 12 小时内（工作日）送达。",
+    nativeEmpty: "还没有母语者反馈请求。做完 AI 语音检查后，可以请母语者听你的录音。",
+    nativeGoVoice: "前往 Voice Feedback",
+    nativeDone: "已回复", nativeNew: "新",
+    nativeYouSent: "你发送的内容", nativeReplyTitle: "母语者的回复",
+    nativeVoiceBadge: "母语者录音",
+    nativeWaitingNote: "母语者会听完后在这里回复。",
+    nativeChecking: "正在查看新回复…",
+    nativeGotNew: function (n) { return "有 " + n + " 条新回复！"; }
+  });
+
+  /* Play buttons in History / Native feedback (2026-11-27) */
+  extend(I18N.en, { playMine: "My recording", playAi: "AI answer", playNative: "Native reply", replyAudioGone: "Couldn’t load the reply audio. Please try again in a moment.", noRecordingSaved: "No recording saved for this one.", recordingGone: "This recording isn’t saved in this browser." });
+  extend(I18N.ja, { playMine: "自分の録音", playAi: "AI の答え", playNative: "ネイティブの返信", replyAudioGone: "返信の音声を読み込めませんでした。少ししてからもう一度お試しください。", noRecordingSaved: "この項目の録音は保存されていません。", recordingGone: "この録音はこのブラウザに保存されていません。" });
+  extend(I18N.zh, { playMine: "我的录音", playAi: "AI 回答", playNative: "母语者回复", replyAudioGone: "无法加载回复音频，请稍后再试。", noRecordingSaved: "这一条没有保存录音。", recordingGone: "这个浏览器里没有保存这段录音。" });
+
+  /* Teacher review via Google Sheet (js/sheet.js) */
+  extend(I18N.en, {
+    sheetNote: "Checked sentences are saved (without your name or email) so a native Korean teacher can review them. Please don't type personal information.",
+    teacherFixed: "A native Korean teacher reviewed this sentence and wrote this correction.",
+    teacherSaysCorrect: "A native Korean teacher reviewed this sentence: it's correct as written.",
+    teacherNote: "Teacher's note"
+  });
+  extend(I18N.ja, {
+    sheetNote: "チェックした文は（名前やメールアドレスなしで）保存され、韓国語ネイティブの講師が確認します。個人情報は入力しないでください。",
+    teacherFixed: "韓国語ネイティブの講師がこの文を確認し、この修正を書きました。",
+    teacherSaysCorrect: "韓国語ネイティブの講師がこの文を確認しました。このままで正しいです。",
+    teacherNote: "講師のメモ"
+  });
+  extend(I18N.zh, {
+    sheetNote: "检查过的句子会被保存（不含你的姓名或邮箱），由韩语母语老师审核。请不要输入个人信息。",
+    teacherFixed: "韩语母语老师审核了这个句子，并写下了这个修改。",
+    teacherSaysCorrect: "韩语母语老师审核了这个句子：原句就是正确的。",
+    teacherNote: "老师的备注"
+  });
+
+  /* 2026-11-30: statement -었지 → -었어 (jiNews rule) */
+  extend(I18N.en, {
+    msgJi: function (w, r, to) {
+      var end = { casual: "-어/아", polite: "-어요/아요 (해요체)", plain: "the plain -다 style", formal: "-습니다" };
+      return "“" + w + "” → “" + r + "”: -지 sounds as if the listener already knows it (a shared memory, or “right?”). To tell someone what happened, end with " + (end[to] || end.casual) + ".";
+    }
+  });
+  extend(I18N.ja, {
+    msgJi: function (w, r, to) {
+      var end = { casual: "-어/아（パンマル）", polite: "-어요/아요（ヘヨ体）", plain: "-다（日記体）", formal: "-습니다" };
+      return "「" + w + "」→「" + r + "」：-지は相手もすでに知っている感じ（一緒の思い出や「〜でしょ」）になります。起きたことを伝えるときは" + (end[to] || end.casual) + "で終えます。";
+    }
+  });
+  extend(I18N.zh, {
+    msgJi: function (w, r, to) {
+      var end = { casual: "-어/아（半语）", polite: "-어요/아요（해요体）", plain: "-다（日记体）", formal: "-습니다" };
+      return "“" + w + "” → “" + r + "”：-지 听起来像对方已经知道（共同的回忆，或“对吧”）。要告诉别人发生了什么，用 " + (end[to] || end.casual) + " 结尾。";
+    }
+  });
+  I18N.en.nuance.jiNews = "-었지 is for things you both remember (“That was fun, wasn’t it?”). -었어 simply tells what happened.";
+  I18N.ja.nuance.jiNews = "-었지は二人とも覚えていること（「楽しかったよね」）に使います。-었어は起きたことをそのまま伝えます。";
+  I18N.zh.nuance.jiNews = "-었지 用于双方都记得的事（“那时候很开心吧”）。-었어 只是直接讲发生了什么。";
+
+  /* 2026-11-30: two-row situation picker (speech level + ending nuance) */
+  function nuanceMsg(names, why, fp, q1, q2) {
+    return function (w, r, nu, to, formalPlain) {
+      var reason = formalPlain ? fp : typeof why[nu] === "function" ? why[nu](r) : why[nu];
+      return q1 + w + q2 + " → " + q1 + r + q2 + names.sep + names[nu] + names.end + (names.gap !== undefined ? names.gap : " ") + reason;
+    };
+  }
+  extend(I18N.en, {
+    sitLabel: "Situation",
+    sitLevelTitle: "Tone & relationship",
+    sitNuanceTitle: "Ending nuance",
+    levelChips: { casual: ["Casual (Friend / Family)", "반말"], polite: ["Polite", "해요체"], formal: ["Formal / Work", "하십시오체"] },
+    nuanceChips: { soft: ["Agree / React", "공감·감탄 · -죠·-네요·-잖아요"], explain: ["Explain / Reason", "이유·설명 · -는데요·-거든요"], ask: ["Ask / Request", "질문·부탁·제안 · -주세요·-을까요"], recall: ["Past memory", "경험·회상 · -더라고요·-었었죠"], custom: ["Custom", ""] },
+    sitNoneHint: "No nuance context selected: judged from the sentence alone.",
+    msgNuance: nuanceMsg({ sep: ": you chose ", end: ".", soft: "Agree / React", explain: "Explain / Reason", ask: "Ask / Request", recall: "Past memory" }, {
+      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요) reminds the listener of something you both know." : /(네요?|군요)$/.test(r) ? "-네(요) / -군요 shares how it feels or looks right now and invites the listener to feel it too." : "-지/-죠 gently invites the listener to agree or share the feeling."; },
+      explain: "-거든(요) adds the background or reason, like saying “you see”.",
+      ask: function (r) { return /게 어때$/.test(r) ? "-는 게 어때? gently suggests it (“how about…?”) instead of giving an order." : /(래요?|겠습니까)$/.test(r) ? "-(으)ㄹ래(요)? / -(으)시겠습니까? turns the order into an offer the listener can accept or decline." : /시지요$/.test(r) ? "-(으)시지요 politely suggests doing it together." : /까요?$/.test(r) ? "-(으)ㄹ까(요) turns it into a suggestion to do it together." : "-아/어 주세요 turns it into a request."; },
+      recall: function (r) { return /었(지|죠)$/.test(r) ? "-었었지(죠) looks back at something that happened back then." : /나요?$/.test(r) ? "-었나(요)? is what you say while trying to remember." : /더군요$/.test(r) ? "-더군요 is the formal way to report what you noticed yourself." : /더라(고요)?$/.test(r) ? "-더라고요 reports what you saw or felt yourself at the time." : "-었죠 brings up a past event you are recalling."; }
+    }, "합니다체 has no ending with this nuance, so the plain -습니다 form is used.", "“", "”"),
+    nuanceCompare: {
+      soft: "Agree / React: Try this picks the ending by sentence type: -네요 (좋네요) for how something feels or looks now; -잖아요 (봤잖아요) for a past event or a fact the listener knows too; -죠? (재미있죠?) when asking them to agree. Plain -어요 only reports the fact.",
+      explain: "Explain / Reason: -거든요 (재미있었거든요) gives the reason or background, often before you say more; -는데요 leaves the sentence open and soft, waiting for a reply. Plain -어요 states it without that “you see” feeling.",
+      ask: "Ask / Request: -아/어 주세요 (열어 주세요) asks someone to do something for you; -는 게 어때? (쉬는 게 어때?) and -(으)ㄹ래요? (쉬실래요?) offer it as a suggestion instead of an order; -(으)ㄹ까요? (같이 먹을까요?) suggests doing it together or asks their opinion. A plain -세요 / -어 sounds like an instruction.",
+      recall: "Past memory: -더라고요 (재미있더라고요) passes on what you yourself saw or felt back then; -었었죠 (봤었죠) looks back at something you did then; -었나요? (봤나요?) is said while trying to remember. Plain -었어요 simply says it happened. (-더라 is not used for your own actions: 내가 봤더라 ✕.)"
+    },
+    nuanceFits: function (name) { return "Your ending already fits “" + name + "”."; },
+    nuanceFormalPlain: "Formal / Work (하십시오체) has no ending with this nuance, so Try this uses the plain -습니다 form. In formal speech, show the nuance with words instead (e.g. 사실, 그래서).",
+    nuanceAdvice: {
+      nuanceAskVerb: "Ask / Request needs an action verb (e.g. 먹다, 열다). This sentence describes a state or a past event, so the ending was not changed.",
+      nuanceRecallPast: "Past memory is for something that already happened or a feeling you had. Write the action in the past (e.g. 봤어) and check again.",
+      nuanceSoftNews: "You are telling news about your own day. -잖아 / -지 (재미있었잖아) would mean the listener already knows it, as if they were there, so the plain past (재미있었어요) was kept. If they were with you, -잖아 is right. To sound warm, add a word like 정말 or 너무 instead.",
+      nuanceStatementOnly: "This sentence is a request or suggestion (쉬세요, 갈까요). Agree / React, Explain / Reason and Past memory endings only go on statements, so just the speech level was adjusted. To soften a request, choose Ask / Request (쉬는 게 어때? / 쉬실래요?).",
+      nuanceNoPredicate: "Couldn’t find the final verb or adjective, so the ending nuance was not applied."
+    }
+  });
+  extend(I18N.ja, {
+    sitLabel: "場面",
+    sitLevelTitle: "相手と丁寧さ",
+    sitNuanceTitle: "語尾のニュアンス",
+    levelChips: { casual: ["カジュアル（友達・家族）", "반말"], polite: ["丁寧語", "해요체"], formal: ["改まった場・仕事", "하십시오체"] },
+    nuanceChips: { soft: ["同意・反応", "공감·감탄 · -죠·-네요·-잖아요"], explain: ["説明・理由", "이유·설명 · -는데요·-거든요"], ask: ["質問・お願い・提案", "질문·부탁·제안 · -주세요·-을까요"], recall: ["過去の記憶", "경험·회상 · -더라고요·-었었죠"], custom: ["自由入力", ""] },
+    sitNoneHint: "ニュアンスの場面が選ばれていません：文だけで判断します。",
+    msgNuance: nuanceMsg({ sep: "：「", end: "」を選びました。", gap: "", soft: "同意・反応", explain: "説明・理由", ask: "質問・お願い・提案", recall: "過去の記憶" }, {
+      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요)は二人とも知っていることを相手に思い出させます。" : /(네요?|군요)$/.test(r) ? "-네(요) / -군요は今そう感じる・そう見えることを伝え、相手にも共感を誘います。" : "-지/-죠は相手にやさしく同意や共感を求めます。"; },
+      explain: "-거든(요)は「〜なんですよ」のように背景や理由を添えます。",
+      ask: function (r) { return /게 어때$/.test(r) ? "-는 게 어때?は命令ではなく「〜したらどう？」とやさしく勧めます。" : /(래요?|겠습니까)$/.test(r) ? "-(으)ㄹ래(요)? / -(으)시겠습니까?で命令が「〜しますか？」という申し出になり、相手が選べます。" : /시지요$/.test(r) ? "-(으)시지요で「一緒に〜しましょう」と丁寧に提案します。" : /까요?$/.test(r) ? "-(으)ㄹ까(요)で「一緒に〜しましょうか」という提案になります。" : "-아/어 주세요で「〜してください」というお願いになります。"; },
+      recall: function (r) { return /었(지|죠)$/.test(r) ? "-었었지(죠)はその時にあったことを振り返ります。" : /나요?$/.test(r) ? "-었나(요)?は思い出そうとしながら言う形です。" : /더군요$/.test(r) ? "-더군요は自分が気づいたことを改まった形で伝えます。" : /더라(고요)?$/.test(r) ? "-더라고요は自分がその時に見たり感じたりしたことを伝えます。" : "-었죠は思い出している過去の出来事を持ち出します。"; }
+    }, "합니다체にはこのニュアンスの語尾がないので、普通の -습니다 形にしました。", "「", "」"),
+    nuanceCompare: {
+      soft: "同意・反応：「Try this」は文の種類で語尾を選びます。今の感じや様子は -네요（좋네요）、過去の出来事や相手も知っている事実は -잖아요（봤잖아요）、同意を求める質問は -죠?（재미있죠?）。普通の -어요 は事実を伝えるだけです。",
+      explain: "説明・理由：-거든요（재미있었거든요）は理由や背景を伝え、話を続ける前置きになります。-는데요 は文を言い切らずにやわらかくし、相手の返事を待ちます。普通の -어요 にはこの「〜なんです」の感じがありません。",
+      ask: "質問・お願い・提案：-아/어 주세요（열어 주세요）は相手に何かを頼み、-는 게 어때?（쉬는 게 어때?）や -(으)ㄹ래요?（쉬실래요?）は命令ではなく提案や選べる申し出にし、-(으)ㄹ까요?（같이 먹을까요?）は一緒にしようと提案したり意見を聞いたりします。普通の -세요 / -어 は指示のように聞こえます。",
+      recall: "過去の記憶：-더라고요（재미있더라고요）は自分がその時に見たり感じたりしたことを伝え、-었었죠（봤었죠）はその時にしたことを振り返り、-었나요?（봤나요?）は思い出そうとしながら言います。普通の -었어요 は起きたことを言うだけです。（自分の行動には -더라 を使いません：내가 봤더라 ✕）"
+    },
+    nuanceFits: function (name) { return "語尾はすでに「" + name + "」に合っています。"; },
+    nuanceFormalPlain: "改まった場・仕事（하십시오체）にはこのニュアンスの語尾がないため、「Try this」は普通の -습니다 形です。改まった話し方では、ニュアンスを言葉で表します（例：사실、그래서）。",
+    nuanceAdvice: {
+      nuanceAskVerb: "質問・お願い・提案には動作の動詞（例：먹다、열다）が必要です。この文は状態や過去の出来事なので、語尾は変えていません。",
+      nuanceRecallPast: "過去の記憶はすでに起きたことや感じたことに使います。動作を過去形（例：봤어）にしてもう一度チェックしてください。",
+      nuanceSoftNews: "自分の出来事を新しく伝える文です。-잖아 / -지（재미있었잖아）だと相手もすでに知っている（その場にいた）ように聞こえるので、普通の過去形（재미있었어요）のままにしました。相手も一緒にいたなら -잖아 で正しいです。温かく言いたいときは 정말、너무 などの言葉を足しましょう。",
+      nuanceStatementOnly: "この文はお願いや提案です（쉬세요、갈까요）。同意・反応、説明・理由、過去の記憶の語尾は平叙文にしか付かないので、丁寧さだけを合わせました。お願いをやわらかくするには、質問・質問・お願い・提案（쉬는 게 어때? / 쉬실래요?）を選んでください。",
+      nuanceNoPredicate: "文末の動詞・形容詞が見つからなかったので、語尾のニュアンスは反映していません。"
+    }
+  });
+  extend(I18N.zh, {
+    sitLabel: "情境",
+    sitLevelTitle: "对象与礼貌程度",
+    sitNuanceTitle: "词尾语气",
+    levelChips: { casual: ["随意（朋友 / 家人）", "반말"], polite: ["敬语", "해요체"], formal: ["正式 / 工作", "하십시오체"] },
+    nuanceChips: { soft: ["认同 / 反应", "공감·감탄 · -죠·-네요·-잖아요"], explain: ["说明 / 理由", "이유·설명 · -는데요·-거든요"], ask: ["提问 / 请求 / 提议", "질문·부탁·제안 · -주세요·-을까요"], recall: ["过去的记忆", "경험·회상 · -더라고요·-었었죠"], custom: ["自定义", ""] },
+    sitNoneHint: "没有选择语气情境：只根据句子本身判断。",
+    msgNuance: nuanceMsg({ sep: "：你选择了“", end: "”。", gap: "", soft: "认同 / 反应", explain: "说明 / 理由", ask: "提问 / 请求 / 提议", recall: "过去的记忆" }, {
+      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요) 提醒对方你们都知道的事。" : /(네요?|군요)$/.test(r) ? "-네(요) / -군요 表达现在的感受或看到的样子，邀请对方一起感受。" : "-지/-죠 温和地请对方同意或产生共鸣。"; },
+      explain: "-거든(요) 补充背景或理由，像是在说“是因为……嘛”。",
+      ask: function (r) { return /게 어때$/.test(r) ? "-는 게 어때? 不是命令，而是温和地建议“……怎么样？”。" : /(래요?|겠습니까)$/.test(r) ? "-(으)ㄹ래(요)? / -(으)시겠습니까? 把命令变成“要不要……？”的提议，让对方自己选择。" : /시지요$/.test(r) ? "-(으)시지요 礼貌地提议一起做。" : /까요?$/.test(r) ? "-(으)ㄹ까(요) 变成“一起……吧？”的提议。" : "-아/어 주세요 变成“请……”的请求。"; },
+      recall: function (r) { return /었(지|죠)$/.test(r) ? "-었었지(죠) 回顾当时发生的事。" : /나요?$/.test(r) ? "-었나(요)? 是一边回想一边说的形式。" : /더군요$/.test(r) ? "-더군요 用正式的方式转述自己注意到的事。" : /더라(고요)?$/.test(r) ? "-더라고요 转述自己当时看到或感受到的事。" : "-었죠 提起正在回想的过去的事。"; }
+    }, "합니다체 没有表达这种语气的词尾，所以用了普通的 -습니다 形式。", "“", "”"),
+    nuanceCompare: {
+      soft: "认同 / 反应：“Try this”按句子类型选择词尾：现在的感受或样子用 -네요（좋네요）；过去的事或对方也知道的事实用 -잖아요（봤잖아요）；请对方同意的问句用 -죠?（재미있죠?）。普通的 -어요 只是陈述事实。",
+      explain: "说明 / 理由：-거든요（재미있었거든요）说明理由或背景，常在继续说下去之前用；-는데요 让句子不说死、语气柔和，等对方回应。普通的 -어요 没有这种“是因为……”的感觉。",
+      ask: "提问 / 请求 / 提议：-아/어 주세요（열어 주세요）请别人为你做某事；-는 게 어때?（쉬는 게 어때?）和 -(으)ㄹ래요?（쉬실래요?）不是命令，而是建议或让对方选择的提议；-(으)ㄹ까요?（같이 먹을까요?）提议一起做或征求意见。普通的 -세요 / -어 听起来像指示。",
+      recall: "过去的记忆：-더라고요（재미있더라고요）转述自己当时看到或感受到的；-었었죠（봤었죠）回顾当时做过的事；-었나요?（봤나요?）是一边回想一边说。普通的 -었어요 只是说发生了。（自己的行为不用 -더라：내가 봤더라 ✕）"
+    },
+    nuanceFits: function (name) { return "你的词尾已经符合“" + name + "”。"; },
+    nuanceFormalPlain: "正式 / 工作（하십시오체）没有表达这种语气的词尾，所以“Try this”用普通的 -습니다 形式。正式场合可以用词语表达语气（例如 사실、그래서）。",
+    nuanceAdvice: {
+      nuanceAskVerb: "提问 / 请求 / 提议需要动作动词（如 먹다、열다）。这个句子描述的是状态或过去的事，所以没有改词尾。",
+      nuanceRecallPast: "“过去的记忆”用于已经发生的事或当时的感受。请把动作改成过去式（如 봤어）后再检查。",
+      nuanceSoftNews: "这是在告诉对方你自己经历的新鲜事。用 -잖아 / -지（재미있었잖아）听起来像对方已经知道（当时也在场），所以保留了普通过去式（재미있었어요）。如果对方当时也在，用 -잖아 是对的。想说得更亲切，可以加 정말、너무 等词。",
+      nuanceStatementOnly: "这个句子是请求或提议（쉬세요、갈까요）。认同 / 反应、说明 / 理由和过去的记忆的词尾只能用在陈述句上，所以只调整了礼貌程度。想让请求更委婉，请选择提问 / 提问 / 请求 / 提议（쉬는 게 어때? / 쉬실래요?）。",
+      nuanceNoPredicate: "找不到句末的动词或形容词，所以没有应用词尾语气。"
+    }
+  });
+
+  /* 2026-11-30 (100-sentence test): WHY texts for the new rules */
+  (function () {
+    function q1(w, r) { return "“" + w + "” → “" + r + "”: "; }
+    function q2(w, r) { return "「" + w + "」→「" + r + "」："; }
+    function q3(w, r) { return "“" + w + "” → “" + r + "”："; }
+    var M = {
+      en: { adjSubj: function (w, r) { return q1(w, r) + "the predicate is an adjective (맛있다, 작다, 귀엽다) or 되다, so the thing described takes 이/가, not 을/를."; },
+            likeObj: function (w, r) { return q1(w, r) + "좋아하다 / 싫어하다 take an object: what you like takes 을/를 (or say 사과가 좋아요)."; },
+            placeTo: function (w, r) { return q1(w, r) + "with 가다, the destination takes 에. 에서 would mean “from” or where an action happens."; },
+            seq: function (w, r) { return q1(w, r) + "riding something to get somewhere uses -고 (버스를 타고 가요). -아/어서 here sounds like a reason."; },
+            future: function (w, r) { return q1(w, r) + "the sentence talks about the future (내일 …), so use -(으)ㄹ 거예요, not the past tense."; } },
+      ja: { adjSubj: function (w, r) { return q2(w, r) + "述語が形容詞（맛있다、작다、귀엽다）や 되다 なので、説明される名詞には 을/를 ではなく 이/가 を付けます。"; },
+            likeObj: function (w, r) { return q2(w, r) + "좋아하다 / 싫어하다 は目的語をとるので、好きなものには 을/를 を付けます（または 사과가 좋아요）。"; },
+            placeTo: function (w, r) { return q2(w, r) + "가다 の行き先には 에 を使います。에서 は「〜から」や動作の場所の意味になります。"; },
+            seq: function (w, r) { return q2(w, r) + "乗り物に乗って行くときは -고 を使います（버스를 타고 가요）。-아/어서 だと理由のように聞こえます。"; },
+            future: function (w, r) { return q2(w, r) + "未来（내일 …）の話なので、過去形ではなく -(으)ㄹ 거예요 を使います。"; } },
+      zh: { adjSubj: function (w, r) { return q3(w, r) + "谓语是形容词（맛있다、작다、귀엽다）或 되다，被描述的名词用 이/가，不用 을/를。"; },
+            likeObj: function (w, r) { return q3(w, r) + "좋아하다 / 싫어하다 需要宾语：喜欢的东西用 을/를（或说 사과가 좋아요）。"; },
+            placeTo: function (w, r) { return q3(w, r) + "和 가다 一起时，目的地用 에。에서 表示“从……”或动作发生的地点。"; },
+            seq: function (w, r) { return q3(w, r) + "坐交通工具去某地用 -고（버스를 타고 가요）。用 -아/어서 听起来像原因。"; },
+            future: function (w, r) { return q3(w, r) + "句子说的是将来（내일 …），所以用 -(으)ㄹ 거예요，不用过去式。"; } }
+    };
+    ["en", "ja", "zh"].forEach(function (l) { Object.keys(M[l]).forEach(function (k) { I18N[l].msg[k] = M[l][k]; }); });
+  })();
+
+  /* 2026-11-30: Check page shows the grammar cards for the checked sentence (not "Popular") */
+  extend(I18N.en, { relatedCards: "Grammar cards for your sentence", relatedHint: "Press Check to see the grammar cards for the particles and endings in your sentence.", relatedNone: "No grammar card matches this sentence yet." });
+  extend(I18N.ja, { relatedCards: "この文の文法カード", relatedHint: "チェックを押すと、文の中の助詞・語尾の文法カードがここに出ます。", relatedNone: "この文に合う文法カードはまだありません。" });
+  extend(I18N.zh, { relatedCards: "你的句子相关的语法卡", relatedHint: "按下 Check，这里会显示句子中助词和词尾的语法卡。", relatedNone: "暂时没有和这个句子相关的语法卡。" });
+
+  /* 2026-11-30: cards a native teacher has checked (reviewed: true) */
+  extend(I18N.en, { reviewedBadge: "✅ Native reviewed" });
+  extend(I18N.ja, { reviewedBadge: "✅ ネイティブ確認済み" });
+  extend(I18N.zh, { reviewedBadge: "✅ 已经母语者审核" });
+
+  /* 2026-11-30: Try this can show two options (simple tone-only answer + the chosen nuance) */
+  extend(I18N.en, { optSimple: "Simple", optNote: function (nu) { return "Both are natural. 1 simply says it in the tone you chose; 2 adds the “" + nu + "” nuance."; } });
+  extend(I18N.ja, { optSimple: "シンプル", optNote: function (nu) { return "どちらも自然です。1 は選んだ丁寧さでそのまま言う形、2 は「" + nu + "」のニュアンスを加えた形です。"; } });
+  extend(I18N.zh, { optSimple: "简单", optNote: function (nu) { return "两种都自然。1 用你选的礼貌程度直接说；2 加上了“" + nu + "”的语气。"; } });
+
+  /* 2026-12-01: More › Report popup (site problems and questions) */
+  var SR_AREAS_EN = { check: "Sentence Check", voice: "Voice Feedback", trending: "Trending Question", cards: "Grammar cards", lessons: "Lessons", pricing: "Pricing", my: "My page", login: "Log in / sign up", other: "Other" };
+  extend(I18N.en, {
+    srTitle: "Report details", srPh: "Describe the problem in detail", srPasteHint: "You can also paste an image here to add it as a screenshot.",
+    srAreaLbl: "Area", srAreas: SR_AREAS_EN, srAttach: "Attachments", srCapture: "Capture screen", srUpload: "Upload a screenshot or video",
+    srRemove: "Remove", srSend: "Send report", srSending: "Sending…", srNeedText: "Please describe the problem first.",
+    srSent: "Thanks! Your report was sent to the Nuance Korean team.", srCaptureNo: "Screen capture isn’t available here. Upload a screenshot instead.",
+    srOnlyMedia: "Only images and videos can be attached.", srTooBig: "That file is too large (up to 10 MB each, 15 MB in total).",
+    srTooMany: function (n) { return "You can attach up to " + n + " files."; },
+    srPrivacy: "We send your message, the files you attach, the page and your browser type. If you are logged in, your email is included so we can reply."
+  });
+  extend(I18N.ja, {
+    srTitle: "報告の詳細", srPh: "問題をくわしく書いてください", srPasteHint: "画像をここに貼り付けると、スクリーンショットとして追加できます。",
+    srAreaLbl: "場所", srAreas: SR_AREAS_EN, srAttach: "添付ファイル", srCapture: "画面をキャプチャ", srUpload: "スクリーンショットまたは動画をアップロード",
+    srRemove: "削除", srSend: "報告を送る", srSending: "送信中…", srNeedText: "先に問題を書いてください。",
+    srSent: "ありがとうございます！報告を Nuance Korean チームに送りました。", srCaptureNo: "ここでは画面キャプチャが使えません。スクリーンショットをアップロードしてください。",
+    srOnlyMedia: "添付できるのは画像と動画だけです。", srTooBig: "ファイルが大きすぎます（1つ10MBまで、合計15MBまで）。",
+    srTooMany: function (n) { return "添付は" + n + "個までです。"; },
+    srPrivacy: "メッセージ、添付ファイル、ページ、ブラウザの種類を送ります。ログイン中は返信のためにメールアドレスも送ります。"
+  });
+  extend(I18N.zh, {
+    srTitle: "反馈详情", srPh: "请详细描述问题", srPasteHint: "也可以把图片直接粘贴到这里，作为截图添加。",
+    srAreaLbl: "位置", srAreas: SR_AREAS_EN, srAttach: "附件", srCapture: "截取屏幕", srUpload: "上传截图或视频",
+    srRemove: "删除", srSend: "提交反馈", srSending: "正在发送…", srNeedText: "请先描述问题。",
+    srSent: "谢谢！你的反馈已发送给 Nuance Korean 团队。", srCaptureNo: "这里无法截取屏幕，请上传截图。",
+    srOnlyMedia: "只能添加图片和视频。", srTooBig: "文件太大（每个最多 10 MB，总共最多 15 MB）。",
+    srTooMany: function (n) { return "最多可以添加 " + n + " 个文件。"; },
+    srPrivacy: "我们会发送你的说明、附件、所在页面和浏览器类型。如果已登录，也会发送邮箱以便回复你。"
+  });
+
+  /* 2026-11-30: Report a problem → the teacher's sheet ("Reports" tab) */
+  extend(I18N.en, {
+    reportTitle: "Report a problem",
+    reportBody: "Tell us what looks wrong. A native Korean teacher reads every report and fixes the rule or the explanation.",
+    reportSentenceLbl: "Your sentence", reportAnswerLbl: "Our answer",
+    reportKindLbl: "What’s wrong?",
+    reportKinds: { wrongFix: "The correction is wrong or unnatural", missed: "It missed a mistake (or said Correct wrongly)", explain: "The explanation is wrong or confusing", other: "Something else" },
+    reportCommentLbl: "Details (optional)", reportCommentPh: "e.g. I think 봤어요 is more natural here.",
+    reportNeedComment: "Please write a few words about the problem.",
+    reportSend: "Send report", reportDone: "Reported",
+    reportPrivacy: "We send your sentence, our answer and your note, but not your name or email. Please don’t include personal information.",
+    toastReport: "Thanks! A native Korean teacher will check your report."
+  });
+  extend(I18N.ja, {
+    reportTitle: "問題を報告",
+    reportBody: "おかしいと思った点を教えてください。韓国語ネイティブの講師がすべての報告を読み、ルールや説明を直します。",
+    reportSentenceLbl: "あなたの文", reportAnswerLbl: "サイトの答え",
+    reportKindLbl: "どこがおかしいですか？",
+    reportKinds: { wrongFix: "直した文が間違い・不自然", missed: "間違いを見逃した（Correct が誤り）", explain: "説明が間違い・わかりにくい", other: "その他" },
+    reportCommentLbl: "詳しく（任意）", reportCommentPh: "例：ここは 봤어요 のほうが自然だと思います。",
+    reportNeedComment: "問題について少し書いてください。",
+    reportSend: "報告を送る", reportDone: "報告済み",
+    reportPrivacy: "文・サイトの答え・メモを送ります。名前やメールアドレスは送りません。個人情報は書かないでください。",
+    toastReport: "ありがとうございます！韓国語ネイティブの講師が報告を確認します。"
+  });
+  extend(I18N.zh, {
+    reportTitle: "反馈问题",
+    reportBody: "告诉我们哪里不对。韩语母语老师会阅读每一条反馈，并修改规则或说明。",
+    reportSentenceLbl: "你的句子", reportAnswerLbl: "网站的答案",
+    reportKindLbl: "哪里有问题？",
+    reportKinds: { wrongFix: "修改后的句子不对或不自然", missed: "漏掉了错误（误判为 Correct）", explain: "说明有误或看不懂", other: "其他" },
+    reportCommentLbl: "详细说明（选填）", reportCommentPh: "例：我觉得这里用 봤어요 更自然。",
+    reportNeedComment: "请简单写一下问题。",
+    reportSend: "发送反馈", reportDone: "已反馈",
+    reportPrivacy: "我们会发送你的句子、网站的答案和你的说明，不会发送姓名或邮箱。请不要填写个人信息。",
+    toastReport: "谢谢！韩语母语老师会查看你的反馈。"
+  });
+
+  /* 2026-11-30: Custom on Check = written question to a native Korean teacher (3 credits) */
+  extend(I18N.en, {
+    customAskTitle: "Ask a native speaker",
+    customAskBody: "Describe your situation or what you want to know about this sentence. A native Korean teacher (Korean national, 30+ years in Korea) reads it and writes back, with a corrected sentence if needed.",
+    customAskNeedSentence: "Type your sentence on the left first, then open Custom again.",
+    customAskQLbl: "Your situation or question",
+    customAskQPh: "e.g. I'm telling my boss about my weekend. Does this sound too casual?",
+    customAskBtn: function (n) { return "Ask · " + n + " credits"; },
+    customAskNeedQ: "Write your situation or question first.",
+    customAskSent: "Sent! The answer will appear in My page → Native feedback.",
+    customAskWhere: "You’ll find the answer in My page → Native feedback.",
+    customAskConsent: "By sending, you agree that your sentence, question and email are stored for the teacher to answer. Please don’t include personal information.",
+    usageCustom: "Native answer (custom question)",
+    customAnswered: "Answered", customTag: "Custom question", voiceTag: "Voice feedback",
+    customYourQ: "Your question", customFixedLbl: "Teacher’s corrected sentence",
+    customWaitingNote: "A native Korean teacher will read your question and answer here.",
+    nativeLead: "Your voice recordings and custom questions for a native Korean speaker, with their replies. Replies usually arrive within 12 hours (weekdays).",
+    nativeEmpty: "No native feedback yet. Ask about a recording in Voice Feedback, or press Custom on Check to ask a question.",
+    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["AI Voice Check", "Free · 3 a day"], ["Native Korean Voice Feedback", 5], ["Custom question (native answer)", 3]]
+  });
+  extend(I18N.ja, {
+    customAskTitle: "ネイティブに質問する",
+    customAskBody: "場面や、この文について知りたいことを書いてください。韓国語ネイティブの講師（韓国籍・韓国在住30年以上）が読んで、必要なら直した文と一緒に答えます。",
+    customAskNeedSentence: "先に左側に文を入力してから、もう一度 Custom を押してください。",
+    customAskQLbl: "場面・質問",
+    customAskQPh: "例：上司に週末の話をしています。くだけすぎていませんか？",
+    customAskBtn: function (n) { return "質問する · " + n + " クレジット"; },
+    customAskNeedQ: "場面か質問を書いてください。",
+    customAskSent: "送信しました。答えは My page → Native feedback に届きます。",
+    customAskWhere: "答えは My page → Native feedback で確認できます。",
+    customAskConsent: "送信すると、文・質問・メールアドレスが講師の回答のために保存されることに同意したことになります。個人情報は書かないでください。",
+    usageCustom: "ネイティブの回答（自由質問）",
+    customAnswered: "回答あり", customTag: "自由質問", voiceTag: "音声フィードバック",
+    customYourQ: "あなたの質問", customFixedLbl: "講師が直した文",
+    customWaitingNote: "韓国語ネイティブの講師が質問を読んで、ここに答えます。",
+    nativeLead: "韓国語ネイティブへの録音・自由質問と、その返信です。返信はふつう12時間以内（平日）に届きます。",
+    nativeEmpty: "まだネイティブのフィードバックはありません。Voice Feedback で録音について聞くか、Check の Custom で質問できます。",
+    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["AI Voice Check", "無料 · 1日3回"], ["Native Korean Voice Feedback", 5], ["自由質問（ネイティブの回答）", 3]]
+  });
+  extend(I18N.zh, {
+    customAskTitle: "向母语者提问",
+    customAskBody: "写下你的情境，或你想了解这个句子的哪一点。韩语母语老师（韩国国籍，在韩国生活 30 年以上）会阅读并回复，必要时附上修改后的句子。",
+    customAskNeedSentence: "请先在左边输入句子，再点一次 Custom。",
+    customAskQLbl: "你的情境或问题",
+    customAskQPh: "例如：我在跟上司聊周末的事。这样说会不会太随便？",
+    customAskBtn: function (n) { return "提问 · " + n + " 积分"; },
+    customAskNeedQ: "请先写下情境或问题。",
+    customAskSent: "已发送！回答会出现在 My page → Native feedback。",
+    customAskWhere: "可以在 My page → Native feedback 查看回答。",
+    customAskConsent: "发送即表示你同意保存你的句子、问题和邮箱，供老师回答。请不要写个人信息。",
+    usageCustom: "母语者回答（自定义问题）",
+    customAnswered: "已回答", customTag: "自定义问题", voiceTag: "语音反馈",
+    customYourQ: "你的问题", customFixedLbl: "老师修改后的句子",
+    customWaitingNote: "韩语母语老师会阅读你的问题，并在这里回答。",
+    nativeLead: "你发给韩语母语者的录音和自定义问题，以及他们的回复。回复通常在 12 小时内（工作日）送达。",
+    nativeEmpty: "还没有母语者反馈。可以在 Voice Feedback 里请人听录音，或在 Check 点 Custom 提问。",
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5], ["自定义问题（母语者回答）", 3]]
+  });
+  I18N.en.nuanceChips.custom = ["Custom · Ask a native", ""];
+  I18N.ja.nuanceChips.custom = ["Custom · ネイティブに質問", ""];
+  I18N.zh.nuanceChips.custom = ["Custom · 向母语者提问", ""];
+
+  root.JE = root.JE || {};
+  root.JE.I18N = I18N;
+})(this);

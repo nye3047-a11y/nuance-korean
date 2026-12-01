@@ -1,0 +1,216 @@
+/*
+ * state.js — demo account state kept in the browser (localStorage).
+ *
+ * This is a stand-in for the real backend in CLAUDE.md §4. Shapes are kept
+ * close to the planned tables so swapping to an API later is mostly a matter
+ * of replacing load/save:
+ *   user      → users        { email, joinedAt }
+ *   notes     → saved notes  [{ id, source: "check"|"voice", text, corrected, issues[], situation, level, bookmarked, savedAt }]
+ *   credits   → credits      { balance, usage[], purchases[] }
+ *   requests  → tutor voice  [{ id, text, ask, status, at }]
+ *   history   → queries      [{ id, kind: "check"|"voice", mode?: "ai"|"tutor", text, corrected?, issues?, preset?, ask?, at }]
+ *   settings  → user prefs   { lang, defaultPreset, autoSave }
+ * Nothing here is real authentication or payment.
+ */
+(function (root) {
+  "use strict";
+  var KEY = "kgk_state_v1";
+  var STARTER_CREDITS = 20;
+  var FREE_CHECK = 5, FREE_AI = 3; /* free uses per day */
+  var MAX_NOTES = 200, MAX_USAGE = 100, MAX_HISTORY = 500;
+
+  function blank() {
+    return {
+      user: null,
+      notes: [],
+      requests: [],
+      history: [],
+      freeAiUsed: 0,
+      daily: { day: "", check: 0, ai: 0 },
+      credits: { balance: 0, usage: [], purchases: [] },
+      settings: { lang: null, defaultPreset: null, autoSave: true }
+    };
+  }
+
+  function read() {
+    try { var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function write(st) {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode: state lives for this page only */ }
+  }
+
+  /* Load, filling any missing fields; also pulls in data from the older demo keys. */
+  function load() {
+    var st = read() || blank(), b = blank();
+    for (var k in b) if (!st[k]) st[k] = b[k];
+    for (var c in b.credits) if (!st.credits[c]) st.credits[c] = b.credits[c];
+    for (var s in b.settings) if (st.settings[s] === undefined) st.settings[s] = b.settings[s];
+    try {
+      var oldUser = localStorage.getItem("jm_user"), oldLang = localStorage.getItem("je_lang");
+      if (oldUser && !st.user) st.user = { email: oldUser, joinedAt: Date.now() };
+      if (oldLang && !st.settings.lang) st.settings.lang = oldLang;
+      localStorage.removeItem("jm_user"); localStorage.removeItem("je_lang"); localStorage.removeItem("jm_hist");
+    } catch (e) { /* ignore */ }
+    return st;
+  }
+
+  var state = load();
+  function save() { write(state); }
+  /* Today's date in the visitor's local time zone, e.g. "2026-11-26". */
+  function localDay() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  /* Today's counters; a new local day starts them at 0 again. */
+  function today() {
+    var day = localDay();
+    if (!state.daily || state.daily.day !== day) { state.daily = { day: day, check: 0, ai: 0 }; save(); }
+    return state.daily;
+  }
+  /* 20 random letters/digits (crypto when available). */
+  function longId() {
+    var chars = "abcdefghijklmnopqrstuvwxyz0123456789", out = "", a = new Uint8Array(20), c = root.crypto || root.msCrypto;
+    if (c && c.getRandomValues) c.getRandomValues(a); else for (var i = 0; i < 20; i++) a[i] = Math.floor(Math.random() * 256);
+    for (var j = 0; j < 20; j++) out += chars[a[j] % 36];
+    return out;
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  var api = {
+    longId: longId,
+    get: function () { return state; },
+
+    /* ----- account ----- */
+    login: function (email) {
+      var first = !state.user || state.user.email !== email;
+      state.user = { email: email, joinedAt: Date.now() };
+      if (first && !state.credits.purchases.length && !state.credits.usage.length) {
+        state.credits.balance = STARTER_CREDITS;
+        state.credits.purchases.push({ id: uid(), kind: "welcome", credits: STARTER_CREDITS, amount: 0, at: Date.now() });
+      }
+      save();
+    },
+    logout: function () { state.user = null; save(); },
+    resetDemo: function () { var lang = state.settings.lang, used = state.freeAiUsed, daily = state.daily; state = blank(); state.settings.lang = lang; state.freeAiUsed = used; state.daily = daily; save(); },
+
+    /* ----- settings ----- */
+    setSetting: function (k, v) { state.settings[k] = v; save(); },
+
+    /* ----- credits ----- */
+    canSpend: function () { return !state.user || state.credits.balance > 0; },
+    /* One credit per check while logged in. Guests use the free demo. */
+    spend: function (text) {
+      if (!state.user) return true;
+      if (state.credits.balance <= 0) return false;
+      state.credits.balance -= 1;
+      state.credits.usage.unshift({ id: uid(), text: text, credits: -1, at: Date.now() });
+      state.credits.usage = state.credits.usage.slice(0, MAX_USAGE);
+      save();
+      return true;
+    },
+    /* Paid features (voice checks). kind is a short label key shown in the usage log. */
+    spendN: function (n, kind, text) {
+      if (!state.user || state.credits.balance < n) return false;
+      state.credits.balance -= n;
+      state.credits.usage.unshift({ id: uid(), kind: kind, text: text, credits: -n, at: Date.now() });
+      state.credits.usage = state.credits.usage.slice(0, MAX_USAGE);
+      save();
+      return true;
+    },
+    /* ----- daily free uses (same for every country) -----
+       Check: 5 a day, AI Voice Check: 3 a day, for guests and logged-in users alike.
+       They come back at midnight in the visitor's own time zone (the device clock),
+       so Japan resets at Japan's midnight, New York at New York's, and so on.
+       Kept in this browser only: clearing site data also resets them (needs a server to enforce). */
+    FREE_CHECK: FREE_CHECK,
+    FREE_AI: FREE_AI,
+    freeCheckLeft: function () { return Math.max(0, FREE_CHECK - today().check); },
+    useFreeCheck: function () {
+      if (api.freeCheckLeft() <= 0) return false;
+      today().check++; save(); return true;
+    },
+    freeAiLeft: function () { return Math.max(0, FREE_AI - today().ai); },
+    useFreeAi: function () {
+      if (api.freeAiLeft() <= 0) return false;
+      today().ai++; save(); return true;
+    },
+    /* Native voice feedback requests. id is a long random code: the site asks the
+       request sheet only for its own codes, so nobody can guess another learner's reply.
+       reply (from the sheet, once "Done"): { audio: Drive file id, comment, at }. */
+    /* extra (optional): { kind: "custom", preset } for a written question from Check (2026-11-30). */
+    addRequest: function (text, ask, extra) {
+      var req = { id: longId(), text: text, ask: ask || "", status: "waiting", at: Date.now() };
+      if (extra) Object.keys(extra).forEach(function (k) { req[k] = extra[k]; });
+      state.requests.unshift(req);
+      state.requests = state.requests.slice(0, 50);
+      save();
+      return req;
+    },
+    /* Replies fetched from the sheet: [{ id, status, audio?, comment? }]. Returns how many are newly answered. */
+    applyReplies: function (list) {
+      var fresh = 0;
+      (list || []).forEach(function (r) {
+        var q = state.requests.filter(function (x) { return x.id === r.id; })[0];
+        if (!q) return;
+        if (r.status === "done") {
+          if (q.status !== "done") { fresh++; q.seen = false; }
+          q.status = "done";
+          q.reply = { audio: r.audio || "", comment: r.comment || "", fixed: r.fixed || "", at: q.reply && q.reply.at || Date.now() };
+        }
+      });
+      save();
+      return fresh;
+    },
+    markRepliesSeen: function () {
+      var any = false;
+      state.requests.forEach(function (q) { if (q.status === "done" && q.seen === false) { q.seen = true; any = true; } });
+      if (any) save();
+    },
+    /* Everything the user checked (Check and Voice Feedback), newest first. Logged-in only. */
+    addHistory: function (entry) {
+      if (!state.user) return;
+      entry.id = uid(); entry.at = Date.now();
+      state.history.unshift(entry);
+      state.history = state.history.slice(0, MAX_HISTORY);
+      save();
+      return entry;
+    },
+    topUp: function (pack) {
+      state.credits.balance += pack.credits;
+      state.credits.purchases.unshift({ id: uid(), kind: "topup", credits: pack.credits, amount: pack.price, at: Date.now() });
+      save();
+    },
+
+    /* ----- saved notes (오답노트) ----- */
+    /* source: "check" (Check page, the default) or "voice" (AI Voice Check). */
+    findNote: function (text, source) {
+      var src = source || "check";
+      return state.notes.filter(function (n) { return n.text === text && (n.source || "check") === src; })[0] || null;
+    },
+    /* Adds or updates a note for this sentence. bookmarked: user pressed "Save to notes". */
+    saveNote: function (result, text, situation, bookmarked, source) {
+      var existing = api.findNote(text, source);
+      var note = existing || { id: uid(), bookmarked: false };
+      note.source = source || "check";
+      note.text = text;
+      note.corrected = result.correctedText;
+      note.issues = result.issues.map(function (i) { return { rule: i.rule, wrong: i.wrong, right: i.right, card: i.card, confidence: i.confidence }; });
+      note.advice = result.advice.slice();
+      note.level = result.context.level;
+      note.situation = { preset: situation.preset || null, text: situation.text || "" };
+      note.bookmarked = note.bookmarked || !!bookmarked;
+      note.savedAt = Date.now();
+      if (!existing) state.notes.unshift(note);
+      state.notes = state.notes.slice(0, MAX_NOTES);
+      save();
+      return note;
+    },
+    removeNote: function (id) {
+      state.notes = state.notes.filter(function (n) { return n.id !== id; });
+      save();
+    }
+  };
+
+  root.JE = root.JE || {};
+  root.JE.state = api;
+})(this);

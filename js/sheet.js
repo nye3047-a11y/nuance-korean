@@ -1,0 +1,179 @@
+/*
+ * sheet.js — connects Check to the teacher's Google Sheet (google/Code.gs).
+ *
+ *   JE.sheet.log(entry)   one row per Check (sentence, situation, site answer). No name or email.
+ *   JE.sheet.find(text, preset)  the teacher's judged answer for this sentence, or null.
+ *   JE.sheet.onUpdate(fn) called when a newer list arrives from the sheet.
+ *   JE.TRENDING           replaced with the sheet's top 5 of the last 3 months (see applyTrending).
+ *
+ * SHEET_URL: the Apps Script web app URL (ends in /exec). Empty = the sheet is off
+ * and the site works exactly as before.
+ * The judged list is cached in localStorage so it shows at once on the next visit.
+ * Later this moves to the `queries` / `reviews` tables (CLAUDE.md §4).
+ */
+(function (root) {
+  "use strict";
+  var SHEET_URL = "https://script.google.com/macros/s/AKfycbzUxDtSp_BLRdAM9EmqkSlJrQBNFzPgTOqElv3YFB8GqKzB2zcHbyW7qDUkOiY39EYQsg/exec";
+  var CACHE_KEY = "nk_sheet_confirmed_v1";
+
+  var TREND_KEY = "nk_sheet_trending_v1", TREND_TOP = 5;
+  var items = [], listeners = [], trend = null;
+  try { items = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]") || []; } catch (e) { items = []; }
+  try { trend = JSON.parse(localStorage.getItem(TREND_KEY) || "null"); } catch (e) { trend = null; }
+  /* The hand-picked list in data/trending.js, used when the sheet has no data yet. */
+  var SAMPLE = (root.JE && root.JE.TRENDING) || { source: "sample", windowDays: 90, items: [] };
+
+  /* Same sentence = same matchKey(). Keep identical to google/Code.gs:
+     spaces and sentence-end punctuation are ignored, Tone & relationship + Ending Nuance must
+     match (old keys friend/family/work map to casual/formal; Custom is not a situation).
+     The UI language is not part of the key. */
+  function normText(t) {
+    return String(t == null ? "" : t)
+      .replace(/[\uFF01-\uFF5E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/\u3002/g, ".")
+      .replace(/\s+/g, " ")
+      .replace(/\s+([.,!?~\u2026])/g, "$1")
+      .replace(/[\s.,!?~\u2026]+$/, "")
+      .trim();
+  }
+  var OLD_PRESET = { friend: "casual", family: "casual", work: "formal", custom: "" };
+  function normPreset(p) {
+    p = String(p == null ? "" : p).trim().toLowerCase();
+    if (OLD_PRESET.hasOwnProperty(p)) return OLD_PRESET[p];
+    var i = p.indexOf("+"), tone = i < 0 ? p : p.slice(0, i), nu = i < 0 ? "" : p.slice(i + 1);
+    if (nu === "custom") nu = "";
+    return nu ? tone + "+" + nu : tone;
+  }
+  function matchKey(text, preset) {
+    return normText(text) + "\u0000" + normPreset(preset);
+  }
+
+  function log(entry) {
+    if (!SHEET_URL || !root.fetch) return;
+    try {
+      /* text/plain + no-cors: a "simple" request Apps Script accepts from any page. We don't need the reply. */
+      fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(entry) })
+        .catch(function () {});
+    } catch (e) { /* offline or blocked: the check still works */ }
+  }
+
+  /* Trending #1–#5: the sheet's most-checked sentences (last 3 months). Empty slots are
+     filled from the sample list and marked sample:true. No sheet data → the sample list. */
+  function applyTrending() {
+    root.JE = root.JE || {};
+    var live = trend && Array.isArray(trend.items) ? trend.items.filter(function (x) { return x && x.text; }) : [];
+    if (!live.length) { root.JE.TRENDING = { source: "sample", windowDays: SAMPLE.windowDays || 90, updatedAt: null, items: SAMPLE.items.slice(0, TREND_TOP) }; return; }
+    var list = live.slice(0, TREND_TOP), seen = {};
+    list.forEach(function (x) { seen[matchKey(x.text, x.preset)] = true; });
+    SAMPLE.items.forEach(function (x) {
+      if (list.length < TREND_TOP && !seen[matchKey(x.text, x.preset)]) list.push({ text: x.text, preset: x.preset || null, count: null, sample: true });
+    });
+    root.JE.TRENDING = { source: "traffic", windowDays: trend.windowDays || 90, updatedAt: trend.updatedAt || null, items: list };
+  }
+
+  /* Native voice request: the recording (base64) + sentence + note go to google/Code.gs,
+     which saves the file in the Drive folder and adds a "To do" row to the request sheet. */
+  function sendRequest(req) {
+    if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
+    function post(audio, mime) {
+      req.type = "voiceRequest"; req.audio = audio || ""; req.mime = mime || "";
+      return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(req) })
+        .then(function () { return true; }, function () { return false; });
+    }
+    if (!req.audioUrl) return post();
+    return fetch(req.audioUrl).then(function (r) { return r.blob(); }).then(function (blob) {
+      return new Promise(function (ok) {
+        var fr = new FileReader();
+        fr.onload = function () { ok(String(fr.result).split(",")[1] || ""); };
+        fr.onerror = function () { ok(""); };
+        fr.readAsDataURL(blob);
+      }).then(function (b64) { delete req.audioUrl; return post(b64, blob.type); });
+    }, function () { delete req.audioUrl; return post(); });
+  }
+
+  /* Custom question from Check (3 credits): one "To do" row in the "Custom questions" tab. */
+  function sendCustom(req) {
+    if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
+    req.type = "customQuestion";
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(req) })
+      .then(function () { return true; }, function () { return false; });
+  }
+
+  /* Report a problem (2026-11-30): one "To do" row in the "Reports" tab. No name or email. */
+  function sendReport(rep) {
+    if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
+    rep.type = "report";
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rep) })
+      .then(function () { return true; }, function () { return false; });
+  }
+
+  /* More › Report (2026-12-01): message + area + attachments (base64) → "Site reports" tab + Drive folder. */
+  function sendSiteReport(rep) {
+    if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
+    rep.type = "siteReport";
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rep) })
+      .then(function () { return true; }, function () { return false; });
+  }
+
+  /* Replies for this browser's own requests (by their random ids). Resolves [] on any error. */
+  function fetchReplies(ids) {
+    ids = (ids || []).filter(Boolean).slice(0, 50);
+    if (!SHEET_URL || !root.fetch || !ids.length) return Promise.resolve([]);
+    return fetch(SHEET_URL + "?replies=" + encodeURIComponent(ids.join(",")) + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return d && Array.isArray(d.replies) ? d.replies : []; }, function () { return []; });
+  }
+
+  /* The teacher's reply audio for one request, as a Blob (or null). */
+  function fetchReplyAudio(id) {
+    if (!SHEET_URL || !root.fetch || !id) return Promise.resolve(null);
+    return fetch(SHEET_URL + "?audio=" + encodeURIComponent(id) + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.data) return null;
+        var bin = atob(d.data), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: d.mime || "audio/mp4" });
+      }, function () { return null; });
+  }
+
+  function load() {
+    if (!SHEET_URL || !root.fetch) return;
+    fetch(SHEET_URL + "?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !Array.isArray(d.items)) return;
+      if (d.trending && Array.isArray(d.trending.items)) {
+        trend = d.trending; applyTrending();
+        try { localStorage.setItem(TREND_KEY, JSON.stringify(trend)); } catch (e) { /* storage off */ }
+      }
+      items = d.items.filter(function (x) { return x && x.text && x.answer; });
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)); } catch (e) { /* storage off */ }
+      listeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } });
+    }).catch(function () { /* keep the cached list */ });
+  }
+
+  function find(text, preset, custom) {
+    var key = matchKey(text, preset);
+    for (var i = items.length - 1; i >= 0; i--) {
+      if (matchKey(items[i].text, items[i].preset) === key) return items[i];
+    }
+    return null;
+  }
+
+  root.JE = root.JE || {};
+  root.JE.sheet = {
+    enabled: !!SHEET_URL,
+    log: log,
+    find: find,
+    sendRequest: sendRequest,
+    sendCustom: sendCustom,
+    sendReport: sendReport,
+    sendSiteReport: sendSiteReport,
+    fetchReplies: fetchReplies,
+    fetchReplyAudio: fetchReplyAudio,
+    matchKey: matchKey,
+    normText: normText,
+    onUpdate: function (fn) { listeners.push(fn); }
+  };
+  applyTrending();
+  load();
+})(this);

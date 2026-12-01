@@ -1,0 +1,1907 @@
+/*
+ * app.js — Nuance Korean: screens, router, header, simulated account.
+ * Coding rules (CLAUDE.md §10): user input goes out through textContent only;
+ * Korean text gets lang="ko"; UI strings come from js/i18n.js.
+ * Account data (notes, credits, settings) lives in js/state.js.
+ */
+(function () {
+  "use strict";
+  var JE = window.JE, I18N = JE.I18N, CARDS = JE.CARDS, analyzer = JE.analyzer, ST = JE.state;
+  var LANGS = [["en", "EN"], ["ja", "日本語"], ["zh", "中文"]];
+  /* Situation picker (2026-11-30): row 1 = speech level, row 2 = ending nuance.
+     Stored as one key: "polite", "polite+soft", "+recall", "casual+custom" … (js/analyzer.js splitPreset). */
+  var LEVEL_KEYS = ["casual", "polite", "formal"];
+  var NUANCE_KEYS = ["soft", "explain", "ask", "recall", "custom"];
+  var NUANCE_FORM = { soft: "-지/-죠", explain: "-거든요", ask: "-아/어 주세요", recall: "-더라고요" };
+  /* Old one-row chips (history, notes, trending, settings) map onto the new rows. */
+  var LEGACY_PRESET = { friend: { level: "casual" }, family: { level: "casual" }, work: { level: "formal" }, diary: {}, custom: { nuance: "custom" } };
+  function splitKey(k) {
+    if (!k) return { level: null, nuance: null };
+    var m = String(k).match(/^([a-z]*)\+([a-z]+)$/);
+    if (m && (!m[1] || LEVEL_KEYS.indexOf(m[1]) >= 0) && NUANCE_KEYS.indexOf(m[2]) >= 0) return { level: m[1] || null, nuance: m[2] };
+    if (LEVEL_KEYS.indexOf(k) >= 0) return { level: k, nuance: null };
+    var L = LEGACY_PRESET[k] || {};
+    return { level: L.level || null, nuance: L.nuance || null };
+  }
+  function presetKey(l, n) { return n ? (l || "") + "+" + n : (l || null); }
+  /* Readable label for a stored situation key (new or old). */
+  function presetLabel(k) {
+    var S = s(), sp = splitKey(k);
+    if (!sp.level && !sp.nuance) return S.presets[k] || "";
+    var out = [];
+    if (sp.level) out.push(S.levelChips[sp.level][0]);
+    if (sp.nuance) out.push(S.nuanceChips[sp.nuance][0]);
+    return out.join(" · ");
+  }
+  var BOOKING_URL = "https://www.italki.com/"; /* placeholder until the real teacher profile exists */
+
+  /* ---------- small helpers ---------- */
+  var $ = function (q) { return document.querySelector(q); };
+  function h(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = txt;
+    return e;
+  }
+  function ko(el) { el.setAttribute("lang", "ko"); return el; }
+  function btn(cls, txt, onclick) {
+    var b = h("button", "btn " + (cls || ""), txt);
+    b.type = "button";
+    if (onclick) b.onclick = onclick;
+    return b;
+  }
+  function link(cls, txt, href) { var a = h("a", cls, txt); a.href = href; return a; }
+  function section(cls) {
+    var sec = h("section", cls || ""), w = h("div", "wrap");
+    sec.appendChild(w);
+    return { el: sec, inner: w };
+  }
+  function heroBlock(view, eyebrow, title, lead) {
+    var hero = section("hero");
+    if (eyebrow) hero.inner.appendChild(h("p", "eyebrow", eyebrow));
+    hero.inner.appendChild(h("h1", null, title));
+    if (lead) hero.inner.appendChild(h("p", "lead", lead));
+    view.appendChild(hero.el);
+    return hero.inner;
+  }
+  function playSvg() {
+    var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", "M8 5v14l11-7z"); svg.appendChild(p);
+    return svg;
+  }
+  function toast(m) {
+    var t = $("#toast");
+    t.textContent = m; t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+  function speak(text) {
+    if (!("speechSynthesis" in window)) { toast(s().noVoice); return; }
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "ko-KR"; u.rate = 0.9;
+    u.onerror = function () { toast(s().noVoice); };
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+  function fmtDate(t) {
+    try { return new Date(t).toLocaleString(s().dateFmt, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return new Date(t).toISOString().slice(0, 16).replace("T", " "); }
+  }
+  function money(n) { return n ? "$" + n.toFixed(2) : s().free; }
+
+  /* ---------- language ---------- */
+  function pickLang() {
+    var saved = ST.get().settings.lang, codes = LANGS.map(function (l) { return l[0]; });
+    if (codes.indexOf(saved) >= 0) return saved;
+    var nav = (navigator.language || "en").slice(0, 2);
+    return codes.indexOf(nav) >= 0 ? nav : "en";
+  }
+  var lang = pickLang();
+  function s() { return I18N[lang]; }
+  function tr(obj) { return obj ? (obj[lang] || obj.en) : ""; }
+  function setLang(l) { lang = l; ST.setSetting("lang", l); closeSheet(); applyStatic(); route(); }
+  function user() { return ST.get().user; }
+
+  /* ---------- header, mobile sheet ---------- */
+  function currentRoute() { return location.hash.slice(1) || "check"; }
+  function navKey() {
+    var r = currentRoute();
+    if (r.indexOf("card-") === 0) return "cards";
+    if (r.indexOf("my") === 0) return "my";
+    return r;
+  }
+  /* flat = true for the mobile sheet (every item listed); the desktop bar groups Lessons + Pricing under "More". */
+  function navEl(flat) {
+    var n = h("nav", "main"), key = navKey();
+    n.setAttribute("aria-label", "Main");
+    function item(x) {
+      var a = link(x[0] === key ? "on" : "", s()[x[1]], "#" + x[0]);
+      if (x[0] === key) a.setAttribute("aria-current", "page");
+      return a;
+    }
+    var main = [["check", "navCheck"], ["voice", "navVoice"], ["trending", "navTrending"], ["cards", "navCards"]];
+    var more = [["lessons", "navLessons"], ["pricing", "navPricing"]];
+    /* More › Report (2026-12-01): opens the site report popup, not a page. */
+    function reportItem(after) {
+      var r = link("", s().navReport, "#");
+      r.onclick = function (e) { e.preventDefault(); if (after) after(); openSiteReport(); };
+      return r;
+    }
+    if (flat) { main.concat(more).forEach(function (x) { n.appendChild(item(x)); }); n.appendChild(reportItem(closeSheet)); return n; }
+    main.forEach(function (x) { n.appendChild(item(x)); });
+    var inMore = more.some(function (x) { return x[0] === key; });
+    var dd = h("div", "nav-more");
+    var b = h("button", "nav-more-btn" + (inMore ? " on" : ""), s().navMore);
+    b.type = "button"; b.setAttribute("aria-haspopup", "true"); b.setAttribute("aria-expanded", "false");
+    var list = h("div", "nav-more-list");
+    more.forEach(function (x) { list.appendChild(item(x)); });
+    list.appendChild(reportItem(function () { setOpen(false); }));
+    function setOpen(o) { dd.classList.toggle("open", o); b.setAttribute("aria-expanded", o ? "true" : "false"); }
+    /* Hover opens it (CSS); click/tap and keyboard also work. */
+    b.onclick = function (e) { e.stopPropagation(); setOpen(!dd.classList.contains("open")); };
+    dd.onmouseleave = function () { setOpen(false); };
+    dd.addEventListener("focusout", function (e) { if (!dd.contains(e.relatedTarget)) setOpen(false); });
+    dd.addEventListener("keydown", function (e) { if (e.key === "Escape") { setOpen(false); b.focus(); } });
+    dd.appendChild(b); dd.appendChild(list);
+    n.appendChild(dd);
+    return n;
+  }
+  function langSeg() {
+    var seg = h("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Language");
+    LANGS.forEach(function (l) {
+      var b = h("button", "tab", l[1]); b.type = "button";
+      b.setAttribute("aria-pressed", l[0] === lang ? "true" : "false");
+      b.onclick = function () { setLang(l[0]); };
+      seg.appendChild(b);
+    });
+    return seg;
+  }
+  function actionsEl() {
+    var wrap = h("div", "actions");
+    wrap.appendChild(langSeg());
+    /* Compact language picker, shown instead of the segment on narrow desktops. */
+    var sel = h("select", "lang-select"); sel.setAttribute("aria-label", "Language");
+    LANGS.forEach(function (l) { var o = h("option", null, l[1]); o.value = l[0]; if (l[0] === lang) o.selected = true; sel.appendChild(o); });
+    sel.onchange = function () { setLang(sel.value); };
+    wrap.appendChild(sel);
+    var a = h("div", "auth"), u = user();
+    /* My page sits beside the account buttons in every state; guests see its login prompt. */
+    var my = link("btn my-btn" + (navKey() === "my" ? " on" : ""), s().navMy, "#my-history");
+    if (navKey() === "my") my.setAttribute("aria-current", "page");
+    a.appendChild(my);
+    if (u) {
+      var cr = link("tag credit", s().creditsLeft(ST.get().credits.balance), "#my-credits");
+      a.appendChild(cr);
+      a.appendChild(btn("", s().logout, function () { ST.logout(); closeSheet(); applyStatic(); if (navKey() === "my") location.hash = "#check"; else route(); toast(s().loggedOut); }));
+    } else {
+      a.appendChild(btn("link", s().login, function () { closeSheet(); openDlg("login"); }));
+      a.appendChild(btn("pri", s().signup, function () { closeSheet(); openDlg("signup"); }));
+    }
+    wrap.appendChild(a);
+    return wrap;
+  }
+  function renderChrome() {
+    var top = $("#navTop"), act = $("#actionsTop"), sheet = $("#sheet");
+    var n = navEl(); n.id = "navTop"; top.replaceWith(n);
+    var ac = actionsEl(); ac.id = "actionsTop"; act.replaceWith(ac);
+    sheet.textContent = "";
+    sheet.appendChild(navEl(true)); sheet.appendChild(actionsEl());
+    $("#menuBtn").textContent = sheet.hidden ? s().menu : s().close;
+  }
+  /* One page-wide listener: a click outside closes any open "More" menu. */
+  document.addEventListener("click", function () {
+    document.querySelectorAll(".nav-more.open").forEach(function (d) { d.classList.remove("open"); d.querySelector("button").setAttribute("aria-expanded", "false"); });
+  });
+  function closeSheet() { $("#sheet").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); $("#menuBtn").textContent = s().menu; }
+  $("#menuBtn").onclick = function () {
+    var sh = $("#sheet"), open = sh.hidden;
+    sh.hidden = !open;
+    this.setAttribute("aria-expanded", open ? "true" : "false");
+    this.textContent = open ? s().close : s().menu;
+  };
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
+      el.textContent = s()[el.getAttribute("data-i18n")];
+    });
+    setDlgMode(mode);
+    renderChrome();
+  }
+
+  /* ---------- auth (simulated: stores the email only) ---------- */
+  var mode = "login", afterLogin = null;
+  function setDlgMode(m) {
+    mode = m;
+    var su = m === "signup";
+    $("#dlgTitle").textContent = su ? s().createAccount : s().login;
+    $("#dlgGo").textContent = su ? s().signup : s().login;
+    $("#dlgSwap").textContent = su ? s().haveAccount : s().createAccount;
+  }
+  function openDlg(m, then) { afterLogin = then || null; setDlgMode(m); $("#dlg").showModal(); }
+  $("#dlgSwap").onclick = function (e) { e.preventDefault(); setDlgMode(mode === "login" ? "signup" : "login"); };
+  $("#dlgCancel").onclick = function () { $("#dlg").close(); };
+  $("#authForm").onsubmit = function (e) {
+    e.preventDefault();
+    ST.login($("#em").value.trim());
+    $("#dlg").close(); $("#authForm").reset();
+    applyStatic(); toast(s().welcome);
+    var then = afterLogin; afterLogin = null;
+    if (then) then(); else route();
+  };
+
+  function cardById(id) { return CARDS.filter(function (c) { return c.id === id; })[0]; }
+  function typeLabel(type) { return type === "particle" ? s().particle : s().ending; }
+  function typeTag(type) { return h("span", "tag " + (type === "particle" ? "part" : "end"), typeLabel(type)); }
+  function cardItem(d) {
+    var a = h("a", "item"); a.href = "#card-" + d.id;
+    var r = h("div", "row"); r.appendChild(typeTag(d.type)); a.appendChild(r);
+    a.appendChild(ko(h("h3", null, d.title)));
+    a.appendChild(h("p", null, tr(d.summary)));
+    if (d.reviewed) r.appendChild(h("span", "tag ok", s().reviewedBadge)); /* only cards a native teacher checked (§3.2) */
+    a.appendChild(h("span", "more", s().readCard));
+    return a;
+  }
+  function unique(arr) { return arr.filter(function (x, i) { return arr.indexOf(x) === i; }); }
+
+  /* ---------- check screen ---------- */
+  var SAMPLES = [
+    { text: "어제 친구를 만나는데 너무 재미있었어요.", preset: null },
+    { text: "저는 책를 읽어요.", preset: null },
+    { text: "학교에 공부해요.", preset: null },
+    { text: "피곤해서 쉬세요.", preset: null },
+    { text: "어제 영화 봤어.", preset: "formal" },
+    { text: "그 식당 음식이 정말 맛있었어.", preset: "polite+recall" }
+  ];
+  /* Translations for corrected sample sentences (shown only on an exact match). */
+  var KNOWN = {
+    "어제 친구를 만났는데 너무 재미있었어요.": { en: "I met a friend yesterday, and it was so much fun.", ja: "昨日友達に会ったのですが、とても楽しかったです。", zh: "昨天见了朋友，非常开心。" },
+    "저는 책을 읽어요.": { en: "I read a book.", ja: "私は本を読みます。", zh: "我读书。" },
+    "학교에서 공부해요.": { en: "I study at school.", ja: "学校で勉強します。", zh: "我在学校学习。" },
+    "피곤하니까 쉬세요.": { en: "You're tired, so get some rest.", ja: "疲れているので、休んでください。", zh: "你累了，休息一下吧。" }
+  };
+  var draft = { text: SAMPLES[0].text, level: null, nuance: null, preset: null, custom: "", checked: null };
+  function setPreset(k) {
+    var sp = splitKey(k);
+    if (sp.nuance === "custom") sp.nuance = null; /* Custom is now a question to a native speaker, not a filter */
+    draft.level = sp.level; draft.nuance = sp.nuance; draft.preset = presetKey(sp.level, sp.nuance);
+  }
+  setPreset(ST.get().settings.defaultPreset || null);
+  function situation() { return { preset: draft.preset, text: draft.nuance === "custom" ? draft.custom : "" }; }
+
+  /* Hover / focus tips on particles, endings and fixes (Check result). */
+  var PART_CARD = { "은": "eun-neun", "는": "eun-neun", "이": "i-ga", "가": "i-ga", "을": "eul-reul", "를": "eul-reul", "에": "e-eseo", "에서": "e-eseo",
+    "로": "euro", "으로": "euro", "하고": "hago-rang", "랑": "hago-rang", "이랑": "hago-rang", "와": "hago-rang", "과": "hago-rang" };
+  function endCard(t) {
+    if (/니까$/.test(t) || /서$/.test(t)) return "aseo-nikka";
+    if (/[았었였]는데$/.test(t)) return "past-neunde";
+    if (/는데$/.test(t)) return "neunde";
+    /* 2026-11-30 cards */
+    if (/거든(요)?$/.test(t)) return "geodeunyo";
+    if (/잖아(요)?$/.test(t)) return "janayo";
+    if (/(네|네요|군요)$/.test(t)) return "neyo";
+    if (/(더라|더라고|더라고요|더군요)$/.test(t)) return "deoragoyo";
+    if (/(지|죠|지요)$/.test(t)) return "ji-jyo";
+    return null;
+  }
+  /* Card ids related to a sentence: cards of its fixes, then of the particles / endings in it and in the fixed sentence. */
+  function relatedCardIds(text, sit) {
+    var a = analyzer.analyze(text, sit), ids = [];
+    function add(id) { if (id && cardById(id) && ids.indexOf(id) < 0) ids.push(id); }
+    a.issues.forEach(function (it) { var c = issueCard(it); if (c) add(c.id); });
+    [a.orig, a.fixed].forEach(function (groups) {
+      (groups || []).forEach(function (g) {
+        g.forEach(function (seg) {
+          if (seg.c === "part") add(PART_CARD[seg.t]);
+          else if (seg.c === "end") add(endCard(wordOf(g)));
+        });
+      });
+    });
+    return ids;
+  }
+  /* The card for an issue: its own card, or (ending nuance / -었지) the card of the new ending. */
+  function issueCard(it) {
+    if (it.card) return cardById(it.card);
+    if (it.rule === "nuance" && it.nuance === "recall" && /었(지|죠)$/.test(it.right || "")) return cardById("deoragoyo");
+    if (it.rule === "nuance" || it.rule === "jiNews") { var id = endCard(String(it.right || "")); return id ? cardById(id) : null; }
+    return null;
+  }
+  function wordOf(g) { return g.map(function (x) { return x.t; }).join("").replace(/[.,!?。、？！]+$/, ""); }
+  function issueFor(issues, word, side) {
+    var hit = null;
+    issues.forEach(function (it) {
+      var w = side === "ok" ? it.right : it.wrong;
+      if (!hit && w && (w === word || word.indexOf(w) >= 0 || w.indexOf(word) >= 0)) hit = it;
+    });
+    return hit;
+  }
+  function segTip(seg, g, issues) {
+    var S = s(), head, body = [], card = null, lvl = null, tip = h("span", "tip");
+    if (seg.c === "bad" || seg.c === "ok") {
+      head = seg.c === "bad" ? S.tipBad : S.tipOk;
+      var it = issueFor(issues, wordOf(g), seg.c);
+      if (it) { body.push(issueText(S, it)); card = issueCard(it); }
+    } else {
+      head = seg.c === "part" ? S.particle : S.ending;
+      card = cardById(seg.c === "part" ? PART_CARD[seg.t] : endCard(wordOf(g)));
+      if (card) body.push(card.summary[lang] || card.summary.en);
+      else {
+        if (seg.c === "end") lvl = /니다$/.test(seg.t) ? S.levelName.formal : /요$/.test(seg.t) ? S.levelName.polite : null;
+        body.push(seg.c === "part" ? S.tipPart : S.tipEnd);
+      }
+    }
+    tip.setAttribute("role", "tooltip"); tip.setAttribute("lang", lang);
+    tip.appendChild(h("b", null, head));
+    if (card && seg.c !== "bad" && seg.c !== "ok") tip.appendChild(ko(h("span", "tip-ko", card.title)));
+    if (card && card.reviewed) tip.appendChild(h("span", "tip-ok", S.reviewedBadge));
+    if (lvl) tip.appendChild(h("span", "tip-ko", lvl));
+    body.forEach(function (t) { tip.appendChild(h("span", null, t)); });
+    return tip;
+  }
+  function sentenceEl(groups, issues) {
+    var p = ko(h("p", "sentence" + (issues ? " tips" : "")));
+    groups.forEach(function (g) {
+      g.forEach(function (seg) {
+        if (!seg.t) return;
+        if (seg.c && issues) {
+          var sp = h("span", seg.c + " seg-tip", seg.t); sp.tabIndex = 0;
+          sp.appendChild(segTip(seg, g, issues)); p.appendChild(sp);
+        } else if (seg.c) p.appendChild(h("span", seg.c, seg.t));
+        else p.appendChild(document.createTextNode(seg.t));
+      });
+    });
+    return p;
+  }
+
+  function situationPicker(onChange) {
+    var S = s(), f = h("div", "field sit-picker");
+    var lab = h("label", null, S.sitLabel + " "); lab.appendChild(h("span", "opt", "(" + S.sitOptional + ")"));
+    lab.id = "sitLbl"; f.appendChild(lab);
+    var customWrap = h("div", "custom-sit"), input = h("input");
+    input.id = "sit"; input.type = "text"; input.autocomplete = "off"; input.maxLength = 120;
+    input.placeholder = S.customPh; input.value = draft.custom;
+    var cl = h("label", null, S.customLabel); cl.setAttribute("for", "sit");
+    customWrap.appendChild(cl); customWrap.appendChild(input);
+    var none = h("p", "sit-none", S.sitNoneHint);
+    var rows = [];
+    function chip(label, form, on) {
+      var b = h("button", "chip"); b.type = "button";
+      b.appendChild(document.createTextNode(label));
+      if (form) { b.appendChild(document.createTextNode(" ")); b.appendChild(ko(h("span", "chip-form", "(" + form + ")"))); }
+      b.onclick = on;
+      return b;
+    }
+    function row(titleKey, keys, table, field) {
+      var wrap = h("div", "sit-row"), id = "sitRow-" + field;
+      var t = h("p", "sit-row-title", S[titleKey]); t.id = id; wrap.appendChild(t);
+      var chips = h("div", "sit-chips"); chips.setAttribute("role", "group"); chips.setAttribute("aria-labelledby", id);
+      keys.forEach(function (k) {
+        /* Custom: not a toggle — opens "Ask a native speaker" (3 credits, answer in My page) */
+        if (k === "custom") {
+          var cb = chip(table[k][0], "", function () { openCustomAsk(); });
+          cb.classList.add("chip-ask"); cb.appendChild(h("span", "chip-cost", S.costLbl(COST_CUSTOM)));
+          cb.setAttribute("aria-haspopup", "dialog");
+          chips.appendChild(cb); return;
+        }
+        var b = chip(table[k][0], table[k][1], function () {
+          draft[field] = draft[field] === k ? null : k; /* tap again to clear */
+          draft.preset = presetKey(draft.level, draft.nuance);
+          paint();
+          onChange();
+        });
+        b.setAttribute("data-k", k); chips.appendChild(b);
+      });
+      wrap.appendChild(chips); rows.push({ el: chips, field: field });
+      return wrap;
+    }
+    function paint() {
+      if (input.value !== draft.custom) input.value = draft.custom;
+      rows.forEach(function (r) {
+        Array.prototype.forEach.call(r.el.children, function (b) {
+          if (b.getAttribute("data-k")) b.setAttribute("aria-pressed", b.getAttribute("data-k") === draft[r.field] ? "true" : "false");
+        });
+      });
+      customWrap.hidden = true; /* free-text situation moved into the Custom popup (2026-11-30) */
+      none.hidden = !!(draft.level || draft.nuance);
+    }
+    f.appendChild(row("sitLevelTitle", LEVEL_KEYS, S.levelChips, "level"));
+    f.appendChild(row("sitNuanceTitle", NUANCE_KEYS, S.nuanceChips, "nuance"));
+    f.appendChild(customWrap);
+    f.appendChild(none);
+    var tm = null;
+    input.oninput = function () { draft.custom = input.value; clearTimeout(tm); tm = setTimeout(onChange, 350); };
+    input.onkeydown = function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); onChange(); } };
+    paint();
+    f.sync = paint;
+    return f;
+  }
+
+  function vCheck(view) {
+    var heroIn = heroBlock(view, s().heroEyebrow, s().heroTitle, s().heroLead);
+    /* How answers are made: AI first, then a native Korean cross-check. */
+    var trust = h("p", "hero-trust"); trust.appendChild(h("span", "mark", "✅")); trust.appendChild(h("span", null, s().crossCheck));
+    heroIn.appendChild(trust);
+
+    var tool = section(), g = h("div", "grid two"), c = h("div", "card cream");
+    var f1 = h("div", "field");
+    f1.appendChild(h("label", null, s().yourSentence)).setAttribute("for", "s");
+    var ta = ko(h("textarea")); ta.id = "s"; ta.spellcheck = false; ta.rows = 3; ta.value = draft.text;
+    f1.appendChild(ta);
+    var samples = h("div", "row sample");
+    samples.appendChild(h("span", null, s().tryExample));
+    SAMPLES.forEach(function (x, i) {
+      var b = h("button", null, String(i + 1)); b.type = "button";
+      b.onclick = function () {
+        /* Start clean: new text, the sample's own situation, no leftover custom note or old result. */
+        ta.value = x.text; draft.text = x.text; setPreset(x.preset); draft.custom = "";
+        picker.sync(); show();
+      };
+      samples.appendChild(b);
+    });
+    f1.appendChild(samples);
+    c.appendChild(f1);
+
+    /* Changing who it's for clears the answer until Check is pressed again. */
+    var picker = situationPicker(function () { show(); });
+    c.appendChild(picker);
+
+    var go = btn("acc wide lg", s().check, function () { run(true); });
+    go.style.marginTop = "24px";
+    c.appendChild(go);
+    /* Daily free checks: 5 a day, back at midnight in the visitor's own time zone. */
+    var freeNote = h("p", "note sp free-left"); c.appendChild(freeNote);
+    function paintFreeCheck() {
+      var n = ST.freeCheckLeft();
+      freeNote.textContent = n ? s().checkFreeLeft(n, ST.FREE_CHECK) : (user() ? s().checkFreeDoneUser(ST.FREE_CHECK) : s().checkFreeDone(ST.FREE_CHECK));
+    }
+    paintFreeCheck();
+    c.appendChild(h("p", "note", s().rulesNote));
+    if (JE.sheet && JE.sheet.enabled) c.appendChild(h("p", "note", s().sheetNote));
+
+    var res = h("div", "card result-card"); res.id = "res"; res.setAttribute("aria-live", "polite");
+    g.appendChild(c); g.appendChild(res); tool.inner.appendChild(g); view.appendChild(tool.el);
+
+    ta.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } };
+    ta.oninput = function () { draft.text = ta.value; if (draft.checked) show(); };
+
+    /* Grammar cards for the checked sentence (2026-11-30, replaces "Popular grammar cards"):
+       the cards of its fixes first, then of every particle / ending marked in the sentence and in Try this. */
+    var pop = section("band"), head = h("div", "section-head");
+    head.appendChild(h("h2", null, s().relatedCards));
+    head.appendChild(link("btn", s().seeAll, "#cards"));
+    pop.inner.appendChild(head);
+    var relNote = h("p", "note"), l = h("div", "grid three list");
+    pop.inner.appendChild(relNote); pop.inner.appendChild(l); view.appendChild(pop.el);
+    function paintRelated(text) {
+      l.textContent = ""; relNote.textContent = "";
+      if (!text) { relNote.textContent = s().relatedHint; return; }
+      var ids = relatedCardIds(text, situation());
+      if (!ids.length) { relNote.textContent = s().relatedNone; return; }
+      ids.forEach(function (id) { var d = cardById(id); if (d) l.appendChild(cardItem(d)); });
+    }
+
+    /* charge: a real check pressed by the user (spends a credit, auto-saves).
+       Re-renders after a language or situation change don't charge again. */
+    function run(charge) {
+      draft.text = ta.value;
+      var text = ta.value.trim();
+      if (charge && text && !ST.useFreeCheck()) {
+        /* Today's free checks are used up: guests are asked to sign up, members pay 1 credit. */
+        if (!user()) { renderFreeUsedUp(res); paintFreeCheck(); return; }
+        if (!ST.spend(text)) { renderNoCredits(res); renderChrome(); paintFreeCheck(); return; }
+      }
+      if (charge) paintFreeCheck();
+      draft.checked = text ? checkedKey() : null;
+      if (charge && text) {
+        var sit0 = situation(), a0 = analyzer.analyze(text, sit0), t0 = teacherAnswer(text, sit0);
+        ST.addHistory({ kind: "check", text: text, corrected: t0 ? t0.answer : a0.correctedText, issues: t0 ? (normSentence(t0.answer) === normSentence(text) ? 0 : 1) : a0.issues.length, preset: sit0.preset || null, custom: sit0.text || "" });
+        /* One row in the teacher's Google Sheet (no name or email). */
+        if (JE.sheet) JE.sheet.log({
+          text: text, preset: sit0.preset || "",
+          answer: a0.correctedText,
+          result: (t0 ? "[already confirmed] " : "") + (a0.issues.length ? "Incorrect · " + a0.issues.length : "Correct"),
+          rules: unique(a0.issues.map(function (i) { return i.rule; })).join(", "),
+          lang: lang
+        });
+      }
+      renderResult(res, text, situation(), charge);
+      paintRelated(text);
+      if (charge) renderChrome();
+    }
+    /* The answer shows only after Check: same sentence + same situation as the last Check. */
+    function checkedKey() { var sit = situation(); return ta.value.trim() + "\u0000" + (sit.preset || "") + "\u0000" + (sit.text || ""); }
+    function show() {
+      draft.text = ta.value;
+      if (draft.checked && draft.checked === checkedKey()) { renderResult(res, ta.value.trim(), situation(), false); paintRelated(ta.value.trim()); return; }
+      draft.checked = null;
+      res.textContent = "";
+      res.appendChild(h("p", "empty", s().pressCheck));
+      paintRelated(null);
+    }
+    refreshCheck = function () { if (document.body.contains(res)) show(); };
+    show();
+  }
+  /* A newer teacher list arrived from the Google Sheet: redraw the open answer. */
+  var refreshCheck = null, refreshTrending = null;
+  if (JE.sheet) JE.sheet.onUpdate(function () { if (refreshCheck) refreshCheck(); if (refreshTrending) refreshTrending(); });
+
+  function renderFreeUsedUp(res) {
+    var S = s();
+    res.textContent = "";
+    res.appendChild(h("p", "empty", S.checkFreeDone(ST.FREE_CHECK)));
+    var r = h("div", "row sp");
+    r.appendChild(btn("pri", S.signup, function () { openDlg("signup", function () { route(); }); }));
+    r.appendChild(link("btn link", S.seePlans, "#pricing"));
+    res.appendChild(r);
+  }
+  function renderNoCredits(res) {
+    res.textContent = "";
+    res.appendChild(h("p", "empty", s().outOfCredits));
+    var r = h("div", "row sp");
+    r.appendChild(link("btn pri", s().topUpNow, "#my-credits"));
+    r.appendChild(link("btn link", s().seePlans, "#pricing"));
+    res.appendChild(r);
+  }
+
+  /* ✅ [Native Confirmed]: only for sentences in data/native-confirmed.js (CLAUDE.md §3.2). */
+  function normSentence(t) { return String(t || "").trim().replace(/\s+/g, " "); }
+  /* The teacher's judged answer from the Google Sheet (js/sheet.js), or null. */
+  /* The teacher's answer: a judged row in the Google Sheet first, then an entry with an answer in
+     data/native-confirmed.js (works offline and in the Artifact too, 2026-11-30). */
+  function teacherAnswer(text, sit) {
+    var fromSheet = JE.sheet && sit ? JE.sheet.find(text, sit.preset, sit.text) : null;
+    if (fromSheet) return fromSheet;
+    var norm = JE.sheet ? JE.sheet.normText : normSentence, key = norm(text), pre = sit && sit.preset || null;
+    var hit = (JE.NATIVE_CONFIRMED || []).filter(function (c) { return c.answer && norm(c.text) === key && (c.preset || null) === pre; })[0];
+    return hit ? { text: hit.text, preset: hit.preset || null, answer: hit.answer, note: hit.note || "", at: hit.at || "" } : null;
+  }
+  function nativeConfirmed(text, preset) {
+    var key = normSentence(text);
+    return (JE.NATIVE_CONFIRMED || []).some(function (c) {
+      return normSentence(c.text) === key && (c.preset || null) === (preset || null);
+    });
+  }
+  function nativeBadge() {
+    var S = s(), b = h("span", "native-ok");
+    b.tabIndex = 0; b.setAttribute("role", "img"); b.setAttribute("aria-label", S.nativeOkLabel + ". " + S.nativeOkBody);
+    b.appendChild(h("span", "mark", "✅"));
+    var tip = h("span", "tip"); tip.setAttribute("aria-hidden", "true");
+    tip.appendChild(h("b", null, "[" + S.nativeOkLabel + "]"));
+    tip.appendChild(h("span", null, S.nativeOkBody));
+    b.appendChild(tip);
+    return b;
+  }
+  function renderResult(res, text, sit, charge) {
+    var S = s();
+    res.textContent = "";
+    if (!text) { res.appendChild(h("p", "empty", S.typeToBegin)); return; }
+    var a = analyzer.analyze(text, sit), n = a.issues.length, ctx = a.context;
+    var levelIssue = a.issues.some(function (i) { return i.rule === "level" || ((i.rule === "jiNews" || i.rule === "nuance") && i.from !== i.to); });
+    /* The teacher's answer differs from the rules' answer: show the teacher's. */
+    var teacher = teacherAnswer(text, sit);
+    if (teacher && JE.sheet.normText(teacher.answer) !== JE.sheet.normText(a.correctedText)) { renderTeacherResult(res, text, sit, charge, a, teacher); return; }
+
+    var head = h("div", "h", S.checked);
+    if (teacher || nativeConfirmed(text, sit.preset)) head.appendChild(nativeBadge());
+    res.appendChild(head);
+    res.appendChild(sentenceEl(a.orig, a.issues));
+
+    /* Result status: Correct (green) / Incorrect · n (red). Replaces the situation tag (user request 2026-11-25). */
+    var assumed = h("div", "row"); assumed.style.marginTop = "8px";
+    assumed.appendChild(h("span", "tag status " + (n ? "bad" : "ok"), n ? S.statusIncorrect(n) : S.statusCorrect));
+    if (ctx.pastFrom === "situation") assumed.appendChild(h("span", "tag n", S.assumedPastSit));
+    else if (ctx.past) assumed.appendChild(h("span", "tag n", S.assumedPast));
+    res.appendChild(assumed);
+
+    /* Two options (2026-11-30, user: 피곤하니까 쉬어 is fine too): when an ending nuance changed the ending,
+       also show the tone-only answer first, if it differs from both the nuance answer and the learner's sentence. */
+    var simple = null;
+    if (n && ctx.nuance && a.issues.some(function (i) { return i.rule === "nuance"; })) {
+      var lv = splitKey(sit.preset).level;
+      var a2 = analyzer.analyze(text, { preset: presetKey(lv, null), text: sit.text || "" });
+      if (normSentence(a2.correctedText) !== normSentence(a.correctedText) && normSentence(a2.correctedText) !== normSentence(text)) simple = a2;
+    }
+    if (n) {
+      res.appendChild(h("div", "h", S.tryThis));
+      if (simple) {
+        res.appendChild(h("div", "opt-lbl", "1 · " + S.optSimple));
+        var f1 = h("div", "fix"); f1.appendChild(sentenceEl(simple.fixed, simple.issues)); res.appendChild(f1);
+        res.appendChild(h("div", "opt-lbl", "2 · " + S.nuanceChips[ctx.nuance.key][0]));
+      }
+      var f = h("div", "fix");
+      f.appendChild(sentenceEl(a.fixed, a.issues));
+      var known = KNOWN[a.correctedText];
+      if (known) f.appendChild(h("p", "translation", known[lang]));
+      res.appendChild(f);
+      if (simple) res.appendChild(h("p", "note opt-note", S.optNote(S.nuanceChips[ctx.nuance.key][0])));
+    }
+    if (n || a.advice.length) {
+      res.appendChild(h("div", "h", S.why));
+      var ul = h("ul", "why");
+      a.issues.forEach(function (it) {
+        var txt = it.rule === "level" ? S.msgLevel(it.wrong, it.right, it.to)
+          : it.rule === "jiNews" ? S.msgJi(it.wrong, it.right, it.to)
+          : it.rule === "nuance" ? S.msgNuance(it.wrong, it.right, it.nuance, it.to, it.formalPlain)
+          : it.rule === "pronoun" ? S.msgPronoun(it.wrong, it.right, it.to)
+          : S.msg[it.rule](it.wrong, it.right, it.fromSituation);
+        var li = h("li", null, txt);
+        if (it.confidence === "low" && !teacher) li.appendChild(h("span", "tag warn", S.needsReview)); /* the teacher already reviewed it */
+        ul.appendChild(li);
+      });
+      /* Option 1's own change (e.g. 쉬세요 → 쉬어) when it isn't already explained above. */
+      if (simple) simple.issues.forEach(function (it) {
+        if (it.rule !== "level" && it.rule !== "pronoun") return;
+        if (a.issues.some(function (x) { return x.wrong === it.wrong && x.right === it.right; })) return;
+        ul.appendChild(h("li", null, "1 · " + (it.rule === "level" ? S.msgLevel(it.wrong, it.right, it.to) : S.msgPronoun(it.wrong, it.right, it.to))));
+      });
+      a.advice.forEach(function (k) {
+        var txt = { tooCasual: S.adviceTooCasual, tooStiff: S.adviceTooStiff, diaryStyle: S.adviceDiaryStyle }[k] || S.nuanceAdvice[k] || "";
+        var li = h("li", null, txt);
+        li.appendChild(h("span", "tag warn", S.needsReview));
+        ul.appendChild(li);
+      });
+      res.appendChild(ul);
+    }
+
+    /* Nuance note: how the change (or the speech level) shifts the tone. */
+    var rules = unique(a.issues.map(function (i) { return i.rule; }));
+    var nu = ctx.nuance;
+    if (rules.length || ctx.level || nu) {
+      res.appendChild(h("div", "h", S.nuanceTitle));
+      var box = h("div", "nuance");
+      /* The chosen ending nuance first: does it fit, and how it compares with the other endings. */
+      if (nu && !nu.fail) {
+        if (nu.fits) box.appendChild(h("p", null, S.nuanceFits(S.nuanceChips[nu.key][0])));
+        box.appendChild(h("p", null, S.nuanceCompare[nu.key]));
+        if (nu.formalPlain) box.appendChild(h("p", null, S.nuanceFormalPlain));
+      }
+      rules.forEach(function (r) { if (S.nuance[r]) box.appendChild(h("p", null, S.nuance[r])); });
+      if (levelIssue) box.appendChild(h("p", null, S.levelShift[ctx.appliedLevel]));
+      else if (ctx.level && !(nu && !nu.fail)) box.appendChild(h("p", null, S.level[ctx.level]));
+      res.appendChild(box);
+    }
+
+    if (teacher && teacher.note) res.appendChild(teacherNoteEl(teacher));
+
+    /* Listen button removed from Check results (2026-11-30, user: overlaps Voice Feedback). */
+
+    var row = h("div", "row sp");
+    if (n) {
+      var withCard = a.issues.filter(function (i) { return issueCard(i); })[0];
+      var card = withCard && issueCard(withCard);
+      if (card) {
+        var b = link("btn", S.openCard + ": ", "#card-" + card.id);
+        b.appendChild(ko(h("span", null, card.title)));
+        if (card.reviewed) b.appendChild(h("span", "tag ok card-ok", S.reviewedBadge));
+        row.appendChild(b);
+      }
+    }
+    var note = user() ? ST.findNote(text) : null;
+    var save = btn("", note && note.bookmarked ? "✓ " + S.savedNote : S.saveNote);
+    save.disabled = !!(note && note.bookmarked);
+    save.onclick = function () {
+      function doSave() {
+        ST.saveNote(a, text, sit, true);
+        save.textContent = "✓ " + S.savedNote; save.disabled = true;
+        toast(S.savedToast);
+      }
+      if (user()) doSave();
+      else { toast(S.loginToSave); openDlg("login", function () { route(); }); }
+    };
+    row.appendChild(save);
+    /* Report a problem (2026-11-30): popup → one row in the sheet's "Reports" tab. Shown for Correct results too. */
+    var repBtn = btn("link", S.report, function () { openReport(text, sit, a, repBtn); });
+    row.appendChild(repBtn);
+    res.appendChild(row);
+
+    if (user()) {
+      var credit = h("p", "note sp"); credit.appendChild(link(null, S.creditsLeft(ST.get().credits.balance), "#my-credits"));
+      res.appendChild(credit);
+      if (charge && ST.get().settings.autoSave && (n || a.advice.length)) ST.saveNote(a, text, sit, false);
+    }
+  }
+
+  /* Word-level diff (longest common subsequence) for the teacher's fix: changed words get cls. */
+  function wordDiff(from, to, cls) {
+    var a = normSentence(from).split(" "), b = normSentence(to).split(" "), i, j;
+    var L = []; for (i = 0; i <= a.length; i++) { L.push([]); for (j = 0; j <= b.length; j++) L[i].push(0); }
+    for (i = a.length - 1; i >= 0; i--) for (j = b.length - 1; j >= 0; j--)
+      L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var keepA = {}, keepB = {}; i = 0; j = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { keepA[i] = keepB[j] = true; i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+    }
+    var mine = cls === "bad" ? a : b, keep = cls === "bad" ? keepA : keepB, groups = [];
+    mine.forEach(function (w, k) {
+      if (k) groups.push([{ t: " " }]);
+      groups.push([{ t: w, c: keep[k] ? null : cls }]);
+    });
+    return groups;
+  }
+  function teacherNoteEl(teacher) {
+    var box = h("div", "nuance");
+    box.appendChild(h("p", null, s().teacherNote + ": " + teacher.note));
+    return box;
+  }
+  /* Check result when the teacher's answer (Google Sheet) differs from the rules' answer. */
+  function renderTeacherResult(res, text, sit, charge, a, teacher) {
+    var S = s(), same = normSentence(teacher.answer) === normSentence(text);
+    var head = h("div", "h", S.checked);
+    head.appendChild(nativeBadge());
+    res.appendChild(head);
+    res.appendChild(sentenceEl(same ? [[{ t: normSentence(text) }]] : wordDiff(text, teacher.answer, "bad")));
+    var st = h("div", "row"); st.style.marginTop = "8px";
+    st.appendChild(h("span", "tag status " + (same ? "ok" : "bad"), same ? S.statusCorrect : S.statusIncorrect(1)));
+    res.appendChild(st);
+    if (!same) {
+      res.appendChild(h("div", "h", S.tryThis));
+      var f = h("div", "fix"); f.appendChild(sentenceEl(wordDiff(text, teacher.answer, "ok"))); res.appendChild(f);
+    }
+    res.appendChild(h("div", "h", S.why));
+    var ul = h("ul", "why"); ul.appendChild(h("li", null, same ? S.teacherSaysCorrect : S.teacherFixed)); res.appendChild(ul);
+    if (teacher.note) res.appendChild(teacherNoteEl(teacher));
+
+
+    /* Notes keep the teacher's sentence as the correction. */
+    var forNote = { correctedText: teacher.answer, issues: same ? [] : a.issues, advice: [], context: a.context };
+    var row = h("div", "row sp");
+    var note = user() ? ST.findNote(text) : null;
+    var save = btn("", note && note.bookmarked ? "✓ " + S.savedNote : S.saveNote);
+    save.disabled = !!(note && note.bookmarked);
+    save.onclick = function () {
+      function doSave() { ST.saveNote(forNote, text, sit, true); save.textContent = "✓ " + S.savedNote; save.disabled = true; toast(S.savedToast); }
+      if (user()) doSave();
+      else { toast(S.loginToSave); openDlg("login", function () { route(); }); }
+    };
+    row.appendChild(save);
+    res.appendChild(row);
+    if (user()) {
+      var credit = h("p", "note sp"); credit.appendChild(link(null, S.creditsLeft(ST.get().credits.balance), "#my-credits"));
+      res.appendChild(credit);
+      if (charge && ST.get().settings.autoSave && !same) ST.saveNote(forNote, text, sit, false);
+    }
+  }
+
+  /* ---------- grammar cards ---------- */
+  var cardFilter = "all";
+  function vCards(view) {
+    heroBlock(view, null, s().cardsTitle, s().cardsLead);
+    var sec = section();
+    var chips = h("div", "chips"), l = h("div", "grid three list");
+    l.style.marginTop = "24px";
+    [["all", s().all], ["particle", s().particles], ["ending", s().endings]].forEach(function (x) {
+      var b = h("button", "tab", x[1]); b.type = "button";
+      b.setAttribute("aria-pressed", x[0] === cardFilter ? "true" : "false");
+      b.onclick = function () {
+        cardFilter = x[0];
+        Array.prototype.forEach.call(chips.querySelectorAll("button"), function (y) { y.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true"); draw();
+      };
+      chips.appendChild(b);
+    });
+    function draw() {
+      l.textContent = "";
+      CARDS.forEach(function (d) { if (cardFilter === "all" || d.type === cardFilter) l.appendChild(cardItem(d)); });
+    }
+    sec.inner.appendChild(chips); sec.inner.appendChild(l); view.appendChild(sec.el); draw();
+  }
+  function vCard(view, id) {
+    var d = cardById(id);
+    if (!d) { vCards(view); return; }
+    var hero = section("hero"), w = hero.inner; w.classList.add("detail");
+    w.appendChild(link("back", s().backToCards, "#cards"));
+    var tags = h("div", "row sp"); tags.appendChild(typeTag(d.type));
+    /* Only reviewed cards may show a "reviewed" badge (CLAUDE.md §3.2). */
+    tags.appendChild(d.reviewed ? h("span", "tag ok", s().reviewedBadge) : h("span", "tag warn", s().draftBadge));
+    w.appendChild(tags);
+    w.appendChild(ko(h("h1", null, d.title)));
+    w.appendChild(h("p", "lead", tr(d.summary)));
+
+    var c = h("div", "card"); c.style.marginTop = "40px";
+    c.appendChild(h("div", "h", s().howToAttach));
+    var rows = h("div", "rows");
+    d.form_rules.forEach(function (r) {
+      var x = h("div");
+      x.appendChild(h("span", null, tr(r.label)));
+      x.appendChild(ko(h("span", null, r.ko)));
+      rows.appendChild(x);
+    });
+    c.appendChild(rows);
+
+    c.appendChild(h("div", "h", s().commonMistake));
+    var m = h("div", "fix mistake");
+    var pw = ko(h("p", "sentence")); pw.appendChild(h("span", "x", "✕")); pw.appendChild(document.createTextNode(d.common_mistake.wrong));
+    var pr = ko(h("p", "sentence")); pr.appendChild(h("span", "v", "✓")); pr.appendChild(document.createTextNode(d.common_mistake.right));
+    m.appendChild(pw); m.appendChild(pr);
+    m.appendChild(h("p", "translation", tr(d.common_mistake.why)));
+    c.appendChild(m);
+
+    c.appendChild(h("div", "h", s().examples));
+    d.examples.forEach(function (e) {
+      var x = h("div", "ex"), b = h("button", "icon-btn"); b.type = "button";
+      b.setAttribute("aria-label", s().listen);
+      b.appendChild(playSvg());
+      b.onclick = function () { speak(e.ko); };
+      var tx = h("div");
+      tx.appendChild(ko(h("span", null, e.ko)));
+      tx.appendChild(h("small", null, tr(e.tr)));
+      x.appendChild(b); x.appendChild(tx); c.appendChild(x);
+    });
+    w.appendChild(c);
+    view.appendChild(hero.el);
+  }
+
+  /* ---------- lessons ---------- */
+  function vLessons(view) {
+    var S = s();
+    var top = heroBlock(view, S.lessonsEyebrow, S.lessonsTitle, S.lessonsLead);
+    var cta = h("div", "row"); cta.style.marginTop = "32px";
+    cta.appendChild(bookingLink("btn pri lg"));
+    top.appendChild(cta);
+
+    var feat = section(), g = h("div", "grid three");
+    S.lessonFeatures.forEach(function (f, i) {
+      var c = h("div", "card cream feature");
+      c.appendChild(h("span", "num", "0" + (i + 1)));
+      c.appendChild(h("h3", null, f[0]));
+      c.appendChild(h("p", null, f[1]));
+      g.appendChild(c);
+    });
+    feat.inner.appendChild(g); view.appendChild(feat.el);
+
+    /* how lessons work */
+    var asec = section("approach-sec");
+    asec.inner.appendChild(h("h2", null, S.approachTitle));
+    var ol = h("ol", "approach row3");
+    S.approachSteps.forEach(function (x) { var li = h("li"); li.appendChild(h("b", null, x[0])); li.appendChild(h("span", null, x[1])); ol.appendChild(li); });
+    asec.inner.appendChild(ol); view.appendChild(asec.el);
+
+    /* About Tutor (draft until the tutor adds name, photo and their own words) + sample feedback */
+    var sample = section("band"), sg = h("div", "grid two");
+    var intro = h("div", "about-tutor");
+    var head = h("div", "row"); var av = h("div", "avatar", "NK"); av.setAttribute("aria-hidden", "true"); head.appendChild(av);
+    var nm = h("div"); nm.appendChild(h("p", "eyebrow", S.tutorTitle)); nm.appendChild(h("h2", null, S.tutorName)); head.appendChild(nm);
+    intro.appendChild(head);
+    S.tutorBio.forEach(function (x) { intro.appendChild(h("p", "lead", x)); });
+    var fl = h("ul", "facts"); S.tutorFacts.forEach(function (x) { fl.appendChild(h("li", null, x)); }); intro.appendChild(fl);
+    intro.appendChild(h("span", "tag warn", S.tutorPlaceholder));
+    var dark = h("div", "card dark-card");
+    dark.appendChild(h("div", "h", S.sampleStudent));
+    dark.appendChild(ko(h("p", "sentence", "선생님, 어제 친구를 만나는데 너무 재미있었어요.")));
+    dark.appendChild(h("div", "h", S.sampleTeacher));
+    var fixed = ko(h("p", "sentence"));
+    fixed.appendChild(document.createTextNode("선생님, 어제 친구를 "));
+    fixed.appendChild(h("span", "ok", "만났는데"));
+    fixed.appendChild(document.createTextNode(" "));
+    fixed.appendChild(h("span", "ok", "정말"));
+    fixed.appendChild(document.createTextNode(" 재미있었어요."));
+    dark.appendChild(fixed);
+    dark.appendChild(h("p", "teacher-note", S.sampleNote));
+    var dark2 = h("div", "card dark-card");
+    dark2.appendChild(h("div", "h", S.sampleStudent));
+    dark2.appendChild(ko(h("p", "sentence", S.sample2Student)));
+    dark2.appendChild(h("div", "h", S.sampleTeacher));
+    var f2 = ko(h("p", "sentence")); f2.appendChild(document.createTextNode("사장님, 내일 시간 ")); f2.appendChild(h("span", "ok", "있으세요")); f2.appendChild(document.createTextNode("?"));
+    dark2.appendChild(f2);
+    dark2.appendChild(h("p", "teacher-note", S.sample2Note));
+    var samplesCol = h("div", "stack"); samplesCol.appendChild(h("p", "eyebrow", S.sampleTitle)); samplesCol.appendChild(dark); samplesCol.appendChild(dark2);
+    sg.appendChild(intro); sg.appendChild(samplesCol);
+    sample.inner.appendChild(sg); view.appendChild(sample.el);
+
+    var book = section("band tight"), c2 = h("div", "cta");
+    var t = h("div"); t.appendChild(h("h2", null, S.bookTitle)); t.appendChild(h("p", null, S.bookBody));
+    c2.appendChild(t);
+    var right = h("div", "cta-side");
+    right.appendChild(bookingLink("btn on-coral lg"));
+    right.appendChild(h("p", "cta-note", S.bookNote));
+    c2.appendChild(right);
+    book.inner.appendChild(c2); view.appendChild(book.el);
+  }
+  /* ---------- voice feedback ---------- */
+  var COST_TUTOR = 5;
+  /* Pay for a feature: guests log in first; empty wallets go to top-up. */
+  function payFor(n, kind, text, then) {
+    var S = s();
+    if (!user()) { toast(S.loginToUse); openDlg("login", function () { route(); }); return; }
+    if (!ST.spendN(n, kind, text)) { toast(S.notEnough(n)); location.hash = "#my-credits"; return; }
+    renderChrome(); then();
+  }
+  /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (3 credits).
+     The row goes to the "Custom questions" tab; the answer shows in My page → Native feedback. */
+  var COST_CUSTOM = 3;
+  function openCustomAsk() {
+    var S = s(), d = $("#askDlg"), ta = $("#s");
+    if (!d) { d = document.createElement("dialog"); d.id = "askDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
+    d.textContent = "";
+    d.setAttribute("aria-labelledby", "askDlgTitle");
+    var t2 = h("div", "row between"); var t = h("h2", null, S.customAskTitle); t.id = "askDlgTitle";
+    t2.appendChild(t); t2.appendChild(costPill(COST_CUSTOM)); d.appendChild(t2);
+    d.appendChild(h("p", null, S.customAskBody));
+    var turn = h("p", "turnaround"); turn.appendChild(h("span", "dot")); turn.appendChild(document.createTextNode(S.tutorTurnaround)); d.appendChild(turn);
+    var text = ta ? ta.value.trim() : "";
+    var sendBox = h("div", "tutor-sending");
+    sendBox.appendChild(h("div", "h", S.tutorSendingLbl));
+    if (text) sendBox.appendChild(ko(h("p", "sentence small", text)));
+    else sendBox.appendChild(h("p", "tutor-missing", S.customAskNeedSentence));
+    if (draft.level) sendBox.appendChild(h("span", "tag n", S.levelChips[draft.level][0] + " (" + S.levelChips[draft.level][1] + ")"));
+    d.appendChild(sendBox);
+    var tf = h("div", "field tutor-ask");
+    var al = h("label", null, S.customAskQLbl); al.setAttribute("for", "askQ"); tf.appendChild(al);
+    var q = h("textarea"); q.id = "askQ"; q.rows = 3; q.maxLength = 500; q.placeholder = S.customAskQPh; tf.appendChild(q);
+    d.appendChild(tf);
+    var row = h("div", "row sp");
+    row.appendChild(btn("pri", S.customAskBtn(COST_CUSTOM), function () {
+      var ask = q.value.trim();
+      if (!text) { d.close(); toast(S.needSentence); if (ta) ta.focus(); return; }
+      if (!ask) { toast(S.customAskNeedQ); q.focus(); return; }
+      d.close();
+      payFor(COST_CUSTOM, "custom", text, function () {
+        var sit = situation(), a = analyzer.analyze(text, sit);
+        var req = ST.addRequest(text, ask, { kind: "custom", preset: sit.preset || "" });
+        toast(S.customAskSent);
+        if (JE.sheet && JE.sheet.sendCustom) JE.sheet.sendCustom({
+          id: req.id, text: text, ask: ask, learner: user() ? user().email : "",
+          level: draft.level ? S.levelChips[draft.level][0] + " (" + S.levelChips[draft.level][1] + ")" : "",
+          answer: a.correctedText, lang: lang
+        });
+      });
+    }));
+    row.appendChild(btn("", S.upLater, function () { d.close(); }));
+    d.appendChild(row);
+    d.appendChild(h("p", "note", S.customAskWhere));
+    d.appendChild(h("p", "note", S.customAskConsent));
+    d.showModal();
+    q.focus();
+  }
+
+  /* Report a problem: what looks wrong + optional comment → sheet "Reports" tab (no name or email). */
+  var REPORT_KINDS = ["wrongFix", "missed", "explain", "other"];
+  function openReport(text, sit, a, repBtn) {
+    var S = s(), d = $("#reportDlg");
+    if (!d) { d = document.createElement("dialog"); d.id = "reportDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
+    d.textContent = "";
+    d.setAttribute("aria-labelledby", "reportDlgTitle");
+    var t = h("h2", null, S.reportTitle); t.id = "reportDlgTitle"; d.appendChild(t);
+    d.appendChild(h("p", null, S.reportBody));
+    var box = h("div", "tutor-sending");
+    box.appendChild(h("div", "h", S.reportSentenceLbl));
+    box.appendChild(ko(h("p", "sentence small", text)));
+    if (a.correctedText !== text) {
+      box.appendChild(h("div", "h", S.reportAnswerLbl));
+      box.appendChild(ko(h("p", "sentence small", a.correctedText)));
+    }
+    var lbl = presetLabel(sit.preset);
+    if (lbl) box.appendChild(h("span", "tag n", lbl));
+    d.appendChild(box);
+    var f1 = h("div", "field tutor-ask");
+    var l1 = h("label", null, S.reportKindLbl); l1.setAttribute("for", "repKind"); f1.appendChild(l1);
+    var sel = h("select"); sel.id = "repKind";
+    REPORT_KINDS.forEach(function (k) { var o = h("option", null, S.reportKinds[k]); o.value = k; sel.appendChild(o); });
+    if (!a.issues.length) sel.value = "missed";
+    f1.appendChild(sel); d.appendChild(f1);
+    var f2 = h("div", "field");
+    var l2 = h("label", null, S.reportCommentLbl); l2.setAttribute("for", "repNote"); f2.appendChild(l2);
+    var q = h("textarea"); q.id = "repNote"; q.rows = 3; q.maxLength = 500; q.placeholder = S.reportCommentPh; f2.appendChild(q);
+    d.appendChild(f2);
+    var row = h("div", "row sp");
+    row.appendChild(btn("pri", S.reportSend, function () {
+      if (sel.value === "other" && !q.value.trim()) { toast(S.reportNeedComment); q.focus(); return; }
+      d.close();
+      var nIss = a.issues.length;
+      if (JE.sheet && JE.sheet.sendReport) JE.sheet.sendReport({
+        id: ST.longId(), text: text, preset: sit.preset || "", answer: a.correctedText,
+        result: nIss ? "Incorrect · " + nIss : "Correct",
+        rules: unique(a.issues.map(function (i) { return i.rule; })).join(", "),
+        problem: sel.value, comment: q.value.trim(), lang: lang
+      });
+      toast(S.toastReport);
+      if (repBtn) { repBtn.textContent = "✓ " + S.reportDone; repBtn.disabled = true; }
+    }));
+    row.appendChild(btn("", S.upLater, function () { d.close(); }));
+    d.appendChild(row);
+    d.appendChild(h("p", "note", S.reportPrivacy));
+    d.showModal();
+    sel.focus();
+  }
+
+  /* ---------- Site report (More › Report, 2026-12-01) ----------
+     Message (images can be pasted into it) + area + attachments (screen capture, screenshot / video upload)
+     → google/Code.gs "siteReport": a row in the "Site reports" tab, files in a Drive folder. */
+  var SR_AREAS = ["check", "voice", "trending", "cards", "lessons", "pricing", "my", "login", "other"];
+  var SR_MAX_FILES = 3, SR_MAX_BYTES = 10 * 1024 * 1024, SR_MAX_TOTAL = 15 * 1024 * 1024;
+  function srDevice() {
+    var u = navigator.userAgent || "";
+    var os = /iPhone|iPad/.test(u) ? "iOS" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "Other";
+    var br = /Edg\//.test(u) ? "Edge" : /Chrome\//.test(u) ? "Chrome" : /Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : "Browser";
+    return os + " · " + br + " · " + window.innerWidth + "px";
+  }
+  function srSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function openSiteReport() {
+    var S = s(), d = $("#siteReportDlg"), files = [];
+    if (!d) { d = document.createElement("dialog"); d.id = "siteReportDlg"; d.className = "tutor-dlg site-report"; document.body.appendChild(d); }
+    d.textContent = "";
+    d.setAttribute("aria-labelledby", "srTitle");
+    var top = h("div", "sr-top");
+    var back = h("button", "sr-icon", "←"); back.type = "button"; back.setAttribute("aria-label", S.upLater); back.onclick = function () { d.close(); };
+    var t = h("h2", null, S.srTitle); t.id = "srTitle";
+    var x = h("button", "sr-icon", "✕"); x.type = "button"; x.setAttribute("aria-label", S.close); x.onclick = function () { d.close(); };
+    top.appendChild(back); top.appendChild(t); top.appendChild(x); d.appendChild(top);
+
+    var ta = h("textarea"); ta.id = "srText"; ta.rows = 4; ta.maxLength = 2000; ta.placeholder = S.srPh;
+    ta.setAttribute("aria-label", S.srPh); d.appendChild(ta);
+    d.appendChild(h("p", "note sr-hint", S.srPasteHint));
+
+    var af = h("div", "field sr-area");
+    var al = h("label", null, S.srAreaLbl); al.setAttribute("for", "srArea"); af.appendChild(al);
+    var sel = h("select"); sel.id = "srArea";
+    SR_AREAS.forEach(function (k) { var o = h("option", null, S.srAreas[k]); o.value = k; sel.appendChild(o); });
+    var cur = navKey(); sel.value = SR_AREAS.indexOf(cur) >= 0 ? cur : "other";
+    af.appendChild(sel); d.appendChild(af);
+
+    d.appendChild(h("h3", "sr-h", S.srAttach));
+    var listEl = h("div", "sr-files");
+    function paintFiles() {
+      listEl.textContent = "";
+      files.forEach(function (f, i) {
+        var row = h("div", "sr-file");
+        if (/^image\//.test(f.type)) { var im = h("img"); im.src = URL.createObjectURL(f.blob); im.alt = ""; row.appendChild(im); }
+        else row.appendChild(h("span", "sr-thumb", "▶"));
+        row.appendChild(h("span", "sr-name", f.name + " · " + srSize(f.blob.size)));
+        var rm = h("button", "sr-icon small", "✕"); rm.type = "button"; rm.setAttribute("aria-label", S.srRemove);
+        rm.onclick = function () { files.splice(i, 1); paintFiles(); };
+        row.appendChild(rm); listEl.appendChild(row);
+      });
+    }
+    function addFile(blob, name) {
+      if (!blob) return;
+      if (!/^(image|video)\//.test(blob.type)) { toast(S.srOnlyMedia); return; }
+      if (files.length >= SR_MAX_FILES) { toast(S.srTooMany(SR_MAX_FILES)); return; }
+      var total = files.reduce(function (n, f) { return n + f.blob.size; }, 0);
+      if (blob.size > SR_MAX_BYTES || total + blob.size > SR_MAX_TOTAL) { toast(S.srTooBig); return; }
+      files.push({ blob: blob, type: blob.type, name: name || (blob.type.split("/")[0] + "-" + (files.length + 1) + "." + (blob.type.split("/")[1] || "bin").split(";")[0]) });
+      paintFiles();
+    }
+    ta.addEventListener("paste", function (e) {
+      var items = (e.clipboardData && e.clipboardData.items) || [];
+      Array.prototype.forEach.call(items, function (it) { if (it.kind === "file" && /^image\//.test(it.type)) { e.preventDefault(); addFile(it.getAsFile(), "pasted-" + (files.length + 1) + ".png"); } });
+    });
+
+    var cap = h("button", "sr-act"); cap.type = "button";
+    cap.appendChild(h("span", "sr-ico", "⤒")); cap.appendChild(h("span", null, S.srCapture));
+    cap.onclick = function () {
+      var md = navigator.mediaDevices;
+      if (!md || !md.getDisplayMedia) { toast(S.srCaptureNo); return; }
+      d.close();
+      md.getDisplayMedia({ video: true, audio: false }).then(function (stream) {
+        var v = document.createElement("video"); v.srcObject = stream; v.muted = true; v.playsInline = true;
+        return v.play().then(function () {
+          return new Promise(function (ok) { setTimeout(ok, 400); });
+        }).then(function () {
+          var c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+          c.getContext("2d").drawImage(v, 0, 0);
+          stream.getTracks().forEach(function (tr) { tr.stop(); });
+          return new Promise(function (ok) { c.toBlob(ok, "image/png"); });
+        });
+      }).then(function (blob) { d.showModal(); addFile(blob, "screen-" + (files.length + 1) + ".png"); },
+        function () { d.showModal(); toast(S.srCaptureNo); });
+    };
+    var up = h("label", "sr-act");
+    up.appendChild(h("span", "sr-ico", "▣")); up.appendChild(h("span", null, S.srUpload));
+    var fi = h("input"); fi.type = "file"; fi.accept = "image/*,video/*"; fi.multiple = true; fi.className = "sr-input";
+    fi.onchange = function () { Array.prototype.forEach.call(fi.files || [], function (f) { addFile(f, f.name); }); fi.value = ""; };
+    up.appendChild(fi);
+    d.appendChild(cap); d.appendChild(up); d.appendChild(listEl);
+
+    var send = btn("pri sr-send", S.srSend, function () {
+      var text = ta.value.trim();
+      if (!text) { toast(S.srNeedText); ta.focus(); return; }
+      send.disabled = true; send.textContent = S.srSending;
+      Promise.all(files.map(function (f) {
+        return new Promise(function (ok) {
+          var fr = new FileReader();
+          fr.onload = function () { ok({ name: f.name, mime: f.type, data: String(fr.result).split(",")[1] || "" }); };
+          fr.onerror = function () { ok(null); };
+          fr.readAsDataURL(f.blob);
+        });
+      })).then(function (enc) {
+        var payload = { id: ST.longId(), text: text, area: sel.value, page: location.hash || "#check", lang: lang,
+          learner: user() ? user().email : "", device: srDevice(), files: enc.filter(Boolean) };
+        var p = JE.sheet && JE.sheet.sendSiteReport ? JE.sheet.sendSiteReport(payload) : Promise.resolve(false);
+        return p;
+      }).then(function () { d.close(); toast(S.srSent); });
+    });
+    d.appendChild(send);
+    d.appendChild(h("p", "note", S.srPrivacy));
+    d.showModal();
+    ta.focus();
+  }
+
+  /* Free AI checks used up: in-page popup. onNative (optional) adds a native-speaker option
+     that opens the Native Korean Voice Feedback popup instead (2026-11-27). */
+  function openUpsell(onNative) {
+    var S = s(), d = $("#upsell");
+    if (!d) { d = document.createElement("dialog"); d.id = "upsell"; document.body.appendChild(d); }
+    d.textContent = "";
+    var t = h("h2", null, S.upTitle); t.id = "upsellTitle"; d.appendChild(t);
+    d.setAttribute("aria-labelledby", "upsellTitle");
+    d.appendChild(h("p", null, S.upBody));
+    if (onNative) {
+      var nat = h("div", "native-prompt");
+      nat.appendChild(h("b", null, S.nativePromptTitle));
+      nat.appendChild(h("p", null, S.nativeUpBody));
+      nat.appendChild(btn("pri", S.nativePromptBtn(COST_TUTOR), function () { d.close(); onNative(); }));
+      d.appendChild(nat);
+    }
+    var row = h("div", "row sp");
+    row.appendChild(btn(onNative ? "" : "pri", S.upPricing, function () { d.close(); location.hash = "#pricing"; }));
+    row.appendChild(btn(onNative ? "link" : "", S.upLater, function () { d.close(); }));
+    d.appendChild(row);
+    d.showModal();
+  }
+  function costPill(n) {
+    var p = h("div", "cost");
+    p.appendChild(h("b", null, s().costLbl(n)));
+    p.appendChild(h("span", null, s().perUse));
+    return p;
+  }
+  /* Voice input shared by both blocks: a recording made here or an uploaded file. */
+  var voiceDraft = { text: "", url: null, name: null, simulated: false };
+  function recorder(onState) {
+    var r = { rec: null, on: false };
+    r.start = function () {
+      r.on = true; onState("rec");
+      var md = navigator.mediaDevices;
+      if (!md || !md.getUserMedia || !window.MediaRecorder) { onState("sim"); return; }
+      md.getUserMedia({ audio: true }).then(function (stream) {
+        if (!r.on) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        var chunks = [];
+        r.rec = new MediaRecorder(stream);
+        r.rec.ondataavailable = function (e) { chunks.push(e.data); };
+        r.rec.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          onState("done", new Blob(chunks, { type: r.rec.mimeType || "audio/webm" }));
+        };
+        r.rec.start();
+      }).catch(function () { onState("sim"); toast(s().micBlocked); });
+    };
+    r.stop = function () {
+      r.on = false;
+      if (r.rec && r.rec.state === "recording") r.rec.stop();
+      else onState("simdone");
+    };
+    return r;
+  }
+
+  /* Record-or-upload block bound to one state object {url, name, simulated}. Returns {el, has()}. */
+  function voiceInput(st) {
+    var S = s(), wrap = h("div", "voice-box");
+    wrap.appendChild(h("div", "h first", S.voiceInLbl));
+    var ctr = h("div", "row voice-in");
+    var recBtn = btn("", S.recordBtn);
+    var up = h("label", "btn upload"); up.appendChild(document.createTextNode(S.uploadBtn));
+    var file = h("input"); file.type = "file"; file.accept = "audio/*"; up.appendChild(file);
+    var status = h("span", "rec-status");
+    ctr.appendChild(recBtn); ctr.appendChild(h("span", "or", S.orLbl)); ctr.appendChild(up); ctr.appendChild(status);
+    wrap.appendChild(ctr);
+    var player = h("audio"); player.controls = true; player.hidden = true; wrap.appendChild(player);
+    function has() { return !!(st.url || st.simulated); }
+    function paint() {
+      player.hidden = !st.url;
+      if (st.url) player.src = st.url;
+      status.textContent = !has() ? "" : st.name ? S.audioFromFile(st.name) : st.url ? S.audioFromRec : S.recorded;
+    }
+    function setAudio(blob, name) {
+      if (st.url) URL.revokeObjectURL(st.url);
+      st.url = blob ? URL.createObjectURL(blob) : null;
+      st.name = name || null; st.simulated = !blob;
+      paint();
+    }
+    var rec = recorder(function (state, blob) {
+      var on = state === "rec" || state === "sim";
+      recBtn.textContent = on ? S.stopBtn : S.recordBtn;
+      recBtn.classList.toggle("recording", on);
+      if (on) status.textContent = S.recording;
+      if (state === "done") setAudio(blob, null);
+      if (state === "simdone") setAudio(null, null);
+    });
+    recBtn.onclick = function () { if (rec.on) rec.stop(); else rec.start(); };
+    file.onchange = function () { var f = file.files && file.files[0]; if (f) setAudio(f, f.name); file.value = ""; };
+    paint();
+    return { el: wrap, has: has };
+  }
+  var tutorDraft = { text: "", url: null, name: null, simulated: false };
+
+  function issueText(S, it) {
+    return it.rule === "level" ? S.msgLevel(it.wrong, it.right, it.to)
+      : it.rule === "jiNews" ? S.msgJi(it.wrong, it.right, it.to)
+      : it.rule === "nuance" ? S.msgNuance(it.wrong, it.right, it.nuance, it.to, it.formalPlain)
+      : it.rule === "pronoun" ? S.msgPronoun(it.wrong, it.right, it.to)
+      : S.msg[it.rule](it.wrong, it.right, it.fromSituation);
+  }
+
+  /* Voice Feedback: left = your voice + what you said, right = instant AI answer (5 free). Tutor below. */
+  function vVoice(view) {
+    var S = s();
+    heroBlock(view, S.voiceEyebrow, S.voiceTitle, S.voiceLead);
+    var tool = section(), g = h("div", "grid two");
+    var pf = h("div", "card cream practice");
+
+    var vin = voiceInput(voiceDraft); pf.appendChild(vin.el);
+
+    var lab = h("label", "said-lbl", S.practiceLbl); lab.setAttribute("for", "vs"); pf.appendChild(lab);
+    var ta = ko(h("textarea")); ta.id = "vs"; ta.rows = 2; ta.spellcheck = false; ta.placeholder = S.practicePh; ta.value = voiceDraft.text;
+    ta.oninput = function () { voiceDraft.text = ta.value; };
+    pf.appendChild(ta);
+
+    var go = btn("acc wide lg", S.runAiFree, function () { runAi(); });
+    go.style.marginTop = "24px";
+    pf.appendChild(go);
+    var left = h("p", "note sp"); pf.appendChild(left);
+
+    var res = h("div", "card result-card voice-result"); res.setAttribute("aria-live", "polite");
+    g.appendChild(pf); g.appendChild(res);
+    tool.inner.appendChild(g); view.appendChild(tool.el);
+
+    function ready() {
+      if (!vin.has()) { toast(S.aiNeedRecord); return false; }
+      if (!ta.value.trim()) { toast(S.needSentence); ta.focus(); return false; }
+      return true;
+    }
+    function paintFree() {
+      var n = ST.freeAiLeft();
+      left.textContent = n ? S.aiFreeLeft(n) : S.aiFreeDone;
+      /* stays clickable when used up: a click opens the top-up popup */
+      go.textContent = n ? S.runAiFree : S.runAiOut;
+    }
+    function empty() {
+      res.textContent = "";
+      var top = h("div", "row between"); top.appendChild(h("div", "h", S.voiceResultTitle));
+      var free = h("div", "cost"); free.appendChild(h("b", null, S.aiFreeBadge)); free.appendChild(h("span", null, S.aiFreeSub)); top.appendChild(free);
+      res.appendChild(top);
+      res.appendChild(h("p", "empty", S.voiceEmpty));
+      var steps = h("ol", "steps"); S.aiSteps.forEach(function (x) { steps.appendChild(h("li", null, x)); }); res.appendChild(steps);
+    }
+    function runAi() {
+      if (!ST.freeAiLeft()) { openUpsell(openTutor); return; }
+      if (!ready()) return;
+      if (!ST.useFreeAi()) { paintFree(); openUpsell(openTutor); return; }
+      var text = ta.value.trim(), a = analyzer.analyze(text, situation()), n = a.issues.length;
+      var hEntry = ST.addHistory({ kind: "voice", mode: "ai", text: text, corrected: a.correctedText, issues: n, preset: situation().preset || null, hasAudio: !!voiceDraft.url });
+      /* keep this recording in the browser so History can play it again */
+      if (hEntry && voiceDraft.url && JE.audio) { hEntry.audioKey = hEntry.id; JE.audio.saveFromUrl(hEntry.id, voiceDraft.url); }
+      if (user() && ST.get().settings.autoSave && (n || a.advice.length)) ST.saveNote(a, text, situation(), false, "voice");
+      res.textContent = "";
+      var top = h("div", "row between"); top.appendChild(h("div", "h", S.voiceResultTitle)); top.appendChild(h("span", "tag warn", S.demoTag));
+      res.appendChild(top);
+      res.appendChild(h("div", "h", S.youSaid));
+      res.appendChild(sentenceEl(a.orig));
+      var tags = h("div", "row sp");
+      tags.appendChild(h("span", "tag " + (n ? "bad" : "ok"), n ? S.issues(n) : S.noIssue));
+      res.appendChild(tags);
+      var say = n ? a.correctedText : text;
+      if (n) {
+        res.appendChild(h("div", "h", S.tryThis));
+        var fx = h("div", "fix"); fx.appendChild(sentenceEl(a.fixed)); res.appendChild(fx);
+      }
+      /* the AI answer is spoken right away (no separate replay button) */
+      if (n) {
+        res.appendChild(h("div", "h", S.why));
+        var ul = h("ul", "why");
+        a.issues.forEach(function (it) {
+          var li = h("li", null, issueText(S, it));
+          if (it.confidence === "low") li.appendChild(h("span", "tag warn", S.needsReview));
+          ul.appendChild(li);
+        });
+        res.appendChild(ul);
+      }
+      res.appendChild(h("div", "h", S.pronTitle));
+      var box = h("div", "nuance"); box.appendChild(h("p", null, S.aiDemoResult)); res.appendChild(box);
+      res.appendChild(nativePrompt());
+      speak(say);
+      paintFree();
+    }
+    empty(); paintFree();
+
+    /* --- Native Korean Voice Feedback (2026-11-27): not shown on the first view.
+       After an AI answer, a "Want more feedback from a native speaker?" box appears under it,
+       and its button opens the Native card as a popup. The popup sends the recording and
+       sentence already entered on the left (no second input box). --- */
+    function nativePrompt() {
+      var box = h("div", "native-prompt");
+      box.appendChild(h("b", null, S.nativePromptTitle));
+      box.appendChild(h("p", null, S.nativePromptBody));
+      box.appendChild(btn("pri", S.nativePromptBtn(COST_TUTOR), openTutor));
+      return box;
+    }
+    function openTutor() {
+      var d = $("#tutorDlg");
+      if (!d) { d = document.createElement("dialog"); d.id = "tutorDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
+      d.textContent = "";
+      d.setAttribute("aria-labelledby", "tutorDlgTitle");
+      var t2 = h("div", "row between"); var t = h("h2", null, S.tutorVoiceTitle); t.id = "tutorDlgTitle";
+      t2.appendChild(t); t2.appendChild(costPill(COST_TUTOR)); d.appendChild(t2);
+      d.appendChild(h("p", null, S.tutorVoiceBody));
+      var turn = h("p", "turnaround"); turn.appendChild(h("span", "dot")); turn.appendChild(document.createTextNode(S.tutorTurnaround)); d.appendChild(turn);
+      /* What will be sent */
+      var sendBox = h("div", "tutor-sending");
+      sendBox.appendChild(h("div", "h", S.tutorSendingLbl));
+      var hasRec = vin.has(), said = ta.value.trim();
+      if (hasRec && said) sendBox.appendChild(ko(h("p", "sentence small", said)));
+      else sendBox.appendChild(h("p", "tutor-missing", hasRec ? S.tutorNeedSentence : S.tutorNeedLeft));
+      d.appendChild(sendBox);
+      var tf = h("div", "field tutor-ask");
+      var al = h("label", null, S.tutorAskLbl); al.setAttribute("for", "ask"); tf.appendChild(al);
+      var ask = h("input"); ask.id = "ask"; ask.type = "text"; ask.maxLength = 160; ask.placeholder = S.tutorAskPh; tf.appendChild(ask);
+      d.appendChild(tf);
+      var row = h("div", "row sp");
+      row.appendChild(btn("pri", S.tutorUseThis(COST_TUTOR), function () {
+        if (!vin.has()) { d.close(); toast(S.tutorNeedLeft); pf.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+        var text = ta.value.trim();
+        if (!text) { d.close(); toast(S.needSentence); ta.focus(); return; }
+        d.close();
+        payFor(COST_TUTOR, "tutor", text, function () {
+          var note = ask.value.trim();
+          var reqId = ST.addRequest(text, note).id;
+          var hEntry = ST.addHistory({ kind: "voice", mode: "tutor", text: text, ask: note, hasAudio: !!voiceDraft.url, audioKey: reqId });
+          if (voiceDraft.url && JE.audio) JE.audio.saveFromUrl(reqId, voiceDraft.url);
+          toast(S.tutorSent);
+          /* Real delivery: recording → teacher's Drive folder, one "To do" row → request sheet. */
+          if (JE.sheet && JE.sheet.sendRequest) JE.sheet.sendRequest({
+            id: reqId, text: text, ask: note, learner: user() ? user().email : "",
+            preset: situation().preset || "", lang: lang,
+            audioUrl: voiceDraft.url || "", filename: voiceDraft.name || ""
+          });
+        });
+      }));
+      row.appendChild(btn("", S.upLater, function () { d.close(); }));
+      d.appendChild(row);
+      d.appendChild(h("p", "note", S.tutorUsesLeft));
+      d.appendChild(h("p", "note", S.tutorConsent));
+      d.showModal();
+    }
+  }
+
+  /* ---------- trending questions ---------- */
+  /* The list lives in data/trending.js (sample now, real traffic later).
+     Each sentence is run through the checker, so the fix and the reason come from the rules. */
+  function vTrending(view) {
+    var S = s(), T = JE.TRENDING || { items: [] }, live = T.source === "traffic";
+    refreshTrending = function () { if (document.body.contains(view) && location.hash === "#trending") route(); };
+    heroBlock(view, S.trendingEyebrow, S.trendingTitle, S.trendingLead);
+    var sec = section();
+    var src = h("div", "trend-source");
+    src.appendChild(h("span", "tag " + (live ? "ok" : "n"), live ? S.trendLiveTag(T.windowDays) : S.trendSampleTag));
+    src.appendChild(h("p", "note", live ? S.trendLiveNote(T.updatedAt || "") : S.trendSampleNote));
+    sec.inner.appendChild(src);
+    var l = h("div", "grid two list");
+    T.items.slice(0, 5).forEach(function (t, i) {
+      var sit = { preset: t.preset || null, text: "" };
+      var a = analyzer.analyze(t.text, sit);
+      var it = a.issues[0], d = it && it.card ? cardById(it.card) : null;
+      /* The teacher's answer from the Google Sheet wins when it differs from the rules. */
+      var teacher = teacherAnswer(t.text, sit);
+      var byTeacher = teacher && JE.sheet.normText(teacher.answer) !== JE.sheet.normText(a.correctedText);
+      var c = h("article", "item trend");
+      var r = h("div", "row"); r.appendChild(h("span", "num", "#" + (i + 1)));
+      if (d) r.appendChild(typeTag(d.type)); else if (it) r.appendChild(h("span", "tag end", typeLabel("ending")));
+      if (t.preset) r.appendChild(h("span", "tag n", presetLabel(t.preset)));
+      if (live && t.count) r.appendChild(h("span", "count", S.trendCount(t.count)));
+      if (live && t.sample) r.appendChild(h("span", "tag n", S.trendSampleTag));
+      if (teacher || nativeConfirmed(t.text, t.preset)) r.appendChild(nativeBadge());
+      c.appendChild(r);
+      if (byTeacher) {
+        var same = normSentence(teacher.answer) === normSentence(t.text);
+        var w2 = sentenceEl(same ? [[{ t: normSentence(t.text) }]] : wordDiff(t.text, teacher.answer, "bad")); w2.classList.add("trend-wrong"); c.appendChild(w2);
+        if (!same) {
+          var fx2 = h("div", "trend-fix"); fx2.appendChild(h("span", "arrow", "→"));
+          var r2 = sentenceEl(wordDiff(t.text, teacher.answer, "ok")); r2.classList.add("small"); fx2.appendChild(r2);
+          c.appendChild(fx2);
+        }
+        var nu2 = h("div", "nuance"); var p2 = h("p"); p2.appendChild(h("b", null, S.trendWhy + " · "));
+        p2.appendChild(document.createTextNode((same ? S.teacherSaysCorrect : S.teacherFixed) + (teacher.note ? " " + teacher.note : "")));
+        nu2.appendChild(p2); c.appendChild(nu2);
+      } else {
+      var wrong = sentenceEl(a.orig); wrong.classList.add("trend-wrong"); c.appendChild(wrong);
+      if (it) {
+        var fx = h("div", "trend-fix"); fx.appendChild(h("span", "arrow", "→"));
+        var right = sentenceEl(a.fixed); right.classList.add("small"); fx.appendChild(right);
+        c.appendChild(fx);
+        var nu = h("div", "nuance"); var p = h("p"); p.appendChild(h("b", null, S.trendWhy + " · ")); p.appendChild(document.createTextNode(issueText(S, it))); nu.appendChild(p);
+        c.appendChild(nu);
+      }
+      }
+      var act = h("div", "row sp");
+      act.appendChild(btn("pri", S.tryInCheckBtn, function () {
+        draft.text = t.text; setPreset(t.preset || null); draft.custom = ""; draft.checked = null;
+        location.hash = "#check"; toast(S.loadedToast);
+      }));
+      if (d) act.appendChild(link("btn link", S.readAnswer, "#card-" + d.id));
+      c.appendChild(act);
+      l.appendChild(c);
+    });
+    sec.inner.appendChild(l); view.appendChild(sec.el);
+  }
+  function bookingLink(cls) {
+    var a = link(cls, s().bookBtn + " ↗", BOOKING_URL);
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    return a;
+  }
+
+  /* ---------- pricing ---------- */
+  function vPricing(view) {
+    heroBlock(view, null, s().pricingTitle, s().pricingLead);
+    var sec = section(), g = h("div", "grid three");
+    s().plans.forEach(function (p, i) {
+      var featured = i === 1;
+      var c = h("div", "card plan" + (featured ? " featured" : ""));
+      var top = h("div", "row");
+      top.appendChild(h("h2", "name", p[0]));
+      if (featured) top.appendChild(h("span", "tag coral", s().featured));
+      c.appendChild(top);
+      var pr = h("div", "price", p[1]);
+      if (p[2]) pr.appendChild(h("small", null, p[2]));
+      c.appendChild(pr);
+      var ul = h("ul");
+      p[3].forEach(function (x) { ul.appendChild(h("li", null, x)); });
+      c.appendChild(ul);
+      c.appendChild(btn((featured ? "pri" : "") + " wide", s().planCta[i], function () {
+        if (i === 2) { location.hash = "#lessons"; return; }
+        if (user()) location.hash = "#my-credits";
+        else openDlg("signup", function () { location.hash = "#my-credits"; });
+      }));
+      g.appendChild(c);
+    });
+    sec.inner.appendChild(g); view.appendChild(sec.el);
+  }
+
+  /* ---------- my page ---------- */
+  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past" };
+  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending" };
+  function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
+  function noteTags(n) {
+    var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });
+    if (n.advice && n.advice.length) t.push("style");
+    return unique(t);
+  }
+  var notesFilter = "all";
+
+  function vMy(view, tab) {
+    var S = s();
+    var top = heroBlock(view, null, S.myTitle, user() ? user().email : null);
+    if (!user()) {
+      top.appendChild(h("p", "lead", S.myLogin));
+      var b = btn("pri lg", S.login, function () { openDlg("login", function () { route(); }); });
+      b.style.marginTop = "24px"; top.appendChild(b);
+      return;
+    }
+    var tabs = h("div", "my-tabs"); tabs.setAttribute("role", "tablist");
+    [["history", S.tabHistory], ["native", S.tabNative], ["notes", S.tabNotes], ["credits", S.tabCredits], ["settings", S.tabSettings]].forEach(function (x) {
+      var a = link("tab", x[1], "#my-" + x[0]);
+      a.setAttribute("role", "tab");
+      a.setAttribute("aria-selected", x[0] === tab ? "true" : "false");
+      if (x[0] === tab) a.classList.add("on");
+      tabs.appendChild(a);
+    });
+    top.appendChild(tabs);
+    var sec = section(); view.appendChild(sec.el);
+    if (tab === "history") myHistory(sec.inner);
+    else if (tab === "native") myNative(sec.inner);
+    else if (tab === "credits") myCredits(sec.inner);
+    else if (tab === "settings") mySettings(sec.inner);
+    else myNotes(sec.inner);
+  }
+
+  /* Native feedback (2026-11-27): only the native voice feedback requests and the teacher's replies.
+     Replies come from the request sheet (Status "Done" + a Drive link), fetched for this browser's own ids. */
+  function myNative(w) {
+    var S = s();
+    w.appendChild(h("p", "lead flush", S.nativeLead));
+    var list = h("div", "hist native-list"); list.style.marginTop = "24px"; w.appendChild(list);
+    var status = h("p", "note"); w.insertBefore(status, list);
+    function draw() {
+      list.textContent = "";
+      var reqs = ST.get().requests || [];
+      if (!reqs.length) {
+        list.appendChild(h("p", "empty", S.nativeEmpty));
+        list.appendChild(link("btn pri", S.nativeGoVoice, "#voice"));
+        return;
+      }
+      reqs.forEach(function (q) {
+        var c = h("article", "card native-item" + (q.status === "done" ? " done" : ""));
+        var top = h("div", "row between");
+        var tags = h("div", "row");
+        var isQ = q.kind === "custom";
+        tags.appendChild(h("span", "tag " + (q.status === "done" ? "ok" : "warn"), q.status === "done" ? (isQ ? S.customAnswered : S.nativeDone) : S.reqWaiting));
+        tags.appendChild(h("span", "tag n", isQ ? S.customTag : S.voiceTag));
+        if (q.status === "done" && q.seen === false) tags.appendChild(h("span", "tag coral", S.nativeNew));
+        top.appendChild(tags); top.appendChild(h("span", "when", fmtDate(q.at)));
+        c.appendChild(top);
+        c.appendChild(h("div", "h", S.nativeYouSent));
+        c.appendChild(ko(h("p", "sentence", q.text)));
+        if (isQ) {
+          if (q.preset) c.appendChild(h("span", "tag n", presetLabel(q.preset)));
+          c.appendChild(h("div", "h", S.customYourQ));
+          c.appendChild(h("p", "q-text", q.ask));
+        } else {
+          if (q.ask) c.appendChild(h("p", "note", S.nativeNoteLbl + ": " + q.ask));
+          var mine = h("div", "row play-row"); mine.appendChild(playBtn(S.playMine, function (b) { playStored(q.id, b); })); c.appendChild(mine);
+        }
+        if (q.status === "done" && q.reply) {
+          c.appendChild(h("div", "h", S.nativeReplyTitle));
+          if (q.reply.audio) {
+            /* The reply audio comes from the request sheet (not Drive's embedded player, which
+               other sites and Safari cannot load) and is kept in this browser after the first play. */
+            var rr = h("div", "row play-row");
+            rr.appendChild(playBtn(S.playNative, function (b) { playStored("reply-" + q.id, b, function () { return JE.sheet.fetchReplyAudio(q.id); }); }, "native"));
+            rr.appendChild(h("span", "tag n native-src", S.nativeVoiceBadge));
+            c.appendChild(rr);
+          }
+          if (q.reply.comment) { var box = h("div", "nuance"); box.appendChild(h("p", null, q.reply.comment)); c.appendChild(box); }
+          if (q.reply.fixed) {
+            c.appendChild(h("div", "h", S.customFixedLbl));
+            var fx = h("div", "fix"); fx.appendChild(ko(h("p", "sentence", q.reply.fixed))); c.appendChild(fx);
+          }
+        } else {
+          c.appendChild(h("p", "note", isQ ? S.customWaitingNote : S.nativeWaitingNote));
+        }
+        list.appendChild(c);
+      });
+    }
+    draw();
+    /* Ask the request sheet for replies, then redraw; new replies get a "New" tag once. */
+    var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
+    if (ids.length && JE.sheet && JE.sheet.fetchReplies) {
+      status.textContent = S.nativeChecking;
+      JE.sheet.fetchReplies(ids).then(function (rs) {
+        var fresh = ST.applyReplies(rs);
+        status.textContent = fresh ? S.nativeGotNew(fresh) : "";
+        if (document.body.contains(list)) draw();
+        ST.markRepliesSeen();
+      });
+    } else ST.markRepliesSeen();
+  }
+
+  /* History: every Check and Voice Feedback the user ran, split by category. */
+  var historyFilter = "all";
+  function myHistory(w) {
+    var S = s(), items = ST.get().history || [];
+    w.appendChild(h("p", "lead flush", S.historyLead));
+    var chips = h("div", "chips"); chips.style.marginTop = "24px";
+    var list = h("div", "hist"); list.style.marginTop = "24px";
+    [["all", S.histAll], ["check", S.histCheck], ["voice", S.histVoice]].forEach(function (x) {
+      var n = x[0] === "all" ? items.length : items.filter(function (i) { return i.kind === x[0]; }).length;
+      var b = h("button", "tab", x[1] + " · " + n); b.type = "button";
+      b.setAttribute("aria-pressed", x[0] === historyFilter ? "true" : "false");
+      b.onclick = function () {
+        historyFilter = x[0];
+        Array.prototype.forEach.call(chips.children, function (y) { y.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true"); draw();
+      };
+      chips.appendChild(b);
+    });
+    w.appendChild(chips); w.appendChild(list);
+    function draw() {
+      list.textContent = "";
+      var shown = items.filter(function (i) { return historyFilter === "all" || i.kind === historyFilter; });
+      if (!shown.length) { list.appendChild(h("p", "empty", items.length ? S.histEmptyFilter : S.histEmpty)); return; }
+      shown.forEach(function (i) { list.appendChild(historyCard(i)); });
+    }
+    draw();
+  }
+  /* History card: highlighter on the changed parts + grammar-card blocks (replaces "Check again"). */
+  var FORM_CHIP = { formal: "-ㅂ니다", polite: "-아요/어요", casual: "-아/어", plain: "-다" };
+  function hlSentence(groups, want) {
+    var p = ko(h("p", "sentence"));
+    groups.forEach(function (g) {
+      g.forEach(function (seg) {
+        if (!seg.t) return;
+        if (seg.c === want) p.appendChild(h("mark", "hl", seg.t));
+        else p.appendChild(document.createTextNode(seg.t));
+      });
+    });
+    return p;
+  }
+  function grammarBlocks(issues) {
+    var S = s(), wrap = h("div", "gblocks"), seen = {};
+    issues.forEach(function (it) {
+      var card = issueCard(it), label, key;
+      if (card) { key = "c:" + card.id; label = card.title.replace(/\s+/g, ""); }
+      else if (it.rule === "level" && FORM_CHIP[it.to]) { key = "l:" + it.to; label = FORM_CHIP[it.to]; }
+      else if (it.rule === "spell") { key = "spell"; label = "-았/었-"; }
+      else if (it.rule === "jiNews") { key = "ji"; label = "-지"; }
+      else if (it.rule === "nuance" && NUANCE_FORM[it.nuance]) {
+        var rr = String(it.right || "");
+        label = /(래요?|겠습니까)$/.test(rr) ? "-(으)ㄹ래요" : it.nuance === "ask" && /(까요?|시지요)$/.test(rr) ? "-(으)ㄹ까요" : /더군요$/.test(rr) ? "-더군요"
+          : /잖아요?$/.test(rr) ? "-잖아요" : /네요?$/.test(rr) ? "-네요" : /군요$/.test(rr) ? "-군요" : /게 어때$/.test(rr) ? "-는 게 어때"
+          : it.nuance === "recall" && /었(지|죠)$/.test(rr) ? "-었었죠" : it.nuance === "recall" && /나요?$/.test(rr) ? "-었나요" : NUANCE_FORM[it.nuance];
+        key = "n:" + label;
+      }
+      else if (it.rule === "pronoun") { key = "pron"; label = "저/나"; }
+      else return;
+      if (seen[key]) return; seen[key] = 1;
+      var b;
+      if (card) { b = link("gblock", "(" + label + ")" + (card.reviewed ? " ✅" : ""), "#card-" + card.id); b.title = S.openCard + ": " + card.title + (card.reviewed ? " · " + S.reviewedBadge : ""); }
+      else { b = h("span", "gblock none", "(" + label + ")"); b.title = S.histNoCard; }
+      wrap.appendChild(ko(b));
+    });
+    return wrap.children.length ? wrap : null;
+  }
+  function historyCard(i) {
+    var S = s(), c = h("div", "card hist-item" + (i.kind === "voice" ? " voice" : ""));
+    var top = h("div", "row between");
+    var tags = h("div", "row");
+    tags.appendChild(h("span", "tag " + (i.kind === "voice" ? "end" : "part"), i.kind === "voice" ? S.histVoice : S.histCheck));
+    if (i.mode) tags.appendChild(h("span", "tag n", i.mode === "tutor" ? S.histTutor : S.histAi));
+    if (i.preset) tags.appendChild(h("span", "tag n", presetLabel(i.preset)));
+    top.appendChild(tags);
+    top.appendChild(h("span", "note", fmtDate(i.at)));
+    c.appendChild(top);
+    var a = i.mode === "tutor" ? null : analyzer.analyze(i.text, { preset: i.preset || null, text: splitKey(i.preset).nuance === "custom" ? (i.custom || "") : "" });
+    if (a && a.issues.length) {
+      c.appendChild(hlSentence(a.orig, "bad"));
+      var fx = hlSentence(a.fixed, "ok"); fx.className += " fixline";
+      fx.insertBefore(h("span", "arrow", "→ "), fx.firstChild); c.appendChild(fx);
+    } else {
+      c.appendChild(ko(h("p", "sentence", i.text)));
+      if (i.corrected && i.corrected !== i.text) {
+        var fx2 = h("p", "sentence fixline"); fx2.appendChild(h("span", "arrow", "→ "));
+        fx2.appendChild(ko(h("span", null, i.corrected))); c.appendChild(fx2);
+      }
+    }
+    var foot = h("div", "row");
+    if (typeof i.issues === "number") foot.appendChild(h("span", "tag " + (i.issues ? "bad" : "ok"), i.issues ? S.issues(i.issues) : S.noIssue));
+    if (i.mode === "tutor") foot.appendChild(h("span", "tag warn", S.reqWaiting));
+    if (i.ask) foot.appendChild(h("span", "note", S.histAsk + " " + i.ask));
+    c.appendChild(foot);
+    /* Voice Feedback: play my own recording, and (AI check) the AI answer read aloud. */
+    if (i.kind === "voice") {
+      var lr = h("div", "row play-row");
+      if (i.hasAudio) lr.appendChild(playBtn(S.playMine, function (b) { playStored(i.audioKey || i.id, b); }));
+      else lr.appendChild(h("span", "note", S.noRecordingSaved));
+      if (i.mode !== "tutor") lr.appendChild(playBtn(S.playAi, function () { speak(i.corrected || i.text); }, "ai"));
+      c.appendChild(lr);
+    }
+    var gb = a ? grammarBlocks(a.issues) : null;
+    if (gb) { var gr = h("div", "row gb-row"); gr.appendChild(h("span", "note", S.histCards)); gr.appendChild(gb); c.appendChild(gr); }
+    return c;
+  }
+
+  /* Small play button used in History / Native feedback. kind "ai" gets the AI voice look. */
+  function playBtn(label, onclick, kind) {
+    var b = h("button", "btn play-btn" + (kind ? " " + kind : "")); b.type = "button";
+    var ib = h("span", "icon-btn"); ib.appendChild(playSvg()); b.appendChild(ib);
+    b.appendChild(h("span", null, label));
+    b.onclick = function () { onclick(b); };
+    return b;
+  }
+  /* Plays a recording kept by js/audiostore.js; a second click stops it. */
+  var playing = null;
+  /* load (optional): fetches the audio when it isn't stored yet (the teacher's reply); it is then kept. */
+  function playStored(key, b, load) {
+    if (playing) { playing.audio.pause(); var was = playing.btn; playing.btn.classList.remove("on"); playing = null; if (was === b) return; }
+    if (!JE.audio) { toast(s().recordingGone); return; }
+    b.classList.add("loading");
+    JE.audio.get(key).then(function (blob) {
+      if (blob || !load) return blob;
+      return load().then(function (fresh) { if (fresh) JE.audio.putBlob(key, fresh); return fresh; });
+    }).then(function (blob) {
+      b.classList.remove("loading");
+      if (!blob) { toast(load ? s().replyAudioGone : s().recordingGone); return; }
+      var au = new Audio(URL.createObjectURL(blob));
+      playing = { audio: au, btn: b }; b.classList.add("on");
+      au.onended = function () { b.classList.remove("on"); if (playing && playing.audio === au) playing = null; };
+      au.play().catch(function () { b.classList.remove("on"); playing = null; toast(s().recordingGone); });
+    });
+  }
+
+  /* Saved notes: two categories only, Sentences (from Check) and Voice Feedback (from AI Voice Check). */
+  function myNotes(w) {
+    var S = s(), notes = ST.get().notes;
+    function inCat(n, cat) { if (cat === "all") return true; return cat === "voice" ? n.source === "voice" : n.source !== "voice"; }
+    w.appendChild(h("p", "lead flush", S.notesLead));
+    var chips = h("div", "chips"); chips.style.marginTop = "24px";
+    var list = h("div", "notes");
+    [["all", S.histAll], ["check", S.notesSentences], ["voice", S.notesVoice]].forEach(function (x) {
+      var count = notes.filter(function (n) { return inCat(n, x[0]); }).length;
+      var b = h("button", "tab", x[1] + " · " + count); b.type = "button";
+      b.setAttribute("aria-pressed", x[0] === notesFilter ? "true" : "false");
+      b.onclick = function () {
+        notesFilter = x[0];
+        Array.prototype.forEach.call(chips.children, function (y) { y.setAttribute("aria-pressed", "false"); });
+        b.setAttribute("aria-pressed", "true"); draw();
+      };
+      chips.appendChild(b);
+    });
+    w.appendChild(chips); w.appendChild(list);
+
+    function draw() {
+      list.textContent = "";
+      var shown = notes.filter(function (n) { return inCat(n, notesFilter); });
+      if (!shown.length) { list.appendChild(h("p", "empty", notesFilter === "voice" ? S.notesEmptyVoice : S.notesEmpty)); return; }
+      shown.forEach(function (n) { list.appendChild(noteCard(n, draw)); });
+    }
+    draw();
+  }
+
+  function noteCard(n, redraw) {
+    var S = s(), c = h("article", "card note-card");
+    var meta = h("div", "row");
+    meta.appendChild(h("span", "tag " + (n.bookmarked ? "coral-soft" : "n"), n.bookmarked ? "★ " + S.bookmarkedLbl : S.autoLbl));
+    if (n.situation && n.situation.preset) meta.appendChild(h("span", "tag n", presetLabel(n.situation.preset)));
+    noteTags(n).forEach(function (t) { var tg = h("span", "tag", S.noteTags[t]); if (t !== "past" && t !== "style") tg.setAttribute("lang", "ko"); meta.appendChild(tg); });
+    meta.appendChild(h("span", "when", fmtDate(n.savedAt)));
+    c.appendChild(meta);
+
+    var orig = ko(h("p", "sentence"));
+    if (n.issues.length) { orig.appendChild(h("span", "x", "✕")); }
+    orig.appendChild(document.createTextNode(n.text));
+    c.appendChild(orig);
+    if (n.issues.length) {
+      var fx = ko(h("p", "sentence fixed-line")); fx.appendChild(h("span", "v", "✓")); fx.appendChild(document.createTextNode(n.corrected));
+      c.appendChild(fx);
+      var changes = h("div", "row");
+      n.issues.forEach(function (i) {
+        var t = ko(h("span", "change"));
+        t.appendChild(h("s", null, i.wrong)); t.appendChild(document.createTextNode(" → ")); t.appendChild(h("b", null, i.right));
+        changes.appendChild(t);
+      });
+      c.appendChild(changes);
+    } else {
+      c.appendChild(h("span", "tag ok", S.noMistakes));
+    }
+    var rules = unique(n.issues.map(function (i) { return i.rule; }));
+    if (rules.length || n.level) {
+      var box = h("div", "nuance");
+      rules.forEach(function (r) {
+        var t = r === "level" ? S.levelShift[(n.issues.filter(function (i) { return i.rule === "level"; })[0] || {}).to] : S.nuance[r];
+        if (t) box.appendChild(h("p", null, t));
+      });
+      if (!rules.length && n.level) box.appendChild(h("p", null, S.level[n.level]));
+      c.appendChild(box);
+    }
+    var act = h("div", "row");
+    if (n.issues.length) {
+      var card = cardById(n.issues[0].card);
+      if (card) { var a = link("btn", S.openCard + ": ", "#card-" + card.id); a.appendChild(ko(h("span", null, card.title))); act.appendChild(a); }
+    }
+    act.appendChild(btn("link", S.remove, function () { ST.removeNote(n.id); redraw(); }));
+    c.appendChild(act);
+    return c;
+  }
+
+  function myCredits(w) {
+    var S = s(), cr = ST.get().credits;
+    var g = h("div", "grid two");
+    var bal = h("div", "card dark-card balance");
+    bal.appendChild(h("div", "h", S.balanceLbl));
+    var num = h("div", "big", String(cr.balance)); num.appendChild(h("small", null, S.creditsUnit(cr.balance)));
+    bal.appendChild(num);
+    bal.appendChild(h("p", "teacher-note", S.perCheck));
+    var r = h("div", "row sp"); r.appendChild(link("btn on-dark", S.seePlans, "#pricing")); bal.appendChild(r);
+    g.appendChild(bal);
+
+    var up = h("div", "card");
+    up.appendChild(h("h3", "title", S.topUpTitle));
+    var packs = h("div", "packs");
+    S.packs.forEach(function (p, i) {
+      var row = h("div", "pack" + (i === 1 ? " best" : ""));
+      var t = h("div"); t.appendChild(h("b", null, S.packLabel(p))); t.appendChild(h("span", null, "$" + p.price));
+      row.appendChild(t);
+      row.appendChild(btn(i === 1 ? "pri" : "", S.buyDemo, function () { ST.topUp(p); toast(S.boughtToast(p.credits)); renderChrome(); route(); }));
+      packs.appendChild(row);
+    });
+    up.appendChild(packs);
+    up.appendChild(h("p", "note sp", S.billingNote));
+    g.appendChild(up);
+    w.appendChild(g);
+
+    var g2 = h("div", "grid two"); g2.style.marginTop = "24px";
+    g2.appendChild(table(S.usageTitle, cr.usage, function (u) {
+      var what = u.kind === "ai" ? S.usageAi + " · " + u.text : u.kind === "tutor" ? S.usageTutor + " · " + u.text : u.kind === "custom" ? S.usageCustom + " · " + u.text : u.text;
+      return [fmtDate(u.at), what, String(u.credits)];
+    }, [1]));
+    var pay = table(S.purchasesTitle, cr.purchases, function (p) {
+      return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : S.purchaseTopup, "+" + p.credits, money(p.amount)];
+    }, []);
+    /* Until a real top-up exists, show clearly labelled sample rows so the layout is visible. */
+    if (!cr.purchases.some(function (p) { return p.kind === "topup"; })) {
+      var st = h("table", "list-table sample-rows"), sb = h("tbody");
+      S.samplePayments.forEach(function (r) {
+        var tr = h("tr"); tr.appendChild(h("td", null, S.demoTag)); tr.appendChild(h("td", null, r[0])); tr.appendChild(h("td", null, r[1])); sb.appendChild(tr);
+      });
+      st.appendChild(sb); pay.appendChild(st);
+      pay.appendChild(h("p", "note", S.sampleRowsNote));
+    }
+    g2.appendChild(pay);
+    w.appendChild(g2);
+
+    var costs = h("div", "card"); costs.style.marginTop = "24px";
+    costs.appendChild(h("h3", "title", S.costsTitle));
+    var ct = h("table", "list-table"), cb = h("tbody");
+    S.costRows.forEach(function (r) { var tr = h("tr"); tr.appendChild(h("td", null, r[0])); tr.appendChild(h("td", "num-cell", typeof r[1] === "number" ? S.costLbl(r[1]) : r[1])); cb.appendChild(tr); });
+    ct.appendChild(cb); costs.appendChild(ct);
+    w.appendChild(costs);
+  }
+  function table(title, rows, cells, koCols) {
+    var c = h("div", "card");
+    c.appendChild(h("h3", "title", title));
+    if (!rows.length) { c.appendChild(h("p", "empty", s().nothingYet)); return c; }
+    var t = h("table", "list-table"), tb = h("tbody");
+    rows.slice(0, 20).forEach(function (r) {
+      var tr = h("tr");
+      cells(r).forEach(function (v, i) { var td = h("td", null, v); if (koCols.indexOf(i) >= 0) ko(td); tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb); c.appendChild(t);
+    return c;
+  }
+
+  function mySettings(w) {
+    var S = s(), st = ST.get();
+    var g = h("div", "grid two");
+    var a = h("div", "card settings");
+    a.appendChild(h("h3", "title", S.setLangTitle));
+    a.appendChild(h("p", "note", S.setLangHelp));
+    var seg = langSeg(); seg.classList.add("big-seg"); a.appendChild(seg);
+
+    var f = h("div", "field"); f.style.marginTop = "32px";
+    f.appendChild(h("label", null, S.setDefaultPreset)).setAttribute("for", "defPreset");
+    var sel = h("select"); sel.id = "defPreset";
+    var o0 = h("option", null, S.setNone); o0.value = ""; sel.appendChild(o0);
+    LEVEL_KEYS.forEach(function (k) {
+      var o = h("option", null, S.levelChips[k][0] + (S.levelChips[k][1] ? " (" + S.levelChips[k][1] + ")" : "")); o.value = k; sel.appendChild(o);
+    });
+    sel.value = splitKey(st.settings.defaultPreset).level || "";
+    sel.onchange = function () { ST.setSetting("defaultPreset", sel.value || null); setPreset(sel.value || null); };
+    f.appendChild(sel); a.appendChild(f);
+
+    var chk = h("label", "check-row"), cb = h("input"); cb.type = "checkbox"; cb.checked = !!st.settings.autoSave;
+    cb.onchange = function () { ST.setSetting("autoSave", cb.checked); };
+    chk.appendChild(cb); chk.appendChild(h("span", null, S.setAutoSave));
+    a.appendChild(chk);
+    g.appendChild(a);
+
+    var b = h("div", "card settings");
+    b.appendChild(h("h3", "title", S.setAccountTitle));
+    var rows = h("div", "rows");
+    var r1 = h("div"); r1.appendChild(h("span", null, S.setEmail)); r1.appendChild(h("span", null, st.user.email)); rows.appendChild(r1);
+    var r2 = h("div"); r2.appendChild(h("span", null, S.balanceLbl)); r2.appendChild(h("span", null, st.credits.balance + " " + S.creditsUnit(st.credits.balance))); rows.appendChild(r2);
+    b.appendChild(rows);
+    var act = h("div", "row sp");
+    act.appendChild(btn("", S.logout, function () { ST.logout(); applyStatic(); location.hash = "#check"; toast(S.loggedOut); }));
+    var pw = btn("", S.setPassword, function () { toast(S.setPasswordDemo); });
+    act.appendChild(pw);
+    act.appendChild(btn("link danger", S.setReset, function () { ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.resetDone); }));
+    b.appendChild(act);
+    var del = h("div", "danger-zone");
+    del.appendChild(h("b", null, S.setDelete));
+    del.appendChild(h("p", "note", S.setDeleteNote));
+    del.appendChild(btn("danger-btn", S.setDelete, function () { ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.resetDone); }));
+    b.appendChild(del);
+    b.appendChild(h("p", "note sp", S.authNote));
+    g.appendChild(b);
+    w.appendChild(g);
+  }
+
+  /* ---------- router ---------- */
+  function route() {
+    var r = currentRoute(), view = $("#view");
+    if (r === "history") { location.hash = "#my-history"; return; }
+    view.textContent = "";
+    renderChrome();
+    if (r === "cards") vCards(view);
+    else if (r.indexOf("card-") === 0) vCard(view, r.slice(5));
+    else if (r === "lessons") vLessons(view);
+    else if (r === "voice") vVoice(view);
+    else if (r === "trending") vTrending(view);
+    else if (r === "pricing") vPricing(view);
+    else if (r === "my" || r.indexOf("my-") === 0) vMy(view, r.slice(3) || "history");
+    else vCheck(view);
+  }
+
+  window.addEventListener("hashchange", function () { closeSheet(); route(); window.scrollTo(0, 0); });
+  applyStatic();
+  route();
+})();

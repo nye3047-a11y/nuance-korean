@@ -1,0 +1,900 @@
+/*
+ * analyzer.js — rule-based particle (조사) and ending (어미) checker.
+ *
+ * This is NOT AI. It is a small set of hand-written rules so the site works
+ * before the AI judging step exists. Every issue carries a `confidence`
+ * ("high" or "low"); low-confidence issues are shown as "needs review".
+ *
+ * Works in the browser (window.JE.analyzer) and in Node (module.exports),
+ * so tests/run-tests.js can run it without a browser.
+ */
+(function (root) {
+  "use strict";
+
+  /* ---------- Hangul helpers ---------- */
+  var JONG_L = 8, JONG_B = 17, JONG_S = 19, JONG_SS = 20, JONG_N = 4;
+
+  function isH(ch) {
+    if (!ch) return false;
+    var c = ch.charCodeAt(0);
+    return c >= 0xAC00 && c <= 0xD7A3;
+  }
+  function parts(ch) {
+    var c = ch.charCodeAt(0) - 0xAC00;
+    return { cho: Math.floor(c / 588), jung: Math.floor((c % 588) / 28), jong: c % 28 };
+  }
+  function mk(cho, jung, jong) {
+    return String.fromCharCode(0xAC00 + (cho * 21 + jung) * 28 + jong);
+  }
+  function last(s) { return s.charAt(s.length - 1); }
+  function hasFinal(ch) { return isH(ch) && parts(ch).jong !== 0; }
+  function withJong(ch, jong) { var p = parts(ch); return mk(p.cho, p.jung, jong); }
+  /* ㅏ(0) or ㅗ(8) in a syllable decides 아 vs 어 */
+  function brightVowel(ch) { var j = parts(ch).jung; return j === 0 || j === 8; }
+
+  /* ---------- Verb / adjective conjugation ---------- */
+
+  /* Irregular stems whose past form can't be built by the vowel rules. */
+  var PAST_IRREGULAR = {
+    "듣": "들었", "걷": "걸었", "묻": "물었", "싣": "실었", "깨닫": "깨달았",
+    "돕": "도왔", "곱": "고왔",
+    "짓": "지었", "낫": "나았", "붓": "부었", "잇": "이었",
+    "따르": "따랐", "치르": "치렀", "들르": "들렀"
+  };
+  /* ㅂ-irregular stems (ㅂ → 우/워). 돕/곱 are listed above. */
+  var B_IRREGULAR = /(춥|덥|어렵|쉽|맵|가깝|무겁|가볍|귀엽|즐겁|반갑|아름답|고맙|굽|눕|줍|부럽|시끄럽|더럽|뜨겁|차갑|무섭)$/;
+
+  /* Returns the past stem ending in ㅆ (만나 → 만났, 듣 → 들었), or null. */
+  function pastStem(stem) {
+    if (!stem) return null;
+    for (var k in PAST_IRREGULAR) {
+      if (stem.slice(-k.length) === k) return stem.slice(0, -k.length) + PAST_IRREGULAR[k];
+    }
+    var l = last(stem), head = stem.slice(0, -1);
+    if (!isH(l)) return null;
+    if (l === "하") return head + "했";
+    var p = parts(l);
+    if (p.jong === JONG_B && B_IRREGULAR.test(stem)) return head + withJong(l, 0) + "웠";
+    /* 르-irregular: 모르 → 몰랐, 부르 → 불렀 */
+    if (l === "르" && head.length && isH(last(head)) && parts(last(head)).jong === 0) {
+      var prev = last(head);
+      return head.slice(0, -1) + withJong(prev, JONG_L) + (brightVowel(prev) ? "랐" : "렀");
+    }
+    if (p.jong !== 0) return stem + (brightVowel(l) ? "았" : "었");
+    switch (p.jung) {
+      case 0: case 1: case 4: case 5: case 6: return head + mk(p.cho, p.jung, JONG_SS); /* ㅏ ㅐ ㅓ ㅔ ㅕ */
+      case 8: return head + mk(p.cho, 9, JONG_SS);   /* ㅗ → ㅘ  보 → 봤 */
+      case 11: return head + mk(p.cho, 10, JONG_SS); /* ㅚ → ㅙ  되 → 됐 */
+      case 13: return head + mk(p.cho, 14, JONG_SS); /* ㅜ → ㅝ  배우 → 배웠 */
+      case 20: return head + mk(p.cho, 6, JONG_SS);  /* ㅣ → ㅕ  마시 → 마셨 */
+      case 18: /* ㅡ → ㅏ/ㅓ by the previous syllable: 바쁘 → 바빴, 쓰 → 썼 */
+        var bright = head.length && isH(last(head)) && brightVowel(last(head));
+        return head + mk(p.cho, bright ? 0 : 4, JONG_SS);
+      case 16: case 19: return stem + "었";          /* ㅟ ㅢ  쉬 → 쉬었 */
+      default: return null;
+    }
+  }
+
+  /* -는데 drops the ㄹ of ㄹ-stems: 놀다 → 노는데. Map the dropped form back. */
+  var L_DROP = { "노": "놀", "만드": "만들", "아": "알", "여": "열", "우": "울", "파": "팔", "거": "걸", "부": "불" };
+
+  /* Adjectives take -(으)ㄴ데, not -는데. Listed stems only, to stay safe. */
+  var ADJECTIVES = [
+    "좋", "많", "작", "높", "넓", "괜찮", "싫", "짧", "같", "춥", "덥", "어렵", "쉽", "맵",
+    "가깝", "무겁", "가볍", "귀엽", "즐겁", "반갑", "예쁘", "바쁘", "아프", "슬프", "기쁘", "크",
+    "비싸", "싸", "피곤하", "조용하", "따뜻하", "시원하", "행복하", "친절하", "깨끗하", "복잡하",
+    "멀", "길", "달", "빠르", "다르", "느리", "건강하", "유명하", "편하", "불편하", "고프"
+  ];
+  function isAdjective(stem) {
+    for (var i = 0; i < ADJECTIVES.length; i++) if (stem === ADJECTIVES[i] || stem.slice(-ADJECTIVES[i].length) === ADJECTIVES[i] && ADJECTIVES[i].length >= 2) return true;
+    return false;
+  }
+  /* 2026-11-30: words that may sit between a noun and its predicate, and "is this word an adjective form?" */
+  /* Verbs whose -아/어서 reason is a finished event (감기에 걸려서 → 걸렸으니까). A whitelist: weather, states and
+     unknown verbs keep the present -(으)니까 (비가 와서 → 오니까, 길이 막혀서 → 막히니까). */
+  var DONE_VERBS = /^(걸리|늦|합격하|불합격하|싸우|그치|남|다치|잃어버리|잊어버리|말하|끝나|떨어지|도착하|시작하)$/;
+  var ADVERBS = /^(너무|더|제일|가장|정말|진짜|아주|좀|잘|많이|조금|꽤|참|무척|엄청|되게)$/;
+  var ADJ_STEMS = ["맛있", "재미있", "멋있", "맛없", "재미없", "되"].concat(ADJECTIVES);
+  function adjWord(word) {
+    var wd = String(word || "").replace(/[.,!?~]+$/, "");
+    for (var i = 0; i < ADJ_STEMS.length; i++) {
+      var a = ADJ_STEMS[i], f = a === "되" ? "돼" : inf(a);
+      if (a.length < 2 && !/^(되|좋|많|작|높|넓|짧|춥|덥|맵|멀|싫)$/.test(a)) continue; /* other 1-syllable stems (길, 달, 싸, 크) clash with nouns/verbs */
+      if (f && (wd === f || wd === f + "요" || wd === f + "서" || wd === f + "도")) return true;
+      if (wd === a + "습니다" || wd === a + "다" || wd === a + "지만") return true;
+    }
+    return false;
+  }
+  /* Adjective + -(으)ㄴ데: 좋 → 좋은데, 크 → 큰데, 춥 → 추운데, 멀 → 먼데 */
+  function adjNde(stem) {
+    var l = last(stem), head = stem.slice(0, -1), p = parts(l);
+    if (p.jong === JONG_B && B_IRREGULAR.test(stem)) return head + withJong(l, 0) + "운데";
+    if (p.jong === JONG_L) return head + withJong(l, JONG_N) + "데";
+    if (p.jong === 0) return head + withJong(l, JONG_N) + "데";
+    return stem + "은데";
+  }
+
+  /* ---------- Word lists ---------- */
+  var PARTICLES = ["에서", "에게", "한테", "부터", "까지", "으로", "이랑", "하고", "에", "를", "을", "은", "는", "이", "가", "도", "와", "과", "랑", "의", "로", "만"];
+
+  /* Words that end like a particle but aren't one (highlighting only). */
+  var NOT_PARTICLE = {
+    "아이": 1, "나이": 1, "오이": 1, "사이": 1, "차이": 1, "많이": 1, "같이": 1, "똑같이": 1, "높이": 1,
+    "길이": 1, "깊이": 1, "넓이": 1, "없이": 1, "어린이": 1, "고양이": 1, "원숭이": 1, "놀이": 1,
+    "정도": 1, "온도": 1, "포도": 1, "지도": 1, "속도": 1, "태도": 1, "제도": 1, "인도": 1,
+    "회의": 1, "주의": 1, "도로": 1, "서로": 1, "바로": 1, "새로": 1, "주로": 1, "진로": 1,
+    "사과": 1, "결과": 1, "효과": 1, "학과": 1, "과": 1, "마을": 1, "가을": 1, "노을": 1, "하늘": 1,
+    "그만": 1, "이만": 1, "하지만": 1, "그렇지만": 1
+  };
+  /* Nouns that really end in 가 after a consonant (작가 = writer, not 작 + 가). */
+  /* Words that really end in 이 after a vowel, so 이 is not a particle there. */
+  var I_WORDS = /(아이|오이|나이|사이|차이|어린이|가까이|새로이|고이|보이|쓰이|모이|누이)$/;
+  /* 저/나/너 + 가 → 제가/내가/네가 (the pronoun itself changes). */
+  var PRON_GA = { "저": "제", "나": "내", "너": "네" };
+  /* Nouns ending in 받침 that learners write with 는 (이름는 → 이름은). Only these are
+     judged, because 받침 + 는 is usually a verb ending (먹는, 있는, 읽는).
+     Left out on purpose: nouns that are also verb stems (신, 안, 감, 빗).
+     집 is low confidence because 집는 can be the verb 집다 (to pick up). */
+  var NEUN_NOUNS = /^(?:.*님|.*생|이름|사람|책|방|밥|물|집|돈|옷|손|발|빵|컵|펜|문|산|강|길|봄|여름|겨울|가을|날|오늘|내일|주말|시간|가방|한국|한국말|서울|부산|음식|음악|수업|가족|남편|아들|딸|형|공원|식당|병원|은행|사진|생일|직업|꿈|맛|저녁|점심|아침|시험|문법|발음|영화관|지하철|핸드폰|전화|회사원|선물)$/;
+  var GA_NOUNS = /(작가|국가|평가|참가|증가|물가|전문가|음악가|정치가|사업가|예술가|소설가|건축가|단가|대가|장가|뭔가|누군가|언젠가|어딘가|무언가)$/;
+
+  var PAST_WORDS = /어제|그저께|그제|지난|아까|작년|재작년|어렸을|옛날|방금|그때/;
+  /* Words that usually start telling news about a recent day (not a shared memory). */
+  var NEWS_WORDS = /어제|그저께|그제|아까|방금|주말|오늘/;
+  var FUTURE_WORDS = /(^|\s)(내일|모레|내년|다음 ?주|다음 ?달|나중에)/;
+
+  /* Places + an action verb → 에서 (학교에 공부해요 → 학교에서 공부해요) */
+  var PLACES = /^(학교|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|방|교실|헬스장|체육관|백화점|은행|병원|학원|편의점|마트|영화관|회의실|사무실|부엌|기숙사|한국|서울|부산|일본|중국|미국|바다|호텔|공항|요가원|스튜디오)$/;
+  var ACTIONS = /^(공부|일[하해했합]|먹|놀|운동|읽|배[우워웠]|쉬|요리|마[시셔셨]|만[나났]|기다[리려렸]|노래|춤|샤워|산책|쇼핑|청소|일을|책을|밥을|커피를|요가|필라테스|수업|아르바이트|알바)/;
+
+  /* Request / suggestion endings. 세요 alone can also be an honorific statement, so it is low confidence. */
+  var COMMAND_STRONG = /(십시오|[가-힣]시다|마세요|마십시오|하자|자|자요|어라|아라|해라)$/;
+  var COMMAND_WEAK = /세요$/;
+
+  /* Words ending in 서 that are not "reason" -아/어서: conjunctions, nouns, and
+     verbs where -아/어서 usually means "and then" (가서 공부하세요 is correct). */
+  var NOT_SEO = /^(그래서|이래서|저래서|그러니까)$|과서$|^(나|들어|올라|내려|데려|가져|찾아)?가서$|^(만나서|앉아서|서서|일어나서|만들어서|씻어서|사서|찾아서|와서|나와서|들어와서|조심해서|열어서|나가서)$/; /* 조심해서 가세요 = carefully (2026-11-30 100-sentence test) */
+
+  /* Contracted -아/어서 forms whose stems can't be read from the vowel alone. */
+  var SEO_EXCEPTIONS = {
+    "바빠": "바쁘", "아파": "아프", "고파": "고프", "슬퍼": "슬프", "기뻐": "기쁘", "예뻐": "예쁘",
+    "커": "크", "써": "쓰", "꺼": "끄", "떠": "뜨", "몰라": "모르", "달라": "다르", "빨라": "빠르",
+    "불러": "부르", "추워": "추우", "더워": "더우", "어려워": "어려우", "쉬워": "쉬우", "매워": "매우",
+    "무거워": "무거우", "가까워": "가까우", "들어": null, "걸어": null
+  };
+
+  /* Endings to highlight (purple). Order matters only for the shared tail. */
+  var ENDINGS = /(?:(?:았|었|했|였|겠)?(?:어요|아요|해요|여요|워요|와요|어서|아서|해서|었는데|았는데|습니다)|세요|으세요|이에요|예요|에요|으니까|니까|으면|면서|지만|습니다|니다|는데|은데)$/;
+
+  /* ---------- Situation reading ---------- */
+  var SIT_PAST = /yesterday|last (week|month|year|night|weekend|time)|\bago\b|earlier today|this morning|when i was|the other day|昨日|一昨日|先週|先月|去年|昨年|この前|昨天|前天|上周|上个月|上星期|以前|刚才|어제|지난|작년|아까|그때/i;
+  var SIT_FORMAL = /teacher|professor|boss|manager|supervisor|customer|client|interview|stranger|elder|senior|in-law|grand(ma|pa|mother|father)|co-?worker|colleague|先生|上司|お客|面接|目上|教授|部長|社長|老师|領導|领导|客户|面试|长辈|同事|선생님|교수|상사|사장|손님|면접|어른|부장|팀장|회사 사람/i;
+  var SIT_CASUAL = /close friend|best friend|\bfriend|sibling|brother|sister|boyfriend|girlfriend|partner|classmate|roommate|友達|友だち|親友|兄|姉|弟|妹|彼氏|彼女|朋友|好友|同学|男朋友|女朋友|弟弟|妹妹|哥哥|姐姐|친구|동생|반말|남자친구|여자친구/i;
+
+  /* Preset situations picked from chips. listener drives speech-level advice. */
+  var PRESETS = {
+    friend: { listener: "casual" },
+    work: { listener: "formal" },
+    family: { listener: "family" },
+    polite: { listener: "formal" },
+    diary: { listener: "diary" },
+    custom: { listener: null }
+  };
+
+  /*
+   * situation can be a plain string (custom text only) or
+   * { preset: "friend" | "work" | "family" | "polite" | "diary" | "custom" | null, text: "..." }.
+   * The preset wins for the listener; the text can still add "past" and, for
+   * custom, the listener.
+   */
+  /* New two-row picker (2026-11-30): preset = "<level>", "<level>+<nuance>" or "+<nuance>".
+     level: casual (반말) / polite (해요체) / formal (합니다체·하십시오체). nuance: soft / explain / ask / recall / custom. */
+  var LEVELS = { casual: 1, polite: 1, formal: 1 };
+  var NUANCES = { soft: 1, explain: 1, ask: 1, recall: 1, custom: 1 };
+  var LEVEL_LISTENER = { casual: "casual", polite: "formal", formal: "formal" };
+  function splitPreset(p) {
+    p = String(p || "");
+    var m = p.match(/^([a-z]*)\+([a-z]+)$/);
+    if (m && (!m[1] || LEVELS[m[1]]) && NUANCES[m[2]]) return { level: m[1] || null, nuance: m[2] };
+    if (LEVELS[p]) return { level: p, nuance: null };
+    return null;
+  }
+  function readSituation(situation) {
+    var sit = typeof situation === "string" || !situation ? { preset: null, text: situation || "" } : situation;
+    var sp = splitPreset(sit.preset);
+    if (sp) {
+      var tx = (sit.text || "").trim();
+      var fromTx = !tx ? null : SIT_FORMAL.test(tx) ? "formal" : SIT_CASUAL.test(tx) ? "casual" : null;
+      return {
+        given: true, preset: sit.preset, text: tx, past: !!tx && SIT_PAST.test(tx),
+        level: sp.level, nuance: sp.nuance,
+        listener: sp.level ? LEVEL_LISTENER[sp.level] : fromTx
+      };
+    }
+    var preset = PRESETS.hasOwnProperty(sit.preset) ? sit.preset : null;
+    var t = (preset === "custom" || !preset ? sit.text || "" : sit.text || "").trim();
+    var fromText = !t ? null : SIT_FORMAL.test(t) ? "formal" : SIT_CASUAL.test(t) ? "casual" : null;
+    var listener = preset && PRESETS[preset].listener ? PRESETS[preset].listener : fromText;
+    return {
+      given: !!preset || !!t,
+      preset: preset,
+      text: t,
+      past: !!t && SIT_PAST.test(t),
+      listener: listener
+    };
+  }
+
+  /* Speech level of the last word: formal (습니다), polite (요), plain (다), casual (반말). */
+  function speechLevel(word) {
+    if (/(니다|니까|시오)$/.test(word)) return "formal";
+    if (/(요|죠)$/.test(word)) return "polite";
+    if (/다$/.test(word)) return "plain";
+    if (isH(last(word))) return "casual";
+    return null;
+  }
+
+
+  /* ---------- Speech level conversion (반말 / 해요체 / 합니다체 / 일기체 -다) ---------- */
+
+  /* Infinitive (아/어 form) of a stem: 먹 → 먹어, 하 → 해, 춥 → 추워. */
+  function inf(stem) {
+    var ps = pastStem(stem);
+    if (!ps) return null;
+    return ps.slice(0, -1) + withJong(last(ps), 0);
+  }
+  /* Stem from an infinitive: 먹어 → 먹, 해 → 하, 봐 → 보, 추워 → 춥. null when unsure. */
+  function stemFromInf(body) {
+    if (!body) return null;
+    if (/해$/.test(body)) return body.slice(0, -1) + "하";
+    var l = last(body), head = body.slice(0, -1);
+    if (!isH(l)) return null;
+    if (l === "워" && head && isH(last(head)) && !hasFinal(last(head))) {
+      var b = head.slice(0, -1) + withJong(last(head), JONG_B);
+      if (B_IRREGULAR.test(b)) return b;
+    }
+    if (SEO_EXCEPTIONS.hasOwnProperty(body)) {
+      var e = SEO_EXCEPTIONS[body];
+      return e && !/우$/.test(e) ? e : null;
+    }
+    if ((l === "아" || l === "어") && head && isH(last(head)) && hasFinal(last(head))) {
+      if (/(들어|걸어|물어)$/.test(body)) return null; /* 듣/들, 걷/걸, 묻/물 can't be told apart */
+      return head;
+    }
+    var p = parts(l);
+    if (p.jong !== 0) return null;
+    switch (p.jung) {
+      case 0: case 1: case 4: case 5: return body;               /* 가 서 내 세 */
+      case 9: return head + mk(p.cho, 8, 0);                     /* 봐 → 보 */
+      case 14: return head + mk(p.cho, 13, 0);                   /* 줘 → 주 */
+      case 6: return head + mk(p.cho, 20, 0);                    /* 마셔 → 마시 */
+      case 10: return head + mk(p.cho, 11, 0);                   /* 돼 → 되 */
+      default: return null;
+    }
+  }
+  function isDescriptive(stem) { return isAdjective(stem) || /[있없]$/.test(stem); }
+
+  /* Reads the final predicate: { kind: "past", P } | { kind: "pres", stem } | { kind: "cop", noun } | { kind: "hon", stem } */
+  /* Sentence-final 반말 endings that carry a nuance and must be kept: 재미있지 → 재미있죠, 맛있네 → 맛있네요. */
+  var SFX = /^(.+?)(지요|죠|지|네요|네|거든요|거든|잖아요|잖아)$/;
+  function parseSfx(word, q) {
+    var m = word.match(SFX);
+    if (!m || !isH(last(m[1]))) return null;
+    var body = m[1], sfx = m[2].replace(/요$/, "").replace(/^죠$/, "지");
+    if (parts(last(body)).jong === JONG_SS) return { kind: "sfx", sfx: sfx, past: true, P: body };
+    /* 지·네 also end many nouns (바지, 가지): only trust a known predicate stem, or 지 in a question (가지?). */
+    if ((sfx === "지" || sfx === "네") && !isDescriptive(body) && !/하$/.test(body) && !(sfx === "지" && q)) return null;
+    return { kind: "sfx", sfx: sfx, past: false, stem: body };
+  }
+
+  function parsePredicate(word, q) {
+    var m, sf = parseSfx(word, q);
+    if (sf) return sf;
+    if ((m = word.match(/^(.+?)(이에요|예요|입니다|입니까|이야|이다)$/)) && m[1]) {
+      var noun = m[1];
+      if (m[2] === "예요" && hasFinal(last(noun))) return null;
+      return { kind: "cop", noun: noun };
+    }
+    var endings = ["습니다", "습니까", "어요", "어", "다"];
+    for (var i = 0; i < endings.length; i++) {
+      var e = endings[i];
+      if (word.length > e.length && word.slice(-e.length) === e) {
+        var body = word.slice(0, -e.length), c = last(body);
+        if (isH(c) && parts(c).jong === JONG_SS) return { kind: "past", P: body };
+      }
+    }
+    if ((m = word.match(/^(.+)습니[다까]$/))) return { kind: "pres", stem: m[1] };
+    if ((m = word.match(/^(.+)니[다까]$/)) && isH(last(m[1])) && parts(last(m[1])).jong === JONG_B) {
+      return { kind: "pres", stem: m[1].slice(0, -1) + withJong(last(m[1]), 0) };
+    }
+    if ((m = word.match(/^(.+)으세요$/))) return { kind: "hon", stem: m[1] };
+    if ((m = word.match(/^(.+)세요$/)) && !hasFinal(last(m[1]))) return { kind: "hon", stem: m[1] };
+    if (/요$/.test(word)) { var st = stemFromInf(word.slice(0, -1)); return st ? { kind: "pres", stem: st } : null; }
+    if ((m = word.match(/^(.+)는다$/))) return { kind: "pres", stem: m[1] };
+    if (/다$/.test(word)) {
+      var b2 = word.slice(0, -1), lc = last(b2);
+      if (isH(lc) && parts(lc).jong === JONG_N && !isDescriptive(b2)) return { kind: "pres", stem: b2.slice(0, -1) + withJong(lc, 0) };
+      return isDescriptive(b2) ? { kind: "pres", stem: b2 } : null;
+    }
+    var st2 = stemFromInf(word);
+    return st2 ? { kind: "pres", stem: st2 } : null;
+  }
+
+  function formalPres(stem, q) {
+    var l = last(stem), head = stem.slice(0, -1), p = parts(l);
+    var tail = q ? "까" : "다";
+    if (p.jong === 0) return head + withJong(l, JONG_B) + "니" + tail;
+    if (p.jong === JONG_L) return head + withJong(l, JONG_B) + "니" + tail; /* 놀 → 놉니다 */
+    return stem + "습니" + tail;
+  }
+  function plainPres(stem) {
+    if (isDescriptive(stem)) return stem + "다";
+    var l = last(stem), head = stem.slice(0, -1), p = parts(l);
+    if (p.jong === 0) return head + withJong(l, JONG_N) + "다";
+    if (p.jong === JONG_L) return head + withJong(l, JONG_N) + "다";      /* 놀 → 논다 */
+    return stem + "는다";
+  }
+
+  /* Renders the parsed predicate at a speech level. null when we can't. */
+  function renderLevel(pr, target, q) {
+    if (!pr) return null;
+    if (pr.kind === "cop") {
+      var f = hasFinal(last(pr.noun));
+      if (target === "casual") return pr.noun + (f ? "이야" : "야");
+      if (target === "polite") return pr.noun + (f ? "이에요" : "예요");
+      if (target === "formal") return pr.noun + (q ? "입니까" : "입니다");
+      return pr.noun + (f ? "이다" : "다");
+    }
+    if (pr.kind === "past") {
+      if (target === "casual") return pr.P + "어";
+      if (target === "polite") return pr.P + "어요";
+      if (target === "formal") return pr.P + (q ? "습니까" : "습니다");
+      return pr.P + "다";
+    }
+    if (pr.kind === "sfx") {
+      var bs = pr.past ? pr.P : pr.stem;
+      if (target === "casual") return bs + pr.sfx;
+      if (target === "polite") return bs + (pr.sfx === "지" ? "죠" : pr.sfx + "요");
+      if (pr.sfx === "잖아") return null; /* no clean 합니다체 / -다 form */
+      if (target === "formal" && pr.sfx === "지") return bs + "지요";
+      if (target === "formal") return pr.past ? pr.P + (q ? "습니까" : "습니다") : formalPres(pr.stem, q);
+      if (q) return null;
+      return pr.past ? pr.P + "다" : plainPres(pr.stem);
+    }
+    if (pr.kind === "hon") {
+      if (target === "casual") return inf(pr.stem);
+      if (target === "formal" && !q) return pr.stem + (hasFinal(last(pr.stem)) && parts(last(pr.stem)).jong !== JONG_L ? "으십시오" : "십시오"); /* 쉬세요 → 쉬십시오 */
+      return null; /* -(으)세요 is already respectful */
+    }
+    var i = inf(pr.stem);
+    if (target === "casual") return i;
+    if (target === "polite") return i ? i + "요" : null;
+    if (target === "formal") return formalPres(pr.stem, q);
+    return q ? null : plainPres(pr.stem);
+  }
+
+  /* Which speech level the situation asks for, given the sentence's current level. null = keep. */
+  function targetLevel(sit, level) {
+    if (!level) return null;
+    if (sit.level) return sit.level === level || (sit.level === "casual" && level === "plain") ? null : sit.level;
+    if (!sit.level && sit.nuance && sit.listener && !sit.preset.match(/^[a-z]+\+/)) {
+      /* Custom text only: its listener still decides the level */
+      if (sit.listener === "casual") return level === "polite" || level === "formal" ? "casual" : null;
+      return level === "casual" || level === "plain" ? "polite" : null;
+    }
+    var L = sit.listener, P = sit.preset;
+    if (L === "casual") return level === "polite" || level === "formal" ? "casual" : null;
+    if (L === "diary") return level !== "plain" ? "plain" : null;
+    if (L === "family") return level === "formal" ? "polite" : null;
+    if (L === "formal") {
+      /* Coworker/Boss and Polite/Stranger: 해요체 is the natural spoken default (user review 2026-11-30).
+         합니다체 input is kept as it is (fine for reports, meetings, interviews). */
+      return level === "casual" || level === "plain" ? "polite" : null;
+    }
+    return null;
+  }
+  /* Questions to a boss sound more natural in 해요체 than in 합니까. */
+  function adjustForQuestion(target, q) { return target === "formal" && q ? "polite" : target; }
+
+  var PRON_DOWN = { "저는": "나는", "저도": "나도", "제가": "내가", "저를": "나를", "저한테": "나한테", "저랑": "나랑", "저의": "나의", "제": "내", "저": "나", "저희": "우리", "저희는": "우리는" };
+  var PRON_UP = { "나는": "저는", "나도": "저도", "내가": "제가", "나를": "저를", "나한테": "저한테", "나랑": "저랑", "나의": "저의", "내": "제", "난": "전", "나": "저" };
+
+  /* ---------- Analysis ---------- */
+  function splitParticle(core) {
+    if (NOT_PARTICLE[core]) return null;
+    for (var k = 0; k < PARTICLES.length; k++) {
+      var s = PARTICLES[k];
+      if (core.length > s.length && core.slice(-s.length) === s) {
+        var stem = core.slice(0, -s.length);
+        if (!isH(last(stem))) continue;
+        if ((s === "이" || s === "가") && /(다|고|면|서|지|게)$/.test(stem)) continue; /* 갔다가, 먹다가 */
+        if (s === "는" && hasFinal(last(stem)) && !NEUN_NOUNS.test(stem)) return null; /* 먹는, 있는: ending, not 은/는 */
+        return { stem: stem, p: s };
+      }
+    }
+    return null;
+  }
+
+  function fixParticle(stem, p) {
+    var fin = hasFinal(last(stem));
+    if (p === "을" && !fin) return { fix: "를", rule: "obj", card: "eul-reul", conf: "high" };
+    if (p === "를" && fin) return { fix: "을", rule: "obj", card: "eul-reul", conf: "high" };
+    if (p === "은" && !fin) return { fix: "는", rule: "topic", card: "eun-neun", conf: "high" };
+    if (p === "는" && fin) return { fix: "은", rule: "topic", card: "eun-neun", conf: stem === "집" ? "low" : "high" };
+    if ((p === "이" || p === "가") && PRON_GA[stem]) return { stem: PRON_GA[stem], fix: "가", rule: "subj", card: "i-ga", conf: "high" };
+    if (p === "이" && !fin && !I_WORDS.test(stem + p)) return { fix: "가", rule: "subj", card: "i-ga", conf: "low" };
+    if (p === "가" && fin && !GA_NOUNS.test(stem + p)) return { fix: "이", rule: "subj", card: "i-ga", conf: "low" };
+    return null;
+  }
+
+  /* 피곤해서 → 피곤하니까, 먹어서 → 먹으니까, 가서 → 가니까. null when unsure. */
+  function toNikka(core) {
+    if (!/서$/.test(core) || /에서$/.test(core) || core.length < 2 || NOT_SEO.test(core)) return null;
+    var body = core.slice(0, -1); /* drop 서 */
+    if (/해$/.test(body)) return body.slice(0, -1) + "하니까";
+    if (SEO_EXCEPTIONS.hasOwnProperty(body)) return SEO_EXCEPTIONS[body] ? SEO_EXCEPTIONS[body] + "니까" : null;
+    /* compound words: 배고파 → 배 + 고파 → 배고프 (2+ syllable keys only) */
+    for (var k in SEO_EXCEPTIONS) {
+      if (k.length >= 2 && body.length > k.length && body.slice(-k.length) === k)
+        return SEO_EXCEPTIONS[k] ? body.slice(0, -k.length) + SEO_EXCEPTIONS[k] + "니까" : null;
+    }
+    var l = last(body), head = body.slice(0, -1);
+    if (!isH(l)) return null;
+    if ((l === "아" || l === "어") && head && isH(last(head)) && hasFinal(last(head))) {
+      var sl = last(head), sp = parts(sl);
+      if (sl === "있") return head + "으니까"; /* 있어서 / 맛있어서 → 있으니까 / 맛있으니까 */
+      if (sp.jong === JONG_SS) return null; /* 갔어서: not a pattern we judge */
+      if (sp.jong === JONG_L) return head.slice(0, -1) + withJong(sl, 0) + "니까"; /* 살아서 → 사니까 */
+      return head + "으니까";
+    }
+    var p = parts(l);
+    if (p.jong !== 0) return null;
+    var base;
+    switch (p.jung) {
+      case 0: case 4: case 1: case 5: base = l; break;          /* 가 서 내 세 */
+      case 9: base = mk(p.cho, 8, 0); break;                    /* 와 → 오, 봐 → 보 */
+      case 14: base = mk(p.cho, 13, 0); break;                  /* 줘 → 주, 배워 → 배우 */
+      case 6: base = mk(p.cho, 20, 0); break;                   /* 마셔 → 마시 */
+      case 10: base = mk(p.cho, 11, 0); break;                  /* 돼 → 되 */
+      default: return null;
+    }
+    return head + base + "니까";
+  }
+
+  function diffSegs(oldTok, newTok) {
+    var i = 0;
+    while (i < oldTok.length && i < newTok.length && oldTok.charAt(i) === newTok.charAt(i)) i++;
+    return [{ t: newTok.slice(0, i) }, { t: newTok.slice(i), c: "ok" }];
+  }
+
+  /* Misspelled past forms: 와써/했써 → 왔어/했어, 오았·와었 → 왔, 가았·가었 → 갔. null when fine. */
+  function fixPastSpell(core) {
+    var out = core.replace(/(와었|와았|오았|오었)/g, "왔").replace(/(가았|가었)/g, "갔");
+    out = out.replace(/와써/g, "왔어");
+    out = out.replace(/([\uAC00-\uD7A3])써/g, function (m, ch) { return parts(ch).jong === JONG_SS ? ch + "어" : m; });
+    return out !== core ? out : null;
+  }
+
+  /* ---------- Ending nuance (2nd chip row) ---------- */
+  var NUANCE_ENDS = { soft: 1, explain: 1, ask: 1, recall: 1 };
+  var ASK_DONE = /(주세요|주십시오|줘|줄래|줄래요|까요|까|시다)$/;
+  function stemFromPast(P) { return stemFromInf(P.slice(0, -1) + withJong(last(P), 0)); }
+  function withL(stem) { /* -(으)ㄹ: 가 → 갈, 놀 → 놀, 먹 → 먹을 */
+    var l = last(stem), p = parts(l);
+    if (p.jong === 0) return stem.slice(0, -1) + withJong(l, JONG_L);
+    if (p.jong === JONG_L) return stem;
+    return stem + "을";
+  }
+  /* Returns { word, punct?, formalPlain? } or { fail: adviceKey }. */
+  /* Suggestion questions that are already soft (쉬는 게 어때?, 쉬지 그래?): 어때 / 그래 are not stems to add -지 / -거든 to
+     (that made 어때지?, 그래지?). Soft / Ask keep them and only fit the level; Explain / Recall give advice. */
+  var SUGGEST_END = { "어때": "어때", "어때요": "어때", "어떻습니까": "어때", "그래": "그래", "그래요": "그래" };
+  function renderNuance(pr, nu, T, q, text, base) {
+    if (SUGGEST_END.hasOwnProperty(base || "")) {
+      if (nu !== "ask") return { fail: "nuanceStatementOnly" }; /* 어때 / 그래 are suggestions: Ask / Request keeps them */
+      var sk = SUGGEST_END[base];
+      return { word: T === "casual" ? sk : T === "polite" ? sk + "요" : sk === "어때" ? "어떻습니까" : sk + "요", levelOnly: true, punct: "?" };
+    }
+    var isAsk = ASK_DONE.test(base || "") || (pr && pr.kind === "hon");
+    /* The ending already carries the chosen nuance (좋네요 for Soft, 갔거든요 for Explain): keep it, only fit the level. */
+    var b0 = base || "", core0 = b0.replace(/요$/, "").replace(/죠$/, "지");
+    var already = nu === "soft" ? /(지|네|잖아)$/.test(core0)
+      : nu === "explain" ? /(거든|데)$/.test(core0)
+      : nu === "recall" ? /(더라|더라고)$/.test(core0) || (/었지$/.test(core0) && isH(core0.charAt(core0.length - 3)) && parts(core0.charAt(core0.length - 3)).jong === JONG_SS) /* 봤었지 */
+      : false;
+    if (already) {
+      var w0 = T === "casual" ? core0
+        : T === "polite" ? (/지$/.test(core0) ? core0.slice(0, -1) + "죠" : core0 + "요")
+        : /지$/.test(core0) ? core0 + "요" : b0;   /* 합니다체 has no 네/거든/더라 form: keep */
+      return { word: w0, levelOnly: true };
+    }
+    /* A -(으)세요 request (쉬세요, 열어 주세요) with Soft or Ask (2026-11-30, user report: every nuance gave the same 쉬어):
+       Ask   → a suggestion / offer: 쉬는 게 어때? / 쉬실래요? / 쉬시겠습니까?  (Agree / React → advice, 2026-11-30)  (같이·우리·함께: 갈까? / 갈까요? / 가시지요.)
+       Only the ending changes (minimal fix). Explain / Recall have no request form: advice below. */
+    if (pr && pr.kind === "hon" && !q && (nu === "soft" || nu === "ask")) {
+      var cs = pr.stem;
+      if (!cs || /^(마|계)$/.test(cs) || /(있|없)$/.test(cs) || isDescriptive(cs)) return nu === "ask" ? { keep: true } : { fail: "nuanceStatementOnly" };
+      var hs = cs + (hasFinal(last(cs)) ? "으시" : "시");
+      /* Agree / React (soft) has no form for a request (2026-11-30 chip rename): advice. -는 게 어때? moved to Ask / Request. */
+      if (nu === "soft") return { fail: "nuanceStatementOnly" };
+      if (/(같이|우리|함께)/.test(text || "")) return T === "formal" ? { word: hs + "지요" } : { word: withL(cs) + (T === "casual" ? "까" : "까요"), punct: "?" };
+      return T === "casual" ? { word: cs + "는 게 어때", punct: "?" } /* 쉬는 게 어때? (user's pick, friendlier than 쉴래?) */
+        : { word: T === "polite" ? withL(hs) + "래요" : hs + "겠습니까", punct: "?" };
+    }
+    if (nu === "ask" && ASK_DONE.test(base || "")) return { keep: true }; /* already a request / suggestion: only the level may change */
+    /* Soft / Explain / Recall reshape statements, not requests or suggestions (쉬세요, 갈까요) */
+    if (nu !== "ask" && isAsk) return { fail: "nuanceStatementOnly" };
+    if (!pr) return { fail: "nuanceNoPredicate" };
+    var past = false, P = null, stem = null, cop = null;
+    if (pr.kind === "cop") cop = pr.noun;
+    else if (pr.kind === "past") { if (last(pr.P) === "있") stem = pr.P; else { past = true; P = pr.P; stem = stemFromPast(pr.P); } }
+    else if (pr.kind === "sfx") { if (pr.past && last(pr.P) !== "있") { past = true; P = pr.P; stem = stemFromPast(pr.P); } else stem = pr.past ? pr.P : pr.stem; }
+    else stem = pr.stem;
+    var B = cop !== null ? cop + (hasFinal(last(cop)) ? "이" : "") : past ? P : stem;
+    if (!B) return { fail: "nuanceNoPredicate" };
+    var desc = cop !== null || (stem && isDescriptive(stem));
+    var formal = function () { var w = renderLevel(pr.kind === "sfx" ? (past ? { kind: "past", P: P } : { kind: "pres", stem: stem }) : pr, "formal", q); return w ? { word: w, formalPlain: true } : { fail: "nuanceNoPredicate" }; };
+
+    /* Soft (2026-11-30, user: Casual + Soft must not always be -지). Picked by sentence type:
+       question → -지? / -죠? / -지요?  (checking they agree)
+       present adjective / 있다 / 없다 → -네 / -네요 / -군요  (how it feels or looks right now)
+       past, noun+이다, present action → -잖아 / -잖아요 / -지요  (reminding them of something they know) */
+    if (nu === "soft") {
+      if (q) return { word: B + (T === "casual" ? "지" : T === "polite" ? "죠" : "지요") };
+      /* Telling your own news about a recent day (어제 … 재미있었어): -잖아 / -지 would mean the listener already
+         knows it (was there). Keep plain -었어(요) and explain (2026-11-30, user: 재미있었잖아 sounded wrong).
+         Shared memories (그때, 지난번) still take -잖아. */
+      if (past && NEWS_WORDS.test(text || "")) return { fail: "nuanceSoftNews" };
+      if (!past && desc && cop === null && stem) {
+        if (T === "formal") return { word: stem + "군요" };
+        var sn = parts(last(stem)).jong === JONG_L ? stem.slice(0, -1) + withJong(last(stem), 0) : stem; /* 멀다 → 머네 */
+        return { word: sn + (T === "casual" ? "네" : "네요") };
+      }
+      return { word: B + (T === "casual" ? "잖아" : T === "polite" ? "잖아요" : "지요") };
+    }
+    if (nu === "explain") {
+      if (T === "formal") return formal();
+      return { word: B + (T === "casual" ? "거든" : "거든요") };
+    }
+    if (nu === "recall") {
+      /* 합니다체-level recall: 재미있더군요 (what you noticed yourself). A past action keeps the plain 봤습니다. */
+      /* Recall (2026-11-30): never the same as Soft.
+         question about the past → -었나? / -었나요? (trying to remember)   past action → -었었지 / -었었죠 (back then)
+         adjective / 있다 / 이다 → -더라 / -더라고요 / -더군요 (what you noticed yourself). Formal past action: plain -습니다. */
+      if (q) {
+        if (!past) return { fail: "nuanceRecallPast" };
+        if (T === "formal") return formal();
+        return { word: P + (T === "casual" ? "나" : "나요") };
+      }
+      if (T === "formal") return desc && (cop !== null || stem) ? { word: (cop !== null ? B : stem) + "더군요" } : formal();
+      if (past && /[가-힣]이었$/.test(P) && P.length > 3) return { word: P.slice(0, -1) + (T === "casual" ? "더라" : "더라고요") }; /* 휴관일이었 → 휴관일이더라고요, not 이었었죠 */
+      if (past && !desc) return { word: P + (T === "casual" ? "었지" : "었죠") };   /* 봤었죠: looking back at it */
+      if (!past && !desc) return { fail: "nuanceRecallPast" };                  /* 마시더라고요 needs a past event */
+      var S0 = cop !== null ? B : stem;
+      if (!S0) return { fail: "nuanceNoPredicate" };
+      return { word: S0 + (T === "casual" ? "더라" : "더라고요") };              /* 재미있더라고요 */
+    }
+    if (nu === "ask") {
+      if (pr.kind === "hon") return { keep: true }; /* -(으)세요 is already a request */
+      if (past || desc) return { fail: "nuanceAskVerb" };
+      if (/(같이|우리|함께)/.test(text || "")) {
+        var L0 = withL(stem);
+        return { word: L0 + (T === "casual" ? "까" : "까요"), punct: "?" };         /* 같이 갈까요? */
+      }
+      var iv = inf(stem);
+      if (!iv) return { fail: "nuanceNoPredicate" };
+      return { word: iv + (T === "casual" ? " 줘" : T === "polite" ? " 주세요" : " 주십시오"), punct: q ? "." : undefined };
+    }
+    return { fail: "nuanceNoPredicate" };
+  }
+
+  function analyze(text, situation) {
+    var sit = readSituation(situation);
+    var pastInSentence = PAST_WORDS.test(text);
+    var past = pastInSentence || sit.past;
+    var issues = [], advice = [];
+
+    /* Pass 1: split words and mark particles / endings. */
+    var pieces = text.split(/(\s+)/);
+    var words = [];
+    pieces.forEach(function (tok) {
+      if (!tok) return;
+      if (!tok.trim()) { words.push({ space: tok }); return; }
+      var m = tok.match(/^(.*?)([.,!?。、…~"'”’)]*)$/);
+      words.push({ core: m[1], punct: m[2], segs: [{ t: m[1] }], fix: null });
+    });
+
+    function setIssue(w, segs, right, fixedSegs, info) {
+      w.segs = segs;
+      w.fix = { right: right, segs: fixedSegs || diffSegs(w.core, right) };
+      issues.push({
+        rule: info.rule, wrong: w.core, right: right, card: info.card,
+        confidence: info.conf, fromSituation: !!info.fromSituation
+      });
+    }
+
+    words.forEach(function (w) {
+      if (w.space !== undefined || !w.core) return;
+      var core = w.core;
+
+      /* misspelled past ending (갔다와써 → 갔다왔어) */
+      var spelled = fixPastSpell(core);
+      if (spelled) {
+        setIssue(w, [{ t: core, c: "bad" }], spelled, null, { rule: "spell", card: null, conf: "high" });
+        w.spell = true;
+        return;
+      }
+
+      /* -는데 */
+      if (core.length > 2 && /는데$/.test(core)) {
+        var stem = core.slice(0, -2);
+        var ls = last(stem);
+        var mark = [{ t: stem }, { t: "는데", c: "bad" }];
+        if (isH(ls) && !/[있없]$/.test(stem) && parts(ls).jong !== JONG_SS) {
+          var realStem = L_DROP[stem] || stem;
+          if (isAdjective(realStem)) {
+            var r = past ? pastStem(realStem) + "는데" : adjNde(realStem);
+            setIssue(w, mark, r, null, past
+              ? { rule: "tense", card: "past-neunde", conf: "high", fromSituation: !pastInSentence }
+              : { rule: "adj", card: "neunde", conf: "high" });
+            return;
+          }
+          if (past) {
+            var ps = pastStem(realStem);
+            if (ps) { setIssue(w, mark, ps + "는데", null, { rule: "tense", card: "past-neunde", conf: "high", fromSituation: !pastInSentence }); return; }
+          }
+        }
+        w.segs = [{ t: stem }, { t: "는데", c: "end" }];
+        return;
+      }
+
+      /* endings (checked before particles so 하지만, 먹어서 aren't read as particles) */
+      var em = core.match(ENDINGS);
+      if (em && core.length > em[0].length && !/에서$/.test(core) && !NOT_PARTICLE[core]) {
+        w.segs = [{ t: core.slice(0, -em[0].length) }, { t: em[0], c: "end" }];
+        w.ending = em[0];
+        return;
+      }
+
+      /* particles */
+      var sp = splitParticle(core);
+      if (sp) {
+        w.particle = sp;
+        var fx = fixParticle(sp.stem, sp.p);
+        if (fx) {
+          if (fx.stem) setIssue(w, [{ t: sp.stem + sp.p, c: "bad" }], fx.stem + fx.fix,
+            [{ t: fx.stem + fx.fix, c: "ok" }], { rule: fx.rule, card: fx.card, conf: fx.conf });
+          else setIssue(w, [{ t: sp.stem }, { t: sp.p, c: "bad" }], sp.stem + fx.fix,
+            [{ t: sp.stem }, { t: fx.fix, c: "ok" }], { rule: fx.rule, card: fx.card, conf: fx.conf });
+        } else {
+          w.segs = [{ t: sp.stem }, { t: sp.p, c: "part" }];
+        }
+      }
+    });
+
+    /* Pass 2: rules that look at the whole sentence. */
+    var real = words.filter(function (w) { return w.core; });
+    var lastReal = real[real.length - 1];
+    var lastWord = lastReal ? (lastReal.spell ? lastReal.fix.right : lastReal.core) : "";
+
+    /* place + 에 + action verb → 에서 */
+    real.forEach(function (w, i) {
+      if (w.fix || !w.particle || w.particle.p !== "에" || !PLACES.test(w.particle.stem)) return;
+      var later = real.slice(i + 1).some(function (x) { return ACTIONS.test(x.core); });
+      /* 있/없 after -고 is "-고 있다" (읽고 있어요), not existence (2026-11-30) */
+      var motion = real.slice(i + 1).some(function (x, k, arr) {
+        if (/^(있|없)/.test(x.core)) return !(k > 0 && /고$/.test(arr[k - 1].core));
+        return /^(가|와|오|다니|갔|왔|살)/.test(x.core);
+      });
+      if (later && !motion) {
+        var st = w.particle.stem;
+        setIssue(w, [{ t: st }, { t: "에", c: "bad" }], st + "에서",
+          [{ t: st }, { t: "에서", c: "ok" }], { rule: "place", card: "e-eseo", conf: "high" });
+      }
+    });
+
+    /* place + 에서 + only 가다 (학교에서 갔어요) → 에. 에서 + 오다 = "from", so only 가다. low: 집에서 갔어요 can mean "left from home". */
+    real.forEach(function (w, i) {
+      if (w.fix || !w.particle || w.particle.p !== "에서" || !PLACES.test(w.particle.stem)) return;
+      var rest = real.slice(i + 1);
+      if (!rest.length || rest.some(function (x) { return ACTIONS.test(x.core); })) return;
+      var lastW = rest[rest.length - 1].core;
+      if (!/^(가|갔|갈)/.test(lastW) || rest.length > 2) return;
+      var st2 = w.particle.stem;
+      setIssue(w, [{ t: st2 }, { t: "에서", c: "bad" }], st2 + "에", [{ t: st2 }, { t: "에", c: "ok" }], { rule: "placeTo", card: "e-eseo", conf: "low" });
+    });
+
+    /* N을/를 + (adverbs) + adjective / 되다 → N이/가 (빵을 맛있어서 → 빵이, 강아지를 더 귀여워요 → 강아지가) */
+    real.forEach(function (w, i) {
+      if (w.fix || !w.particle || (w.particle.p !== "을" && w.particle.p !== "를")) return;
+      var k = i + 1;
+      while (k < real.length && ADVERBS.test(real[k].core)) k++;
+      if (k >= real.length || !adjWord(real[k].core)) return;
+      var st3 = w.particle.stem, ga = hasFinal(last(st3)) ? "이" : "가";
+      setIssue(w, [{ t: st3 }, { t: w.particle.p, c: "bad" }], st3 + ga, [{ t: st3 }, { t: ga, c: "ok" }], { rule: "adjSubj", card: "i-ga", conf: "high" });
+    });
+    /* 저는 … N이/가 좋아해요 → N을/를 (the subject is already 저는). low */
+    /* Only when I am the topic (저는 사과가 좋아해요). 그 사람은 … 모두가 좋아해요 = everyone likes him: 모두가 is right (teacher, 2026-11-30). */
+    var hasTopic = real.some(function (w) { return /^(저는|나는|전|난)$/.test(w.core); });
+    if (hasTopic) real.forEach(function (w, i) {
+      if (w.fix || !w.particle || (w.particle.p !== "이" && w.particle.p !== "가")) return;
+      var k = i + 1;
+      while (k < real.length && ADVERBS.test(real[k].core)) k++;
+      if (k >= real.length || !/^(좋아하|좋아해|좋아했|싫어하|싫어해|싫어했)/.test(real[k].core)) return;
+      var st4 = w.particle.stem, rl = hasFinal(last(st4)) ? "을" : "를";
+      setIssue(w, [{ t: st4 }, { t: w.particle.p, c: "bad" }], st4 + rl, [{ t: st4 }, { t: rl, c: "ok" }], { rule: "likeObj", card: "eul-reul", conf: "low" });
+    });
+
+    /* 버스를 타서 갔어요 → 타고 (a vehicle you ride to get there takes -고) */
+    real.forEach(function (w, i) {
+      if (w.fix || !/^(갈아)?타서$/.test(w.core)) return;
+      if (!real.slice(i + 1).some(function (x) { return /^(가|갔|와|왔|오|다녀|다니|출근|퇴근)/.test(x.core) || /(에|으로|로)$/.test(x.core); })) return;
+      var r5 = w.core.replace(/타서$/, "타고");
+      setIssue(w, [{ t: w.core.slice(0, -1) }, { t: "서", c: "bad" }], r5, null, { rule: "seq", card: null, conf: "high" });
+    });
+
+    /* reason -아/어서 + request / suggestion → -(으)니까 */
+    var strong = COMMAND_STRONG.test(lastWord), weak = !strong && COMMAND_WEAK.test(lastWord);
+    if (lastReal && /\?/.test(lastReal.punct || "")) strong = weak = false; /* 잠이 안 오세요? is a question, not a request */
+    /* -아/어서 + -지 마세요 (negative request) is correct (teacher, 2026-11-30: 목이 아파서 말을 많이 하지 마세요). */
+    if (real.length > 1 && /^(마세요|마십시오|마요|마|마라|말아요|말아|맙시다|말자|말자고요)$/.test(lastWord) && /지$/.test(real[real.length - 2].core)) strong = weak = false;
+    if ((strong || weak) && real.length > 1) {
+      real.slice(0, -1).forEach(function (w) {
+        if (w.fix) return;
+        var r = toNikka(w.core);
+        var j = real.indexOf(w);
+        if (!r && w.core === "와서" && j > 0 && real.slice(Math.max(0, j - 2), j).some(function (x) { return /^(비가|눈이)$/.test(x.core); })) r = "오니까"; /* 비가 (많이) 와서 = because it rains */
+        if (!r) return;
+        /* A finished event (감기에 걸려서, 늦어서, 합격해서) → -았/었으니까; states and weather (아파서, 없어서, 비가 와서) stay present. */
+        var stI = stemFromInf(w.core.slice(0, -1)), st = r.replace(/으?니까$/, ""); /* 배고프니까 → 배고프 */
+        if (stI && isH(last(stI)) && parts(last(stI)).jong === JONG_L) st = stI;   /* 살아서 → 살 (사니까 lost the ㄹ) */
+        var prevW = j > 0 ? real[j - 1].core : "";
+        var finished = DONE_VERBS.test(st) || (st === "나" && /^(고장|끝)$/.test(prevW)) || (st === "하" && prevW === "다") || (st.length >= 3 && /[워여져]?지$/.test(st) && /(워지|아지|어지|해지)$/.test(st));
+        if (st && finished) {
+          var pst = pastStem(st);
+          if (pst) r = pst + "으니까";
+        }
+        setIssue(w, [{ t: w.core, c: "bad" }], r, null, { rule: "reason", card: "aseo-nikka", conf: strong ? "high" : "low" });
+      });
+    }
+
+    /* pronouns follow the speech level: 저 ↔ 나 */
+    function mapPronouns(to, from) {
+      var map = to === "casual" || to === "plain" ? PRON_DOWN : PRON_UP;
+      if (from === "plain" && to !== "formal" && to !== "polite") map = null;
+      if (map) real.slice(0, -1).forEach(function (w) {
+        if (w.fix || !map.hasOwnProperty(w.core)) return;
+        var r = map[w.core];
+        setIssue(w, [{ t: w.core, c: "bad" }], r, [{ t: r, c: "ok" }], { rule: "pronoun", card: null, conf: "high" });
+        issues[issues.length - 1].to = to;
+      });
+    }
+
+    /* speech level: rewrite the last word for the situation; advice when we can't */
+    var level = speechLevel(lastWord), target = targetLevel(sit, level), applied = level;
+    var lw = real[real.length - 1];
+    /* 내일 … 갔어요 → 갈 거예요: a future time word with a past ending (2026-11-30 100-sentence test). */
+    if (lw && !lw.fix && FUTURE_WORDS.test(text) && !PAST_WORDS.test(text)) {
+      var pf = parsePredicate(lw.core, /\?/.test(lw.punct || ""));
+      var fs = pf && pf.kind === "past" ? stemFromPast(pf.P) : null;
+      if (fs && !/\?/.test(lw.punct || "")) {
+        var fl = target || level || "polite";
+        var fw = withL(fs) + (fl === "casual" ? " 거야" : fl === "formal" ? " 겁니다" : fl === "plain" ? " 것이다" : " 거예요");
+        setIssue(lw, [{ t: lw.core, c: "bad" }], fw, [{ t: fw, c: "ok" }], { rule: "future", card: null, conf: "high" });
+        issues[issues.length - 1].from = level; issues[issues.length - 1].to = fl;
+        if (fl !== level) { applied = fl; mapPronouns(fl, level); }
+        target = null; lw = null;
+      }
+    }
+    /* Statement -었지 / -었죠 about something that happened: -지 assumes the listener already knows,
+       so telling news sounds natural with -어 / -어요 (재미있었지 → 재미있었어). Questions (-지?) are fine. */
+    var jiPast = null;
+    if (lw && (!lw.fix || lw.spell) && !/\?/.test(lw.punct || "") && !NUANCE_ENDS[sit.nuance]) {
+      var p0 = parseSfx(lw.spell ? lw.fix.right : lw.core, false);
+      if (p0 && p0.sfx === "지" && p0.past && last(p0.P) !== "있") jiPast = p0;
+    }
+    if (!target && jiPast && level) target = level;
+
+    /* Ending nuance chip: rewrite the last predicate with the chosen ending, at the chosen (or current) level. */
+    var nuanceInfo = null;
+    if (NUANCE_ENDS[sit.nuance] && lw && (!lw.fix || lw.spell)) {
+      var qn = /\?/.test(lw.punct || "");
+      var baseN = lw.spell ? lw.fix.right : lw.core;
+      var T = target || (level === "polite" || level === "formal" ? level : "casual");
+      var rn = renderNuance(parsePredicate(baseN, qn), sit.nuance, T, qn, text, baseN);
+      nuanceInfo = { key: sit.nuance, to: T, fits: !!rn.keep, formalPlain: !!rn.formalPlain, fail: rn.fail || null };
+      if (rn.levelOnly) nuanceInfo.fits = true;
+      if (rn.keep) { /* ending already fits: the level block below may still adjust 요 / 습니다 */ }
+      else if (rn.word) {
+        var punctN = rn.punct !== undefined && rn.punct !== (lw.punct || "") ? rn.punct : undefined;
+        if (rn.word === baseN && punctN === undefined) {
+          nuanceInfo.fits = !lw.spell;
+          if (lw.spell) { /* spelling fixed, ending already fits */ }
+        } else {
+          if (lw.spell) {
+            lw.fix = { right: rn.word, segs: diffSegs(lw.core, rn.word) };
+            issues.push({ rule: rn.levelOnly ? "level" : "nuance", wrong: baseN, right: rn.word, card: null, confidence: "high", fromSituation: false });
+          } else {
+            var kN = 0; while (kN < rn.word.length && kN < lw.core.length && rn.word.charAt(kN) === lw.core.charAt(kN)) kN++;
+            setIssue(lw, [{ t: lw.core.slice(0, kN) }, { t: lw.core.slice(kN), c: "bad" }], rn.word, null, { rule: rn.levelOnly ? "level" : "nuance", card: null, conf: "high" });
+          }
+          if (punctN !== undefined) lw.fix.punct = punctN;
+          var itN = issues[issues.length - 1];
+          itN.from = level; itN.to = T; itN.nuance = sit.nuance; itN.formalPlain = !!rn.formalPlain;
+        }
+        if (T !== level) { applied = T; mapPronouns(T, level); }
+        target = null; jiPast = null;
+        lw = null; /* the level block below has nothing left to do */
+      } else if (rn.fail) advice.push(rn.fail);
+    }
+
+    if (target && lw && (!lw.fix || lw.spell)) {
+      var q = /\?/.test(lw.punct || "");
+      target = adjustForQuestion(target, q);
+      var base = lw.spell ? lw.fix.right : lw.core;
+      var pr = jiPast ? { kind: "past", P: jiPast.P } : parsePredicate(base, q);
+      var lvRule = jiPast ? "jiNews" : "level";
+      var nw = renderLevel(pr, target, q);
+      /* 힘들어요 → 힘들어: going down to 반말 only drops 요, no stem needed (듣/들 can't be told apart). */
+      if (!nw && target === "casual" && !jiPast && /[아어워해와봐줘셔켜려혀]요$/.test(base)) nw = base.slice(0, -1);
+      if (nw && nw !== base) {
+        var lvConf = level === "polite" && target === "formal" ? "low" : "high";
+        /* -지/-네/-거든 lose their nuance in the -다 diary style: a suggestion, not a sure fix */
+        if (pr && pr.kind === "sfx" && (target === "plain" || (target === "formal" && pr.sfx !== "지"))) lvConf = "low";
+        /* -었지 can also be fond remembering (그땐 재미있었지): sure only when the sentence tells a past event */
+        if (jiPast) lvConf = past ? "high" : "low";
+        if (lw.spell) {
+          /* keep the spelling issue, then add the speech-level change on top of the fixed word */
+          lw.fix = { right: nw, segs: diffSegs(lw.core, nw) };
+          issues.push({ rule: lvRule, wrong: base, right: nw, card: null, confidence: lvConf, fromSituation: false });
+        } else {
+          var k = 0; while (k < nw.length && k < lw.core.length && nw.charAt(k) === lw.core.charAt(k)) k++;
+          setIssue(lw, [{ t: lw.core.slice(0, k) }, { t: lw.core.slice(k), c: "bad" }], nw, null,
+            { rule: lvRule, card: null, conf: lvConf });
+        }
+        issues[issues.length - 1].from = level; issues[issues.length - 1].to = target;
+        applied = target;
+        if (target !== level) mapPronouns(target, level); /* only -지 changed: keep 저/나 */
+      } else target = null;
+    } else target = null;
+    if (!target && !(nuanceInfo && !nuanceInfo.fail)) {
+      if (sit.listener === "formal" && (level === "casual" || level === "plain")) advice.push("tooCasual");
+      if ((sit.listener === "casual" || sit.listener === "family") && level === "formal") advice.push("tooStiff");
+      if (sit.listener === "diary" && (level === "polite" || level === "formal")) advice.push("diaryStyle");
+    }
+
+    /* Build display groups. */
+    var orig = [], fixed = [];
+    words.forEach(function (w) {
+      if (w.space !== undefined) { orig.push([{ t: w.space }]); fixed.push([{ t: w.space }]); return; }
+      var o = w.segs.slice(), f = w.fix ? w.fix.segs.slice() : w.segs.map(function (s) { return { t: s.t, c: s.c === "bad" ? undefined : s.c }; });
+      var fp = w.fix && w.fix.punct !== undefined ? w.fix.punct : w.punct;
+      if (w.punct) o.push({ t: w.punct });
+      if (fp) f.push({ t: fp });
+      orig.push(o); fixed.push(f);
+    });
+    var flat = function (g) { return g.map(function (x) { return x.map(function (s) { return s.t; }).join(""); }).join(""); };
+
+    return {
+      orig: orig,
+      fixed: fixed,
+      issues: issues,
+      advice: advice,
+      correctedText: flat(fixed),
+      context: {
+        situationGiven: sit.given,
+        preset: sit.preset,
+        past: past,
+        pastFrom: pastInSentence ? "sentence" : sit.past ? "situation" : null,
+        listener: sit.listener,
+        level: level,
+        appliedLevel: applied,
+        chosenLevel: sit.level || null,
+        nuance: nuanceInfo
+      }
+    };
+  }
+
+  var api = { analyze: analyze, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else { root.JE = root.JE || {}; root.JE.analyzer = api; }
+})(this);

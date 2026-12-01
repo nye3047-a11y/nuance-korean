@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuance Korean</title>
+<meta name="description" content="Nuance Korean: check Korean particles (조사) and endings (어미), see the nuance, and save your mistakes, with explanations in English, Japanese and Chinese.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#check"><b>Nuance Korean</b><small lang="ko">조사·어미</small></a>
+    <nav class="main" id="navTop" aria-label="Main"></nav>
+    <div class="actions" id="actionsTop"></div>
+    <button type="button" class="btn menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sheet"></button>
+  </div>
+</header>
+<div class="sheet" id="sheet" hidden></div>
+
+<main id="view"></main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="#check"><b>Nuance Korean</b><small lang="ko">조사·어미</small></a>
+        <p data-i18n="footTagline"></p>
+      </div>
+      <div>
+        <h4 data-i18n="footMenu"></h4>
+        <ul>
+          <li><a href="#check" data-i18n="navCheck"></a></li>
+          <li><a href="#voice" data-i18n="navVoice"></a></li>
+          <li><a href="#trending" data-i18n="navTrending"></a></li>
+          <li><a href="#lessons" data-i18n="navLessons"></a></li>
+          <li><a href="#my-history" data-i18n="navMy"></a></li>
+          <li><a href="#cards" data-i18n="navCards"></a></li>
+          <li><a href="#pricing" data-i18n="navPricing"></a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 data-i18n="footAbout"></h4>
+        <ul>
+          <li><span data-i18n="footReview"></span></li>
+          <li><span data-i18n="footVoice"></span></li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine" data-i18n="footer"></p>
+  </div>
+</footer>
+
+<dialog id="dlg">
+  <form id="authForm">
+    <h2 id="dlgTitle"></h2>
+    <div class="field"><label for="em" data-i18n="email"></label><input id="em" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="pw" data-i18n="password"></label><input id="pw" type="password" required minlength="6" autocomplete="current-password"></div>
+    <div class="row sp"><button class="btn pri" type="submit" id="dlgGo"></button><button class="btn" type="button" id="dlgCancel" data-i18n="cancel"></button></div>
+    <p class="note sp"><a href="#" id="dlgSwap"></a> · <span data-i18n="authNote"></span></p>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="js/i18n.js"></script>
+<script src="data/grammar-cards.js"></script>
+<script src="data/trending.js"></script>
+<script src="data/native-confirmed.js"></script>
+<script src="js/analyzer.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/audiostore.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

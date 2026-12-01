@@ -1009,39 +1009,39 @@
   /* Daily free uses (2026-11-26): Check 5 a day, AI Voice Check 3 a day, back at midnight in the
      learner's own time zone. Overrides the older "5 free AI checks" wording above. */
   extend(I18N.en, {
-    checkFreeLeft: function (n, max) { return n + " of " + max + " free checks left today · back at midnight your time"; },
-    checkFreeDone: function (max) { return "You’ve used today’s " + max + " free checks. They come back at midnight your time. Sign up to keep checking with credits."; },
-    checkFreeDoneUser: function (max) { return "Today’s " + max + " free checks are used. Each check now uses 1 credit until midnight your time."; },
+    checkFreeLeft: function (n, max) { return n + " of " + max + " free checks left today · back at midnight Korea time (KST)"; },
+    checkFreeDone: function (max) { return "You’ve used today’s " + max + " free checks. They come back at midnight Korea time (KST). Sign up to keep checking with credits."; },
+    checkFreeDoneUser: function (max) { return "Today’s " + max + " free checks are used. Each check now uses 1 credit until midnight Korea time (KST)."; },
     aiFreeSub: "3 checks a day",
-    aiFreeLeft: function (n) { return n + " of 3 free checks left today · back at midnight your time"; },
-    aiFreeDone: "You’ve used today’s 3 free AI checks. They come back at midnight your time, or top up credits to keep practicing.",
+    aiFreeLeft: function (n) { return n + " of 3 free checks left today · back at midnight Korea time (KST)"; },
+    aiFreeDone: "You’ve used today’s 3 free AI checks. They come back at midnight Korea time (KST), or top up credits to keep practicing.",
     aiVoiceBody: "Record or upload your voice and get a quick check on whether your particles and endings sound natural. 3 checks a day are free.",
     upTitle: "Today’s 3 free checks are used up",
-    upBody: "Nice practice! Your free checks come back at midnight your time. To keep checking now, top up credits. See the plans and credit packs on the Pricing page.",
+    upBody: "Nice practice! Your free checks come back at midnight Korea time (KST). To keep checking now, top up credits. See the plans and credit packs on the Pricing page.",
     costRows: [["Sentence check", "Free · 5 a day, then 1"], ["AI Voice Check", "Free · 3 a day"], ["Native Korean Voice Feedback", 5]]
   });
   extend(I18N.ja, {
-    checkFreeLeft: function (n, max) { return "今日の無料チェック残り " + n + " / " + max + " 回 · 現地時間の0時に戻ります"; },
-    checkFreeDone: function (max) { return "今日の無料チェック" + max + "回を使い切りました。現地時間の0時にまた使えます。登録するとクレジットで続けられます。"; },
-    checkFreeDoneUser: function (max) { return "今日の無料チェック" + max + "回を使い切りました。現地時間の0時までは1回1クレジットです。"; },
+    checkFreeLeft: function (n, max) { return "今日の無料チェック残り " + n + " / " + max + " 回 · 韓国時間の0時に戻ります"; },
+    checkFreeDone: function (max) { return "今日の無料チェック" + max + "回を使い切りました。韓国時間の0時にまた使えます。登録するとクレジットで続けられます。"; },
+    checkFreeDoneUser: function (max) { return "今日の無料チェック" + max + "回を使い切りました。韓国時間の0時までは1回1クレジットです。"; },
     aiFreeSub: "1日3回まで",
-    aiFreeLeft: function (n) { return "今日の無料チェック残り " + n + " / 3 回 · 現地時間の0時に戻ります"; },
-    aiFreeDone: "今日の無料 AI チェック3回を使い切りました。現地時間の0時にまた使えます。今すぐ続けるならクレジットをチャージしてください。",
+    aiFreeLeft: function (n) { return "今日の無料チェック残り " + n + " / 3 回 · 韓国時間の0時に戻ります"; },
+    aiFreeDone: "今日の無料 AI チェック3回を使い切りました。韓国時間の0時にまた使えます。今すぐ続けるならクレジットをチャージしてください。",
     aiVoiceBody: "声を録音またはアップロードすると、助詞や語尾が自然に聞こえるかをすぐにチェックします。1日3回まで無料です。",
     upTitle: "今日の無料チェック3回を使い切りました",
-    upBody: "よく練習しましたね。無料チェックは現地時間の0時に戻ります。今すぐ続けるにはクレジットのチャージが必要です。料金プランとクレジットは Pricing ページで確認できます。",
+    upBody: "よく練習しましたね。無料チェックは韓国時間の0時に戻ります。今すぐ続けるにはクレジットのチャージが必要です。料金プランとクレジットは Pricing ページで確認できます。",
     costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["AI Voice Check", "無料 · 1日3回"], ["Native Korean Voice Feedback", 5]]
   });
   extend(I18N.zh, {
-    checkFreeLeft: function (n, max) { return "今天的免费检查还剩 " + n + " / " + max + " 次 · 当地时间午夜恢复"; },
-    checkFreeDone: function (max) { return "今天的 " + max + " 次免费检查已用完，当地时间午夜会恢复。注册后可以用积分继续检查。"; },
-    checkFreeDoneUser: function (max) { return "今天的 " + max + " 次免费检查已用完。到当地时间午夜前，每次检查使用 1 积分。"; },
+    checkFreeLeft: function (n, max) { return "今天的免费检查还剩 " + n + " / " + max + " 次 · 韩国时间午夜恢复"; },
+    checkFreeDone: function (max) { return "今天的 " + max + " 次免费检查已用完，韩国时间午夜会恢复。注册后可以用积分继续检查。"; },
+    checkFreeDoneUser: function (max) { return "今天的 " + max + " 次免费检查已用完。到韩国时间午夜前，每次检查使用 1 积分。"; },
     aiFreeSub: "每天 3 次",
-    aiFreeLeft: function (n) { return "今天的免费检查还剩 " + n + " / 3 次 · 当地时间午夜恢复"; },
-    aiFreeDone: "今天的 3 次免费 AI 检查已用完，当地时间午夜会恢复。想现在继续，可以充值积分。",
+    aiFreeLeft: function (n) { return "今天的免费检查还剩 " + n + " / 3 次 · 韩国时间午夜恢复"; },
+    aiFreeDone: "今天的 3 次免费 AI 检查已用完，韩国时间午夜会恢复。想现在继续，可以充值积分。",
     aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。每天前 3 次免费。",
     upTitle: "今天的 3 次免费检查已用完",
-    upBody: "练得不错！免费检查会在当地时间午夜恢复。想现在继续，需要充值积分。可以在 Pricing 页面查看套餐和积分包。",
+    upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续，需要充值积分。可以在 Pricing 页面查看套餐和积分包。",
     costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5]]
   });
 
@@ -1084,19 +1084,19 @@
 
   /* Used-up popup also offers native feedback (2026-11-27) */
   extend(I18N.en, {
-    nativeUpBody: "Your AI checks are back at midnight. Want feedback now? A native Korean speaker can listen to your recording.",
+    nativeUpBody: "Your AI checks are back at midnight Korea time (KST). Want feedback now? A native Korean speaker can listen to your recording.",
     tutorNeedSentence: "Write the sentence you spoke on the left first.",
-    upBody: "Nice practice! Your free checks come back at midnight your time."
+    upBody: "Nice practice! Your free checks come back at midnight Korea time (KST)."
   });
   extend(I18N.ja, {
-    nativeUpBody: "AI チェックは0時に戻ります。今すぐフィードバックが欲しいなら、韓国語ネイティブが録音を聞いてくれます。",
+    nativeUpBody: "AI チェックは韓国時間の0時に戻ります。今すぐフィードバックが欲しいなら、韓国語ネイティブが録音を聞いてくれます。",
     tutorNeedSentence: "まず左側に、話した文を書いてください。",
-    upBody: "よく練習しましたね。無料チェックは現地時間の0時に戻ります。"
+    upBody: "よく練習しましたね。無料チェックは韓国時間の0時に戻ります。"
   });
   extend(I18N.zh, {
-    nativeUpBody: "AI 检查会在午夜恢复。想现在就得到反馈？韩语母语者可以听你的录音。",
+    nativeUpBody: "AI 检查会在韩国时间午夜恢复。想现在就得到反馈？韩语母语者可以听你的录音。",
     tutorNeedSentence: "请先在左侧写下你说的句子。",
-    upBody: "练得不错！免费检查会在当地时间午夜恢复。"
+    upBody: "练得不错！免费检查会在韩国时间午夜恢复。"
   });
 
   /* Native request: recording is really sent and stored (2026-11-27) */

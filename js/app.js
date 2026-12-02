@@ -1390,6 +1390,12 @@
     go.style.marginTop = "24px";
     pf.appendChild(go);
     var left = h("p", "note sp"); pf.appendChild(left);
+    /* Ask a Native: request a native voice check any time, without using the free AI checks first (2026-12-02 comment) */
+    var an = h("div", "native-prompt ask-native");
+    an.appendChild(h("b", null, S.askNativeTitle));
+    an.appendChild(h("p", null, S.askNativeBody));
+    an.appendChild(btn("", S.nativePromptBtn(COST_TUTOR), openTutor)); /* login is asked when they press the request button (payFor) */
+    pf.appendChild(an);
 
     var res = h("div", "card result-card voice-result"); res.setAttribute("aria-live", "polite");
     g.appendChild(pf); g.appendChild(res);

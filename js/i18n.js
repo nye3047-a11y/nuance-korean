@@ -315,7 +315,7 @@
     adviceDiaryStyle: "Diaries and notes usually use the plain -다 style (예: 재미있었다), not -요 or -습니다.",
     saveNote: "Save to notes", savedNote: "Saved",
     savedToast: "Saved to My page → Saved notes",
-    loginToSave: "Log in to save notes. (Demo: any email works.)",
+    loginToSave: "Log in to save notes.",
     outOfCredits: "You’re out of credits. Top up to keep checking.",
     topUpNow: "Top up",
     creditsLeft: function (n) { return n === 1 ? "1 credit left" : n + " credits left"; },
@@ -338,7 +338,7 @@
     bookNote: "Opens an external site. This is a placeholder link until the real teacher profile is added.",
 
     myTitle: "My page",
-    myLogin: "Log in to see your saved notes, credits and settings. (Demo: any email works.)",
+    myLogin: "Log in to see your saved notes, credits and settings.",
     tabNotes: "Saved notes", tabCredits: "Credits & billing", tabSettings: "Settings",
     notesLead: "Sentences you checked, with what changed and why. Mistakes are saved automatically; press “Save to notes” to bookmark any result.",
     filterAll: "All", filterSaved: "Bookmarked",
@@ -392,7 +392,7 @@
     adviceDiaryStyle: "日記やメモでは、-요 や -습니다 ではなく -다 体（例：재미있었다）を使うのが一般的です。",
     saveNote: "ノートに保存", savedNote: "保存済み",
     savedToast: "マイページ →「保存したノート」に保存しました",
-    loginToSave: "ノートを保存するにはログインしてください（デモ：どのメールでも可）。",
+    loginToSave: "ノートを保存するにはログインしてください。",
     outOfCredits: "クレジットがありません。チャージして続けましょう。",
     topUpNow: "チャージ",
     creditsLeft: function (n) { return "残り " + n + " クレジット"; },
@@ -415,7 +415,7 @@
     bookNote: "外部サイトが開きます。講師プロフィールが決まるまでの仮リンクです。",
 
     myTitle: "マイページ",
-    myLogin: "保存したノート、クレジット、設定を見るにはログインしてください（デモ：どのメールでも可）。",
+    myLogin: "保存したノート、クレジット、設定を見るにはログインしてください。",
     tabNotes: "保存したノート", tabCredits: "クレジットと支払い", tabSettings: "設定",
     notesLead: "チェックした文と、直したところ・その理由です。間違いは自動で保存され、「ノートに保存」でどの結果もブックマークできます。",
     filterAll: "すべて", filterSaved: "ブックマーク",
@@ -469,7 +469,7 @@
     adviceDiaryStyle: "日记和笔记一般用 -다 体（例：재미있었다），而不是 -요 或 -습니다。",
     saveNote: "保存到笔记", savedNote: "已保存",
     savedToast: "已保存到 我的 → 已保存笔记",
-    loginToSave: "登录后才能保存笔记（演示：任何邮箱都可以）。",
+    loginToSave: "登录后才能保存笔记。",
     outOfCredits: "点数用完了，充值后可以继续检查。",
     topUpNow: "充值",
     creditsLeft: function (n) { return "剩余 " + n + " 点"; },
@@ -492,7 +492,7 @@
     bookNote: "将打开外部网站。在添加真正的老师资料前，这是一个临时链接。",
 
     myTitle: "我的",
-    myLogin: "登录后可以查看已保存笔记、点数和设置（演示：任何邮箱都可以）。",
+    myLogin: "登录后可以查看已保存笔记、点数和设置。",
     tabNotes: "已保存笔记", tabCredits: "点数与付款", tabSettings: "设置",
     notesLead: "你检查过的句子，以及改了哪里、为什么。错误会自动保存；按“保存到笔记”可以收藏任何结果。",
     filterAll: "全部", filterSaved: "已收藏",
@@ -677,7 +677,7 @@
     tutorSent: "Request sent. A tutor will reply within 12 hours (demo).",
     costLbl: function (n) { return n === 1 ? "1 credit" : n + " credits"; },
     perUse: "per use", demoTag: "Demo",
-    loginToUse: "Log in to use credits. (Demo: any email works.)",
+    loginToUse: "Log in to use credits.",
     notEnough: function (n) { return "This needs " + n + " credits. Top up to continue."; },
     requestsTitle: "Your tutor requests", reqWaiting: "Waiting for tutor",
     usageAi: "AI Voice Check", usageTutor: "Native Korean Voice Feedback",
@@ -746,7 +746,7 @@
     tutorSent: "依頼を送りました。12時間以内に講師から返信が届きます（デモ）。",
     costLbl: function (n) { return n + " クレジット"; },
     perUse: "1回あたり", demoTag: "デモ",
-    loginToUse: "クレジットを使うにはログインしてください。（デモ：どのメールでも可）",
+    loginToUse: "クレジットを使うにはログインしてください。",
     notEnough: function (n) { return n + " クレジット必要です。チャージしてください。"; },
     requestsTitle: "講師への依頼", reqWaiting: "講師の返信待ち",
     usageAi: "AI Voice Check", usageTutor: "Native Korean Voice Feedback",
@@ -815,7 +815,7 @@
     tutorSent: "已发送请求。老师会在 12 小时内回复（演示）。",
     costLbl: function (n) { return n + " 积分"; },
     perUse: "每次", demoTag: "演示",
-    loginToUse: "登录后才能使用积分。（演示：任意邮箱均可）",
+    loginToUse: "登录后才能使用积分。",
     notEnough: function (n) { return "需要 " + n + " 积分，请先充值。"; },
     requestsTitle: "你的老师点评请求", reqWaiting: "等待老师回复",
     usageAi: "AI Voice Check", usageTutor: "Native Korean Voice Feedback",
@@ -1911,6 +1911,11 @@
   extend(I18N.zh, { recTimer: function (t) { return "录音中… " + t + " / 1:00"; }, recMaxHit: "录音到 60 秒会自动停止。",
     upTooBig: "文件太大。音频文件最多 10 MB。", upTooLong: "录音超过 60 秒。请上传 60 秒以内的文件。",
     upOnlyAudio: "请上传音频文件。", voiceLimits: "最长 60 秒 · 文件最多 10 MB" });
+
+  /* 2026-12-02: Ask a Native box on Voice Feedback (no need to use the free AI checks first) */
+  extend(I18N.en, { askNativeTitle: "Ask a Native", askNativeBody: "Want a person, not the AI? A native Korean speaker listens to your recording and replies with a voice comment within 12 hours. You can do this any time, even before using your free AI checks." });
+  extend(I18N.ja, { askNativeTitle: "ネイティブに聞く", askNativeBody: "AIではなく人に聞きたいときは、韓国語ネイティブが録音を聞いて12時間以内に音声でコメントを返します。無料のAIチェックを使う前でもいつでも申し込めます。" });
+  extend(I18N.zh, { askNativeTitle: "问母语者", askNativeBody: "想听真人而不是 AI 的意见？韩语母语者会听你的录音，并在 12 小时内用语音回复。随时都可以申请，不用先用完免费 AI 检查。" });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

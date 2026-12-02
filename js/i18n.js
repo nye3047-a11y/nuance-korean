@@ -285,7 +285,8 @@
   };
 
   /* ---------- Nuance Korean additions (situation presets, nuance, lessons, my page) ---------- */
-  var PACKS = [{ credits: 50, price: 5 }, { credits: 120, price: 10 }, { credits: 300, price: 20 }];
+  /* 2026-12-02 user decision: $10 / $20 / $40 packs (bigger packs get bonus credits) */
+  var PACKS = [{ credits: 100, price: 10 }, { credits: 220, price: 20 }, { credits: 480, price: 40 }];
   function extend(t, o) { for (var k in o) t[k] = o[k]; }
 
   extend(I18N.en, {
@@ -1618,7 +1619,7 @@
         { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사) and endings (어미), explains the nuance, and lets you ask a native Korean speaker for feedback."],
           li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours, but this is a goal, not a promise."] },
         { h: "3. Your account", p: ["You can log in with Google or with a one-time email link. Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Settings."] },
-        { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free AI voice checks. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. A native voice feedback request costs 5 credits, and a custom question to a native speaker costs 3 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
+        { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free AI voice checks. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. After the 3 free AI voice checks, each one costs 2 credits. A native voice feedback request costs 15 credits, and a custom question to a native speaker costs 8 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
         { h: "5. Buying credits", p: ["Credit packs will be sold through a payment provider, which handles your card details. We never see your full card number. Buying credits is not available yet; this section will be updated before it opens. There are no subscriptions."] },
         { h: "6. Fair use", p: ["Please don't:"], li: ["send other people's personal information, or anything illegal, hateful or harmful,", "flood the site with automatic or repeated requests, or try to get around the daily limits,", "copy the grammar cards or the site's content in bulk, or try to break or attack the site."] },
         { h: "", p: ["We may limit, pause or close an account that breaks these rules. If we close an account for no fault of yours, we will refund unused paid credits."] },
@@ -1662,7 +1663,7 @@
         { h: "2. サービス内容", p: ["Nuance Korean は韓国語の助詞（조사）と語尾（어미）をチェックし、ニュアンスを説明し、韓国語ネイティブにフィードバックを頼めるサービスです。"],
           li: ["文のチェックはルールにもとづく判定です。間違えたり、ミスを見落としたりすることがあるので、最終的な答えではなく学習の手助けとして使ってください。", "✅ Native Confirmed・✅ Native reviewed の表示がある答えはネイティブが確認したものです。それ以外は確認されていません。", "ネイティブの回答は人が書きます。12時間以内の回答を目指していますが、目標であり保証ではありません。"] },
         { h: "3. アカウント", p: ["Google、またはメールで届く1回限りのログインリンクでログインできます。メールアカウントは安全に管理してください。メールを開ける人は誰でもログインできます。アカウントはマイページ › 設定からいつでも削除できます。"] },
-        { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回とAI音声チェック3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントには20ウェルカムクレジットが付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット。ネイティブ音声フィードバックは5クレジット、ネイティブへのカスタム質問は3クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
+        { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回とAI音声チェック3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントには20ウェルカムクレジットが付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット、AI音声チェック1回 = 2クレジット。ネイティブ音声フィードバックは15クレジット、ネイティブへのカスタム質問は8クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
         { h: "5. クレジットの購入", p: ["クレジットパックは決済会社を通して販売し、カード情報は決済会社が扱います。私たちがカード番号全体を見ることはありません。購入はまだできません。開始前にこの項目を更新します。サブスクリプション（定期購読）はありません。"] },
         { h: "6. 公正な利用", p: ["次のことはしないでください："], li: ["他人の個人情報、違法・差別的・有害な内容を送ること", "自動・繰り返しのリクエストでサイトに負荷をかけること、1日の上限を回避しようとすること", "文法カードやサイトの内容を大量にコピーすること、サイトを壊したり攻撃したりすること"] },
         { h: "", p: ["ルールに反するアカウントは制限・一時停止・閉鎖することがあります。あなたに落ち度がないのにアカウントを閉じる場合は、未使用の有料クレジットを返金します。"] },
@@ -1707,7 +1708,7 @@
         { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）和词尾（어미），说明语气差别，并让你向韩语母语者请求反馈。"],
           li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在 12 小时内回答，但这是目标而不是保证。"] },
         { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录链接登录。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › 设置 中删除账号。"] },
-        { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、AI 语音 3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 欢迎点数。", "免费次数用完后，句子检查每次 1 点。母语者语音反馈 5 点，向母语者提自定义问题 3 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
+        { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、AI 语音 3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 欢迎点数。", "免费次数用完后，句子检查每次 1 点，AI 语音检查每次 2 点。母语者语音反馈 15 点，向母语者提自定义问题 8 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
         { h: "5. 购买点数", p: ["点数包将通过支付服务商销售，卡片信息由支付服务商处理，我们看不到完整卡号。目前还不能购买，开放前会更新本节。没有订阅。"] },
         { h: "6. 合理使用", p: ["请不要："], li: ["发送他人的个人信息，或违法、仇恨、有害的内容；", "用自动或重复请求冲击网站，或试图绕过每日限制；", "大量复制语法卡片或网站内容，或试图破坏、攻击网站。"] },
         { h: "", p: ["违反这些规则的账号可能被限制、暂停或关闭。如果在你没有过错的情况下关闭账号，我们会退还未使用的付费点数。"] },
@@ -1734,6 +1735,36 @@
         { h: "7. 你的权利", p: ["本政策不会剥夺你所在国家消费者法赋予你的退款权利。"] }
       ]
     }
+  });
+
+  /* 2026-12-02 new prices (user decision): AI Voice Check 2 credits after the 3 free ones,
+     native voice feedback 15, custom question 8, packs $10 / $20 / $40 (PACKS above). */
+  extend(I18N.en, {
+    aiFreeDone: "You’ve used today’s 3 free AI checks. Each extra check is 2 credits, or wait until midnight Korea time (KST).",
+    aiVoiceBody: "Record or upload your voice and get a quick check on whether your particles and endings sound natural. 3 checks a day are free, then 2 credits each.",
+    aiFreeSub: "3 a day, then 2 credits",
+    upTitle: "Not enough credits for another check",
+    upBody: "Nice practice! Your free checks come back at midnight Korea time (KST). To keep checking now (2 credits each), top up credits on the Pricing page.",
+    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["AI Voice Check", "Free · 3 a day, then 2"], ["Native Korean Voice Feedback", 15], ["Custom question (native answer)", 8]],
+    samplePayments: [["Starter pack · 100 credits", "$10.00"], ["Value pack · 220 credits", "$20.00"]]
+  });
+  extend(I18N.ja, {
+    aiFreeDone: "今日の無料 AI チェック3回を使い切りました。追加は1回2クレジット、または韓国時間の0時までお待ちください。",
+    aiVoiceBody: "声を録音またはアップロードすると、助詞や語尾が自然に聞こえるかをすぐにチェックします。1日3回まで無料、その後は1回2クレジットです。",
+    aiFreeSub: "1日3回、その後2クレジット",
+    upTitle: "チェックに必要なクレジットが足りません",
+    upBody: "よく練習しましたね。無料チェックは韓国時間の0時に戻ります。今すぐ続ける（1回2クレジット）には Pricing ページでクレジットをチャージしてください。",
+    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["AI Voice Check", "無料 · 1日3回、その後2"], ["Native Korean Voice Feedback", 15], ["自由質問（ネイティブの回答）", 8]],
+    samplePayments: [["スターターパック · 100 クレジット", "$10.00"], ["お得パック · 220 クレジット", "$20.00"]]
+  });
+  extend(I18N.zh, {
+    aiFreeDone: "今天的 3 次免费 AI 检查已用完。之后每次 2 积分，或等到韩国时间午夜恢复。",
+    aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。每天前 3 次免费，之后每次 2 积分。",
+    aiFreeSub: "每天 3 次，之后 2 积分",
+    upTitle: "积分不足，无法继续检查",
+    upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续（每次 2 积分），请在 Pricing 页面充值积分。",
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["AI Voice Check", "免费 · 每天 3 次，之后 2"], ["Native Korean Voice Feedback", 15], ["自定义问题（母语者回答）", 8]],
+    samplePayments: [["入门包 · 100 积分", "$10.00"], ["超值包 · 220 积分", "$20.00"]]
   });
 
   root.JE = root.JE || {};

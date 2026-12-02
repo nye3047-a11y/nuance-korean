@@ -970,7 +970,7 @@
     book.inner.appendChild(c2); view.appendChild(book.el);
   }
   /* ---------- voice feedback ---------- */
-  var COST_TUTOR = 5;
+  var COST_TUTOR = 15; /* 2026-12-02: was 5 */
   /* Pay for a feature: guests log in first; empty wallets go to top-up. */
   function payFor(n, kind, text, then) {
     var S = s();
@@ -980,7 +980,7 @@
   }
   /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (3 credits).
      The row goes to the "Custom questions" tab; the answer shows in My page → Native feedback. */
-  var COST_CUSTOM = 3;
+  var COST_CUSTOM = 8; /* 2026-12-02: was 3 */
   function openCustomAsk() {
     var S = s(), d = $("#askDlg"), ta = $("#s");
     if (!d) { d = document.createElement("dialog"); d.id = "askDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
@@ -1325,8 +1325,8 @@
       if (!user()) { left.textContent = S.aiLoginFirst; go.textContent = S.runAiFree; return; }
       var n = ST.freeAiLeft();
       left.textContent = n ? S.aiFreeLeft(n) : S.aiFreeDone;
-      /* stays clickable when used up: a click opens the top-up popup */
-      go.textContent = n ? S.runAiFree : S.runAiOut;
+      /* after the free ones: a paid check (2 credits) if the wallet has enough, else the top-up popup */
+      go.textContent = n ? S.runAiFree : ST.canPayAi() ? S.runAiBtn(ST.COST_AI) : S.runAiOut;
     }
     function empty() {
       res.textContent = "";
@@ -1338,9 +1338,10 @@
     }
     function runAi() {
       if (needLogin(null)) return;
-      if (!ST.freeAiLeft()) { openUpsell(openTutor); return; }
+      if (!ST.freeAiLeft() && !ST.canPayAi()) { openUpsell(openTutor); return; }
       if (!ready()) return;
-      if (!ST.useFreeAi()) { paintFree(); openUpsell(openTutor); return; }
+      if (!ST.useFreeAi() && !ST.payAi(ta.value.trim())) { paintFree(); openUpsell(openTutor); return; }
+      paintFree(); renderChrome();
       var text = ta.value.trim(), a = analyzer.analyze(text, situation()), n = a.issues.length;
       var hEntry = ST.addHistory({ kind: "voice", mode: "ai", text: text, corrected: a.correctedText, issues: n, preset: situation().preset || null, hasAudio: !!voiceDraft.url });
       /* keep this recording in the browser so History can play it again */

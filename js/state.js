@@ -22,6 +22,7 @@
   var KEY = "kgk_state_v1";
   var STARTER_CREDITS = 20;
   var FREE_CHECK = 5, FREE_AI = 3; /* free uses per day */
+  var COST_AI = 2; /* AI Voice Check after the 3 free ones (2026-12-02) */
   var MAX_NOTES = 200, MAX_USAGE = 100, MAX_HISTORY = 500;
 
   function blank() {
@@ -265,6 +266,15 @@
       if (api.freeAiLeft() <= 0) return false;
       if (server) { server.freeAi--; serverCharge("ai"); return true; }
       today().ai++; save(); return true;
+    },
+    /* AI Voice Check after today's free ones: COST_AI credits (logged-in accounts only, the server charges). */
+    COST_AI: COST_AI,
+    canPayAi: function () { return !!(server && state.credits.balance >= COST_AI); },
+    payAi: function (text) {
+      if (!api.canPayAi()) return false;
+      state.credits.balance -= COST_AI; save();
+      serverCharge("ai", text);
+      return true;
     },
     /* Native voice feedback requests. id is a long random code: the site asks the
        request sheet only for its own codes, so nobody can guess another learner's reply.

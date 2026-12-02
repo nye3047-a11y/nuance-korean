@@ -1917,6 +1917,26 @@
   extend(I18N.ja, { askNativeTitle: "ネイティブに聞く", askNativeBody: "AIではなく人に聞きたいときは、韓国語ネイティブが録音を聞いて12時間以内に音声でコメントを返します。無料のAIチェックを使う前でもいつでも申し込めます。" });
   extend(I18N.zh, { askNativeTitle: "问母语者", askNativeBody: "想听真人而不是 AI 的意见？韩语母语者会听你的录音，并在 12 小时内用语音回复。随时都可以申请，不用先用完免费 AI 检查。" });
 
+  /* 2026-12-02: out-of-credits popup (Sentence Check, AI Voice Check, native requests) */
+  extend(I18N.en, {
+    topTitle: { check: "You’re out of credits for Sentence Check", ai: "You’re out of credits for AI Voice Check", voice: "Not enough credits for native voice feedback", custom: "Not enough credits for a native answer" },
+    topLead: function (free, need, bal) { return (free ? "You’ve used today’s " + free + " free checks. " : "") + "This needs " + need + " credit" + (need === 1 ? "" : "s") + ", and you have " + bal + ". Top up to keep going."; },
+    topReset: function (h, m) { return "Or wait: your free checks come back in " + (h ? h + "h " : "") + m + "m (midnight Korea time)."; },
+    topUses: { check: function (n) { return "= " + n + " more checks"; }, ai: function (n) { return "= " + n + " more voice checks"; }, voice: function (n) { return "= " + n + " native voice feedbacks"; }, custom: function (n) { return "= " + n + " native answers"; } }
+  });
+  extend(I18N.ja, {
+    topTitle: { check: "文のチェックに使うクレジットがありません", ai: "AI Voice Check に使うクレジットがありません", voice: "ネイティブ音声フィードバックのクレジットが足りません", custom: "ネイティブ回答のクレジットが足りません" },
+    topLead: function (free, need, bal) { return (free ? "今日の無料チェック" + free + "回を使い切りました。" : "") + need + "クレジット必要ですが、残りは" + bal + "クレジットです。チャージして続けましょう。"; },
+    topReset: function (h, m) { return "または、無料チェックは" + (h ? h + "時間" : "") + m + "分後（韓国時間の0時）に戻ります。"; },
+    topUses: { check: function (n) { return "= チェック" + n + "回分"; }, ai: function (n) { return "= 音声チェック" + n + "回分"; }, voice: function (n) { return "= ネイティブ音声" + n + "回分"; }, custom: function (n) { return "= ネイティブ回答" + n + "回分"; } }
+  });
+  extend(I18N.zh, {
+    topTitle: { check: "句子检查的积分用完了", ai: "AI Voice Check 的积分用完了", voice: "积分不足，无法申请母语者语音反馈", custom: "积分不足，无法向母语者提问" },
+    topLead: function (free, need, bal) { return (free ? "今天的 " + free + " 次免费检查已用完。" : "") + "需要 " + need + " 积分，你现在有 " + bal + " 积分。充值后可以继续。"; },
+    topReset: function (h, m) { return "或者等待：免费次数将在 " + (h ? h + " 小时 " : "") + m + " 分钟后（韩国时间午夜）恢复。"; },
+    topUses: { check: function (n) { return "= 再检查 " + n + " 次"; }, ai: function (n) { return "= 再做 " + n + " 次语音检查"; }, voice: function (n) { return "= 母语者语音反馈 " + n + " 次"; }, custom: function (n) { return "= 母语者回答 " + n + " 次"; } }
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

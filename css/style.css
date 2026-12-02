@@ -693,3 +693,16 @@ dialog.site-report { width: min(520px, 94vw); }
 .faq details p { margin: var(--s-xs) 0 0; color: var(--body); font-size: 14px; }
 .char-count { font-size: 12px; color: var(--muted, #888); text-align: right; margin-top: 4px; }
 .voice-limits { margin: 6px 0 0; font-size: 12px; }
+/* out-of-credits popup (2026-12-02) */
+.tutor-dlg.topup-dlg { width: min(680px, calc(100vw - 32px)); max-width: none; overflow-x: hidden; }
+.topup-pack { min-width: 0; }
+.topup-reset { margin-top: -4px; }
+.topup-packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-sm); margin: var(--s-md) 0; }
+.topup-pack { display: flex; flex-direction: column; gap: 6px; padding: var(--s-md); border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--canvas); }
+.topup-pack.featured { border-color: var(--primary, #cc785c); box-shadow: 0 0 0 1px var(--primary, #cc785c); }
+.topup-price { font-family: "Cormorant Garamond", serif; font-size: 28px; color: var(--ink); line-height: 1.1; }
+.topup-uses { margin: 0; font-size: 13px; color: var(--body); flex: 1; }
+.topup-pack .btn { margin-top: 4px; }
+@media (max-width: 700px) { .topup-packs { grid-template-columns: 1fr; } }
+.topup-pack .tag { font-size: 10px; white-space: nowrap; padding: 2px 6px; }
+.topup-pack .btn { font-size: 13px; padding-left: 8px; padding-right: 8px; white-space: normal; }

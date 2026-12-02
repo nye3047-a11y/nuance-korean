@@ -563,7 +563,7 @@
       if (charge && text && !ST.useFreeCheck()) {
         /* Today's free checks are used up: guests are asked to sign up, members pay 1 credit. */
         if (!user()) { renderFreeUsedUp(res); paintFreeCheck(); return; }
-        if (!ST.spend(text)) { renderNoCredits(res); renderChrome(); paintFreeCheck(); return; }
+        if (!ST.spend(text)) { renderNoCredits(res); renderChrome(); paintFreeCheck(); openTopUp("check", 1); return; }
       }
       if (charge) paintFreeCheck();
       draft.checked = text ? checkedKey() : null;
@@ -980,7 +980,7 @@
   function payFor(n, kind, text, then) {
     var S = s();
     if (!user()) { toast(S.loginToUse); openDlg("login", function () { route(); }); return; }
-    if (!ST.spendN(n, kind, text)) { toast(S.notEnough(n)); location.hash = "#my-credits"; return; }
+    if (!ST.spendN(n, kind, text)) { openTopUp(kind === "custom" ? "custom" : "voice", n); return; }
     renderChrome(); then();
   }
   /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (3 credits).
@@ -1248,6 +1248,52 @@
 
   /* Free AI checks used up: in-page popup. onNative (optional) adds a native-speaker option
      that opens the Native Korean Voice Feedback popup instead (2026-11-27). */
+  /* Out-of-credits popup (2026-12-02): shown when a Sentence Check, AI Voice Check or native request
+     can't be paid. Balance, when the free checks come back (midnight KST), the 3 packs and what each buys.
+     Packs can't be bought yet, so each pack button is "Notify me" (same waitlist as Pricing). */
+  function kstLeft() {
+    var now = Date.now(), k = new Date(now + 9 * 3600000);
+    var next = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate() + 1) - 9 * 3600000;
+    var m = Math.max(1, Math.round((next - now) / 60000));
+    return { h: Math.floor(m / 60), m: m % 60 };
+  }
+  function openTopUp(kind, need) {
+    var S = s(), d = $("#topUpDlg");
+    if (!d) { d = document.createElement("dialog"); d.id = "topUpDlg"; d.className = "tutor-dlg topup-dlg"; document.body.appendChild(d); }
+    d.textContent = "";
+    d.setAttribute("aria-labelledby", "topUpTitle");
+    var bal = (ST.get().credits || {}).balance || 0;
+    var t = h("h2", null, S.topTitle[kind]); t.id = "topUpTitle"; d.appendChild(t);
+    var free = kind === "check" ? ST.FREE_CHECK : kind === "ai" ? ST.FREE_AI : 0;
+    d.appendChild(h("p", null, S.topLead(free, need, bal)));
+    if (free) { var kl = kstLeft(); d.appendChild(h("p", "note topup-reset", S.topReset(kl.h, kl.m))); }
+    var g = h("div", "topup-packs"), base = S.packs[0].credits / S.packs[0].price;
+    S.packs.forEach(function (p, i) {
+      var c = h("div", "topup-pack" + (i === 1 ? " featured" : ""));
+      var top = h("div", "row between");
+      top.appendChild(h("b", null, S.packNames[i]));
+      if (i === 1) top.appendChild(h("span", "tag coral", S.featured));
+      c.appendChild(top);
+      c.appendChild(h("div", "topup-price", "$" + p.price));
+      var cr = h("div", "pack-credits"); cr.appendChild(h("b", null, S.packLabel(p)));
+      var bonus = Math.round((p.credits / p.price / base - 1) * 100);
+      if (bonus > 0) cr.appendChild(h("span", "bonus", S.packBonus(bonus)));
+      c.appendChild(cr);
+      c.appendChild(h("p", "topup-uses", S.topUses[kind](Math.floor((p.credits + bal) / need))));
+      var done = waitlisted().indexOf(p.credits) >= 0;
+      var b = btn(i === 1 ? "pri wide" : "wide", done ? "✓ " + S.notifyDone : S.notifyBtn, function () { d.close(); openNotify(i); });
+      if (done) b.disabled = true;
+      c.appendChild(b);
+      g.appendChild(c);
+    });
+    d.appendChild(g);
+    d.appendChild(h("p", "note", S.buySoonNote));
+    var row = h("div", "row sp");
+    row.appendChild(btn("", S.upPricing, function () { d.close(); location.hash = "#pricing"; }));
+    row.appendChild(btn("link", S.upLater, function () { d.close(); }));
+    d.appendChild(row);
+    d.showModal();
+  }
   function openUpsell(onNative) {
     var S = s(), d = $("#upsell");
     if (!d) { d = document.createElement("dialog"); d.id = "upsell"; document.body.appendChild(d); }
@@ -1423,9 +1469,9 @@
     }
     function runAi() {
       if (needLogin(null)) return;
-      if (!ST.freeAiLeft() && !ST.canPayAi()) { openUpsell(openTutor); return; }
+      if (!ST.freeAiLeft() && !ST.canPayAi()) { openTopUp("ai", ST.COST_AI); return; }
       if (!ready()) return;
-      if (!ST.useFreeAi() && !ST.payAi(ta.value.trim())) { paintFree(); openUpsell(openTutor); return; }
+      if (!ST.useFreeAi() && !ST.payAi(ta.value.trim())) { paintFree(); openTopUp("ai", ST.COST_AI); return; }
       paintFree(); renderChrome();
       var text = ta.value.trim(), a = analyzer.analyze(text, situation()), n = a.issues.length;
       var hEntry = ST.addHistory({ kind: "voice", mode: "ai", text: text, corrected: a.correctedText, issues: n, preset: situation().preset || null, hasAudio: !!voiceDraft.url });

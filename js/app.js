@@ -1003,10 +1003,12 @@
         var sit = situation(), a = analyzer.analyze(text, sit);
         var req = ST.addRequest(text, ask, { kind: "custom", preset: sit.preset || "" });
         toast(S.customAskSent);
-        if (JE.sheet && JE.sheet.sendCustom) JE.sheet.sendCustom({
-          id: req.id, text: text, ask: ask, learner: user() ? user().email : "",
-          level: draft.level ? S.levelChips[draft.level][0] + " (" + S.levelChips[draft.level][1] + ")" : "",
-          answer: a.correctedText, lang: lang
+        var level = draft.level ? S.levelChips[draft.level][0] + " (" + S.levelChips[draft.level][1] + ")" : "", who = user() ? user().email : "";
+        /* Sent only after the server took the credits (the sheet checks the request id with the server). */
+        ST.paid().then(function (r) {
+          if (r && r.ok && JE.sheet && JE.sheet.sendCustom) JE.sheet.sendCustom({
+            id: req.id, text: text, ask: ask, learner: who, level: level, answer: a.correctedText, lang: lang
+          });
         });
       });
     }));
@@ -1412,11 +1414,10 @@
           if (voiceDraft.url && JE.audio) JE.audio.saveFromUrl(reqId, voiceDraft.url);
           toast(S.tutorSent);
           /* Real delivery: recording → teacher's Drive folder, one "To do" row → request sheet. */
-          if (JE.sheet && JE.sheet.sendRequest) JE.sheet.sendRequest({
-            id: reqId, text: text, ask: note, learner: user() ? user().email : "",
-            preset: situation().preset || "", lang: lang,
-            audioUrl: voiceDraft.url || "", filename: voiceDraft.name || ""
-          });
+          var sendReq = { id: reqId, text: text, ask: note, learner: user() ? user().email : "",
+            preset: situation().preset || "", lang: lang, audioUrl: voiceDraft.url || "", filename: voiceDraft.name || "" };
+          /* Sent only after the server took the credits (the sheet checks the request id with the server). */
+          ST.paid().then(function (r) { if (r && r.ok && JE.sheet && JE.sheet.sendRequest) JE.sheet.sendRequest(sendReq); });
         });
       }));
       row.appendChild(btn("", S.upLater, function () { d.close(); }));

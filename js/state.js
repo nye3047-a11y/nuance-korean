@@ -65,20 +65,25 @@
   /* Tell the page that the account or the numbers changed (app.js redraws the header etc.). */
   function changed() { try { root.dispatchEvent(new Event("nk-state")); } catch (e) {} }
   /* Spend on the server. The page already updated its copy; the server's answer replaces it. */
+  /* Resolves the server's answer, so a paid request is sent to the sheet only after the server made its row
+     (the sheet checks that, 2026-12-02). A refused charge also removes the request it was paying for. */
   function serverCharge(kind, note, req) {
-    if (!root.JE || !root.JE.auth) return;
-    root.JE.auth.charge(kind, note, req).then(function (r) {
-      if (!server) return;
+    if (!root.JE || !root.JE.auth) return Promise.resolve({ ok: false });
+    return root.JE.auth.charge(kind, note, req).then(function (r) {
+      if (!server) return r || { ok: false };
       if (r && r.ok) {
         state.credits.balance = r.credits; server.freeCheck = r.free_check; server.freeAi = r.free_ai;
         save(); changed();
       } else {
+        if (req) { state.requests = state.requests.filter(function (x) { return x.id !== req.id; }); save(); }
         try { root.dispatchEvent(new CustomEvent("nk-charge-failed", { detail: r })); } catch (e) {}
         root.JE.auth.refresh();
       }
+      return r || { ok: false };
     });
   }
   var pendingReq = null; /* id made when paying for a native request, used by addRequest right after */
+  var lastPaid = null;   /* the server's answer to the last paid request (a promise) */
   function save() { write(state); }
   /* Today's date in the visitor's local time zone, e.g. "2026-11-26". */
   function localDay() {
@@ -224,15 +229,18 @@
       return true;
     },
     /* Paid features (voice checks). kind is a short label key shown in the usage log. */
+    /* After spendN for a native request: resolves {ok:true,…} once the server took the credits. */
+    paid: function () { return lastPaid || Promise.resolve({ ok: false }); },
     spendN: function (n, kind, text) {
       if (!state.user || state.credits.balance < n) return false;
       if (server) {
         /* The server creates the request row together with the charge, so the request id is made here. */
         pendingReq = { id: longId(), text: text };
         state.credits.balance -= n; save();
-        serverCharge(kind === "tutor" ? "voice" : kind, text, { id: pendingReq.id, text: text });
+        lastPaid = serverCharge(kind === "tutor" ? "voice" : kind, text, { id: pendingReq.id, text: text });
         return true;
       }
+      lastPaid = Promise.resolve({ ok: false, error: "demo" }); /* demo wallet: nothing real is sent */
       state.credits.balance -= n;
       state.credits.usage.unshift({ id: uid(), kind: kind, text: text, credits: -n, at: Date.now() });
       state.credits.usage = state.credits.usage.slice(0, MAX_USAGE);

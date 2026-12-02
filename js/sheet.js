@@ -129,6 +129,14 @@
       .then(function () { return true; }, function () { return false; });
   }
 
+  /* Pricing › Notify me (2026-12-02): email + pack → "Waitlist" tab (demand check before payments open). */
+  function sendWaitlist(w) {
+    if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
+    w.type = "waitlist";
+    return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload(w) })
+      .then(function () { return true; }, function () { return false; });
+  }
+
   /* Replies for this browser's own requests (by their random ids). Resolves [] on any error. */
   function fetchReplies(ids) {
     ids = (ids || []).filter(Boolean).slice(0, 50);
@@ -182,6 +190,7 @@
     sendCustom: sendCustom,
     sendReport: sendReport,
     sendSiteReport: sendSiteReport,
+    sendWaitlist: sendWaitlist,
     fetchReplies: fetchReplies,
     fetchReplyAudio: fetchReplyAudio,
     matchKey: matchKey,

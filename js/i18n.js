@@ -1478,7 +1478,7 @@
       sections: [
         { h: "1. Sentence Check", p: ["When you press Check, we save the sentence, the tone and nuance you chose, our answer, your explanation language and the time. We don't save your name or email."],
           li: ["Why: a native Korean teacher reviews the answers and fixes the checker.", "Sentences that many people check may appear in Trending Question, without who wrote them.", "Please don't type names, phone numbers, addresses or other personal information into a sentence."] },
-        { h: "2. Reports", p: ["“Report a problem” on a Check result sends the sentence, our answer and your comment, without your name or email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width) and any screenshots or videos you attach. If you are logged in, your email is included so we can reply."] },
+        { h: "2. Reports", p: ["“Report a problem” on a Check result sends the sentence, our answer and your comment, without your name or email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width) and any screenshots or videos you attach. If you are logged in, your email is included so we can reply.", "“Notify me” on the Pricing page sends the email you type and the pack you chose. We use it only to email you once when buying credits opens."] },
         { h: "3. Questions for a native speaker", p: ["When you ask a native speaker (voice feedback or a custom question), we save your recording or question, the sentence, your note, the tone you chose, your language and your email. The tutor uses them only to answer you."] },
         { h: "4. Your account", p: ["If you log in (with Google or an email link), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). With Google we receive only your email address, not your Google password or contacts.", "Your history, saved notes, settings and your own recordings still stay only in this browser on this device. Clearing your browser's site data deletes them."] },
         { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else."],
@@ -1501,7 +1501,7 @@
       sections: [
         { h: "1. 文のチェック", p: ["Check を押すと、文、選んだ口調とニュアンス、サイトの答え、説明の言語、時刻を保存します。名前やメールアドレスは保存しません。"],
           li: ["理由：韓国語ネイティブの講師が答えを確認し、判定を改善するためです。", "多くの人がチェックした文は、書いた人がわからない形で Trending Question に表示されることがあります。", "文の中に名前、電話番号、住所などの個人情報を書かないでください。"] },
-        { h: "2. 報告", p: ["Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメントを送ります。名前やメールアドレスは送りません。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画を送ります。ログイン中は返信のためにメールアドレスも送ります。"] },
+        { h: "2. 報告", p: ["Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメントを送ります。名前やメールアドレスは送りません。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画を送ります。ログイン中は返信のためにメールアドレスも送ります。", "Pricing ページの「Notify me」は、入力したメールアドレスと選んだパックを送ります。クレジットの購入が始まったときに一度お知らせするためだけに使います。"] },
         { h: "3. ネイティブへの質問", p: ["ネイティブに質問すると（音声フィードバック・カスタム質問）、録音または質問、文、メモ、選んだ口調、言語、メールアドレスを保存します。講師はあなたへの返信にだけ使います。"] },
         { h: "4. アカウント", p: ["ログインすると（Google またはメールのリンク）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google からはメールアドレスだけを受け取り、Google のパスワードや連絡先は受け取りません。", "履歴、保存したノート、設定、自分の録音は、今もこの端末のブラウザにだけ保存されます。ブラウザのサイトデータを消すと削除されます。"] },
         { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
@@ -1524,7 +1524,7 @@
       sections: [
         { h: "1. 句子检查", p: ["按下 Check 时，我们会保存句子、你选择的语气和语感、网站的答案、说明语言和时间。不保存你的姓名或邮箱。"],
           li: ["原因：韩语母语老师会审核答案并改进检查规则。", "很多人检查过的句子可能会出现在 Trending Question 中，但不会显示是谁写的。", "请不要在句子里写姓名、电话、地址等个人信息。"] },
-        { h: "2. 反馈问题", p: ["检查结果中的“Report a problem”会发送句子、网站的答案和你的说明，不发送姓名或邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）以及你附上的截图或视频。如果已登录，也会发送邮箱以便回复你。"] },
+        { h: "2. 反馈问题", p: ["检查结果中的“Report a problem”会发送句子、网站的答案和你的说明，不发送姓名或邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）以及你附上的截图或视频。如果已登录，也会发送邮箱以便回复你。", "Pricing 页面的“Notify me”会发送你填写的邮箱和选择的积分包，只用于在开放购买时通知你一次。"] },
         { h: "3. 向母语者提问", p: ["向母语者提问（语音反馈或自定义问题）时，我们会保存你的录音或问题、句子、备注、所选语气、语言和邮箱。老师只用它们来回复你。"] },
         { h: "4. 你的账号", p: ["登录后（Google 或邮箱链接），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。通过 Google 我们只获取你的邮箱地址，不会获取 Google 密码或联系人。", "记录、保存的笔记、设置和你自己的录音仍然只保存在这台设备的浏览器中。清除浏览器的网站数据就会删除。"] },
         { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。"],
@@ -1848,6 +1848,38 @@
     ],
     classLine: "想在课堂上使用，或者想上一对一课程？",
     classLessons: "查看 Lessons", classContact: "联系我们"
+  });
+
+  /* 2026-12-02 Notify me (waitlist) while buying credits is not open */
+  extend(I18N.en, {
+    notifyBtn: "Notify me when it opens", notifyDone: "We’ll email you",
+    notifyTitle: "Get notified when credits go on sale",
+    notifyBody: "Buying credits isn’t open yet. Leave your email and we’ll send you one message when it opens.",
+    notifyPackLbl: "Pack you’re interested in", notifySend: "Notify me",
+    notifyBadEmail: "Please enter a valid email address.",
+    notifyThanks: "Thanks! We’ll email you when buying credits opens.",
+    notifyPrivacy: "We use this email only for that one message. No newsletter.",
+    buySoonNote: "Buying credits opens soon. Press “Notify me” and we’ll email you once when it does. Payments will be handled by a payment provider; we never see your card number."
+  });
+  extend(I18N.ja, {
+    notifyBtn: "開始したら知らせて", notifyDone: "お知らせします",
+    notifyTitle: "クレジット販売開始のお知らせ",
+    notifyBody: "クレジットの購入はまだ始まっていません。メールアドレスを残していただければ、開始したときに一度だけお知らせします。",
+    notifyPackLbl: "気になるパック", notifySend: "知らせてほしい",
+    notifyBadEmail: "正しいメールアドレスを入力してください。",
+    notifyThanks: "ありがとうございます！購入が始まったらメールでお知らせします。",
+    notifyPrivacy: "このメールアドレスはそのお知らせ1通だけに使います。ニュースレターは送りません。",
+    buySoonNote: "クレジットの購入はまもなく始まります。「知らせて」を押すと、開始時に一度メールでお知らせします。支払いは決済会社が扱い、私たちがカード番号を見ることはありません。"
+  });
+  extend(I18N.zh, {
+    notifyBtn: "开放时通知我", notifyDone: "我们会发邮件通知你",
+    notifyTitle: "积分开售时通知我",
+    notifyBody: "积分购买还没有开放。留下邮箱，开放时我们会发一封邮件通知你。",
+    notifyPackLbl: "感兴趣的积分包", notifySend: "通知我",
+    notifyBadEmail: "请输入有效的邮箱地址。",
+    notifyThanks: "谢谢！开放购买时我们会发邮件通知你。",
+    notifyPrivacy: "这个邮箱只用于这一封通知，不会发送新闻邮件。",
+    buySoonNote: "积分购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。付款由支付服务商处理，我们看不到你的卡号。"
   });
 
   root.JE = root.JE || {};

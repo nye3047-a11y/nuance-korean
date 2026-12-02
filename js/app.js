@@ -1083,6 +1083,54 @@
     sel.focus();
   }
 
+  /* ---------- Notify me (2026-12-02) ----------
+     Buying credits isn't open yet: a learner leaves an email for a pack → "Waitlist" tab (google/Code.gs).
+     Packs already asked for in this browser are remembered so the button shows "We'll email you". */
+  var WAIT_KEY = "nk_waitlist_v1";
+  function waitlisted() { try { return JSON.parse(localStorage.getItem(WAIT_KEY) || "[]"); } catch (e) { return []; } }
+  function notifyBtn(i, cls) {
+    var S = s(), p = S.packs[i];
+    if (waitlisted().indexOf(p.credits) >= 0) { var b0 = btn(cls, "✓ " + S.notifyDone); b0.disabled = true; return b0; }
+    var b = btn(cls, S.notifyBtn, function () { openNotify(i, b); });
+    return b;
+  }
+  function openNotify(i, srcBtn) {
+    var S = s(), p = S.packs[i], d = $("#notifyDlg");
+    if (!d) { d = document.createElement("dialog"); d.id = "notifyDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
+    d.textContent = "";
+    d.setAttribute("aria-labelledby", "notifyTitle");
+    var t = h("h2", null, S.notifyTitle); t.id = "notifyTitle"; d.appendChild(t);
+    d.appendChild(h("p", null, S.notifyBody));
+    var box = h("div", "tutor-sending");
+    box.appendChild(h("div", "h", S.notifyPackLbl));
+    box.appendChild(h("p", null, S.packNames[i] + " · " + S.packLabel(p) + " · $" + p.price));
+    d.appendChild(box);
+    var f = h("div", "field tutor-ask");
+    var l = h("label", null, S.email); l.setAttribute("for", "notifyEmail"); f.appendChild(l);
+    var em = h("input"); em.id = "notifyEmail"; em.type = "email"; em.autocomplete = "email"; em.maxLength = 120;
+    em.value = user() ? user().email : ""; f.appendChild(em);
+    d.appendChild(f);
+    var row = h("div", "row sp");
+    row.appendChild(btn("pri", S.notifySend, function () {
+      var v = em.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast(S.notifyBadEmail); em.focus(); return; }
+      d.close();
+      if (JE.sheet && JE.sheet.sendWaitlist) JE.sheet.sendWaitlist({
+        id: ST.longId(), email: v, pack: ["starter", "value", "pro"][i] || "", price: "$" + p.price, credits: p.credits,
+        lang: lang, loggedIn: !!user()
+      });
+      var w = waitlisted(); if (w.indexOf(p.credits) < 0) w.push(p.credits);
+      try { localStorage.setItem(WAIT_KEY, JSON.stringify(w)); } catch (e) {}
+      toast(S.notifyThanks);
+      if (srcBtn) { srcBtn.textContent = "✓ " + S.notifyDone; srcBtn.disabled = true; }
+    }));
+    row.appendChild(btn("", S.upLater, function () { d.close(); }));
+    d.appendChild(row);
+    d.appendChild(privNote(S.notifyPrivacy));
+    d.showModal();
+    (em.value ? d.querySelector(".btn.pri") : em).focus();
+  }
+
   /* ---------- Site report (More › Report, 2026-12-01) ----------
      Message (images can be pasted into it) + area + attachments (screen capture, screenshot / video upload)
      → google/Code.gs "siteReport": a row in the "Site reports" tab, files in a Drive folder. */
@@ -1551,7 +1599,7 @@
       S.packUses({ check: p.credits, ai: Math.floor(p.credits / ST.COST_AI), voice: Math.floor(p.credits / COST_TUTOR), custom: Math.floor(p.credits / COST_CUSTOM) })
         .forEach(function (x) { u.appendChild(h("li", null, x)); });
       c.appendChild(u);
-      var b = btn((featured ? "pri" : "") + " wide", S.buySoon); b.disabled = true; c.appendChild(b);
+      c.appendChild(notifyBtn(i, (featured ? "pri" : "") + " wide"));
       g.appendChild(c);
     });
     sec.inner.appendChild(g);
@@ -1919,7 +1967,7 @@
       var row = h("div", "pack" + (i === 1 ? " best" : ""));
       var t = h("div"); t.appendChild(h("b", null, S.packLabel(p))); t.appendChild(h("span", null, "$" + p.price));
       row.appendChild(t);
-      if (ST.isServer()) { var soon = btn("", S.buySoon); soon.disabled = true; row.appendChild(soon); }
+      if (ST.isServer()) row.appendChild(notifyBtn(i, i === 1 ? "pri" : ""));
       else row.appendChild(btn(i === 1 ? "pri" : "", S.buyDemo, function () { ST.topUp(p); toast(S.boughtToast(p.credits)); renderChrome(); route(); }));
       packs.appendChild(row);
     });

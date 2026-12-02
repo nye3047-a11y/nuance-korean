@@ -1599,6 +1599,143 @@
     aiLoginFirst: "登录后每天可免费检查语音 3 次。（登录会刷新页面，请登录后再录音）"
   });
 
+  /* Terms of service #terms and Refund policy #refund (2026-12-02). Drafts for the site owner to check; not legal advice.
+     Owner's choices: refund unused credits within 14 days, credits never expire, contact = More › Report only,
+     operator = "Nuance Korean (individual operator)". The 72-hour "no native answer" refund window is a draft choice. */
+  extend(I18N.en, {
+    footTerms: "Terms of service",
+    footRefund: "Refund policy",
+    termsLink: "Terms of service",
+    refundLink: "Refund policy",
+    footer: "Nuance Korean is a small site run by one Korean tutor. Korean stays Korean; explanations follow your language.",
+    terms: {
+      eyebrow: "Terms",
+      title: "Terms of service",
+      lead: "These terms explain how Nuance Korean works and what we both agree to when you use it. We tried to keep them short and plain.",
+      updated: "Last updated: December 2, 2026",
+      sections: [
+        { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is run by one Korean tutor as an individual operator (“we”). By using the site you agree to these terms and to our Privacy policy."] },
+        { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사) and endings (어미), explains the nuance, and lets you ask a native Korean speaker for feedback."],
+          li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours, but this is a goal, not a promise."] },
+        { h: "3. Your account", p: ["You can log in with Google or with a one-time email link. Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Settings."] },
+        { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free AI voice checks. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. A native voice feedback request costs 5 credits, and a custom question to a native speaker costs 3 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
+        { h: "5. Buying credits", p: ["Credit packs will be sold through a payment provider, which handles your card details. We never see your full card number. Buying credits is not available yet; this section will be updated before it opens. There are no subscriptions."] },
+        { h: "6. Fair use", p: ["Please don't:"], li: ["send other people's personal information, or anything illegal, hateful or harmful,", "flood the site with automatic or repeated requests, or try to get around the daily limits,", "copy the grammar cards or the site's content in bulk, or try to break or attack the site."] },
+        { h: "", p: ["We may limit, pause or close an account that breaks these rules. If we close an account for no fault of yours, we will refund unused paid credits."] },
+        { h: "7. What you send us", p: ["You keep the rights to your sentences and recordings. You allow us to store and use them to answer you and to run the service. Sentences may also be used, without your name or email, to improve the checker and to show common mistakes in Trending Question. Please don't put personal details in the sentences you check."] },
+        { h: "8. Our content", p: ["The grammar cards, explanations and site design belong to Nuance Korean. You may use them for your own study and quote small parts with a link."] },
+        { h: "9. Limits of responsibility", p: ["We work hard to keep the site correct and running, but it is provided “as is”, and it may sometimes be down or make mistakes. As far as the law allows, we are not responsible for losses caused by relying on an answer. Nothing in these terms takes away rights you have under consumer law where you live."] },
+        { h: "10. Changes and law", p: ["We may update these terms. If a change matters, we will show a notice on the site before it takes effect. These terms are governed by the laws of the Republic of Korea, without taking away the consumer protections of the country where you live."] },
+        { h: "11. Contact", p: ["Questions about these terms: use More › Report on the site."] }
+      ]
+    },
+    refund: {
+      eyebrow: "Refunds",
+      title: "Refund policy",
+      lead: "Nuance Korean sells credit packs only. There are no subscriptions, so nothing renews or charges you again.",
+      updated: "Last updated: December 2, 2026",
+      sections: [
+        { h: "1. Unused credits within 14 days", p: ["Within 14 days of buying a credit pack, you can ask for a refund of the credits from that pack you haven't used. We refund the unused part in proportion to the price you paid. Welcome credits and free daily checks are used first, so they don't reduce your refund."] },
+        { h: "2. After 14 days", p: ["After 14 days, bought credits are not refunded, except in the cases in section 3. Credits never expire, so you can keep using them."] },
+        { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: we return the credits for that request."] },
+        { h: "4. Not refundable", li: ["Welcome credits and free daily checks (they were free).", "Credits already used for checks or for native answers that were delivered."] },
+        { h: "5. How to ask", p: ["Use More › Report on the site. Choose any area, and write “Refund” with the email you log in with and the purchase date. We reply within about 3 business days. Approved refunds go back to the original payment method through the payment provider; the time it takes to appear depends on your bank."] },
+        { h: "6. Deleting your account", p: ["Deleting your account also deletes your remaining credits. If you want a refund, please ask for it before you delete the account."] },
+        { h: "7. Your rights", p: ["This policy doesn't take away any refund rights you have under the consumer law of the country where you live."] }
+      ]
+    }
+  });
+  extend(I18N.ja, {
+    footTerms: "利用規約",
+    footRefund: "返金ポリシー",
+    termsLink: "利用規約",
+    refundLink: "返金ポリシー",
+    footer: "Nuance Korean は韓国語講師1人が運営する小さなサイトです。韓国語は韓国語のまま、説明はあなたの言語で表示されます。",
+    terms: {
+      eyebrow: "規約",
+      title: "利用規約",
+      lead: "Nuance Korean の仕組みと、ご利用にあたってお互いに約束することをまとめました。できるだけ短く、わかりやすく書いています。",
+      note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
+      updated: "最終更新：2026年12月2日",
+      sections: [
+        { h: "1. 運営者", p: ["Nuance Korean（nuancekorean.com）は韓国語講師1人が個人で運営しています（以下「私たち」）。サイトを利用すると、この規約とプライバシーポリシーに同意したことになります。"] },
+        { h: "2. サービス内容", p: ["Nuance Korean は韓国語の助詞（조사）と語尾（어미）をチェックし、ニュアンスを説明し、韓国語ネイティブにフィードバックを頼めるサービスです。"],
+          li: ["文のチェックはルールにもとづく判定です。間違えたり、ミスを見落としたりすることがあるので、最終的な答えではなく学習の手助けとして使ってください。", "✅ Native Confirmed・✅ Native reviewed の表示がある答えはネイティブが確認したものです。それ以外は確認されていません。", "ネイティブの回答は人が書きます。12時間以内の回答を目指していますが、目標であり保証ではありません。"] },
+        { h: "3. アカウント", p: ["Google、またはメールで届く1回限りのログインリンクでログインできます。メールアカウントは安全に管理してください。メールを開ける人は誰でもログインできます。アカウントはマイページ › 設定からいつでも削除できます。"] },
+        { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回とAI音声チェック3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントには20ウェルカムクレジットが付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット。ネイティブ音声フィードバックは5クレジット、ネイティブへのカスタム質問は3クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
+        { h: "5. クレジットの購入", p: ["クレジットパックは決済会社を通して販売し、カード情報は決済会社が扱います。私たちがカード番号全体を見ることはありません。購入はまだできません。開始前にこの項目を更新します。サブスクリプション（定期購読）はありません。"] },
+        { h: "6. 公正な利用", p: ["次のことはしないでください："], li: ["他人の個人情報、違法・差別的・有害な内容を送ること", "自動・繰り返しのリクエストでサイトに負荷をかけること、1日の上限を回避しようとすること", "文法カードやサイトの内容を大量にコピーすること、サイトを壊したり攻撃したりすること"] },
+        { h: "", p: ["ルールに反するアカウントは制限・一時停止・閉鎖することがあります。あなたに落ち度がないのにアカウントを閉じる場合は、未使用の有料クレジットを返金します。"] },
+        { h: "7. 送っていただく内容", p: ["あなたの文や録音の権利はあなたのものです。回答とサービス運営のために保存・利用することを許可していただきます。文は名前やメールなしで、チェッカーの改善や Trending Question のよくある間違いの表示に使うことがあります。チェックする文に個人情報を入れないでください。"] },
+        { h: "8. 私たちのコンテンツ", p: ["文法カード、説明、サイトのデザインは Nuance Korean のものです。自分の学習に使うこと、リンク付きで一部を引用することは自由です。"] },
+        { h: "9. 責任の範囲", p: ["正確で安定したサイトを目指していますが、サイトは「現状のまま」提供され、止まったり間違えたりすることがあります。法律で認められる範囲で、答えを信頼したことによる損失について責任を負いません。この規約は、お住まいの国の消費者法上の権利を奪うものではありません。"] },
+        { h: "10. 変更と準拠法", p: ["この規約は更新することがあります。重要な変更は、効力が生じる前にサイトでお知らせします。この規約は大韓民国の法律に準拠しますが、お住まいの国の消費者保護を奪うものではありません。"] },
+        { h: "11. お問い合わせ", p: ["規約についての質問は、サイトの More › Report からお送りください。"] }
+      ]
+    },
+    refund: {
+      eyebrow: "返金",
+      title: "返金ポリシー",
+      lead: "Nuance Korean が販売するのはクレジットパックだけです。サブスクリプションはないので、自動更新や再請求はありません。",
+      note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
+      updated: "最終更新：2026年12月2日",
+      sections: [
+        { h: "1. 14日以内の未使用クレジット", p: ["クレジットパックの購入から14日以内なら、そのパックのうち使っていないクレジットの返金を申し込めます。支払った金額に対する未使用分の割合で返金します。ウェルカムクレジットと毎日の無料回数が先に使われるので、返金額は減りません。"] },
+        { h: "2. 14日を過ぎたら", p: ["14日を過ぎた購入クレジットは、3の場合を除き返金されません。クレジットに有効期限はないので、そのまま使い続けられます。"] },
+        { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：そのリクエストのクレジットを戻します。"] },
+        { h: "4. 返金できないもの", li: ["ウェルカムクレジットと毎日の無料回数（無料のため）", "チェックや、回答が届いたネイティブ回答にすでに使ったクレジット"] },
+        { h: "5. 申し込み方法", p: ["サイトの More › Report を使ってください。項目はどれでもよく、「Refund」と書いて、ログインに使うメールと購入日を入れてください。約3営業日以内に返信します。承認された返金は決済会社を通して元の支払い方法に戻ります。反映までの時間は銀行によって異なります。"] },
+        { h: "6. アカウント削除", p: ["アカウントを削除すると、残りのクレジットも消えます。返金を希望する場合は、削除する前に申し込んでください。"] },
+        { h: "7. あなたの権利", p: ["このポリシーは、お住まいの国の消費者法による返金の権利を奪うものではありません。"] }
+      ]
+    }
+  });
+  extend(I18N.zh, {
+    footTerms: "服务条款",
+    footRefund: "退款政策",
+    termsLink: "服务条款",
+    refundLink: "退款政策",
+    footer: "Nuance Korean 是由一位韩语老师运营的小型网站。韩语保持韩语原样，说明使用你的语言。",
+    terms: {
+      eyebrow: "条款",
+      title: "服务条款",
+      lead: "这些条款说明 Nuance Korean 如何运作，以及你使用时我们双方的约定。我们尽量写得简短易懂。",
+      note: "本中文版仅供参考。如内容有出入，以英文版为准。",
+      updated: "最后更新：2026年12月2日",
+      sections: [
+        { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由一位韩语老师以个人身份运营（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
+        { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）和词尾（어미），说明语气差别，并让你向韩语母语者请求反馈。"],
+          li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在 12 小时内回答，但这是目标而不是保证。"] },
+        { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录链接登录。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › 设置 中删除账号。"] },
+        { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、AI 语音 3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 欢迎点数。", "免费次数用完后，句子检查每次 1 点。母语者语音反馈 5 点，向母语者提自定义问题 3 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
+        { h: "5. 购买点数", p: ["点数包将通过支付服务商销售，卡片信息由支付服务商处理，我们看不到完整卡号。目前还不能购买，开放前会更新本节。没有订阅。"] },
+        { h: "6. 合理使用", p: ["请不要："], li: ["发送他人的个人信息，或违法、仇恨、有害的内容；", "用自动或重复请求冲击网站，或试图绕过每日限制；", "大量复制语法卡片或网站内容，或试图破坏、攻击网站。"] },
+        { h: "", p: ["违反这些规则的账号可能被限制、暂停或关闭。如果在你没有过错的情况下关闭账号，我们会退还未使用的付费点数。"] },
+        { h: "7. 你发送的内容", p: ["你的句子和录音的权利归你所有。你允许我们为了回答你和运营服务而保存、使用它们。句子也可能在不带姓名和邮箱的情况下，用于改进检查器和在 Trending Question 中展示常见错误。请不要在检查的句子中写入个人信息。"] },
+        { h: "8. 我们的内容", p: ["语法卡片、说明和网站设计归 Nuance Korean 所有。你可以用于自己的学习，并附上链接引用一小部分。"] },
+        { h: "9. 责任范围", p: ["我们努力让网站准确、稳定，但网站按“现状”提供，有时可能无法访问或出错。在法律允许的范围内，我们不对因依赖答案造成的损失负责。本条款不会剥夺你所在国家消费者法赋予你的权利。"] },
+        { h: "10. 变更与适用法律", p: ["我们可能更新本条款。重要变更会在生效前在网站上通知。本条款适用大韩民国法律，但不剥夺你所在国家的消费者保护。"] },
+        { h: "11. 联系", p: ["关于本条款的问题，请使用网站的 More › Report。"] }
+      ]
+    },
+    refund: {
+      eyebrow: "退款",
+      title: "退款政策",
+      lead: "Nuance Korean 只销售点数包。没有订阅，所以不会自动续费或再次扣款。",
+      note: "本中文版仅供参考。如内容有出入，以英文版为准。",
+      updated: "最后更新：2026年12月2日",
+      sections: [
+        { h: "1. 14 天内未使用的点数", p: ["购买点数包后 14 天内，你可以申请退还该点数包中未使用的点数。我们按未使用部分占所付价格的比例退款。欢迎点数和每日免费次数会先被使用，所以不会减少你的退款。"] },
+        { h: "2. 14 天之后", p: ["超过 14 天后，购买的点数不予退款，第 3 节的情况除外。点数没有有效期，可以继续使用。"] },
+        { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：退还该请求的点数。"] },
+        { h: "4. 不予退款", li: ["欢迎点数和每日免费次数（本来就是免费的）。", "已用于检查或已收到回答的母语者服务的点数。"] },
+        { h: "5. 如何申请", p: ["请使用网站的 More › Report。任选一个区域，写上“Refund”、你登录用的邮箱和购买日期。我们会在约 3 个工作日内回复。批准的退款通过支付服务商退回原付款方式，到账时间取决于你的银行。"] },
+        { h: "6. 删除账号", p: ["删除账号也会删除剩余点数。如需退款，请在删除账号前申请。"] },
+        { h: "7. 你的权利", p: ["本政策不会剥夺你所在国家消费者法赋予你的退款权利。"] }
+      ]
+    }
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -63,6 +63,14 @@
     p.appendChild(a);
     return p;
   }
+  /* "Terms of service · Refund policy" links (2026-12-02), shown next to prices. */
+  function legalLinks() {
+    var p = h("p", "note legal-links");
+    p.appendChild(link("", s().termsLink, "#terms"));
+    p.appendChild(document.createTextNode(" · "));
+    p.appendChild(link("", s().refundLink, "#refund"));
+    return p;
+  }
   function heroBlock(view, eyebrow, title, lead) {
     var hero = section("hero");
     if (eyebrow) hero.inner.appendChild(h("p", "eyebrow", eyebrow));
@@ -1518,7 +1526,7 @@
       }));
       g.appendChild(c);
     });
-    sec.inner.appendChild(g); view.appendChild(sec.el);
+    sec.inner.appendChild(g); sec.inner.appendChild(legalLinks()); view.appendChild(sec.el);
   }
 
   /* ---------- my page ---------- */
@@ -1860,6 +1868,7 @@
     });
     up.appendChild(packs);
     up.appendChild(h("p", "note sp", S.billingNote));
+    up.appendChild(legalLinks());
     g.appendChild(up);
     w.appendChild(g);
 
@@ -1960,14 +1969,16 @@
     w.appendChild(g);
   }
 
-  /* ---------- privacy (2026-12-01) ---------- */
-  function vPrivacy(view) {
-    var P = s().privacy;
+  /* ---------- privacy (2026-12-01), terms + refund policy (2026-12-02): same text-page layout ---------- */
+  function vPrivacy(view) { vLegal(view, "privacy"); }
+  function vLegal(view, key) {
+    var P = s()[key];
     var top = heroBlock(view, P.eyebrow, P.title, P.lead);
     top.appendChild(h("p", "note", P.updated));
     var sec = section("privacy"), box = h("div", "prose");
+    if (P.note) box.appendChild(h("p", "note", P.note));
     P.sections.forEach(function (x) {
-      box.appendChild(h("h2", null, x.h));
+      if (x.h) box.appendChild(h("h2", null, x.h));
       (x.p || []).forEach(function (t) { box.appendChild(h("p", null, t)); });
       if (x.li) { var ul = h("ul"); x.li.forEach(function (t) { ul.appendChild(h("li", null, t)); }); box.appendChild(ul); }
     });
@@ -1987,6 +1998,7 @@
     else if (r === "trending") vTrending(view);
     else if (r === "pricing") vPricing(view);
     else if (r === "privacy") vPrivacy(view);
+    else if (r === "terms" || r === "refund") vLegal(view, r);
     else if (r === "my" || r.indexOf("my-") === 0) vMy(view, r.slice(3) || "history");
     else vCheck(view);
   }

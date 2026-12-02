@@ -691,3 +691,5 @@ dialog.site-report { width: min(520px, 94vw); }
 .faq details { border-top: 1px solid var(--hairline); padding: var(--s-sm) 0; }
 .faq summary { cursor: pointer; font-weight: 500; color: var(--ink); }
 .faq details p { margin: var(--s-xs) 0 0; color: var(--body); font-size: 14px; }
+.char-count { font-size: 12px; color: var(--muted, #888); text-align: right; margin-top: 4px; }
+.voice-limits { margin: 6px 0 0; font-size: 12px; }

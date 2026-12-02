@@ -975,7 +975,7 @@
     book.inner.appendChild(c2); view.appendChild(book.el);
   }
   /* ---------- voice feedback ---------- */
-  var COST_TUTOR = 15; /* 2026-12-02: was 5 */
+  var COST_TUTOR = 30; /* 2026-12-02: was 5, then 15 */
   /* Pay for a feature: guests log in first; empty wallets go to top-up. */
   function payFor(n, kind, text, then) {
     var S = s();
@@ -986,6 +986,7 @@
   /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (3 credits).
      The row goes to the "Custom questions" tab; the answer shows in My page → Native feedback. */
   var COST_CUSTOM = 8; /* 2026-12-02: was 3 */
+  var ASK_MAX = 200; /* custom question length (2026-12-02) */
   function openCustomAsk() {
     var S = s(), d = $("#askDlg"), ta = $("#s");
     if (!d) { d = document.createElement("dialog"); d.id = "askDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
@@ -1004,7 +1005,9 @@
     d.appendChild(sendBox);
     var tf = h("div", "field tutor-ask");
     var al = h("label", null, S.customAskQLbl); al.setAttribute("for", "askQ"); tf.appendChild(al);
-    var q = h("textarea"); q.id = "askQ"; q.rows = 3; q.maxLength = 500; q.placeholder = S.customAskQPh; tf.appendChild(q);
+    var q = h("textarea"); q.id = "askQ"; q.rows = 3; q.maxLength = ASK_MAX; q.placeholder = S.customAskQPh; tf.appendChild(q);
+    var qc = h("div", "char-count", "0 / " + ASK_MAX); tf.appendChild(qc); /* 200 characters (2026-12-02) */
+    q.oninput = function () { qc.textContent = q.value.length + " / " + ASK_MAX; };
     d.appendChild(tf);
     var row = h("div", "row sp");
     row.appendChild(btn("pri", S.customAskBtn(COST_CUSTOM), function () {
@@ -1273,6 +1276,9 @@
   }
   /* Voice input shared by both blocks: a recording made here or an uploaded file. */
   var voiceDraft = { text: "", url: null, name: null, simulated: false };
+  /* Voice limits (2026-12-02): 60 s recordings; uploads up to 10 MB and 60 s.
+     60 s of compressed audio (m4a, mp3, webm) is about 0.5-1 MB; 60 s of stereo WAV is about 10 MB. Apps Script accepts up to 15 MB. */
+  var REC_MAX_SEC = 60, UP_MAX_BYTES = 10 * 1024 * 1024;
   function recorder(onState) {
     var r = { rec: null, on: false };
     r.start = function () {
@@ -1289,10 +1295,15 @@
           onState("done", new Blob(chunks, { type: r.rec.mimeType || "audio/webm" }));
         };
         r.rec.start();
+        /* 60-second cap with a running timer (2026-12-02) */
+        var t0 = Date.now();
+        r.tick = setInterval(function () { onState("tick", null, Math.floor((Date.now() - t0) / 1000)); }, 500);
+        r.cap = setTimeout(function () { if (r.on) { toast(s().recMaxHit); r.stop(); } }, REC_MAX_SEC * 1000);
       }).catch(function () { onState("sim"); toast(s().micBlocked); });
     };
     r.stop = function () {
       r.on = false;
+      clearInterval(r.tick); clearTimeout(r.cap);
       if (r.rec && r.rec.state === "recording") r.rec.stop();
       else onState("simdone");
     };
@@ -1310,6 +1321,7 @@
     var status = h("span", "rec-status");
     ctr.appendChild(recBtn); ctr.appendChild(h("span", "or", S.orLbl)); ctr.appendChild(up); ctr.appendChild(status);
     wrap.appendChild(ctr);
+    wrap.appendChild(h("p", "note voice-limits", S.voiceLimits));
     var player = h("audio"); player.controls = true; player.hidden = true; wrap.appendChild(player);
     function has() { return !!(st.url || st.simulated); }
     function paint() {
@@ -1323,7 +1335,8 @@
       st.name = name || null; st.simulated = !blob;
       paint();
     }
-    var rec = recorder(function (state, blob) {
+    var rec = recorder(function (state, blob, secs) {
+      if (state === "tick") { var m = Math.min(secs, REC_MAX_SEC); status.textContent = S.recTimer(Math.floor(m / 60) + ":" + ("0" + (m % 60)).slice(-2)); return; }
       var on = state === "rec" || state === "sim";
       recBtn.textContent = on ? S.stopBtn : S.recordBtn;
       recBtn.classList.toggle("recording", on);
@@ -1332,7 +1345,20 @@
       if (state === "simdone") setAudio(null, null);
     });
     recBtn.onclick = function () { if (rec.on) rec.stop(); else rec.start(); };
-    file.onchange = function () { var f = file.files && file.files[0]; if (f) setAudio(f, f.name); file.value = ""; };
+    file.onchange = function () {
+      var f = file.files && file.files[0]; file.value = "";
+      if (!f) return;
+      if (f.type && !/^audio\//.test(f.type)) { toast(S.upOnlyAudio); return; }
+      if (f.size > UP_MAX_BYTES) { toast(S.upTooBig); return; }
+      /* check the length; some files report no duration (Infinity / NaN), those pass on size alone */
+      var probe = new Audio(), u = URL.createObjectURL(f), done = false;
+      function finish(ok) { if (done) return; done = true; URL.revokeObjectURL(u); if (ok) setAudio(f, f.name); else toast(S.upTooLong); }
+      probe.preload = "metadata";
+      probe.onloadedmetadata = function () { var d = probe.duration; finish(!(isFinite(d) && d > REC_MAX_SEC + 1)); };
+      probe.onerror = function () { finish(true); };
+      setTimeout(function () { finish(true); }, 4000);
+      probe.src = u;
+    };
     paint();
     return { el: wrap, has: has };
   }

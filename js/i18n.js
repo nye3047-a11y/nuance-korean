@@ -1770,6 +1770,86 @@
     samplePayments: [["入门包 · 100 积分", "$10.00"], ["超值包 · 220 积分", "$20.00"]]
   });
 
+  /* 2026-12-02 Pricing page = credit packs, no subscription (user chose "A") */
+  extend(I18N.en, {
+    pricingEyebrow: "Pricing",
+    pricingTitle: "Pay as you go",
+    pricingLead: "No subscription. Practice free every day, and buy credits only when you need more.",
+    priceBadges: ["No subscription", "Credits never expire", "Unused credits refundable within 14 days"],
+    freeTitle: "Free every day",
+    freeItems: function (c, a) { return [c + " sentence checks", a + " AI voice checks", "All grammar cards", "20 welcome credits when you sign up"]; },
+    freeNote: "Free checks come back at midnight Korea time (KST) and are always used before your credits.",
+    freeCta: "Sign up free",
+    packNames: ["Starter", "Value", "Pro"],
+    packBonus: function (n) { return "+" + n + "% bonus"; },
+    perCredit: function (x) { return x + " per credit"; },
+    packUsesLbl: "Enough for any one of:",
+    packUses: function (n) { return [n.check + " sentence checks", n.ai + " AI voice checks", n.voice + " native voice feedbacks", n.custom + " native answers to your questions"]; },
+    buySoonNote: "Buying credits opens soon. Payments will be handled by a payment provider; we never see your card number.",
+    perCheck: "Free checks are used first. Grammar cards are always free.",
+    faqTitle: "Questions",
+    faq: [
+      ["Is this a subscription?", "No. You pay once for a pack. Nothing renews and you are never charged again automatically."],
+      ["Do credits expire?", "No. Credits stay in your account until you use them."],
+      ["Which is used first, free checks or credits?", "Free checks. Credits are only used after today's free checks run out."],
+      ["Can I get a refund?", "Yes, for unused credits within 14 days of buying. If a native speaker doesn't answer within 72 hours, those credits come back. See the Refund policy."]
+    ],
+    classLine: "Teaching a class, or want 1:1 lessons?",
+    classLessons: "See Lessons", classContact: "Contact us"
+  });
+  extend(I18N.ja, {
+    pricingEyebrow: "料金",
+    pricingTitle: "使った分だけ",
+    pricingLead: "サブスクリプションはありません。毎日無料で練習し、もっと必要なときだけクレジットを買えます。",
+    priceBadges: ["サブスクなし", "クレジットに有効期限なし", "未使用分は14日以内なら返金可"],
+    freeTitle: "毎日無料",
+    freeItems: function (c, a) { return ["文のチェック " + c + " 回", "AI 音声チェック " + a + " 回", "文法カードすべて", "登録すると 20 ウェルカムクレジット"]; },
+    freeNote: "無料回数は韓国時間（KST）の0時に戻り、いつもクレジットより先に使われます。",
+    freeCta: "無料で登録",
+    packNames: ["スターター", "お得", "プロ"],
+    packBonus: function (n) { return "+" + n + "% ボーナス"; },
+    perCredit: function (x) { return "1クレジットあたり " + x; },
+    packUsesLbl: "たとえば次のどれか1つに使えます：",
+    packUses: function (n) { return ["文のチェック " + n.check + " 回", "AI 音声チェック " + n.ai + " 回", "ネイティブ音声フィードバック " + n.voice + " 回", "ネイティブへの質問 " + n.custom + " 回"]; },
+    buySoonNote: "クレジットの購入はまもなく始まります。支払いは決済会社が扱い、私たちがカード番号を見ることはありません。",
+    perCheck: "無料回数が先に使われます。文法カードはいつでも無料です。",
+    faqTitle: "よくある質問",
+    faq: [
+      ["サブスクリプションですか？", "いいえ。パックごとに1回払うだけです。自動更新や自動の再請求はありません。"],
+      ["クレジットに有効期限はありますか？", "ありません。使うまでアカウントに残ります。"],
+      ["無料回数とクレジット、どちらが先に使われますか？", "無料回数です。その日の無料回数がなくなってからクレジットが使われます。"],
+      ["返金できますか？", "購入から14日以内の未使用クレジットは返金できます。ネイティブが72時間以内に答えなかった場合、そのクレジットは戻ります。返金ポリシーをご覧ください。"]
+    ],
+    classLine: "クラスで使いたい、または1対1レッスンを受けたいですか？",
+    classLessons: "Lessons を見る", classContact: "お問い合わせ"
+  });
+  extend(I18N.zh, {
+    pricingEyebrow: "价格",
+    pricingTitle: "用多少付多少",
+    pricingLead: "没有订阅。每天免费练习，需要更多时再购买积分。",
+    priceBadges: ["没有订阅", "积分永不过期", "未使用积分 14 天内可退款"],
+    freeTitle: "每天免费",
+    freeItems: function (c, a) { return ["句子检查 " + c + " 次", "AI 语音检查 " + a + " 次", "全部语法卡", "注册即送 20 欢迎积分"]; },
+    freeNote: "免费次数在韩国时间（KST）午夜恢复，并且总是先于积分使用。",
+    freeCta: "免费注册",
+    packNames: ["入门", "超值", "专业"],
+    packBonus: function (n) { return "+" + n + "% 赠送"; },
+    perCredit: function (x) { return "每积分 " + x; },
+    packUsesLbl: "足够用于以下任意一项：",
+    packUses: function (n) { return ["句子检查 " + n.check + " 次", "AI 语音检查 " + n.ai + " 次", "母语者语音反馈 " + n.voice + " 次", "向母语者提问 " + n.custom + " 次"]; },
+    buySoonNote: "积分购买即将开放。付款由支付服务商处理，我们看不到你的卡号。",
+    perCheck: "先使用免费次数。语法卡永远免费。",
+    faqTitle: "常见问题",
+    faq: [
+      ["这是订阅吗？", "不是。每个积分包只付一次，不会自动续费，也不会自动再次扣款。"],
+      ["积分会过期吗？", "不会。积分会一直留在账号里，直到你使用。"],
+      ["免费次数和积分，哪个先用？", "先用免费次数。当天的免费次数用完后才会使用积分。"],
+      ["可以退款吗？", "购买后 14 天内未使用的积分可以退款。母语者 72 小时内没有回答时，该请求的积分会退还。详见退款政策。"]
+    ],
+    classLine: "想在课堂上使用，或者想上一对一课程？",
+    classLessons: "查看 Lessons", classContact: "联系我们"
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

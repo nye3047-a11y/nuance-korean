@@ -668,3 +668,26 @@ dialog.site-report { width: min(520px, 94vw); }
 .auth-msg { padding: 10px 12px; border-radius: 8px; background: var(--ok-bg); color: var(--ok-fg); }
 .auth-msg.bad { background: var(--bad-bg); color: var(--bad-fg); }
 
+
+/* Pricing = credit packs (2026-12-02) */
+.price-badges { display: flex; flex-wrap: wrap; gap: var(--s-xs); margin-top: var(--s-md); }
+.price-badges span { font-size: 13px; color: var(--body-strong); background: var(--surface-card); border-radius: 999px; padding: 6px 14px; }
+.free-strip { display: flex; gap: var(--s-lg); align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: var(--s-lg); }
+.free-strip .title { margin: 0 0 var(--s-sm); }
+.free-strip ul { list-style: none; margin: 0 0 var(--s-sm); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-xs) var(--s-lg); font-size: 15px; color: var(--ink); }
+.free-strip li::before { content: "\2713"; color: var(--primary); font-weight: 600; margin-right: var(--s-xs); }
+.free-strip .note { margin: 0; }
+.pack-credits { display: flex; align-items: center; gap: var(--s-xs); flex-wrap: wrap; }
+.pack-credits b { font-size: 18px; font-weight: 600; color: var(--ink); }
+.pack-credits .bonus { font-size: 12px; font-weight: 600; color: var(--primary-active); background: var(--surface-card); border-radius: 999px; padding: 3px 10px; }
+.pack-plan .per-credit { margin: 0; font-size: 13px; color: var(--muted); }
+.pack-plan .uses-lbl { margin: var(--s-xs) 0 0; font-size: 13px; color: var(--muted); }
+.pack-plan ul { font-size: 14px; }
+.plan.featured .pack-credits b { color: var(--on-dark); }
+.plan.featured .pack-credits .bonus { background: var(--primary); color: var(--on-primary); }
+.plan.featured .per-credit, .plan.featured .uses-lbl { color: var(--on-dark-soft); }
+.pack-plan .btn[disabled] { opacity: .6; cursor: not-allowed; }
+.pricing-more { margin-top: var(--s-xl); }
+.faq details { border-top: 1px solid var(--hairline); padding: var(--s-sm) 0; }
+.faq summary { cursor: pointer; font-weight: 500; color: var(--ink); }
+.faq details p { margin: var(--s-xs) 0 0; color: var(--body); font-size: 14px; }

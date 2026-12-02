@@ -1509,30 +1509,81 @@
   }
 
   /* ---------- pricing ---------- */
+  /* Pricing = credit packs, no subscription (2026-12-02, user chose "A"):
+     badges → free every day → 3 packs → what credits buy → FAQ → classes / lessons line. */
   function vPricing(view) {
-    heroBlock(view, null, s().pricingTitle, s().pricingLead);
-    var sec = section(), g = h("div", "grid three");
-    s().plans.forEach(function (p, i) {
+    var S = s();
+    var top = heroBlock(view, S.pricingEyebrow, S.pricingTitle, S.pricingLead);
+    var badges = h("div", "price-badges");
+    S.priceBadges.forEach(function (x) { badges.appendChild(h("span", null, "✓ " + x)); });
+    top.appendChild(badges);
+
+    var sec = section();
+    /* free every day */
+    var free = h("div", "card cream free-strip");
+    var fl = h("div");
+    fl.appendChild(h("h2", "title", S.freeTitle));
+    var ul = h("ul");
+    S.freeItems(ST.FREE_CHECK, ST.FREE_AI).forEach(function (x) { ul.appendChild(h("li", null, x)); });
+    fl.appendChild(ul);
+    fl.appendChild(h("p", "note", S.freeNote));
+    free.appendChild(fl);
+    if (!user()) free.appendChild(btn("pri", S.freeCta, function () { openDlg("signup", function () { route(); }); }));
+    sec.inner.appendChild(free);
+
+    /* packs */
+    var g = h("div", "grid three packs-grid"), base = S.packs[0].credits / S.packs[0].price;
+    S.packs.forEach(function (p, i) {
       var featured = i === 1;
-      var c = h("div", "card plan" + (featured ? " featured" : ""));
-      var top = h("div", "row");
-      top.appendChild(h("h2", "name", p[0]));
-      if (featured) top.appendChild(h("span", "tag coral", s().featured));
-      c.appendChild(top);
-      var pr = h("div", "price", p[1]);
-      if (p[2]) pr.appendChild(h("small", null, p[2]));
-      c.appendChild(pr);
-      var ul = h("ul");
-      p[3].forEach(function (x) { ul.appendChild(h("li", null, x)); });
-      c.appendChild(ul);
-      c.appendChild(btn((featured ? "pri" : "") + " wide", s().planCta[i], function () {
-        if (i === 2) { location.hash = "#lessons"; return; }
-        if (user()) location.hash = "#my-credits";
-        else openDlg("signup", function () { location.hash = "#my-credits"; });
-      }));
+      var c = h("div", "card plan pack-plan" + (featured ? " featured" : ""));
+      var t = h("div", "row");
+      t.appendChild(h("h2", "name", S.packNames[i]));
+      if (featured) t.appendChild(h("span", "tag coral", S.featured));
+      c.appendChild(t);
+      c.appendChild(h("div", "price", "$" + p.price));
+      var cr = h("div", "pack-credits"); cr.appendChild(h("b", null, S.packLabel(p)));
+      var bonus = Math.round((p.credits / p.price / base - 1) * 100);
+      if (bonus > 0) cr.appendChild(h("span", "bonus", S.packBonus(bonus)));
+      c.appendChild(cr);
+      c.appendChild(h("p", "per-credit", S.perCredit("$" + (p.price / p.credits).toFixed(2))));
+      c.appendChild(h("p", "uses-lbl", S.packUsesLbl));
+      var u = h("ul");
+      S.packUses({ check: p.credits, ai: Math.floor(p.credits / ST.COST_AI), voice: Math.floor(p.credits / COST_TUTOR), custom: Math.floor(p.credits / COST_CUSTOM) })
+        .forEach(function (x) { u.appendChild(h("li", null, x)); });
+      c.appendChild(u);
+      var b = btn((featured ? "pri" : "") + " wide", S.buySoon); b.disabled = true; c.appendChild(b);
       g.appendChild(c);
     });
-    sec.inner.appendChild(g); sec.inner.appendChild(legalLinks()); view.appendChild(sec.el);
+    sec.inner.appendChild(g);
+    sec.inner.appendChild(h("p", "note sp", S.buySoonNote));
+
+    /* what credits buy + FAQ */
+    var g2 = h("div", "grid two pricing-more");
+    var costs = h("div", "card");
+    costs.appendChild(h("h3", "title", S.costsTitle));
+    var ct = h("table", "list-table"), cb = h("tbody");
+    S.costRows.forEach(function (r) { var tr = h("tr"); tr.appendChild(h("td", null, r[0])); tr.appendChild(h("td", "num-cell", typeof r[1] === "number" ? S.costLbl(r[1]) : r[1])); cb.appendChild(tr); });
+    ct.appendChild(cb); costs.appendChild(ct);
+    costs.appendChild(h("p", "note sp", S.perCheck));
+    g2.appendChild(costs);
+    var faq = h("div", "card faq");
+    faq.appendChild(h("h3", "title", S.faqTitle));
+    S.faq.forEach(function (x) {
+      var d = h("details"); d.appendChild(h("summary", null, x[0])); d.appendChild(h("p", null, x[1])); faq.appendChild(d);
+    });
+    g2.appendChild(faq);
+    sec.inner.appendChild(g2);
+
+    /* classes / lessons */
+    var cls = h("p", "note sp class-line");
+    cls.appendChild(document.createTextNode(S.classLine + " "));
+    cls.appendChild(link("", S.classLessons, "#lessons"));
+    cls.appendChild(document.createTextNode(" · "));
+    var rep = link("", S.classContact, "#pricing"); rep.onclick = function (e) { e.preventDefault(); openSiteReport(); };
+    cls.appendChild(rep);
+    sec.inner.appendChild(cls);
+    sec.inner.appendChild(legalLinks());
+    view.appendChild(sec.el);
   }
 
   /* ---------- my page ---------- */

@@ -492,7 +492,12 @@
 
     var tool = section(), g = h("div", "grid two"), c = h("div", "card cream");
     var f1 = h("div", "field");
-    f1.appendChild(h("label", null, s().yourSentence)).setAttribute("for", "s");
+    /* label + price box (same look as the AI Voice Check box): 5 free a day, then 1 credit (2026-12-02) */
+    var head = h("div", "row between check-head");
+    head.appendChild(h("label", null, s().yourSentence)).setAttribute("for", "s");
+    var price = h("div", "cost"); price.appendChild(h("b", null, s().aiFreeBadge)); price.appendChild(h("span", null, s().checkFreeSub));
+    head.appendChild(price);
+    f1.appendChild(head);
     var ta = ko(h("textarea")); ta.id = "s"; ta.spellcheck = false; ta.rows = 3; ta.value = draft.text;
     f1.appendChild(ta);
     var samples = h("div", "row sample");

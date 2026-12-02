@@ -143,9 +143,16 @@
   var NEWS_WORDS = /어제|그저께|그제|아까|방금|주말|오늘/;
   var FUTURE_WORDS = /(^|\s)(내일|모레|내년|다음 ?주|다음 ?달|나중에)/;
 
+  /* Counts and counters (사과 세 개를) */
+  var COUNT_WORDS = /^([0-9]+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무|몇|여러)$/;
+  /* Things that must not get -(으)시- (커피가 나오셨습니다 ✕) and the plain forms */
+  var THINGS = /^(커피|음료|음식|주문|주문하신 ?메뉴|메뉴|물건|택배|가격|사이즈|영수증|계산|자리|라떼|케이크|요리|상품|제품)$/;
+  var HON_THING = { "나오셨습니다": "나왔습니다", "나오셨어요": "나왔어요", "나오세요": "나와요", "나오십니다": "나옵니다",
+    "되셨습니다": "됐습니다", "되셨어요": "됐어요", "되세요": "돼요", "되십니다": "됩니다" };
+
   /* Places + an action verb → 에서 (학교에 공부해요 → 학교에서 공부해요) */
-  var PLACES = /^(학교|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|방|교실|헬스장|체육관|백화점|은행|병원|학원|편의점|마트|영화관|회의실|사무실|부엌|기숙사|한국|서울|부산|일본|중국|미국|바다|호텔|공항|요가원|스튜디오)$/;
-  var ACTIONS = /^(공부|일[하해했합]|먹|놀|운동|읽|배[우워웠]|쉬|요리|마[시셔셨]|만[나났]|기다[리려렸]|노래|춤|샤워|산책|쇼핑|청소|일을|책을|밥을|커피를|요가|필라테스|수업|아르바이트|알바)/;
+  var PLACES = /^(학교|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|방|교실|헬스장|체육관|백화점|은행|병원|학원|편의점|마트|영화관|회의실|사무실|부엌|기숙사|한국|서울|부산|일본|중국|미국|바다|호텔|공항|요가원|스튜디오|소파|침대|거실|안방)$/;
+  var ACTIONS = /^(공부|일[하해했합]|먹|놀|운동|읽|배[우워웠]|쉬|요리|마[시셔셨]|만[나났]|기다[리려렸]|노래|춤|샤워|산책|쇼핑|청소|일을|책을|밥을|커피를|요가|필라테스|수업|아르바이트|알바|자고$|자요$|잤|잡니다|자는$)/;
 
   /* Request / suggestion endings. 세요 alone can also be an honorific statement, so it is low confidence. */
   var COMMAND_STRONG = /(십시오|[가-힣]시다|마세요|마십시오|하자|자|자요|어라|아라|해라)$/;
@@ -624,6 +631,17 @@
         return;
       }
 
+      /* -았/었어서 → -아/어서 (피곤했어서 → 피곤해서, 갔어서 → 가서): -아/어서 takes no past tense (2026-12-02 Reddit 40).
+         있어서 / 맛있어서 are fine (있 is the stem, not a past ㅆ). */
+      if (core.length >= 3 && /어서$/.test(core)) {
+        var pc = core.charAt(core.length - 3);
+        if (isH(pc) && parts(pc).jong === JONG_SS && !/[있겠]/.test(pc)) {
+          var ps0 = core.slice(0, -3) + withJong(pc, 0) + "서";
+          setIssue(w, [{ t: core.slice(0, -3) }, { t: core.slice(-3), c: "bad" }], ps0, null, { rule: "pastSeo", card: "aseo-nikka", conf: "high" });
+          return;
+        }
+      }
+
       /* -는데 */
       if (core.length > 2 && /는데$/.test(core)) {
         var stem = core.slice(0, -2);
@@ -697,8 +715,10 @@
       if (w.fix || !w.particle || w.particle.p !== "에서" || !PLACES.test(w.particle.stem)) return;
       var rest = real.slice(i + 1);
       if (!rest.length || rest.some(function (x) { return ACTIONS.test(x.core); })) return;
-      var lastW = rest[rest.length - 1].core;
-      if (!/^(가|갔|갈)/.test(lastW) || rest.length > 2) return;
+      var lastW = rest[rest.length - 1].core, maxLen = 2;
+      /* 갈 거예요 / 갈 겁니다 / 가려고 해요: the verb sits before an auxiliary word (2026-12-02 Reddit 40) */
+      if (rest.length >= 2 && /^(거|것|겁|게|수|예정)/.test(lastW) && /^갈$/.test(rest[rest.length - 2].core)) { lastW = "갈"; maxLen = 3; }
+      if (!/^(가|갔|갈)/.test(lastW) || rest.length > maxLen) return;
       var st2 = w.particle.stem;
       setIssue(w, [{ t: st2 }, { t: "에서", c: "bad" }], st2 + "에", [{ t: st2 }, { t: "에", c: "ok" }], { rule: "placeTo", card: "e-eseo", conf: "low" });
     });
@@ -723,6 +743,23 @@
       var st4 = w.particle.stem, rl = hasFinal(last(st4)) ? "을" : "를";
       setIssue(w, [{ t: st4 }, { t: w.particle.p, c: "bad" }], st4 + rl, [{ t: st4 }, { t: rl, c: "ok" }], { rule: "likeObj", card: "eul-reul", conf: "low" });
     });
+
+    /* 사과를 세 개를 샀어요 → 사과 세 개를: a noun + count + counter takes 을/를 only once (2026-12-02 Reddit 40) */
+    real.forEach(function (w, i) {
+      if (w.fix || !w.particle || (w.particle.p !== "을" && w.particle.p !== "를") || i + 2 >= real.length) return;
+      if (!COUNT_WORDS.test(real[i + 1].core)) return;
+      if (!/^(개|명|권|잔|병|마리|장|대|그릇|켤레|벌|송이|봉지|박스|상자|조각|시간|번)(을|를)$/.test(real[i + 2].core)) return;
+      var st6 = w.particle.stem;
+      setIssue(w, [{ t: st6 }, { t: w.particle.p, c: "bad" }], st6, [{ t: st6 }], { rule: "countObj", card: "eul-reul", conf: "high" });
+    });
+
+    /* 커피가 나오셨습니다 → 나왔습니다: -(으)시- honours people, not things (2026-12-02 Reddit 40) */
+    if (lastReal && !lastReal.fix && HON_THING[lastReal.core] && real.some(function (w) {
+      return w.particle && (w.particle.p === "이" || w.particle.p === "가") && THINGS.test(w.particle.stem);
+    })) {
+      var ht = HON_THING[lastReal.core];
+      setIssue(lastReal, [{ t: lastReal.core, c: "bad" }], ht, [{ t: ht, c: "ok" }], { rule: "honThing", card: null, conf: "high" });
+    }
 
     /* 버스를 타서 갔어요 → 타고 (a vehicle you ride to get there takes -고) */
     real.forEach(function (w, i) {
@@ -773,7 +810,14 @@
     var level = speechLevel(lastWord), target = targetLevel(sit, level), applied = level;
     var lw = real[real.length - 1];
     /* 내일 … 갔어요 → 갈 거예요: a future time word with a past ending (2026-11-30 100-sentence test). */
-    if (lw && !lw.fix && FUTURE_WORDS.test(text) && !PAST_WORDS.test(text)) {
+    /* Only when the time word is in the last clause: 내일 비가 올 것 같아서 우산을 챙겼어요 is right (내일 belongs to the rain). */
+    var futureClause = false;
+    real.forEach(function (w, i) {
+      if (!FUTURE_WORDS.test(w.core)) return;
+      /* -면 / -ㄹ 때 clauses share the future time, so they do not break it */
+      futureClause = !real.slice(i + 1, -1).some(function (x) { return (/(서|니까|는데|은데|지만|고)$/.test(x.core) && !/에서$/.test(x.core)) || /,/.test(x.punct || ""); });
+    });
+    if (lw && !lw.fix && futureClause && FUTURE_WORDS.test(text) && !PAST_WORDS.test(text)) {
       var pf = parsePredicate(lw.core, /\?/.test(lw.punct || ""));
       var fs = pf && pf.kind === "past" ? stemFromPast(pf.P) : null;
       if (fs && !/\?/.test(lw.punct || "")) {

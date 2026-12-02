@@ -1882,6 +1882,25 @@
     buySoonNote: "积分购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。付款由支付服务商处理，我们看不到你的卡号。"
   });
 
+  /* 2026-12-02 (Reddit 40-sentence test): WHY texts for the new rules */
+  (function () {
+    function q1(w, r) { return "“" + w + "” → “" + r + "”: "; }
+    function q2(w, r) { return "「" + w + "」→「" + r + "」："; }
+    function q3(w, r) { return "“" + w + "” → “" + r + "”："; }
+    var M = {
+      en: { countObj: function (w, r) { return q1(w, r) + "with a number and a counter (세 개를), 을/를 goes on the counter only. Say 사과 세 개를, not 사과를 세 개를."; },
+            pastSeo: function (w, r) { return q1(w, r) + "-아/어서 never takes the past tense. The last verb shows the tense (피곤해서 잤어요, not 피곤했어서)."; },
+            honThing: function (w, r) { return q1(w, r) + "-(으)시- honours a person, not a thing. The coffee is the subject here, so use the plain form even when you speak politely."; } },
+      ja: { countObj: function (w, r) { return q2(w, r) + "数と助数詞（세 개를）があるときは、을/를 は助数詞にだけ付けます。사과를 세 개를 ではなく 사과 세 개를 です。"; },
+            pastSeo: function (w, r) { return q2(w, r) + "-아/어서 は過去形になりません。時制は最後の動詞で表します（피곤했어서 ではなく 피곤해서 잤어요）。"; },
+            honThing: function (w, r) { return q2(w, r) + "-(으)시- は人を高める表現で、物には使いません。主語はコーヒーなので、丁寧に話すときも普通の形を使います。"; } },
+      zh: { countObj: function (w, r) { return q3(w, r) + "有数字和量词（세 개를）时，을/를 只加在量词后面。说 사과 세 개를，不说 사과를 세 개를。"; },
+            pastSeo: function (w, r) { return q3(w, r) + "-아/어서 不能用过去式。时态由最后的动词表示（说 피곤해서 잤어요，不说 피곤했어서）。"; },
+            honThing: function (w, r) { return q3(w, r) + "-(으)시- 用来尊敬人，不用于事物。这里的主语是咖啡，所以即使说话礼貌也用普通形式。"; } }
+    };
+    ["en", "ja", "zh"].forEach(function (l) { Object.keys(M[l]).forEach(function (k) { I18N[l].msg[k] = M[l][k]; }); });
+  })();
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

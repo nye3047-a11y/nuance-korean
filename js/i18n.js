@@ -966,6 +966,13 @@
   I18N.en.nuance.spell = "This is a spelling slip, not a meaning change. 왔어 and 갔어 sound like “wass-eo”, which is why 왔써 is a common typo.";
   I18N.ja.nuance.spell = "意味の違いではなく、つづりの間違いです。왔어 は「ワッソ」と聞こえるので 왔써 と書きやすいのです。";
   I18N.zh.nuance.spell = "这是拼写错误，意思没有变化。왔어 读起来像“wass-eo”，所以很多人会误写成 왔써。";
+  /* ---------- -ㅂ니다 written as it sounds: 함니다 → 합니다 (2026-12-04) ---------- */
+  I18N.en.msg.spellNida = function (w, r) { return q(w, r) + "the formal ending is written -ㅂ니다 / -습니다. It sounds like “-mnida”, but the letter is ㅂ, not ㅁ (합니다, 갑니다, 했습니다)."; };
+  I18N.ja.msg.spellNida = function (w, r) { return qj(w, r) + "かしこまった語尾は -ㅂ니다 / -습니다 と書きます。「ムニダ」と聞こえますが、文字は ㅁ ではなく ㅂ です（합니다、갑니다、했습니다）。"; };
+  I18N.zh.msg.spellNida = function (w, r) { return qj(w, r) + "正式的词尾写作 -ㅂ니다 / -습니다。读起来像“-mnida”，但写的是 ㅂ，不是 ㅁ（합니다、갑니다、했습니다）。"; };
+  I18N.en.nuance.spellNida = "This is a spelling slip, not a meaning change. ㅂ before 니 is pronounced like ㅁ, which is why 함니다 is a common typo for 합니다.";
+  I18N.ja.nuance.spellNida = "意味の違いではなく、つづりの間違いです。니 の前の ㅂ は ㅁ のように発音されるので、합니다 を 함니다 と書きやすいのです。";
+  I18N.zh.nuance.spellNida = "这是拼写错误，意思没有变化。니 前面的 ㅂ 读起来像 ㅁ，所以很多人会把 합니다 误写成 함니다。";
 
 
   /* ---------- Saved notes: Sentences / Voice Feedback (2026-11-25) ---------- */

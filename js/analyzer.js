@@ -485,6 +485,22 @@
   }
 
   /* Misspelled past forms: 와써/했써 → 왔어/했어, 오았·와었 → 왔, 가았·가었 → 갔. null when fine. */
+  /* -ㅂ니다 / -습니다 written as it sounds (2026-12-04, learner corpus: 열심이 함니다, 노력을 했숨니다).
+     Standard Korean has no ㅁ받침 + 니다, so this is safe:
+       함니다 → 합니다, 감니다 → 갑니다, 씀니다 → 씁니다 (the ㅁ받침 becomes ㅂ)
+       했슴니다 / 했숨니다 / 있음니다 / 했읍니다 → 했습니다 / 있습니다 (after a 받침 the ending is 습니다)
+     니까 only when it is a question (함니까?), because -니까 is also the "because" ending. */
+  function fixNidaSpell(core, question) {
+    var m = core.match(/^(.*?)([\uAC00-\uD7A3])(니다|니까)(요?)$/);
+    if (!m || m[4] || (m[3] === "니까" && !question)) return null;
+    var head = m[1], ch = m[2], p = parts(ch), prev = head ? last(head) : "";
+    var fix = null;
+    var sumLike = (p.cho === 9 || p.cho === 11) && (p.jung === 18 || p.jung === 13); /* 스/수/으/우 + ㅁ or ㅂ */
+    if (sumLike && (p.jong === 16 || (p.jong === JONG_B && p.cho === 11)) && prev && hasFinal(prev)) fix = "습";  /* 했숨, 있음, 했읍 → 습 */
+    else if (p.jong === 16) fix = withJong(ch, JONG_B);                                                          /* 함 → 합 */
+    return fix ? head + fix + m[3] : null;
+  }
+
   function fixPastSpell(core) {
     var out = core.replace(/(와었|와았|오았|오었)/g, "왔").replace(/(가았|가었)/g, "갔");
     out = out.replace(/와써/g, "왔어");
@@ -642,6 +658,12 @@
 
       /* misspelled past ending (갔다와써 → 갔다왔어) */
       var spelled = fixPastSpell(core);
+      var nidaSp = fixNidaSpell(spelled || core, /\?/.test(w.punct || ""));
+      if (nidaSp) {
+        setIssue(w, [{ t: core, c: "bad" }], nidaSp, null, { rule: "spellNida", card: null, conf: "high" });
+        w.spell = true;
+        return;
+      }
       if (spelled) {
         setIssue(w, [{ t: core, c: "bad" }], spelled, null, { rule: "spell", card: null, conf: "high" });
         w.spell = true;

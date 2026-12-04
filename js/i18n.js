@@ -1231,6 +1231,7 @@
     nuanceAdvice: {
       nuanceAskVerb: "Ask / Request needs an action verb (e.g. 먹다, 열다). This sentence describes a state or a past event, so the ending was not changed.",
       nuanceRecallPast: "Past memory is for something that already happened or a feeling you had. Write the action in the past (e.g. 봤어) and check again.",
+      nuanceRecallSelf: "Past memory (-더라) tells what you saw or noticed in someone or something else. About yourself (저는 학생이에요) it sounds odd, so the ending was left as it is.",
       nuanceSoftNews: "You are telling news about your own day. -잖아 / -지 (재미있었잖아) would mean the listener already knows it, as if they were there, so the plain past (재미있었어요) was kept. If they were with you, -잖아 is right. To sound warm, add a word like 정말 or 너무 instead.",
       nuanceStatementOnly: "This sentence is a request or suggestion (쉬세요, 갈까요). Agree / React, Explain / Reason and Past memory endings only go on statements, so just the speech level was adjusted. To soften a request, choose Ask / Request (쉬는 게 어때? / 쉬실래요?).",
       nuanceNoPredicate: "Couldn’t find the final verb or adjective, so the ending nuance was not applied."
@@ -1260,6 +1261,7 @@
     nuanceAdvice: {
       nuanceAskVerb: "質問・お願い・提案には動作の動詞（例：먹다、열다）が必要です。この文は状態や過去の出来事なので、語尾は変えていません。",
       nuanceRecallPast: "過去の記憶はすでに起きたことや感じたことに使います。動作を過去形（例：봤어）にしてもう一度チェックしてください。",
+      nuanceRecallSelf: "過去の記憶（-더라）は、他の人や物について自分が見て気づいたことを伝えます。自分のこと（저는 학생이에요）に使うと不自然なので、語尾はそのままにしました。",
       nuanceSoftNews: "自分の出来事を新しく伝える文です。-잖아 / -지（재미있었잖아）だと相手もすでに知っている（その場にいた）ように聞こえるので、普通の過去形（재미있었어요）のままにしました。相手も一緒にいたなら -잖아 で正しいです。温かく言いたいときは 정말、너무 などの言葉を足しましょう。",
       nuanceStatementOnly: "この文はお願いや提案です（쉬세요、갈까요）。同意・反応、説明・理由、過去の記憶の語尾は平叙文にしか付かないので、丁寧さだけを合わせました。お願いをやわらかくするには、質問・質問・お願い・提案（쉬는 게 어때? / 쉬실래요?）を選んでください。",
       nuanceNoPredicate: "文末の動詞・形容詞が見つからなかったので、語尾のニュアンスは反映していません。"
@@ -1289,6 +1291,7 @@
     nuanceAdvice: {
       nuanceAskVerb: "提问 / 请求 / 提议需要动作动词（如 먹다、열다）。这个句子描述的是状态或过去的事，所以没有改词尾。",
       nuanceRecallPast: "“过去的记忆”用于已经发生的事或当时的感受。请把动作改成过去式（如 봤어）后再检查。",
+      nuanceRecallSelf: "“过去的记忆”（-더라）用来说自己看到、注意到的别人或别的事物。用在自己身上（저는 학생이에요）会不自然，所以词尾保持原样。",
       nuanceSoftNews: "这是在告诉对方你自己经历的新鲜事。用 -잖아 / -지（재미있었잖아）听起来像对方已经知道（当时也在场），所以保留了普通过去式（재미있었어요）。如果对方当时也在，用 -잖아 是对的。想说得更亲切，可以加 정말、너무 等词。",
       nuanceStatementOnly: "这个句子是请求或提议（쉬세요、갈까요）。认同 / 反应、说明 / 理由和过去的记忆的词尾只能用在陈述句上，所以只调整了礼貌程度。想让请求更委婉，请选择提问 / 提问 / 请求 / 提议（쉬는 게 어때? / 쉬실래요?）。",
       nuanceNoPredicate: "找不到句末的动词或形容词，所以没有应用词尾语气。"

@@ -76,6 +76,7 @@
   }
 
   /* -는데 drops the ㄹ of ㄹ-stems: 놀다 → 노는데. Map the dropped form back. */
+  var B_NIDA_L = { "기": "길", "머": "멀", "노": "놀", "만드": "만들", "아": "알", "여": "열", "우": "울", "파": "팔" };
   var L_DROP = { "노": "놀", "만드": "만들", "아": "알", "여": "열", "우": "울", "파": "팔", "거": "걸", "부": "불" };
 
   /* Adjectives take -(으)ㄴ데, not -는데. Listed stems only, to stay safe. */
@@ -83,7 +84,7 @@
     "좋", "많", "작", "높", "넓", "괜찮", "싫", "짧", "같", "춥", "덥", "어렵", "쉽", "맵",
     "가깝", "무겁", "가볍", "귀엽", "즐겁", "반갑", "예쁘", "바쁘", "아프", "슬프", "기쁘", "크",
     "비싸", "싸", "피곤하", "조용하", "따뜻하", "시원하", "행복하", "친절하", "깨끗하", "복잡하",
-    "멀", "길", "달", "빠르", "다르", "느리", "건강하", "유명하", "편하", "불편하", "고프"
+    "멀", "길", "달", "빠르", "다르", "느리", "건강하", "유명하", "편하", "불편하", "고프", "싶"
   ];
   function isAdjective(stem) {
     for (var i = 0; i < ADJECTIVES.length; i++) if (stem === ADJECTIVES[i] || stem.slice(-ADJECTIVES[i].length) === ADJECTIVES[i] && ADJECTIVES[i].length >= 2) return true;
@@ -124,11 +125,13 @@
     "정도": 1, "온도": 1, "포도": 1, "지도": 1, "속도": 1, "태도": 1, "제도": 1, "인도": 1,
     "회의": 1, "주의": 1, "도로": 1, "서로": 1, "바로": 1, "새로": 1, "주로": 1, "진로": 1,
     "사과": 1, "결과": 1, "효과": 1, "학과": 1, "과": 1, "마을": 1, "가을": 1, "노을": 1, "하늘": 1,
-    "그만": 1, "이만": 1, "하지만": 1, "그렇지만": 1
+    "그만": 1, "이만": 1, "하지만": 1, "그렇지만": 1,
+    /* 모으다 / ㅅ-irregular verbs before a noun: 모은 돈, 지을 집 (learner corpus, 2026-12-04). 나은 / 나을: see 더 나은 below */
+    "모은": 1, "모을": 1, "지은": 1, "지을": 1, "이은": 1, "이을": 1, "그은": 1, "그을": 1, "부은": 1, "부을": 1
   };
   /* Nouns that really end in 가 after a consonant (작가 = writer, not 작 + 가). */
   /* Words that really end in 이 after a vowel, so 이 is not a particle there. */
-  var I_WORDS = /(아이|오이|나이|사이|차이|어린이|가까이|새로이|고이|보이|쓰이|모이|누이)$/;
+  var I_WORDS = /(아이|오이|나이|사이|차이|어린이|가까이|로이|고이|보이|쓰이|모이|누이|플레이|스프레이|하노이|오토바이|하와이|파이|타이|바이|헤이|게이|웨이)$/; /* 자유로이, 하노이 (2026-12-04 corpus) */
   /* 저/나/너 + 가 → 제가/내가/네가 (the pronoun itself changes). */
   var PRON_GA = { "저": "제", "나": "내", "너": "네" };
   /* Nouns ending in 받침 that learners write with 는 (이름는 → 이름은). Only these are
@@ -136,9 +139,10 @@
      Left out on purpose: nouns that are also verb stems (신, 안, 감, 빗).
      집 is low confidence because 집는 can be the verb 집다 (to pick up). */
   var NEUN_NOUNS = /^(?:.*님|.*생|이름|사람|책|방|밥|물|집|돈|옷|손|발|빵|컵|펜|문|산|강|길|봄|여름|겨울|가을|날|오늘|내일|주말|시간|가방|한국|한국말|서울|부산|음식|음악|수업|가족|남편|아들|딸|형|공원|식당|병원|은행|사진|생일|직업|꿈|맛|저녁|점심|아침|시험|문법|발음|영화관|지하철|핸드폰|전화|회사원|선물)$/;
-  var GA_NOUNS = /(작가|국가|평가|참가|증가|물가|전문가|음악가|정치가|사업가|예술가|소설가|건축가|단가|대가|장가|뭔가|누군가|언젠가|어딘가|무언가)$/;
+  var GA_NOUNS = /(작가|국가|평가|참가|증가|물가|전문가|음악가|정치가|사업가|예술가|소설가|건축가|발명가|화가|작곡가|연주가|평론가|사진가|운동가|혁명가|기업가|자본가|탐험가|만화가|미술가|성악가|단가|대가|장가|뭔가|누군가|언젠가|어딘가|무언가)$/;
 
   var PAST_WORDS = /어제|그저께|그제|지난|아까|작년|재작년|어렸을|옛날|방금|그때/;
+  var PAST_WORDS_SURE = /어제|그저께|그제|지난|아까|작년|재작년|어렸을|옛날|방금/; /* 그때 can also be a future "then" (2026-12-04 corpus) */
   /* Words that usually start telling news about a recent day (not a shared memory). */
   var NEWS_WORDS = /어제|그저께|그제|아까|방금|주말|오늘/;
   var FUTURE_WORDS = /(^|\s)(내일|모레|내년|다음 ?주|다음 ?달|나중에)/;
@@ -155,7 +159,11 @@
   var ACTIONS = /^(공부|일[하해했합]|먹|놀|운동|읽|배[우워웠]|쉬|요리|마[시셔셨]|만[나났]|기다[리려렸]|노래|춤|샤워|산책|쇼핑|청소|일을|책을|밥을|커피를|요가|필라테스|수업|아르바이트|알바|자고$|자요$|잤|잡니다|자는$)/;
 
   /* Request / suggestion endings. 세요 alone can also be an honorific statement, so it is low confidence. */
-  var COMMAND_STRONG = /(십시오|[가-힣]시다|마세요|마십시오|하자|자|자요|어라|아라|해라)$/;
+  var COMMAND_STRONG = /(십시오|마세요|마십시오|하자|자|자요|어라|아라|해라)$/;
+  /* 갑시다, 먹읍시다 (let's): the syllable before 시다 has ㅂ. 마시다 / 모시다 are plain verbs (2026-12-04 corpus). */
+  function letsEnding(w) { return /시다$/.test(w) && w.length >= 3 && isH(w.charAt(w.length - 3)) && parts(w.charAt(w.length - 3)).jong === JONG_B; }
+  /* Someone honoured is the subject (할머니는 … 주무세요): -(으)세요 is an honorific statement, not a request. */
+  var HON_PERSON = /^(할머니|할아버지|어머니|아버지|부모님|선생님|교수님|사장님|부장님|손님|어르신|엄마|아빠)(께서|께서는|는|은|가|이|도|하고|랑|와|과)$/;
   var COMMAND_WEAK = /세요$/;
 
   /* Words ending in 서 that are not "reason" -아/어서: conjunctions, nouns, and
@@ -296,6 +304,7 @@
   function parsePredicate(word, q) {
     var m, sf = parseSfx(word, q);
     if (sf) return sf;
+    if (/^겁니[다까]$/.test(word)) return { kind: "cop", noun: "거" }; /* 겁니다 = 것입니다, not 거 + -ㅂ니다 (2026-12-04 corpus) */
     if ((m = word.match(/^(.+?)(이에요|예요|입니다|입니까|이야|이다)$/)) && m[1]) {
       var noun = m[1];
       if (m[2] === "예요" && hasFinal(last(noun))) return null;
@@ -311,7 +320,8 @@
     }
     if ((m = word.match(/^(.+)습니[다까]$/))) return { kind: "pres", stem: m[1] };
     if ((m = word.match(/^(.+)니[다까]$/)) && isH(last(m[1])) && parts(last(m[1])).jong === JONG_B) {
-      return { kind: "pres", stem: m[1].slice(0, -1) + withJong(last(m[1]), 0) };
+      var bs0 = m[1].slice(0, -1) + withJong(last(m[1]), 0);
+      return { kind: "pres", stem: B_NIDA_L[bs0] || bs0 }; /* 깁니다 → 길 (not 기), 압니다 → 알 */
     }
     if ((m = word.match(/^(.+)으세요$/))) return { kind: "hon", stem: m[1] };
     if ((m = word.match(/^(.+)세요$/)) && !hasFinal(last(m[1]))) return { kind: "hon", stem: m[1] };
@@ -348,7 +358,7 @@
       var f = hasFinal(last(pr.noun));
       if (target === "casual") return pr.noun + (f ? "이야" : "야");
       if (target === "polite") return pr.noun + (f ? "이에요" : "예요");
-      if (target === "formal") return pr.noun + (q ? "입니까" : "입니다");
+      if (target === "formal") return pr.noun === "거" ? (q ? "겁니까" : "겁니다") : pr.noun + (q ? "입니까" : "입니다");
       return pr.noun + (f ? "이다" : "다");
     }
     if (pr.kind === "past") {
@@ -429,13 +439,14 @@
     if (p === "는" && fin) return { fix: "은", rule: "topic", card: "eun-neun", conf: stem === "집" ? "low" : "high" };
     if ((p === "이" || p === "가") && PRON_GA[stem]) return { stem: PRON_GA[stem], fix: "가", rule: "subj", card: "i-ga", conf: "high" };
     if (p === "이" && !fin && !I_WORDS.test(stem + p)) return { fix: "가", rule: "subj", card: "i-ga", conf: "low" };
-    if (p === "가" && fin && !GA_NOUNS.test(stem + p)) return { fix: "이", rule: "subj", card: "i-ga", conf: "low" };
+    /* 받침 ㄴ + 가 is usually the -(으)ㄴ가 / -는가 / -든가 ending (슬픈가 봐, 이상한 건가): not judged (2026-12-04 corpus) */
+    if (p === "가" && fin && !GA_NOUNS.test(stem + p) && parts(last(stem)).jong !== JONG_N) return { fix: "이", rule: "subj", card: "i-ga", conf: "low" };
     return null;
   }
 
   /* 피곤해서 → 피곤하니까, 먹어서 → 먹으니까, 가서 → 가니까. null when unsure. */
   function toNikka(core) {
-    if (!/서$/.test(core) || /에서$/.test(core) || core.length < 2 || NOT_SEO.test(core)) return null;
+    if (!/서$/.test(core) || /(에서|께서|에게서|한테서|로서|부터서)$/.test(core) || core.length < 2 || NOT_SEO.test(core)) return null; /* 어머니께서 = particle (2026-12-04 corpus) */
     var body = core.slice(0, -1); /* drop 서 */
     if (/해$/.test(body)) return body.slice(0, -1) + "하니까";
     if (SEO_EXCEPTIONS.hasOwnProperty(body)) return SEO_EXCEPTIONS[body] ? SEO_EXCEPTIONS[body] + "니까" : null;
@@ -572,6 +583,7 @@
         if (T === "formal") return formal();
         return { word: P + (T === "casual" ? "나" : "나요") };
       }
+      if (cop !== null && /(^|\s)(저는|나는|전|난|제가|내가)\s/.test(text || "")) return { fail: "nuanceRecallSelf" }; /* 나는 학생이더라 ✕ */
       if (T === "formal") return desc && (cop !== null || stem) ? { word: (cop !== null ? B : stem) + "더군요" } : formal();
       if (past && /[가-힣]이었$/.test(P) && P.length > 3) return { word: P.slice(0, -1) + (T === "casual" ? "더라" : "더라고요") }; /* 휴관일이었 → 휴관일이더라고요, not 이었었죠 */
       if (past && !desc) return { word: P + (T === "casual" ? "었지" : "었죠") };   /* 봤었죠: looking back at it */
@@ -597,6 +609,8 @@
   function analyze(text, situation) {
     var sit = readSituation(situation);
     var pastInSentence = PAST_WORDS.test(text);
+    var pastSure = PAST_WORDS_SURE.test(text) || sit.past; /* -는데 tense: 그때 only counts before that word */
+    var seenText = "";
     var past = pastInSentence || sit.past;
     var issues = [], advice = [];
 
@@ -619,9 +633,12 @@
       });
     }
 
+    var prevCore = "";
     words.forEach(function (w) {
       if (w.space !== undefined || !w.core) return;
       var core = w.core;
+      var before = seenText; seenText += core + " ";
+      var prevW0 = prevCore; prevCore = core;
 
       /* misspelled past ending (갔다와써 → 갔다왔어) */
       var spelled = fixPastSpell(core);
@@ -645,23 +662,25 @@
       /* -는데 */
       if (core.length > 2 && /는데$/.test(core)) {
         var stem = core.slice(0, -2);
-        var ls = last(stem);
+        var pastN = pastSure || /그때/.test(before);
         var mark = [{ t: stem }, { t: "는데", c: "bad" }];
+        if (/싶[오어으]$/.test(stem)) { mark = [{ t: core, c: "bad" }]; stem = stem.slice(0, -1); } /* 싶오는데 / 싶어는데 (typos of 싶은데 / 싶었는데) */
+        var ls = last(stem);
         if (isH(ls) && !/[있없]$/.test(stem) && parts(ls).jong !== JONG_SS) {
           var realStem = L_DROP[stem] || stem;
           if (isAdjective(realStem)) {
-            var r = past ? pastStem(realStem) + "는데" : adjNde(realStem);
-            setIssue(w, mark, r, null, past
+            var r = pastN ? pastStem(realStem) + "는데" : adjNde(realStem);
+            setIssue(w, mark, r, null, pastN
               ? { rule: "tense", card: "past-neunde", conf: "high", fromSituation: !pastInSentence }
               : { rule: "adj", card: "neunde", conf: "high" });
             return;
           }
-          if (past) {
+          if (pastN) {
             var ps = pastStem(realStem);
             if (ps) { setIssue(w, mark, ps + "는데", null, { rule: "tense", card: "past-neunde", conf: "high", fromSituation: !pastInSentence }); return; }
           }
         }
-        w.segs = [{ t: stem }, { t: "는데", c: "end" }];
+        w.segs = [{ t: core.slice(0, -2) }, { t: "는데", c: "end" }];
         return;
       }
 
@@ -674,10 +693,11 @@
       }
 
       /* particles */
-      var sp = splitParticle(core);
+      var sp = /^나[은을]$/.test(core) && /^(더|훨씬|좀|조금|병이|감기가|빨리)$/.test(prevW0) ? null : splitParticle(core); /* 더 나은 글 = better (낫다) */
       if (sp) {
         w.particle = sp;
         var fx = fixParticle(sp.stem, sp.p);
+        if (fx && fx.stem && core === "나가" && /(으로|로|에|밖|에서)$/.test(prevW0)) fx = null; /* 밖으로 나가 = go out (2026-12-04 corpus) */
         if (fx) {
           if (fx.stem) setIssue(w, [{ t: sp.stem + sp.p, c: "bad" }], fx.stem + fx.fix,
             [{ t: fx.stem + fx.fix, c: "ok" }], { rule: fx.rule, card: fx.card, conf: fx.conf });
@@ -694,16 +714,31 @@
     var lastReal = real[real.length - 1];
     var lastWord = lastReal ? (lastReal.spell ? lastReal.fix.right : lastReal.core) : "";
 
-    /* place + 에 + action verb → 에서 */
+    /* place + 에 + action verb → 에서. Only the predicate the place belongs to counts (2026-12-04 learner corpus):
+       walk forward over nouns with particles and adverbs; stop at the first other predicate.
+       -러 + 가다/오다 (식당에 먹으러 가요, 한국에 일하러 왔어요) and a following motion verb keep 에. */
+    var SEE = /^(봐|봤|보고$|봅니다|본다|보는$|봐요)/; /* 영화관에 영화를 보고 */
+    var MOTION = /^(가|갑|갈|간|와|왔|오|온|올|옵|다니|다녀|갔|살|돌아|보내|들어|나가|나와|떠나|이사)/;
     real.forEach(function (w, i) {
       if (w.fix || !w.particle || w.particle.p !== "에" || !PLACES.test(w.particle.stem)) return;
-      var later = real.slice(i + 1).some(function (x) { return ACTIONS.test(x.core); });
-      /* 있/없 after -고 is "-고 있다" (읽고 있어요), not existence (2026-11-30) */
-      var motion = real.slice(i + 1).some(function (x, k, arr) {
-        if (/^(있|없)/.test(x.core)) return !(k > 0 && /고$/.test(arr[k - 1].core));
-        return /^(가|와|오|다니|갔|왔|살)/.test(x.core);
-      });
-      if (later && !motion) {
+      if (w.particle.stem === "길" && i > 0 && /(는|ㄴ|던)$/.test(real[i - 1].core)) return; /* 가는 길에 = on the way */
+      var hit = false;
+      for (var k = i + 1; k < real.length; k++) {
+        var x = real[k], arr = real;
+        if (/^(있|없)/.test(x.core)) { if (k > i + 1 && /고$/.test(arr[k - 1].core)) continue; if (hit) break; return; } /* -고 있다 = progressive */
+        if (MOTION.test(x.core)) return;
+        if (ACTIONS.test(x.core) || SEE.test(x.core)) {
+          if (/^(일을|책을|밥을|커피를|영화를)$/.test(x.core)) { hit = true; continue; } /* object: the verb comes later */
+          if (/러$|러[가와오갈갔왔온]|^놀어[가와오갈갔왔온]/.test(x.core)) return; /* 먹으러 (가요), 놀어가거나 (= 놀러): purpose */
+          if (k + 1 < real.length && MOTION.test(real[k + 1].core)) return; /* 놀어 온다 */
+          hit = true; break;
+        }
+        if (x.particle && x.particle.p === "에") { if (hit) break; return; } /* another time / place 에 starts a new phrase */
+        if (x.particle || ADVERBS.test(x.core) || /^(만|도)$/.test(x.core)) continue;
+        if (hit) break;
+        return;                                                  /* another predicate (취직하기, 사서): not ours */
+      }
+      if (hit) {
         var st = w.particle.stem;
         setIssue(w, [{ t: st }, { t: "에", c: "bad" }], st + "에서",
           [{ t: st }, { t: "에서", c: "ok" }], { rule: "place", card: "e-eseo", conf: "high" });
@@ -740,6 +775,9 @@
       var k = i + 1;
       while (k < real.length && ADVERBS.test(real[k].core)) k++;
       if (k >= real.length || !/^(좋아하|좋아해|좋아했|싫어하|싫어해|싫어했)/.test(real[k].core)) return;
+      /* 제가 좋아하는 음식, 아이가 좋아하는 대로: a clause in front of a noun, so 이/가 is right (2026-12-04 corpus) */
+      if (/(는|던|한)$/.test(real[k].core)) return;
+      if (/^(제|내|네|저|나|너)$/.test(w.particle.stem)) return;
       var st4 = w.particle.stem, rl = hasFinal(last(st4)) ? "을" : "를";
       setIssue(w, [{ t: st4 }, { t: w.particle.p, c: "bad" }], st4 + rl, [{ t: st4 }, { t: rl, c: "ok" }], { rule: "likeObj", card: "eul-reul", conf: "low" });
     });
@@ -770,7 +808,8 @@
     });
 
     /* reason -아/어서 + request / suggestion → -(으)니까 */
-    var strong = COMMAND_STRONG.test(lastWord), weak = !strong && COMMAND_WEAK.test(lastWord);
+    var strong = COMMAND_STRONG.test(lastWord) || letsEnding(lastWord), weak = !strong && COMMAND_WEAK.test(lastWord);
+    if (weak && real.some(function (x) { return HON_PERSON.test(x.core); })) weak = false; /* 할머니는 반에서 주무세요 = statement */
     if (lastReal && /\?/.test(lastReal.punct || "")) strong = weak = false; /* 잠이 안 오세요? is a question, not a request */
     /* -아/어서 + -지 마세요 (negative request) is correct (teacher, 2026-11-30: 목이 아파서 말을 많이 하지 마세요). */
     if (real.length > 1 && /^(마세요|마십시오|마요|마|마라|말아요|말아|맙시다|말자|말자고요)$/.test(lastWord) && /지$/.test(real[real.length - 2].core)) strong = weak = false;

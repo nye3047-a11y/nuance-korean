@@ -590,17 +590,18 @@
       return { word: B + (T === "casual" ? "거든" : "거든요") };
     }
     if (nu === "recall") {
-      /* 합니다체-level recall: 재미있더군요 (what you noticed yourself). A past action keeps the plain 봤습니다. */
+      /* 합니다체-level recall: 재미있더라고요 (what you noticed yourself; -더군요 dropped 2026-12-04). A past action keeps the plain 봤습니다. */
       /* Recall (2026-11-30): never the same as Soft.
          question about the past → -었나? / -었나요? (trying to remember)   past action → -었었지 / -었었죠 (back then)
-         adjective / 있다 / 이다 → -더라 / -더라고요 / -더군요 (what you noticed yourself). Formal past action: plain -습니다. */
+         adjective / 있다 / 이다 → -더라 / -더라고요 / -더라고요 (what you noticed yourself). Formal past action: plain -습니다. */
       if (q) {
         if (!past) return { fail: "nuanceRecallPast" };
         if (T === "formal") return formal();
         return { word: P + (T === "casual" ? "나" : "나요") };
       }
       if (cop !== null && /(^|\s)(저는|나는|전|난|제가|내가)\s/.test(text || "")) return { fail: "nuanceRecallSelf" }; /* 나는 학생이더라 ✕ */
-      if (T === "formal") return desc && (cop !== null || stem) ? { word: (cop !== null ? B : stem) + "더군요" } : formal();
+      /* Formal (2026-12-04, user): -더군요 is rarely said in real life → -더라고요 (해요체, fine at work too). */
+      if (T === "formal") return desc && (cop !== null || stem) ? { word: (cop !== null ? B : stem) + "더라고요" } : formal();
       if (past && /[가-힣]이었$/.test(P) && P.length > 3) return { word: P.slice(0, -1) + (T === "casual" ? "더라" : "더라고요") }; /* 휴관일이었 → 휴관일이더라고요, not 이었었죠 */
       if (past && !desc) return { word: P + (T === "casual" ? "었지" : "었죠") };   /* 봤었죠: looking back at it */
       if (!past && !desc) return { fail: "nuanceRecallPast" };                  /* 마시더라고요 needs a past event */

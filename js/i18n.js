@@ -926,9 +926,9 @@
   /* ---------- AI answer + native cross-check note on Check (2026-11-25) ---------- */
   extend(I18N.en, { crossCheck: "AI answers first, then a native Korean speaker cross-checks the answer, so you get help that is both fast and accurate. Sentences already checked show ✅ Native Confirmed." });
   extend(I18N.ja, { crossCheck: "まず AI が答え、その答えを韓国語ネイティブがもう一度クロスチェックするので、速くて正確な答えが得られます。確認済みの文には ✅ Native Confirmed が付きます。" });
-  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사) and endings (어미). The spelling of other words isn't checked, for example:" });
-  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "チェックするのは助詞（조사）と語尾（어미）です。そのほかの単語のつづりはチェックしません。例：" });
-  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）和词尾（어미），不检查其他单词的拼写，例如：" });
+  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사) and endings (어미). The spelling of other words isn't checked." });
+  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "チェックするのは助詞（조사）と語尾（어미）です。そのほかの単語のつづりはチェックしません。" });
+  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）和词尾（어미），不检查其他单词的拼写。" });
   extend(I18N.zh, { crossCheck: "先由 AI 回答，再由韩语母语者交叉核对，让你得到又快又准确的答案。已核对的句子会显示 ✅ Native Confirmed。" });
 
 

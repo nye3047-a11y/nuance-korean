@@ -496,8 +496,6 @@
     notice.setAttribute("aria-label", s().noticeTitle);
     notice.appendChild(h("p", "n-title", s().noticeTitle));
     notice.appendChild(h("p", null, s().noticeBody));
-    var ex = h("p", "n-ex", "산채 → 산책 · 열심이 → 열심히"); ex.setAttribute("lang", "ko");
-    notice.appendChild(ex);
     heroRow.appendChild(heroMain); heroRow.appendChild(notice);
     heroIn.appendChild(heroRow);
 

@@ -591,7 +591,9 @@
           answer: a0.correctedText,
           result: (t0 ? "[already confirmed] " : "") + (a0.issues.length ? "Incorrect · " + a0.issues.length : "Correct"),
           rules: unique(a0.issues.map(function (i) { return i.rule; })).join(", "),
-          lang: lang
+          lang: lang,
+          /* the "Same sentence, different feel" cards → sheet column D, numbered (2026-12-04) */
+          others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
         });
       }
       renderResult(res, text, situation(), charge);
@@ -681,7 +683,8 @@
     if (/(지|죠|지요)$/.test(w)) return q ? "check" : "agree";
     return null;
   }
-  function nuanceVariants(text, sit, mainAnswer) {
+  /* rulesOnly: the cards as the rules make them, without teacher answers (sent to the sheet's column D). */
+  function nuanceVariants(text, sit, mainAnswer, rulesOnly) {
     var lv = splitKey(sit.preset).level, t = normSentence(text);
     var q = /[?？]$/.test(t), core = t.replace(/[.!?？。~]+$/, "");
     var isRequest = !q && /(세요|십시오|주세요|줘)$/.test(core);
@@ -694,13 +697,14 @@
       if (nu.fail || nu.fits || nu.formalPlain) return;
       var it = a.issues.filter(function (i) { return i.rule === "nuance"; })[0];
       if (!it) return;
-      var teacher = teacherAnswer(text, { preset: key, text: "" });
+      var teacher = rulesOnly ? null : teacherAnswer(text, { preset: key, text: "" });
+      if (teacher && teacher.hide) return; /* the teacher hid this card (sheet column L: "n x") */
       var sentence = teacher ? teacher.answer : a.correctedText, intent = variantIntent(sentence);
       if (!intent) return;
       var ns = normSentence(sentence);
       if (seen.indexOf(ns) >= 0) return;
       seen.push(ns);
-      out.push({ key: key, issue: it, teacher: teacher, sentence: sentence, intent: intent });
+      out.push({ key: key, nuance: k, issue: it, teacher: teacher, sentence: sentence, intent: intent });
     });
     return out;
   }

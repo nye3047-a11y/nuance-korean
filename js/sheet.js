@@ -1,7 +1,8 @@
 /*
  * sheet.js — connects Check to the teacher's Google Sheet (google/Code.gs).
  *
- *   JE.sheet.log(entry)   one row per Check (sentence, situation, site answer). No name or email.
+ *   JE.sheet.log(entry)   a Check (sentence, tone, site answer, the cards shown). No name or email.
+ *                         The sheet keeps one row per sentence + tone and counts the checks (2026-12-04).
  *   JE.sheet.find(text, preset)  the teacher's judged answer for this sentence, or null.
  *   JE.sheet.onUpdate(fn) called when a newer list arrives from the sheet.
  *   JE.TRENDING           replaced with the sheet's top 5 of the last 3 months (see applyTrending).
@@ -167,7 +168,7 @@
         trend = d.trending; applyTrending();
         try { localStorage.setItem(TREND_KEY, JSON.stringify(trend)); } catch (e) { /* storage off */ }
       }
-      items = d.items.filter(function (x) { return x && x.text && x.answer; });
+      items = d.items.filter(function (x) { return x && x.text && (x.answer || x.hide); }); /* hide: a card the teacher hid (2026-12-04) */
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)); } catch (e) { /* storage off */ }
       listeners.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } });
     }).catch(function () { /* keep the cached list */ });

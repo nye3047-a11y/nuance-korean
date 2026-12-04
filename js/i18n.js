@@ -1950,6 +1950,62 @@
     topUses: { check: function (n) { return "= 再检查 " + n + " 次"; }, ai: function (n) { return "= 再做 " + n + " 次语音检查"; }, voice: function (n) { return "= 母语者语音反馈 " + n + " 次"; }, custom: function (n) { return "= 母语者回答 " + n + " 次"; } }
   });
 
+  /* "Same sentence, different feel" (2026-12-04 trial): ending nuance as variants under the result. */
+  extend(I18N.en, {
+    variantTitle: "Same sentence, different feel",
+    variantLead: "Other natural endings for this sentence, in the tone you chose. Each one changes how it feels.",
+    variantIntents: {
+      known: ["They already know it", "-잖아(요) reminds the listener of something they already know or can see. Don't use it for news they haven't heard."],
+      noticed: ["You just noticed it", "-네(요) / -군요 shows you have just noticed or felt something, often with a little surprise."],
+      check: ["Checking they agree", "-지? / -죠? asks the listener to confirm something you think is true."],
+      agree: ["Inviting agreement", "-지요 / -죠 says it softly, as something the listener will agree with."],
+      reason: ["Giving the background", "-거든(요) gives the reason or background behind what you said or are about to say."],
+      saw: ["What you saw or felt", "-더라(고요) / -더군요 tells what you personally saw or felt back then, as a memory."],
+      lookback: ["Looking back", "-았/었었- looks back on something that happened before and is over now."],
+      suggest: ["Suggesting together", "-(으)ㄹ까(요)? suggests doing it together."],
+      gentle: ["Asking more gently", "This asks what the listener wants instead of telling them what to do, so it sounds softer."],
+      request: ["Asking for it", "-아/어 주세요 asks the listener to do something for you."]
+    },
+    askMoreBody: "Still not sure? Ask a native speaker about this sentence. The answer comes to My page.",
+    askMoreBtn: "Ask a native"
+  });
+  extend(I18N.ja, {
+    variantTitle: "同じ文、ちがう感じ",
+    variantLead: "選んだ丁寧さのまま使える、ほかの自然な語尾です。語尾によって伝わる感じが変わります。",
+    variantIntents: {
+      known: ["相手も知っていること", "-잖아(요) は相手もすでに知っている・見てわかることを思い出させます。相手がまだ知らない新しい話には使いません。"],
+      noticed: ["いま気づいたこと", "-네(요) / -군요 は、いま気づいたり感じたりしたことを、少しの驚きとともに表します。"],
+      check: ["相手に確認する", "-지? / -죠? は、自分がそうだと思うことを相手に確かめます。"],
+      agree: ["同意を誘う", "-지요 / -죠 は、相手も同意するだろうこととして、やわらかく言います。"],
+      reason: ["背景を伝える", "-거든(요) は、言ったこと・これから言うことの理由や背景を伝えます。"],
+      saw: ["見たこと・感じたこと", "-더라(고요) / -더군요 は、その時に自分が見たり感じたりしたことを思い出として伝えます。"],
+      lookback: ["振り返る", "-았/었었- は、前にあって今は終わったことを振り返ります。"],
+      suggest: ["一緒にしようと誘う", "-(으)ㄹ까(요)? は、一緒にしようと提案します。"],
+      gentle: ["やわらかく頼む", "相手に指示するのではなく相手の気持ちを聞く形なので、やわらかく聞こえます。"],
+      request: ["お願いする", "-아/어 주세요 は、相手に何かをしてくれるよう頼みます。"]
+    },
+    askMoreBody: "まだ迷っていますか？この文について韓国語ネイティブに質問できます。答えはマイページに届きます。",
+    askMoreBtn: "ネイティブに質問"
+  });
+  extend(I18N.zh, {
+    variantTitle: "同一句话，不同感觉",
+    variantLead: "保持你选的礼貌程度，这句话还可以用这些自然的词尾。词尾不同，听起来的感觉也不同。",
+    variantIntents: {
+      known: ["对方已经知道的事", "-잖아(요) 提醒对方他已经知道或看得到的事。对方还没听说的新消息不要用。"],
+      noticed: ["刚刚发现", "-네(요) / -군요 表示刚刚注意到或感受到某事，常带一点惊讶。"],
+      check: ["向对方确认", "-지? / -죠? 请对方确认你认为是对的事。"],
+      agree: ["引起共鸣", "-지요 / -죠 把话说得柔和，当作对方也会同意的事。"],
+      reason: ["说明背景", "-거든(요) 说明你说过或要说的话的理由或背景。"],
+      saw: ["当时看到、感受到的", "-더라(고요) / -더군요 把自己当时看到或感受到的事当作回忆来讲。"],
+      lookback: ["回顾过去", "-았/었었- 回顾以前发生、现在已经结束的事。"],
+      suggest: ["提议一起做", "-(으)ㄹ까(요)? 提议一起做某事。"],
+      gentle: ["更委婉地请求", "不是命令对方，而是询问对方的意愿，所以听起来更柔和。"],
+      request: ["请求对方", "-아/어 주세요 请对方为你做某事。"]
+    },
+    askMoreBody: "还是不确定？可以就这句话向韩语母语者提问。回答会发到我的页面。",
+    askMoreBtn: "问母语者"
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

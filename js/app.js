@@ -13,6 +13,10 @@
   var LEVEL_KEYS = ["casual", "polite", "formal"];
   var NUANCE_KEYS = ["soft", "explain", "ask", "recall", "custom"];
   var NUANCE_FORM = { soft: "-지/-죠", explain: "-거든요", ask: "-아/어 주세요", recall: "-더라고요" };
+  /* Trial (2026-12-04, user may go back): the Ending nuance row is no longer picked before Check.
+     The result shows "Same sentence, different feel" variants instead, and Custom (ask a native) moves under the result.
+     false = the old two-row picker again. The full old files are in archive/2026-12-04-before-variants/. */
+  var VARIANT_MODE = true;
   /* Old one-row chips (history, notes, trending, settings) map onto the new rows. */
   var LEGACY_PRESET = { friend: { level: "casual" }, family: { level: "casual" }, work: { level: "formal" }, diary: {}, custom: { nuance: "custom" } };
   function splitKey(k) {
@@ -326,12 +330,14 @@
     if (d.level !== undefined) draft.level = d.level;
     if (d.nuance !== undefined) draft.nuance = d.nuance;
     if (typeof d.voice === "string") voiceDraft.text = d.voice;
+    setPreset(presetKey(draft.level, draft.nuance)); /* keep draft.preset in step with the restored rows */
     /* keep it until the account is there, so a run waiting for login isn't lost */
     if (user()) { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {} autoRun = d.run; }
   }
   function setPreset(k) {
     var sp = splitKey(k);
     if (sp.nuance === "custom") sp.nuance = null; /* Custom is now a question to a native speaker, not a filter */
+    if (VARIANT_MODE) sp.nuance = null; /* nuance shows as variants in the result instead */
     draft.level = sp.level; draft.nuance = sp.nuance; draft.preset = presetKey(sp.level, sp.nuance);
   }
   setPreset(ST.get().settings.defaultPreset || null);
@@ -473,7 +479,7 @@
       none.hidden = !!(draft.level || draft.nuance);
     }
     f.appendChild(row("sitLevelTitle", LEVEL_KEYS, S.levelChips, "level"));
-    f.appendChild(row("sitNuanceTitle", NUANCE_KEYS, S.nuanceChips, "nuance"));
+    if (!VARIANT_MODE) f.appendChild(row("sitNuanceTitle", NUANCE_KEYS, S.nuanceChips, "nuance"));
     f.appendChild(customWrap);
     f.appendChild(none);
     var tm = null;
@@ -656,6 +662,82 @@
     b.appendChild(tip);
     return b;
   }
+  /* "Same sentence, different feel" (2026-12-04 trial): the sentence run through each ending nuance
+     in the chosen tone. Only endings that really change and suit the sentence are shown:
+     questions get only -죠?, Ask only for requests or 같이·우리·함께 sentences.
+     A teacher verdict in the sheet for "sentence + tone + nuance" (the old picker key) is shown with ✅. */
+  var VARIANT_ORDER = ["soft", "explain", "recall", "ask"];
+  function variantIntent(sentence) {
+    var w = normSentence(sentence).replace(/[.!。~]+$/, ""), q = /[?？]$/.test(w);
+    w = w.replace(/[?？]+$/, "");
+    if (/잖아(요)?$/.test(w)) return "known";
+    if (/(네|네요|군요)$/.test(w) && !q) return "noticed";
+    if (/(더라|더라고요|더군요)$/.test(w)) return "saw";
+    if (/[았었였]었(지|죠|지요)$/.test(w)) return "lookback";
+    if (/거든(요)?$/.test(w) && !q) return "reason";
+    if (q && /까(요)?$/.test(w)) return "suggest";
+    if (q && /(래|래요|겠습니까|어때|어때요)$/.test(w)) return "gentle";
+    if (!q && /(줘|주세요|주십시오)$/.test(w)) return "request";
+    if (/(지|죠|지요)$/.test(w)) return q ? "check" : "agree";
+    return null;
+  }
+  function nuanceVariants(text, sit, mainAnswer) {
+    var lv = splitKey(sit.preset).level, t = normSentence(text);
+    var q = /[?？]$/.test(t), core = t.replace(/[.!?？。~]+$/, "");
+    var isRequest = !q && /(세요|십시오|주세요|줘)$/.test(core);
+    var together = /(^|\s)(같이|우리|함께)(\s|$)/.test(core);
+    var seen = [normSentence(mainAnswer), t], out = [];
+    VARIANT_ORDER.forEach(function (k) {
+      if (q && k !== "soft") return;
+      if (k === "ask" && !(isRequest || together)) return;
+      var key = presetKey(lv, k), a = analyzer.analyze(text, { preset: key, text: "" }), nu = a.context.nuance || {};
+      if (nu.fail || nu.fits || nu.formalPlain) return;
+      var it = a.issues.filter(function (i) { return i.rule === "nuance"; })[0];
+      if (!it) return;
+      var teacher = teacherAnswer(text, { preset: key, text: "" });
+      var sentence = teacher ? teacher.answer : a.correctedText, intent = variantIntent(sentence);
+      if (!intent) return;
+      var ns = normSentence(sentence);
+      if (seen.indexOf(ns) >= 0) return;
+      seen.push(ns);
+      out.push({ key: key, issue: it, teacher: teacher, sentence: sentence, intent: intent });
+    });
+    return out;
+  }
+  function variantsEl(res, text, sit, mainAnswer) {
+    var S = s(), list = nuanceVariants(text, sit, mainAnswer);
+    if (list.length) {
+      res.appendChild(h("div", "h", S.variantTitle));
+      res.appendChild(h("p", "note v-lead", S.variantLead));
+      var box = h("div", "variants");
+      list.forEach(function (v) {
+        var it = S.variantIntents[v.intent], c = h("div", "variant");
+        var hd = h("div", "v-head"); hd.appendChild(h("span", null, it[0]));
+        if (v.teacher) hd.appendChild(nativeBadge());
+        c.appendChild(hd);
+        var se = sentenceEl(wordDiff(mainAnswer, v.sentence, "ok")); se.classList.add("small"); c.appendChild(se);
+        c.appendChild(h("p", "v-why", it[1]));
+        if (v.teacher && v.teacher.note) c.appendChild(h("p", "v-why", S.teacherNote + ": " + v.teacher.note));
+        var card = issueCard(v.issue);
+        if (card) {
+          var a = link("v-card", S.openCard + ": ", "#card-" + card.id);
+          a.appendChild(ko(h("span", null, card.title)));
+          if (card.reviewed) a.appendChild(document.createTextNode(" ✅"));
+          c.appendChild(a);
+        }
+        box.appendChild(c);
+      });
+      res.appendChild(box);
+    }
+    /* Custom question to a native speaker, moved here from the picker (8 credits). */
+    var ask = h("div", "ask-more");
+    ask.appendChild(h("p", null, S.askMoreBody));
+    var b = btn("", S.askMoreBtn, function () { openCustomAsk(); });
+    b.setAttribute("aria-haspopup", "dialog");
+    b.appendChild(h("span", "chip-cost", S.costLbl(COST_CUSTOM)));
+    ask.appendChild(b);
+    res.appendChild(ask);
+  }
   function renderResult(res, text, sit, charge) {
     var S = s();
     res.textContent = "";
@@ -747,6 +829,7 @@
     }
 
     if (teacher && teacher.note) res.appendChild(teacherNoteEl(teacher));
+    if (VARIANT_MODE) variantsEl(res, text, sit, a.correctedText);
 
     /* Listen button removed from Check results (2026-11-30, user: overlaps Voice Feedback). */
 
@@ -826,7 +909,7 @@
     res.appendChild(h("div", "h", S.why));
     var ul = h("ul", "why"); ul.appendChild(h("li", null, same ? S.teacherSaysCorrect : S.teacherFixed)); res.appendChild(ul);
     if (teacher.note) res.appendChild(teacherNoteEl(teacher));
-
+    if (VARIANT_MODE) variantsEl(res, text, sit, teacher.answer);
 
     /* Notes keep the teacher's sentence as the correction. */
     var forNote = { correctedText: teacher.answer, issues: same ? [] : a.issues, advice: [], context: a.context };

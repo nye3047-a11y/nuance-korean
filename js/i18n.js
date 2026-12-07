@@ -1966,7 +1966,8 @@
       gentle: ["Asking more gently", "This asks what the listener wants instead of telling them what to do, so it sounds softer."],
       request: ["Asking for it", "-아/어 주세요 asks the listener to do something for you."]
     },
-    askMoreBody: "Still not sure? Ask a native speaker about this sentence. The answer comes to My page.",
+    askMoreTitle: "Still not sure? Ask a native speaker",
+    askMoreBody: "Ask a native Korean speaker about this sentence. You’ll get a reply in My page within 12 hours (weekdays).",
     askMoreBtn: "Ask a native"
   });
   extend(I18N.ja, {
@@ -1984,7 +1985,8 @@
       gentle: ["やわらかく頼む", "相手に指示するのではなく相手の気持ちを聞く形なので、やわらかく聞こえます。"],
       request: ["お願いする", "-아/어 주세요 は、相手に何かをしてくれるよう頼みます。"]
     },
-    askMoreBody: "まだ迷っていますか？この文について韓国語ネイティブに質問できます。答えはマイページに届きます。",
+    askMoreTitle: "まだ迷っていますか？ネイティブに質問",
+    askMoreBody: "この文について韓国語ネイティブに質問できます。12時間以内（平日）にマイページに返信が届きます。",
     askMoreBtn: "ネイティブに質問"
   });
   extend(I18N.zh, {
@@ -2002,7 +2004,8 @@
       gentle: ["更委婉地请求", "不是命令对方，而是询问对方的意愿，所以听起来更柔和。"],
       request: ["请求对方", "-아/어 주세요 请对方为你做某事。"]
     },
-    askMoreBody: "还是不确定？可以就这句话向韩语母语者提问。回答会发到我的页面。",
+    askMoreTitle: "还是不确定？问问母语者",
+    askMoreBody: "可以就这句话向韩语母语者提问。12小时内（工作日）回复会发到我的页面。",
     askMoreBtn: "问母语者"
   });
 

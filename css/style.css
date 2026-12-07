@@ -727,9 +727,19 @@ dialog.site-report { width: min(520px, 94vw); }
 .variant .v-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .variant .v-why { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--body); }
 .variant .v-card { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--primary-active); }
-.ask-more { display: flex; align-items: center; justify-content: space-between; gap: var(--s-sm); flex-wrap: wrap;
-  margin-top: var(--s-md); padding: var(--s-sm) var(--s-md); border: 1px dashed var(--primary); border-radius: var(--r-md); }
-.ask-more p { margin: 0; flex: 1 1 220px; font-size: 14px; line-height: 1.55; color: var(--body); }
-.ask-more .chip-cost { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--primary); }
+.ask-more { display: grid; grid-template-columns: auto 1fr; align-items: start; column-gap: var(--s-md); row-gap: var(--s-sm);
+  margin-top: var(--s-lg); padding: var(--s-md) var(--s-lg); border-radius: var(--r-lg);
+  background: rgba(204, 120, 92, 0.12); border: 1px solid rgba(204, 120, 92, 0.45); }
+.ask-more .ask-icon { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--primary); color: var(--on-primary); font-family: var(--font-display); font-size: 24px; line-height: 1; }
+.ask-more .ask-text { min-width: 0; }
+.ask-more h3 { font-size: 21px; line-height: 1.25; }
+.ask-more p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--body); }
+.ask-more .btn { grid-column: 2; justify-self: start; }
+.ask-more .chip-cost { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  background: rgba(255, 255, 255, 0.22); color: var(--on-primary); }
+@media (max-width: 640px) { .ask-more { padding: var(--s-md); } .ask-more .btn { grid-column: 1 / -1; justify-self: stretch; } }
+@media (prefers-color-scheme: dark) { .ask-more { background: rgba(204, 120, 92, 0.16); border-color: rgba(204, 120, 92, 0.5); } }
+:root[data-theme="dark"] .ask-more { background: rgba(204, 120, 92, 0.16); border-color: rgba(204, 120, 92, 0.5); }
 @media (prefers-color-scheme: dark) { .variant .v-card { color: var(--primary); } }
 :root[data-theme="dark"] .variant .v-card { color: var(--primary); }

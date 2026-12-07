@@ -735,8 +735,12 @@
     }
     /* Custom question to a native speaker, moved here from the picker (8 credits). */
     var ask = h("div", "ask-more");
-    ask.appendChild(h("p", null, S.askMoreBody));
-    var b = btn("", S.askMoreBtn, function () { openCustomAsk(); });
+    ask.appendChild(h("span", "ask-icon", "?"));
+    var txt = h("div", "ask-text");
+    txt.appendChild(h("h3", null, S.askMoreTitle));
+    txt.appendChild(h("p", null, S.askMoreBody));
+    ask.appendChild(txt);
+    var b = btn("pri", S.askMoreBtn, function () { openCustomAsk(); });
     b.setAttribute("aria-haspopup", "dialog");
     b.appendChild(h("span", "chip-cost", S.costLbl(COST_CUSTOM)));
     ask.appendChild(b);

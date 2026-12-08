@@ -1813,8 +1813,8 @@
   }
 
   /* ---------- my page ---------- */
-  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style" };
-  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending" };
+  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj" };
+  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", feelGood: "ending" };
   function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
   function noteTags(n) {
     var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });
@@ -1967,6 +1967,8 @@
       else if (it.rule === "level" && FORM_CHIP[it.to]) { key = "l:" + it.to; label = FORM_CHIP[it.to]; }
       else if (it.rule === "spell") { key = "spell"; label = "-았/었-"; }
       else if (it.rule === "spellNida") { key = "spellNida"; label = "-ㅂ니다/-습니다"; }
+      else if (it.rule === "spellWord") { key = "spellWord"; label = "맞춤법"; }
+      else if (it.rule === "feelGood") { key = "feelGood"; label = "좋다/좋아하다"; }
       else if (it.rule === "jiNews") { key = "ji"; label = "-지"; }
       else if (it.rule === "nuance" && NUANCE_FORM[it.nuance]) {
         var rr = String(it.right || "");

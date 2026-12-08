@@ -926,9 +926,9 @@
   /* ---------- AI answer + native cross-check note on Check (2026-11-25) ---------- */
   extend(I18N.en, { crossCheck: "AI answers first, then a native Korean speaker cross-checks the answer, so you get help that is both fast and accurate. Sentences already checked show ✅ Native Confirmed." });
   extend(I18N.ja, { crossCheck: "まず AI が答え、その答えを韓国語ネイティブがもう一度クロスチェックするので、速くて正確な答えが得られます。確認済みの文には ✅ Native Confirmed が付きます。" });
-  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사) and endings (어미). The spelling of other words isn't checked." });
-  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "チェックするのは助詞（조사）と語尾（어미）です。そのほかの単語のつづりはチェックしません。" });
-  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）和词尾（어미），不检查其他单词的拼写。" });
+  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사) and endings (어미), plus common spelling mistakes. Word choice and word order aren't checked yet." });
+  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "チェックするのは助詞（조사）・語尾（어미）と、よくあるつづりの間違いです。言葉の選び方や語順はまだチェックしません。" });
+  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）、词尾（어미）和常见的拼写错误，暂不检查用词和语序。" });
   extend(I18N.zh, { crossCheck: "先由 AI 回答，再由韩语母语者交叉核对，让你得到又快又准确的答案。已核对的句子会显示 ✅ Native Confirmed。" });
 
 
@@ -2008,6 +2008,28 @@
     askMoreBody: "可以就这句话向韩语母语者提问。12小时内（工作日）回复会发到我的页面。",
     askMoreBtn: "问母语者"
   });
+
+  /* 2026-12-08 (native review of 1,342 sentences): WHY texts for the new rules */
+  (function () {
+    function q1(w, r) { return "“" + w + "” → “" + r + "”: "; }
+    function q2(w, r) { return "「" + w + "」→「" + r + "」："; }
+    function q3(w, r) { return "“" + w + "” → “" + r + "”："; }
+    var M = {
+      en: { spellWord: function (w, r) { return q1(w, r) + "a common spelling mistake. The sound is close, but this is how the word is written."; },
+            dblPart: function (w, r) { return q1(w, r) + "two particles in a row. Use just one: 은/는 for the topic, 이/가 for the subject."; },
+            helpObj: function (w, r) { return q1(w, r) + "도와주다 (help) and 초대하다 (invite) take an object, so the person takes 을/를, not 에게."; },
+            feelGood: function (w, r) { return q1(w, r) + "a mood, a taste or the weather “is good”: use 좋다 (기분이 좋아요). 좋아하다 means “to like something”, and 좋아지다 means “to get better”."; } },
+      ja: { spellWord: function (w, r) { return q2(w, r) + "よくあるつづりの間違いです。音は近いですが、この単語はこう書きます。"; },
+            dblPart: function (w, r) { return q2(w, r) + "助詞が二つ続いています。一つだけにします（話題は 은/는、主語は 이/가）。"; },
+            helpObj: function (w, r) { return q2(w, r) + "도와주다（手伝う）と 초대하다（招待する）は目的語をとるので、人には 에게 ではなく 을/를 を付けます。"; },
+            feelGood: function (w, r) { return q2(w, r) + "気分・味・天気が「よい」は 좋다 を使います（기분이 좋아요）。좋아하다 は「〜が好きだ」、좋아지다 は「よくなる」です。"; } },
+      zh: { spellWord: function (w, r) { return q3(w, r) + "常见的拼写错误。发音相近，但这个词要这样写。"; },
+            dblPart: function (w, r) { return q3(w, r) + "连用了两个助词，只用一个即可（话题用 은/는，主语用 이/가）。"; },
+            helpObj: function (w, r) { return q3(w, r) + "도와주다（帮助）和 초대하다（邀请）需要宾语，所以人后面用 을/를，不用 에게。"; },
+            feelGood: function (w, r) { return q3(w, r) + "心情、味道、天气“好”用 좋다（기분이 좋아요）。좋아하다 是“喜欢”，좋아지다 是“变好”。"; } }
+    };
+    ["en", "ja", "zh"].forEach(function (l) { Object.keys(M[l]).forEach(function (k) { I18N[l].msg[k] = M[l][k]; }); });
+  })();
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

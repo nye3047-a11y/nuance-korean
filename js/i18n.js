@@ -537,7 +537,7 @@
     },
     msgPronoun: function (w, r, to) {
       return "“" + w + "” → “" + r + "”: " + (to === "polite" || to === "formal"
-        ? "use the humble 저/제 when you speak politely." : "저 is the humble “I”; with 반말 or in a diary, 나/내 matches.");
+        ? "use the humble 저/제 when you speak politely." : "저 is the humble “I”; with 반말 or the -다 style (diaries, essays), 나/내 matches the ending.");
     },
     levelShift: {
       casual: "Dropping 요 makes the sentence warm and close. The same words to a boss would sound rude.",
@@ -573,7 +573,7 @@
     },
     msgPronoun: function (w, r, to) {
       return "「" + w + "」→「" + r + "」：" + (to === "polite" || to === "formal"
-        ? "丁寧に話すときは、へりくだった 저/제 を使います。" : "저 はへりくだった「私」です。タメ口や日記では 나/내 が合います。");
+        ? "丁寧に話すときは、へりくだった 저/제 を使います。" : "저 はへりくだった「私」です。タメ口や -다 体（日記・作文）では 나/내 が語尾に合います。");
     },
     levelShift: {
       casual: "요 を取ると、温かく親しい感じになります。同じ言い方を上司にすると失礼に聞こえます。",
@@ -609,7 +609,7 @@
     },
     msgPronoun: function (w, r, to) {
       return "「" + w + "」→「" + r + "」：" + (to === "polite" || to === "formal"
-        ? "礼貌说话时，用谦称 저/제。" : "저 是谦称的“我”；用非敬语或写日记时，用 나/내 更合适。");
+        ? "礼貌说话时，用谦称 저/제。" : "저 是谦称的“我”；用非敬语或 -다 体（日记、作文）时，用 나/내 才和词尾一致。");
     },
     levelShift: {
       casual: "去掉 요，句子听起来亲切、随意。同样的话对上司说会显得没礼貌。",

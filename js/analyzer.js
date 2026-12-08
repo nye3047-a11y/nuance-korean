@@ -422,6 +422,8 @@
   function adjustForQuestion(target, q) { return target === "formal" && q ? "polite" : target; }
 
   var PRON_DOWN = { "저는": "나는", "저도": "나도", "제가": "내가", "저를": "나를", "저한테": "나한테", "저랑": "나랑", "저의": "나의", "제": "내", "저": "나", "저희": "우리", "저희는": "우리는" };
+  /* 저 + these nouns is the demonstrative "that" (저 사람), not "I" */
+  var DEM_NEXT = /^(사람|분|것|거|곳|쪽|집|건물|아이|애|남자|여자|친구|학생|책|차|산|나무|가게|식당|방|옷|강아지|고양이|하늘|위|아래|앞|뒤|옆|안|밖|때|날|길|문|건|게|정도|만큼)/;
   var PRON_UP = { "나는": "저는", "나도": "저도", "내가": "제가", "나를": "저를", "나한테": "저한테", "나랑": "저랑", "나의": "저의", "내": "제", "난": "전", "나": "저" };
 
   /* ---------- Analysis ---------- */
@@ -1163,6 +1165,30 @@
         if (target !== level) mapPronouns(target, level); /* only -지 changed: keep 저/나 */
       } else target = null;
     } else target = null;
+    function flatFix(w) { return w.fix && typeof w.fix.right === "string" ? w.fix.right : w.core; }
+    /* 저/제가 + 반말 or -다 (저는 학생이야, 제가 숙제를 했다) → 나/내가.
+       The pronoun follows the final ending, tone chosen or not (2026-12-08, user: -다 writing uses 나 too).
+       Skips quoted speech and the demonstrative 저 (저 사람, 저 건물). */
+    var finalLv = applied || level, finalW = real.length ? flatFix(real[real.length - 1]) : "";
+    /* Only 저 → 나 (user's request). 나 + -요 is kept: the reviewed answers left 나는 … 갔어요 as it is.
+       The last word must really end the sentence: not a noun (제 바지) or a connective (왔는데). */
+    var endsHere = finalW && !/(서|는데|은데|던데|지만|면서|니까|고|며|면|읍시다)$/.test(finalW) && !letsEnding(finalW) && /* 갑시다 is "let's", not the -다 style */
+      (finalLv === "plain" || !!parsePredicate(finalW, false, real.length > 1 ? real[real.length - 2].core : ""));
+    if ((finalLv === "casual" || finalLv === "plain") && endsHere && real.length > 1) {
+      var pmap = PRON_DOWN, inQ = false;
+      real.slice(0, -1).forEach(function (w, i) {
+        var raw = w.core + (w.punct || ""), opens = /^["“'‘「]/.test(raw), closes = /["”'’」]/.test(raw.replace(/^["“'‘「]/, ""));
+        var quoted = inQ || opens;
+        if (opens && !closes) inQ = true; else if (inQ && closes) inQ = false;
+        if (quoted || w.fix || !pmap.hasOwnProperty(w.core)) return;
+        var nx = real[i + 1] ? real[i + 1].core : "";
+        if (w.core === "저" && DEM_NEXT.test(nx)) return;  /* 저 사람 = that person */
+        if (w.core === "내" && /^(일|년|내|가)/.test(nx)) return; /* 내일, 내년 are not "my" */
+        var r = pmap[w.core];
+        setIssue(w, [{ t: w.core, c: "bad" }], r, [{ t: r, c: "ok" }], { rule: "pronoun", card: null, conf: "high" });
+        issues[issues.length - 1].to = finalLv;
+      });
+    }
     if (!target && !(nuanceInfo && !nuanceInfo.fail)) {
       if (sit.listener === "formal" && (level === "casual" || level === "plain")) advice.push("tooCasual");
       if ((sit.listener === "casual" || sit.listener === "family") && level === "formal") advice.push("tooStiff");
@@ -1201,7 +1227,7 @@
     };
   }
 
-  var api = { analyze: analyze, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  var api = { analyze: analyze, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.JE = root.JE || {}; root.JE.analyzer = api; }
 })(this);

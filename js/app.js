@@ -684,6 +684,11 @@
     return null;
   }
   /* rulesOnly: the cards as the rules make them, without teacher answers (sent to the sheet's column D). */
+  function registerOf(sentence) {
+    var w = normSentence(sentence).replace(/[.!?？。~"'”’)…]+$/, "").split(/\s+/).pop() || "";
+    var l = analyzer.speechLevel(w);
+    return l === "polite" || l === "formal" ? "polite" : "casual";
+  }
   function nuanceVariants(text, sit, mainAnswer, rulesOnly) {
     var lv = splitKey(sit.preset).level, t = normSentence(text);
     var q = /[?？]$/.test(t), core = t.replace(/[.!?？。~]+$/, "");
@@ -699,6 +704,10 @@
       if (!it) return;
       var teacher = rulesOnly ? null : teacherAnswer(text, { preset: key, text: "" });
       if (teacher && teacher.hide) return; /* the teacher hid this card (sheet column L: "n x") */
+      /* A card always speaks in the card's tone (2026-12-08, user): the chosen tone, or the sentence's own
+         (저는 … -다 → 해요체). A teacher answer in the other register (반말 vs 존댓말) was approved for an older
+         card: show the rule card without ✅ instead. */
+      if (teacher && nu.to && registerOf(teacher.answer) !== (nu.to === "casual" || nu.to === "plain" ? "casual" : "polite")) teacher = null;
       var sentence = teacher ? teacher.answer : a.correctedText, intent = variantIntent(sentence);
       if (!intent) return;
       var ns = normSentence(sentence);

@@ -141,7 +141,7 @@
      Left out on purpose: nouns that are also verb stems (신, 안, 감, 빗).
      집 is low confidence because 집는 can be the verb 집다 (to pick up). */
   var NEUN_NOUNS = /^(?:.*님|.*생|이름|사람|책|방|밥|물|집|돈|옷|손|발|빵|컵|펜|문|산|강|길|봄|여름|겨울|가을|날|오늘|내일|주말|시간|가방|한국|한국말|서울|부산|음식|음악|수업|가족|남편|아들|딸|형|공원|식당|병원|은행|사진|생일|직업|꿈|맛|저녁|점심|아침|시험|문법|발음|영화관|지하철|핸드폰|전화|회사원|선물|상황)$/;
-  var GA_NOUNS = /(작가|국가|평가|참가|증가|물가|전문가|음악가|정치가|사업가|예술가|소설가|건축가|발명가|화가|작곡가|연주가|평론가|사진가|운동가|혁명가|기업가|자본가|탐험가|만화가|미술가|성악가|단가|대가|장가|뭔가|누군가|언젠가|어딘가|무언가)$/;
+  var GA_NOUNS = /(작가|국가|평가|참가|증가|물가|전문가|음악가|정치가|사업가|예술가|소설가|건축가|발명가|화가|작곡가|연주가|평론가|사진가|운동가|혁명가|기업가|자본가|탐험가|만화가|미술가|성악가|단가|대가|장가|뭔가|누군가|언젠가|어딘가|무언가|바닷가|강가|냇가|창가|호숫가|우물가|갯가|해변가|시냇가|골목가)$/;
 
   var PAST_WORDS = /어제|그저께|그제|지난|아까|작년|재작년|어렸을|옛날|방금|그때/;
   var PAST_WORDS_SURE = /어제|그저께|그제|지난|아까|작년|재작년|어렸을|옛날|방금/; /* 그때 can also be a future "then" (2026-12-04 corpus) */
@@ -545,7 +545,7 @@
   function spellWord(core, next, prev) {
     var out = core;
     SPELL_WORDS.forEach(function (r) { out = out.replace(r[0], r[1]); });
-    var m, conf = "high";
+    var m, conf = "high", rule = null;
     /* -(으)러 + 가다/오다: 먹어러 → 먹으러, 일하로 (가요) → 일하러, 놀어 / 놀려 (가요) → 놀러 */
     if ((m = out.match(/^(.*[가-힣])[아어]러$/)) && hasFinal(last(m[1]))) out = m[1] + (parts(last(m[1])).jong === JONG_L ? "" : "으") + "러";
     if (/하로$/.test(out) && MOTION_NEXT.test(next || "")) out = out.slice(0, -1) + "러";
@@ -558,7 +558,16 @@
     /* past forms before a noun: 먹어던 → 먹었던, 해던 → 했던, 재미있었은 → 재미있었던 */
     if ((m = out.match(/^(.*[가-힣])([아어])던$/)) && hasFinal(last(m[1]))) out = m[1] + (m[2] === "아" ? "았" : "었") + "던";
     if (/해던$/.test(out)) out = out.replace(/해던$/, "했던");
-    if ((m = out.match(/^(.+)([가-힣])은$/)) && parts(m[2]).jong === JONG_SS && !/[있겠]/.test(m[2])) out = m[1] + m[2] + "던";
+    if ((m = out.match(/^(.*)([가-힣])은$/)) && parts(m[2]).jong === JONG_SS && !/[있겠]/.test(m[2])) {
+      /* 봤은 후에 → 본 후에: -(으)ㄴ 후에 / 다음에 / 뒤에 / 지 takes no past tense (2026-12-08 user test). Before other nouns: 재미있었은 일 → 재미있었던 */
+      var ps1 = /^(후|다음|뒤|지)/.test(next || "") ? stemFromPast(m[1] + m[2]) : null;
+      if (ps1) { rule = "pastAfter"; var lj = parts(last(ps1)).jong; out = lj === 0 ? ps1.slice(0, -1) + withJong(last(ps1), JONG_N) : lj === JONG_L ? ps1.slice(0, -1) + withJong(last(ps1), JONG_N) : ps1 + "은"; }
+      else if (m[1]) out = m[1] + m[2] + "던";
+    }
+    /* 먹엇다 → 먹었다, 햇는데 → 했는데, 깨끗하겟 → 깨끗하겠: ㅅ written for the past / future ㅆ (빼앗다 is a real verb) */
+    out = out.replace(/(^(?=[햇갓봣됏줫셧])|[^빼\s])(엇|앗|엿|웟|왓|햇|갓|봣|겟|됏|줫|셧)(다|어|어요|는데|고|지|던|습니다|을|으니까|으면|거니|거든|잖아)/, function (a, b, c, d) { return b + withJong(c, JONG_SS) + d; });
+    /* 집애 가서 → 집에: 애 typed for the particle 에 after a known place noun */
+    if ((m = out.match(/^(.+)애$/)) && (PLACES.test(m[1]) || NEUN_NOUNS.test(m[1]))) out = m[1] + "에";
     /* 있어는데 → 있었는데 (could also be 있는데: low) */
     if ((m = out.match(/^(.*[가-힣])([아어])는데$/)) && hasFinal(last(m[1]))) { out = m[1] + (m[2] === "아" ? "았" : "었") + "는데"; conf = "low"; }
     /* 이에요 / 예요: 곳이예요 → 곳이에요, 영어이에요 → 영어예요 (standard: 받침 → 이에요, no 받침 → 예요) */
@@ -569,7 +578,7 @@
     }
     else if ((m = out.match(/^(.*[가-힣])예요$/)) && hasFinal(last(m[1])) && last(m[1]) !== "이") out = m[1] + "이에요";
     else if ((m = out.match(/^(.*[가-힣])이에요$/)) && !hasFinal(last(m[1])) && !I_WORDS.test(m[1] + "이") && !NOT_PARTICLE[m[1] + "이"]) out = m[1] + "예요";
-    return out !== core ? { word: out, conf: conf } : null;
+    return out !== core ? { word: out, conf: conf, rule: rule } : null;
   }
 
   /* Endings attached the wrong way (2026-12-08 native review, second batch). Returns { word, conf } or null.
@@ -775,7 +784,7 @@
       var spelled = fixPastSpell(swCore);
       var nidaSp = fixNidaSpell(spelled || swCore, /\?/.test(w.punct || ""));
       if (sw && !nidaSp && !spelled) {
-        setIssue(w, [{ t: core, c: "bad" }], sw.word, null, { rule: "spellWord", card: null, conf: sw.conf });
+        setIssue(w, [{ t: core, c: "bad" }], sw.word, null, { rule: sw.rule || "spellWord", card: null, conf: sw.conf });
         w.spell = true;
         return;
       }

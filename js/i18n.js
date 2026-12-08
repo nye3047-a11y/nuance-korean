@@ -2020,22 +2020,30 @@
             helpObj: function (w, r) { return q1(w, r) + "도와주다 (help) and 초대하다 (invite) take an object, so the person takes 을/를, not 에게."; },
             feelGood: function (w, r) { return q1(w, r) + "a mood, a taste or the weather “is good”: use 좋다 (기분이 좋아요). 좋아하다 means “to like something”, and 좋아지다 means “to get better”."; },
             formFix: function (w, r) { return q1(w, r) + "this ending is attached a different way. Adjectives take the ending straight on the stem (좋습니다, 좋으면, 싶다), and verbs in the -다 style use -ㄴ다 / -는다 (한다, 먹는다); past forms just add -다 (샀다)."; },
+            pastAfter: function (w, r) { return q1(w, r) + "-(으)ㄴ 후에 / 다음에 / 지 never takes the past tense, even for something that already happened: 본 후에 (after watching), 먹은 다음에, 읽은 지."; },
             thingTopic: function (w, r) { return q1(w, r) + "“the thing / doing it” is what the sentence is about, so it takes the topic marker 은/는 (스키 타는 것은 재미있어요). 을/를 needs a verb that acts on it."; } },
       ja: { spellWord: function (w, r) { return q2(w, r) + "よくあるつづりの間違いです。音は近いですが、この単語はこう書きます。"; },
             dblPart: function (w, r) { return q2(w, r) + "助詞が二つ続いています。一つだけにします（話題は 은/는、主語は 이/가）。"; },
             helpObj: function (w, r) { return q2(w, r) + "도와주다（手伝う）と 초대하다（招待する）は目的語をとるので、人には 에게 ではなく 을/를 を付けます。"; },
             feelGood: function (w, r) { return q2(w, r) + "気分・味・天気が「よい」は 좋다 を使います（기분이 좋아요）。좋아하다 は「〜が好きだ」、좋아지다 は「よくなる」です。"; },
             formFix: function (w, r) { return q2(w, r) + "語尾の付け方が違います。形容詞は語幹に直接付けます（좋습니다、좋으면、싶다）。動詞の -다 体は -ㄴ다 / -는다（한다、먹는다）、過去形は -다 を付けるだけです（샀다）。"; },
+            pastAfter: function (w, r) { return q2(w, r) + "-(으)ㄴ 후에 / 다음에 / 지 は、すでに起きたことでも過去形にしません：본 후에（見た後で）、먹은 다음에、읽은 지。"; },
             thingTopic: function (w, r) { return q2(w, r) + "「〜すること」が文の話題なので、話題の 은/는 を付けます（스키 타는 것은 재미있어요）。을/를 はそれに働きかける動詞が必要です。"; } },
       zh: { spellWord: function (w, r) { return q3(w, r) + "常见的拼写错误。发音相近，但这个词要这样写。"; },
             dblPart: function (w, r) { return q3(w, r) + "连用了两个助词，只用一个即可（话题用 은/는，主语用 이/가）。"; },
             helpObj: function (w, r) { return q3(w, r) + "도와주다（帮助）和 초대하다（邀请）需要宾语，所以人后面用 을/를，不用 에게。"; },
             feelGood: function (w, r) { return q3(w, r) + "心情、味道、天气“好”用 좋다（기분이 좋아요）。좋아하다 是“喜欢”，좋아지다 是“变好”。"; },
             formFix: function (w, r) { return q3(w, r) + "词尾的接法不对。形容词直接接在词干后（좋습니다、좋으면、싶다）；动词的 -다 体用 -ㄴ다 / -는다（한다、먹는다）；过去式只加 -다（샀다）。"; },
+            pastAfter: function (w, r) { return q3(w, r) + "-(으)ㄴ 후에 / 다음에 / 지 即使说的是已经发生的事，也不用过去式：본 후에（看完以后）、먹은 다음에、읽은 지。"; },
             thingTopic: function (w, r) { return q3(w, r) + "“做……这件事”是句子的话题，所以用话题助词 은/는（스키 타는 것은 재미있어요）。을/를 需要一个作用于它的动词。"; } }
     };
     ["en", "ja", "zh"].forEach(function (l) { Object.keys(M[l]).forEach(function (k) { I18N[l].msg[k] = M[l][k]; }); });
   })();
+
+  /* 2026-12-08: Ask a native box text when the rules found nothing in a long sentence */
+  extend(I18N.en, { askMoreTitleUnsure: "Particles and endings look fine. Want a full check?", askMoreBodyUnsure: "This checker only looks at particles (조사), endings (어미) and common spelling. Word choice and word order may still need a fix: a native Korean speaker can check the whole sentence. Reply in My page within 12 hours (weekdays)." });
+  extend(I18N.ja, { askMoreTitleUnsure: "助詞・語尾は問題なさそうです。文全体も確認しますか？", askMoreBodyUnsure: "このチェッカーが見るのは助詞（조사）・語尾（어미）とよくあるつづりだけです。言葉の選び方や語順に直すところがあるかもしれません。韓国語ネイティブが文全体を確認します。12時間以内（平日）にマイページに返信が届きます。" });
+  extend(I18N.zh, { askMoreTitleUnsure: "助词和词尾看起来没问题。要检查整句话吗？", askMoreBodyUnsure: "这个检查器只看助词（조사）、词尾（어미）和常见拼写。用词或语序可能还需要修改，韩语母语者可以帮你检查整句话。12小时内（工作日）回复会发到我的页面。" });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

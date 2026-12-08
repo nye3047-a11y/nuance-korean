@@ -708,7 +708,7 @@
     });
     return out;
   }
-  function variantsEl(res, text, sit, mainAnswer) {
+  function variantsEl(res, text, sit, mainAnswer, unsure) {
     var S = s(), list = nuanceVariants(text, sit, mainAnswer);
     if (list.length) {
       res.appendChild(h("div", "h", S.variantTitle));
@@ -737,8 +737,11 @@
     var ask = h("div", "ask-more");
     ask.appendChild(h("span", "ask-icon", "?"));
     var txt = h("div", "ask-text");
-    txt.appendChild(h("h3", null, S.askMoreTitle));
-    txt.appendChild(h("p", null, S.askMoreBody));
+    /* unsure (2026-12-08): the rules changed nothing in a long sentence. They only check particles, endings and
+       common spelling, so word choice / order may still need a fix: say so in the same box. */
+    if (unsure) ask.classList.add("unsure");
+    txt.appendChild(h("h3", null, unsure ? S.askMoreTitleUnsure : S.askMoreTitle));
+    txt.appendChild(h("p", null, unsure ? S.askMoreBodyUnsure : S.askMoreBody));
     ask.appendChild(txt);
     var b = btn("pri", S.askMoreBtn, function () { openCustomAsk(); });
     b.setAttribute("aria-haspopup", "dialog");
@@ -837,7 +840,9 @@
     }
 
     if (teacher && teacher.note) res.appendChild(teacherNoteEl(teacher));
-    if (VARIANT_MODE) variantsEl(res, text, sit, a.correctedText);
+    /* Long sentence (25+ letters, spaces not counted) where the rules found nothing, and no native check yet */
+    var unsure = !n && !teacher && !nativeConfirmed(text, sit.preset) && String(text).replace(/[\s.,!?~…"'“”‘’]/g, "").length >= 25;
+    if (VARIANT_MODE) variantsEl(res, text, sit, a.correctedText, unsure);
 
     /* Listen button removed from Check results (2026-11-30, user: overlaps Voice Feedback). */
 
@@ -1813,8 +1818,8 @@
   }
 
   /* ---------- my page ---------- */
-  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", thingTopic: "topicSubj" };
-  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", feelGood: "ending", formFix: "ending", thingTopic: "particle" };
+  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", thingTopic: "topicSubj", pastAfter: "past" };
+  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", feelGood: "ending", formFix: "ending", thingTopic: "particle", pastAfter: "ending" };
   function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
   function noteTags(n) {
     var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });
@@ -1970,6 +1975,7 @@
       else if (it.rule === "spellWord") { key = "spellWord"; label = "맞춤법"; }
       else if (it.rule === "feelGood") { key = "feelGood"; label = "좋다/좋아하다"; }
       else if (it.rule === "formFix") { key = "formFix"; label = "-ㄴ다/-습니다"; }
+      else if (it.rule === "pastAfter") { key = "pastAfter"; label = "-(으)ㄴ 후에"; }
       else if (it.rule === "jiNews") { key = "ji"; label = "-지"; }
       else if (it.rule === "nuance" && NUANCE_FORM[it.nuance]) {
         var rr = String(it.right || "");

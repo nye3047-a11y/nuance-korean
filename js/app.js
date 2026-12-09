@@ -492,16 +492,15 @@
 
   function vCheck(view) {
     var heroIn = heroBlock(view, s().heroEyebrow, s().heroTitle, s().heroLead);
-    /* How answers are made: AI first, then a native Korean cross-check. */
-    var trust = h("p", "hero-trust"); trust.appendChild(h("span", "mark", "✅")); trust.appendChild(h("span", null, s().crossCheck));
+    /* 2026-12-09: the AI-then-native box (crossCheck) was removed; the ✅ meaning is one line in the notice */
     /* Scope notice on the right: particles and endings only, word spelling isn't checked (user request 2026-12-04) */
     var heroRow = h("div", "hero-row"), heroMain = h("div", "hero-main"), lead0 = heroIn.querySelector(".lead");
     if (lead0) heroMain.appendChild(lead0);
-    heroMain.appendChild(trust);
     var notice = h("aside", "hero-notice");
     notice.setAttribute("aria-label", s().noticeTitle);
     notice.appendChild(h("p", "n-title", s().noticeTitle));
     notice.appendChild(h("p", null, s().noticeBody));
+    notice.appendChild(h("p", "n-ok", s().noticeOk));
     heroRow.appendChild(heroMain); heroRow.appendChild(notice);
     heroIn.appendChild(heroRow);
 

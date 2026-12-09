@@ -591,10 +591,10 @@ dialog.tutor-dlg .note { margin: var(--s-sm) 0 0; }
   padding: var(--s-sm) var(--s-md); background: var(--surface-card); border-radius: var(--r-md); color: var(--body-strong); font-size: 15px; line-height: 1.55; }
 .hero-trust .mark { flex: none; line-height: 1.5; }
 /* Check hero: lead + trust note on the left, small scope notice on the right (2026-12-04) */
-.hero-row { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--s-xl); align-items: start; }
+.hero-row { display: block; }
 .hero-main { min-width: 0; }
 .hero-notice { padding: var(--s-md); border: 1px solid var(--hairline); border-radius: var(--r-lg);
-  background: var(--canvas); color: var(--body); font-size: 14px; line-height: 1.55; }
+  background: var(--canvas); color: var(--body); font-size: 14px; line-height: 1.55; max-width: 640px; margin-top: var(--s-md); }
 .hero-notice p { margin: 0; }
 .hero-notice .n-title { font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--primary-active); margin-bottom: 6px; }
 .hero-notice .n-ok { margin-top: 8px; }

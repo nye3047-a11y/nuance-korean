@@ -501,7 +501,7 @@
     notice.appendChild(h("p", "n-title", s().noticeTitle));
     notice.appendChild(h("p", null, s().noticeBody));
     notice.appendChild(h("p", "n-ok", s().noticeOk));
-    heroRow.appendChild(heroMain); heroRow.appendChild(notice);
+    heroMain.appendChild(notice); heroRow.appendChild(heroMain); /* 2026-12-09: notice sits under the lead (was a right column) */
     heroIn.appendChild(heroRow);
 
     var tool = section(), g = h("div", "grid two"), c = h("div", "card cream");

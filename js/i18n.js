@@ -926,9 +926,9 @@
   /* ---------- AI answer + native cross-check note on Check (2026-11-25) ---------- */
   extend(I18N.en, { crossCheck: "AI answers first, then a native Korean speaker cross-checks the answer, so you get help that is both fast and accurate. Sentences already checked show ✅ Native Confirmed." });
   extend(I18N.ja, { crossCheck: "まず AI が答え、その答えを韓国語ネイティブがもう一度クロスチェックするので、速くて正確な答えが得られます。確認済みの文には ✅ Native Confirmed が付きます。" });
-  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사) and endings (어미), plus common spelling mistakes. Word choice and word order aren't checked yet." });
-  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "チェックするのは助詞（조사）・語尾（어미）と、よくあるつづりの間違いです。言葉の選び方や語順はまだチェックしません。" });
-  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）、词尾（어미）和常见的拼写错误，暂不检查用词和语序。" });
+  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사), endings (어미) and spelling. AI can make mistakes, so if an answer looks wrong, ask a native speaker." });
+  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "助詞（조사）・語尾（어미）とつづりをチェックします。AI は間違えることがあります。答えがおかしいと思ったら、ネイティブに質問してください。" });
+  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）、词尾（어미）和拼写。AI 也可能出错，如果觉得答案不对，请向母语者提问。" });
   extend(I18N.zh, { crossCheck: "先由 AI 回答，再由韩语母语者交叉核对，让你得到又快又准确的答案。已核对的句子会显示 ✅ Native Confirmed。" });
 
 

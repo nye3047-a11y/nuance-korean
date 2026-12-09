@@ -678,18 +678,25 @@
 
     /* Soft (2026-11-30, user: Casual + Soft must not always be -지). Picked by sentence type:
        question → -지? / -죠? / -지요?  (checking they agree)
-       present adjective / 있다 / 없다 → -네 / -네요 / -군요  (how it feels or looks right now)
+       present adjective / 있다 / 없다 → -네 / -네요 / -네요 (formal too, 2026-12-09)  (how it feels or looks right now)
        past, noun+이다, present action → -잖아 / -잖아요 / -지요  (reminding them of something they know) */
     if (nu === "soft") {
+      /* 2026-12-09 review (Agree cards): -(으)ㄹ 수 있다/없다, -는 것 같다, -고 있다 + -네 / -군요 (just noticed) were mostly
+         hidden or changed (걸릴 수 있네, 같군요, 일하고 있군요: 15 ✓ / 26 ✕✎) → no card. With -잖아 (할 수 있었잖아) they were all ✓, so only the -네 path. */
+      var tw = String(text || "").replace(/[.!?~…\s]+$/, "").split(/\s+/), prevW = tw.length > 1 ? tw[tw.length - 2] : "";
+      var notNoticed = (/수$/.test(prevW) && /^(있|없)/.test(stem || "")) || (/(것|거)$/.test(prevW) && /^같/.test(stem || "")) || (/고$/.test(prevW) && /^있/.test(stem || ""));
+      /* -고 싶다: only -네(요) (싶네요). No 싶지? / 싶었잖아 card (2026-12-09, user decision). */
+      if (/싶/.test(stem || P || "") && (q || past)) return { fail: "nuanceNoPredicate" };
       if (q) return { word: B + (T === "casual" ? "지" : T === "polite" ? "죠" : "지요") };
       /* Telling your own news about a recent day (어제 … 재미있었어): -잖아 / -지 would mean the listener already
          knows it (was there). Keep plain -었어(요) and explain (2026-11-30, user: 재미있었잖아 sounded wrong).
          Shared memories (그때, 지난번) still take -잖아. */
       if (past && NEWS_WORDS.test(text || "")) return { fail: "nuanceSoftNews" };
       if (!past && desc && cop === null && stem) {
-        if (T === "formal") return { word: stem + "군요" };
+        if (notNoticed) return { fail: "nuanceNoPredicate" };
+        /* Formal: -네요, not -군요 (2026-12-09, user decision: -군요 is rarely said in real life) */
         var sn = parts(last(stem)).jong === JONG_L ? stem.slice(0, -1) + withJong(last(stem), 0) : stem; /* 멀다 → 머네 */
-        return { word: sn + (T === "casual" ? "네" : "네요") };
+        return { word: sn + (T === "casual" ? "네" : "네요") }; /* formal also 네요 */
       }
       return { word: B + (T === "casual" ? "잖아" : T === "polite" ? "잖아요" : "지요") };
     }

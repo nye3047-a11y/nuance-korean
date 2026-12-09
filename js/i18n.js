@@ -1225,7 +1225,7 @@
     nuanceChips: { soft: ["Agree / React", "공감·감탄 · -죠·-네요·-잖아요"], explain: ["Explain / Reason", "이유·설명 · -는데요·-거든요"], ask: ["Ask / Request", "질문·부탁·제안 · -주세요·-을까요"], recall: ["Past memory", "경험·회상 · -더라고요·-었었죠"], custom: ["Custom", ""] },
     sitNoneHint: "No nuance context selected: judged from the sentence alone.",
     msgNuance: nuanceMsg({ sep: ": you chose ", end: ".", soft: "Agree / React", explain: "Explain / Reason", ask: "Ask / Request", recall: "Past memory" }, {
-      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요) reminds the listener of something you both know." : /(네요?|군요)$/.test(r) ? "-네(요) / -군요 shares how it feels or looks right now and invites the listener to feel it too." : "-지/-죠 gently invites the listener to agree or share the feeling."; },
+      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요) reminds the listener of something you both know." : /(네요?|군요)$/.test(r) ? "-네(요) shares how it feels or looks right now and invites the listener to feel it too." : "-지/-죠 gently invites the listener to agree or share the feeling."; },
       explain: "-거든(요) adds the background or reason, like saying “you see”.",
       ask: function (r) { return /게 어때$/.test(r) ? "-는 게 어때? gently suggests it (“how about…?”) instead of giving an order." : /(래요?|겠습니까)$/.test(r) ? "-(으)ㄹ래(요)? / -(으)시겠습니까? turns the order into an offer the listener can accept or decline." : /시지요$/.test(r) ? "-(으)시지요 politely suggests doing it together." : /까요?$/.test(r) ? "-(으)ㄹ까(요) turns it into a suggestion to do it together." : "-아/어 주세요 turns it into a request."; },
       recall: function (r) { return /었(지|죠)$/.test(r) ? "-었었지(죠) looks back at something that happened back then." : /나요?$/.test(r) ? "-었나(요)? is what you say while trying to remember." : /더군요$/.test(r) ? "-더군요 is the formal way to report what you noticed yourself." : /더라(고요)?$/.test(r) ? "-더라고요 reports what you saw or felt yourself at the time." : "-었죠 brings up a past event you are recalling."; }
@@ -1255,7 +1255,7 @@
     nuanceChips: { soft: ["同意・反応", "공감·감탄 · -죠·-네요·-잖아요"], explain: ["説明・理由", "이유·설명 · -는데요·-거든요"], ask: ["質問・お願い・提案", "질문·부탁·제안 · -주세요·-을까요"], recall: ["過去の記憶", "경험·회상 · -더라고요·-었었죠"], custom: ["自由入力", ""] },
     sitNoneHint: "ニュアンスの場面が選ばれていません：文だけで判断します。",
     msgNuance: nuanceMsg({ sep: "：「", end: "」を選びました。", gap: "", soft: "同意・反応", explain: "説明・理由", ask: "質問・お願い・提案", recall: "過去の記憶" }, {
-      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요)は二人とも知っていることを相手に思い出させます。" : /(네요?|군요)$/.test(r) ? "-네(요) / -군요は今そう感じる・そう見えることを伝え、相手にも共感を誘います。" : "-지/-죠は相手にやさしく同意や共感を求めます。"; },
+      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요)は二人とも知っていることを相手に思い出させます。" : /(네요?|군요)$/.test(r) ? "-네(요)は今そう感じる・そう見えることを伝え、相手にも共感を誘います。" : "-지/-죠は相手にやさしく同意や共感を求めます。"; },
       explain: "-거든(요)は「〜なんですよ」のように背景や理由を添えます。",
       ask: function (r) { return /게 어때$/.test(r) ? "-는 게 어때?は命令ではなく「〜したらどう？」とやさしく勧めます。" : /(래요?|겠습니까)$/.test(r) ? "-(으)ㄹ래(요)? / -(으)시겠습니까?で命令が「〜しますか？」という申し出になり、相手が選べます。" : /시지요$/.test(r) ? "-(으)시지요で「一緒に〜しましょう」と丁寧に提案します。" : /까요?$/.test(r) ? "-(으)ㄹ까(요)で「一緒に〜しましょうか」という提案になります。" : "-아/어 주세요で「〜してください」というお願いになります。"; },
       recall: function (r) { return /었(지|죠)$/.test(r) ? "-었었지(죠)はその時にあったことを振り返ります。" : /나요?$/.test(r) ? "-었나(요)?は思い出そうとしながら言う形です。" : /더군요$/.test(r) ? "-더군요は自分が気づいたことを改まった形で伝えます。" : /더라(고요)?$/.test(r) ? "-더라고요は自分がその時に見たり感じたりしたことを伝えます。" : "-었죠は思い出している過去の出来事を持ち出します。"; }
@@ -1285,7 +1285,7 @@
     nuanceChips: { soft: ["认同 / 反应", "공감·감탄 · -죠·-네요·-잖아요"], explain: ["说明 / 理由", "이유·설명 · -는데요·-거든요"], ask: ["提问 / 请求 / 提议", "질문·부탁·제안 · -주세요·-을까요"], recall: ["过去的记忆", "경험·회상 · -더라고요·-었었죠"], custom: ["自定义", ""] },
     sitNoneHint: "没有选择语气情境：只根据句子本身判断。",
     msgNuance: nuanceMsg({ sep: "：你选择了“", end: "”。", gap: "", soft: "认同 / 反应", explain: "说明 / 理由", ask: "提问 / 请求 / 提议", recall: "过去的记忆" }, {
-      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요) 提醒对方你们都知道的事。" : /(네요?|군요)$/.test(r) ? "-네(요) / -군요 表达现在的感受或看到的样子，邀请对方一起感受。" : "-지/-죠 温和地请对方同意或产生共鸣。"; },
+      soft: function (r) { return /잖아요?$/.test(r) ? "-잖아(요) 提醒对方你们都知道的事。" : /(네요?|군요)$/.test(r) ? "-네(요) 表达现在的感受或看到的样子，邀请对方一起感受。" : "-지/-죠 温和地请对方同意或产生共鸣。"; },
       explain: "-거든(요) 补充背景或理由，像是在说“是因为……嘛”。",
       ask: function (r) { return /게 어때$/.test(r) ? "-는 게 어때? 不是命令，而是温和地建议“……怎么样？”。" : /(래요?|겠습니까)$/.test(r) ? "-(으)ㄹ래(요)? / -(으)시겠습니까? 把命令变成“要不要……？”的提议，让对方自己选择。" : /시지요$/.test(r) ? "-(으)시지요 礼貌地提议一起做。" : /까요?$/.test(r) ? "-(으)ㄹ까(요) 变成“一起……吧？”的提议。" : "-아/어 주세요 变成“请……”的请求。"; },
       recall: function (r) { return /었(지|죠)$/.test(r) ? "-었었지(죠) 回顾当时发生的事。" : /나요?$/.test(r) ? "-었나(요)? 是一边回想一边说的形式。" : /더군요$/.test(r) ? "-더군요 用正式的方式转述自己注意到的事。" : /더라(고요)?$/.test(r) ? "-더라고요 转述自己当时看到或感受到的事。" : "-었죠 提起正在回想的过去的事。"; }
@@ -1956,7 +1956,7 @@
     variantLead: "Other natural endings for this sentence, in the tone you chose. Each one changes how it feels.",
     variantIntents: {
       known: ["They already know it", "-잖아(요) reminds the listener of something they already know or can see. Don't use it for news they haven't heard."],
-      noticed: ["You just noticed it", "-네(요) / -군요 shows you have just noticed or felt something, often with a little surprise."],
+      noticed: ["You just noticed it", "-네(요) shows you have just noticed or felt something, often with a little surprise."],
       check: ["Checking they agree", "-지? / -죠? asks the listener to confirm something you think is true."],
       agree: ["Inviting agreement", "-지요 / -죠 says it softly, as something the listener will agree with."],
       reason: ["Giving the background", "-거든(요) gives the reason or background behind what you said or are about to say."],
@@ -1975,7 +1975,7 @@
     variantLead: "選んだ丁寧さのまま使える、ほかの自然な語尾です。語尾によって伝わる感じが変わります。",
     variantIntents: {
       known: ["相手も知っていること", "-잖아(요) は相手もすでに知っている・見てわかることを思い出させます。相手がまだ知らない新しい話には使いません。"],
-      noticed: ["いま気づいたこと", "-네(요) / -군요 は、いま気づいたり感じたりしたことを、少しの驚きとともに表します。"],
+      noticed: ["いま気づいたこと", "-네(요) は、いま気づいたり感じたりしたことを、少しの驚きとともに表します。"],
       check: ["相手に確認する", "-지? / -죠? は、自分がそうだと思うことを相手に確かめます。"],
       agree: ["同意を誘う", "-지요 / -죠 は、相手も同意するだろうこととして、やわらかく言います。"],
       reason: ["背景を伝える", "-거든(요) は、言ったこと・これから言うことの理由や背景を伝えます。"],
@@ -1994,7 +1994,7 @@
     variantLead: "保持你选的礼貌程度，这句话还可以用这些自然的词尾。词尾不同，听起来的感觉也不同。",
     variantIntents: {
       known: ["对方已经知道的事", "-잖아(요) 提醒对方他已经知道或看得到的事。对方还没听说的新消息不要用。"],
-      noticed: ["刚刚发现", "-네(요) / -군요 表示刚刚注意到或感受到某事，常带一点惊讶。"],
+      noticed: ["刚刚发现", "-네(요) 表示刚刚注意到或感受到某事，常带一点惊讶。"],
       check: ["向对方确认", "-지? / -죠? 请对方确认你认为是对的事。"],
       agree: ["引起共鸣", "-지요 / -죠 把话说得柔和，当作对方也会同意的事。"],
       reason: ["说明背景", "-거든(요) 说明你说过或要说的话的理由或背景。"],

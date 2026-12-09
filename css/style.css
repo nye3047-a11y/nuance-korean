@@ -45,6 +45,7 @@
   --ok-bg: #dcefdf; --ok-fg: #2f6b3c;
   --hl-bg: #ffe680; --hl-fg: #3d3929;
   --warn-bg: #f6e8c8; --warn-fg: #7a5a0c;
+  --note-bg: #f4f0f9; --surface-white: #ffffff;
   --ring: rgba(204, 120, 92, .15);
   --backdrop: rgba(20, 20, 19, .45);
   --shadow-soft: 0 1px 3px rgba(20, 20, 19, .08);
@@ -76,6 +77,7 @@
     --ok-bg: #213a28; --ok-fg: #98d6a6;
     --hl-bg: rgba(255, 214, 64, .32); --hl-fg: #fff3c4;
     --warn-bg: #43361a; --warn-fg: #ecc878;
+    --note-bg: #26212f; --surface-white: #201f1c;
     --ring: rgba(204, 120, 92, .3);
     --backdrop: rgba(0, 0, 0, .6);
   }
@@ -93,6 +95,7 @@
   --ok-bg: #213a28; --ok-fg: #98d6a6;
   --hl-bg: rgba(255, 214, 64, .32); --hl-fg: #fff3c4;
   --warn-bg: #43361a; --warn-fg: #ecc878;
+  --note-bg: #26212f; --surface-white: #201f1c;
   --ring: rgba(204, 120, 92, .3);
   --backdrop: rgba(0, 0, 0, .6);
 }
@@ -384,7 +387,7 @@ dialog.tutor-dlg textarea { width: 100%; }
 .custom-sit label { font-weight: 400; color: var(--muted); }
 
 /* nuance note */
-.nuance { border-left: 3px solid var(--primary); background: var(--surface-soft); border-radius: 0 var(--r-md) var(--r-md) 0; padding: var(--s-sm) var(--s-md); }
+.nuance { border: 1px solid var(--hairline); border-left: 3px solid var(--primary); background: var(--surface-white); /* 2026-12-09: white with the coral line; only Try this stays beige */ border-radius: 0 var(--r-md) var(--r-md) 0; padding: var(--s-sm) var(--s-md); }
 .nuance p { margin: 0; font-size: 15px; color: var(--body); }
 .nuance p + p { margin-top: var(--s-xs); }
 .btn:disabled:not(.pri):not(.acc) { background: var(--surface-soft); border-color: var(--hairline); color: var(--muted); }
@@ -724,7 +727,7 @@ dialog.site-report { width: min(520px, 94vw); }
 /* "Same sentence, different feel" variants + ask-a-native box under the Check result (2026-12-04 trial) */
 .v-lead { margin: 0 0 var(--s-sm); }
 .variants { display: grid; gap: var(--s-sm); }
-.variant { background: var(--surface-card); border-radius: var(--r-md); padding: var(--s-sm) var(--s-md); }
+.variant { background: var(--surface-white); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s-sm) var(--s-md); } /* 2026-12-09: white cards; only Try this stays beige */
 .variant .v-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .variant .v-why { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--body); }
 .variant .v-card { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--primary-active); }

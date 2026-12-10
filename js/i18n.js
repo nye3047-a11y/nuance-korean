@@ -2071,6 +2071,50 @@
     ntReport: "你的反馈已处理", ntSiteReport: "你关于网站的反馈已处理", ntReportDone: "已确认并处理，谢谢！",
     ntNow: "刚刚" });
 
+  /* 2026-12-10: refunds by the remaining balance (My page › Credits) + credits back for unanswered native requests (Native feedback) */
+  extend(I18N.en, {
+    rfTitle: "Refund", rfNow: "You can get back now", rfCredits: function (n) { return n === 1 ? "1 unused credit" : n + " unused credits"; },
+    rfShort: "Unused credits from packs bought in the last 14 days, refunded at the price you paid. Welcome and free credits count as used first.",
+    rfBtn: "Request refund", rfFull: "Refund policy", rfDlgTitle: "Request a refund",
+    rfPoints: ["These credits are taken off your balance right away.", "The money goes back to your original payment method. We send it within about 3 business days.", "You'll get a notification when it's sent."],
+    rfConfirm: "Yes, refund it", rfSent: "Refund requested. The credits were taken off your balance.", rfChecking: "Working…",
+    rfGetBack: function (n) { return "Get " + n + " credits back"; }, rfLate: "No answer within 72 hours.",
+    rfReturned: function (n) { return n + " credits returned"; },
+    rfDoneToast: function (n) { return n + " credits are back in your balance."; }, rfDoneNote: function (n) { return n + " credits were returned to your balance."; },
+    rfPaidNote: "The money was sent to your original payment method.",
+    rfErr: { answered: "A native speaker has already answered this one.", already: "These credits were already returned.", nothing: "There's nothing to refund right now.",
+      too_early: "It hasn't been 72 hours yet.", limited: "Too many tries. Please wait a few minutes.", offline: "Couldn't reach the server. Please try again.", failed: "Something went wrong. Please try again, or use Report." },
+    purchaseRefund: "Credits back · no native answer", ntRefund: "Credits returned", ntRefundPaid: "Your refund was sent"
+  });
+  extend(I18N.ja, {
+    rfTitle: "返金", rfNow: "今返金できる金額", rfCredits: function (n) { return "未使用 " + n + " クレジット"; },
+    rfShort: "直近14日以内に購入したパックの未使用クレジットを、支払った価格で返金します。ウェルカム・無料クレジットが先に使われたものとして計算します。",
+    rfBtn: "返金を申し込む", rfFull: "返金ポリシー", rfDlgTitle: "返金の申し込み",
+    rfPoints: ["このクレジットはすぐに残高から差し引かれます。", "お金は元の支払い方法に戻ります。約3営業日以内に送ります。", "送金したら通知でお知らせします。"],
+    rfConfirm: "返金する", rfSent: "返金を受け付けました。クレジットを残高から差し引きました。", rfChecking: "処理中…",
+    rfGetBack: function (n) { return n + " クレジットを戻す"; }, rfLate: "72時間以内に回答がありませんでした。",
+    rfReturned: function (n) { return n + " クレジット返却済み"; },
+    rfDoneToast: function (n) { return n + " クレジットが残高に戻りました。"; }, rfDoneNote: function (n) { return n + " クレジットを残高に戻しました。"; },
+    rfPaidNote: "元の支払い方法に返金しました。",
+    rfErr: { answered: "このリクエストにはネイティブがすでに回答しています。", already: "このクレジットはすでに戻っています。", nothing: "今、返金できるものはありません。",
+      too_early: "まだ72時間たっていません。", limited: "試行回数が多すぎます。数分待ってください。", offline: "サーバーにつながりませんでした。もう一度試してください。", failed: "問題が起きました。もう一度試すか、Report で知らせてください。" },
+    purchaseRefund: "クレジット返却 · ネイティブ未回答", ntRefund: "クレジットが戻りました", ntRefundPaid: "返金しました"
+  });
+  extend(I18N.zh, {
+    rfTitle: "退款", rfNow: "现在可退金额", rfCredits: function (n) { return "未使用 " + n + " 点数"; },
+    rfShort: "最近14天内购买的套餐中未使用的点数，按你支付的价格退款。欢迎点数和免费点数视为先使用。",
+    rfBtn: "申请退款", rfFull: "退款政策", rfDlgTitle: "申请退款",
+    rfPoints: ["这些点数会立即从余额中扣除。", "款项退回原付款方式，我们会在约3个工作日内退款。", "退款完成后会通知你。"],
+    rfConfirm: "确认退款", rfSent: "已收到退款申请，点数已从余额扣除。", rfChecking: "处理中…",
+    rfGetBack: function (n) { return "退回 " + n + " 点数"; }, rfLate: "72小时内没有收到回答。",
+    rfReturned: function (n) { return "已退回 " + n + " 点数"; },
+    rfDoneToast: function (n) { return n + " 点数已退回余额。"; }, rfDoneNote: function (n) { return n + " 点数已退回你的余额。"; },
+    rfPaidNote: "款项已退回原付款方式。",
+    rfErr: { answered: "母语者已经回答了这个请求。", already: "这些点数已经退回过了。", nothing: "目前没有可退款的项目。",
+      too_early: "还没到72小时。", limited: "尝试次数太多，请等几分钟。", offline: "无法连接服务器，请重试。", failed: "出了点问题，请重试，或通过 Report 告诉我们。" },
+    purchaseRefund: "点数退回 · 母语者未回答", ntRefund: "点数已退回", ntRefundPaid: "退款已完成"
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

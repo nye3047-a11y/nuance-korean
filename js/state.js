@@ -155,8 +155,9 @@
       /* the server knows which requests the account paid for; replies still come from the Google Sheet by id */
       var have = {}; state.requests.forEach(function (q) { have[q.id] = q; q.srv = q.srv || false; });
       info.requests.forEach(function (r) {
-        if (have[r.id]) { have[r.id].srv = true; return; }
-        state.requests.push({ id: r.id, kind: r.kind === "custom" ? "custom" : undefined, text: r.text, ask: r.ask || "", preset: r.preset || undefined, status: "waiting", at: Date.parse(r.created_at) || Date.now(), srv: true });
+        var ra = r.refunded_at ? Date.parse(r.refunded_at) : 0; /* credits came back automatically (2026-12-10) */
+        if (have[r.id]) { have[r.id].srv = true; have[r.id].refundedAt = ra || have[r.id].refundedAt || 0; have[r.id].paidAt = Date.parse(r.created_at) || have[r.id].at; return; }
+        state.requests.push({ id: r.id, kind: r.kind === "custom" ? "custom" : undefined, text: r.text, ask: r.ask || "", preset: r.preset || undefined, status: "waiting", at: Date.parse(r.created_at) || Date.now(), paidAt: Date.parse(r.created_at) || 0, refundedAt: ra, srv: true });
       });
       state.requests.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     }
@@ -176,7 +177,7 @@
         return { id: "s" + x.id, kind: x.kind === "voice" ? "tutor" : x.kind === "check" ? "" : x.kind, text: x.note || "", credits: x.delta, at: Date.parse(x.created_at) };
       });
       state.credits.purchases = (info.ledger || []).filter(function (x) { return x.delta > 0; }).map(function (x) {
-        return { id: "s" + x.id, kind: x.kind === "welcome" ? "welcome" : x.kind === "purchase" ? "topup" : "admin", credits: x.delta, amount: 0, at: Date.parse(x.created_at) };
+        return { id: "s" + x.id, kind: x.kind === "welcome" ? "welcome" : x.kind === "purchase" ? "topup" : x.kind === "refund" ? "refund" : "admin", credits: x.delta, amount: 0, at: Date.parse(x.created_at) };
       });
       mergeServer(info);
       save(); changed();
@@ -339,6 +340,10 @@
       var me = state.user && state.user.email, any = false;
       (state.notifs || []).forEach(function (n) { if (n.owner === me && (!id || n.id === id) && !n.read) { n.read = true; any = true; } });
       if (any) { save(); changed(); }
+    },
+    markRefunded: function (id) {
+      (state.requests || []).forEach(function (q) { if (q.id === id) q.refundedAt = Date.now(); });
+      save(); changed();
     },
     /* reports this browser sent, so the bell can tell the learner when one was handled */
     addReport: function (r) {

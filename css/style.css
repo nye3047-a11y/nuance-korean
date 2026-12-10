@@ -792,3 +792,38 @@ dialog.site-report { width: min(520px, 94vw); }
 }
 .btn.menu-btn.has-unread { position: relative; }
 .btn.menu-btn.has-unread::after { content: ""; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #d64545; border: 2px solid var(--canvas); }
+
+/* 2026-12-10: refund box (My page › Credits) and guide popup */
+.pay-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.refund-box .note { margin: 4px 0 0; line-height: 1.55; }
+.tutor-dlg.refund-dlg { width: min(620px, calc(100vw - 32px)); max-width: none; }
+.refund-dlg .rf-status { margin-top: var(--s-md); padding: 10px 12px; border-radius: 8px; background: var(--surface-card); font-size: 14px; }
+.refund-dlg .rf-block { margin-top: var(--s-md); padding: 12px 14px; border: 1px solid var(--hairline); border-left: 3px solid var(--hairline); border-radius: 8px; background: var(--surface-white); }
+.refund-dlg .rf-block.rf-ok { border-left-color: var(--ok-fg); }
+.refund-dlg .rf-block.rf-fix { border-left-color: var(--primary); }
+.refund-dlg .rf-block.rf-no { border-left-color: var(--muted); }
+.refund-dlg .rf-block h3 { margin: 0 0 6px; font-family: inherit; font-size: 15px; font-weight: 600; color: var(--ink); }
+.refund-dlg .rf-block ul, .refund-dlg .rf-block ol { color: var(--ink); }
+.refund-dlg .rf-block ul, .refund-dlg .rf-block ol { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; }
+.refund-dlg .rf-block li + li { margin-top: 4px; }
+.refund-dlg .row.sp { margin-top: var(--s-lg); flex-wrap: wrap; }
+.refund-dlg .rf-list { list-style: none; margin: var(--s-md) 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.refund-dlg .rf-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--hairline); border-radius: 8px; background: var(--surface-white); }
+.refund-dlg .rf-item.ready { border-left: 3px solid var(--primary); }
+.refund-dlg .rf-item.done { opacity: .75; }
+.refund-dlg .rf-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.refund-dlg .rf-info .rf-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.refund-dlg .rf-info .note { margin: 0; font-size: 12px; }
+.refund-dlg .rf-item .btn { flex: none; }
+.refund-dlg .rf-foot { margin-top: var(--s-md); font-size: 13px; }
+@media (max-width: 560px) { .refund-dlg .rf-item { flex-direction: column; align-items: stretch; } }
+.refund-box .rf-amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 6px; }
+.refund-box .rf-amount .rf-lbl { width: 100%; font-size: 13px; color: var(--muted); }
+.refund-box .rf-amount b { font-family: var(--font-display); font-size: 32px; line-height: 1.1; color: var(--ink); }
+.refund-box .rf-amount .note { margin: 0; }
+.refund-dlg .rf-sum { display: flex; align-items: baseline; gap: 10px; margin-top: var(--s-md); }
+.refund-dlg .rf-sum b { font-family: var(--font-display); font-size: 36px; line-height: 1.1; }
+.refund-dlg .rf-sum span { color: var(--muted); }
+.refund-dlg .rf-points { margin: var(--s-md) 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+.native-item .rf-back { align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.native-item .rf-back .note { margin: 0; }

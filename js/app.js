@@ -230,7 +230,7 @@
   }
   function notifTitle(n) {
     var S = s();
-    return n.kind === "fix" ? S.ntFix : n.kind === "custom" ? S.ntCustom : n.kind === "voice" ? S.ntVoice : n.kind === "siteReport" ? S.ntSiteReport : S.ntReport;
+    return n.kind === "fix" ? S.ntFix : n.kind === "custom" ? S.ntCustom : n.kind === "voice" ? S.ntVoice : n.kind === "siteReport" ? S.ntSiteReport : n.kind === "refund" ? S.ntRefund : n.kind === "refundPaid" ? S.ntRefundPaid : S.ntReport;
   }
   function fillBell(panel) {
     var S = s(), list = ST.notifList();
@@ -247,7 +247,7 @@
       a.appendChild(h("span", "bt", notifTitle(n)));
       if (n.text) a.appendChild(ko(h("span", "bs", n.text)));
       if (n.fix) a.appendChild(ko(h("span", "bf", "→ " + n.fix)));
-      var note = n.note || (n.kind === "report" || n.kind === "siteReport" ? S.ntReportDone : "");
+      var note = n.note || (n.kind === "report" || n.kind === "siteReport" ? S.ntReportDone : n.kind === "refundPaid" ? S.rfPaidNote : "");
       if (note) a.appendChild(h("span", "bn", note));
       a.appendChild(h("span", "bd", fmtDate(n.at)));
       a.onclick = function () { ST.markNotifRead(n.id); closeBells(); closeSheet(); };
@@ -280,7 +280,8 @@
       rs.forEach(function (r) {
         var mine = byId[r.id];
         if (!mine || r.status !== "done") return;
-        ST.notify({ id: "report-" + r.id, kind: mine.kind === "site" ? "siteReport" : "report", text: mine.text || "", note: r.note || "", href: mine.kind === "site" ? "#check" : "#my-history" });
+        var nk = mine.kind === "site" ? "siteReport" : mine.kind === "refund" ? "refundPaid" : "report";
+        ST.notify({ id: "report-" + r.id, kind: nk, text: mine.text || "", note: r.note || "", href: nk === "refundPaid" ? "#my-credits" : nk === "siteReport" ? "#check" : "#my-history" });
         ST.reportDone(r.id);
       });
     });
@@ -1351,8 +1352,9 @@
     return os + " · " + br + " · " + window.innerWidth + "px";
   }
   function srSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
-  function openSiteReport() {
+  function openSiteReport(pre) {
     var S = s(), d = $("#siteReportDlg"), files = [];
+    pre = pre && typeof pre === "object" && !pre.type ? pre : {};
     if (!d) { d = document.createElement("dialog"); d.id = "siteReportDlg"; d.className = "tutor-dlg site-report"; document.body.appendChild(d); }
     d.textContent = "";
     d.setAttribute("aria-labelledby", "srTitle");
@@ -1370,7 +1372,8 @@
     var al = h("label", null, S.srAreaLbl); al.setAttribute("for", "srArea"); af.appendChild(al);
     var sel = h("select"); sel.id = "srArea";
     SR_AREAS.forEach(function (k) { var o = h("option", null, S.srAreas[k]); o.value = k; sel.appendChild(o); });
-    var cur = navKey(); sel.value = SR_AREAS.indexOf(cur) >= 0 ? cur : "other";
+    var cur = pre.area || navKey(); sel.value = SR_AREAS.indexOf(cur) >= 0 ? cur : "other";
+    if (pre.text) ta.value = pre.text;
     af.appendChild(sel); d.appendChild(af);
 
     d.appendChild(h("h3", "sr-h", S.srAttach));
@@ -1464,6 +1467,89 @@
     var m = Math.max(1, Math.round((next - now) / 60000));
     return { h: Math.floor(m / 60), m: m % 60 };
   }
+  /* ---------- refunds (2026-12-10, user decision: by the remaining balance) ----------
+     Money refund: unused credits from packs bought in the last 14 days (Supabase refundable()). One button:
+     the server takes those credits off the balance and makes a refund id, the sheet adds a "To do" row in
+     the Refunds tab, the owner sends the money and sets Done → the learner's bell.
+     Credits back for a native request with no answer in 72 hours: a button on that card in Native feedback. */
+  var RF_HOURS = 72;
+  function refundState(q) {
+    if (q.refundedAt) return "done";
+    if (q.status === "done" || q.reply || !q.srv) return "answered";
+    return (q.paidAt || q.at || 0) + RF_HOURS * 3600e3 - Date.now() > 0 ? "wait" : "ready";
+  }
+  function creditsBackBtn(q, after) {
+    var S = s(), cost = q.kind === "custom" ? COST_CUSTOM : COST_TUTOR;
+    var b = btn("", S.rfGetBack(cost), function () {
+      b.disabled = true; b.textContent = S.rfChecking;
+      JE.sheet.requestRefund(q.id).then(function (r) {
+        if (r && r.ok) {
+          ST.markRefunded(q.id);
+          ST.notify({ id: "refund-" + q.id, kind: "refund", text: q.text || "", note: S.rfDoneNote(r.credits), href: "#my-native" });
+          toast(S.rfDoneToast(r.credits));
+          if (AUTH && AUTH.refresh) AUTH.refresh();
+        } else {
+          var e = r && r.error;
+          if (e === "already") ST.markRefunded(q.id);
+          toast(S.rfErr[e] || S.rfErr.failed);
+        }
+        if (after) after();
+      });
+    });
+    return b;
+  }
+  /* The refund box under Payments & purchases. */
+  function refundBox() {
+    var S = s(), box = h("div", "card refund-box");
+    box.appendChild(h("h3", "title", S.rfTitle));
+    var amt = h("div", "rf-amount"); box.appendChild(amt);
+    box.appendChild(h("p", "note", S.rfShort));
+    var row = h("div", "row sp"), go = btn("", S.rfBtn, null); go.disabled = true; row.appendChild(go);
+    var full = link("btn link", S.rfFull, "#refund"); row.appendChild(full);
+    box.appendChild(row);
+    function paint(r) {
+      amt.textContent = "";
+      var n = r && r.ok ? r.credits || 0 : 0, money = r && r.ok ? Number(r.amount) || 0 : 0;
+      amt.appendChild(h("span", "rf-lbl", S.rfNow));
+      amt.appendChild(h("b", null, "$" + money.toFixed(2)));
+      amt.appendChild(h("span", "note", S.rfCredits(n)));
+      go.disabled = !(n > 0);
+      go.className = "btn" + (n > 0 ? " pri" : "");
+      go.onclick = function () { openRefund(n, money); };
+    }
+    paint(null);
+    if (ST.isServer() && AUTH && AUTH.rpc) AUTH.rpc("refundable").then(paint);
+    return box;
+  }
+  function openRefund(n, money) {
+    var S = s(), d = $("#refundDlg");
+    if (!d) { d = document.createElement("dialog"); d.id = "refundDlg"; d.className = "tutor-dlg refund-dlg"; document.body.appendChild(d); }
+    d.textContent = "";
+    d.setAttribute("aria-labelledby", "refundTitle");
+    var t = h("h2", null, S.rfDlgTitle); t.id = "refundTitle"; d.appendChild(t);
+    var sum = h("div", "rf-sum");
+    sum.appendChild(h("b", null, "$" + money.toFixed(2)));
+    sum.appendChild(h("span", null, S.rfCredits(n)));
+    d.appendChild(sum);
+    var ul = h("ul", "rf-points"); S.rfPoints.forEach(function (x) { ul.appendChild(h("li", null, x)); }); d.appendChild(ul);
+    var row = h("div", "row sp");
+    var go = btn("pri", S.rfConfirm, function () {
+      go.disabled = true; go.textContent = S.rfChecking;
+      AUTH.rpc("request_refund").then(function (r) {
+        if (!r || !r.ok) { go.disabled = false; go.textContent = S.rfConfirm; toast(S.rfErr[r && r.error] || S.rfErr.failed); return; }
+        ST.addReport({ id: r.id, kind: "refund", text: "$" + Number(r.amount).toFixed(2) + " · " + S.rfCredits(r.credits) });
+        JE.sheet.moneyRefund(r.id);
+        d.close();
+        toast(S.rfSent);
+        if (AUTH.refresh) AUTH.refresh();
+      });
+    });
+    row.appendChild(go);
+    row.appendChild(btn("link", S.upLater, function () { d.close(); }));
+    d.appendChild(row);
+    d.showModal();
+  }
+
   function openTopUp(kind, need) {
     var S = s(), d = $("#topUpDlg");
     if (!d) { d = document.createElement("dialog"); d.id = "topUpDlg"; d.className = "tutor-dlg topup-dlg"; document.body.appendChild(d); }
@@ -2008,6 +2094,10 @@
           }
         } else {
           c.appendChild(h("p", "note", isQ ? S.customWaitingNote : S.nativeWaitingNote));
+          /* no answer in 72 hours → credits back in one click (2026-12-10) */
+          var rs = refundState(q);
+          if (rs === "ready") { var rb = h("div", "row rf-back"); rb.appendChild(h("span", "note", S.rfLate)); rb.appendChild(creditsBackBtn(q, draw)); c.appendChild(rb); }
+          else if (rs === "done") c.appendChild(h("span", "tag ok", "✓ " + S.rfReturned(isQ ? COST_CUSTOM : COST_TUTOR)));
         }
         list.appendChild(c);
       });
@@ -2292,7 +2382,7 @@
       return [fmtDate(u.at), what, String(u.credits)];
     }, [1]));
     var pay = table(S.purchasesTitle, cr.purchases, function (p) {
-      return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : p.kind === "admin" ? S.purchaseAdmin : S.purchaseTopup, "+" + p.credits, money(p.amount)];
+      return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : p.kind === "admin" ? S.purchaseAdmin : p.kind === "refund" ? S.purchaseRefund : S.purchaseTopup, "+" + p.credits, money(p.amount)];
     }, []);
     /* Until a real top-up exists, show clearly labelled sample rows so the layout is visible. */
     if (!cr.purchases.some(function (p) { return p.kind === "topup"; })) {
@@ -2303,7 +2393,11 @@
       st.appendChild(sb); pay.appendChild(st);
       pay.appendChild(h("p", "note", S.sampleRowsNote));
     }
-    g2.appendChild(pay);
+    /* Refund box right under Payments & purchases (2026-12-10): opens the refund guide. */
+    var payCol = h("div", "pay-col");
+    payCol.appendChild(pay);
+    payCol.appendChild(refundBox());
+    g2.appendChild(payCol);
     w.appendChild(g2);
 
     var costs = h("div", "card"); costs.style.marginTop = "24px";

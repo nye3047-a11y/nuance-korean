@@ -50,7 +50,7 @@
       sb.from("credit_ledger").select("id, delta, kind, note, created_at").order("created_at", { ascending: false }).limit(100),
       sb.from("history").select("id, kind, data, created_at").order("created_at", { ascending: false }).limit(500),
       sb.from("notes").select("id, source, text, data, bookmarked, saved_at").order("saved_at", { ascending: false }).limit(200),
-      sb.from("requests").select("id, kind, text, ask, preset, created_at").order("created_at", { ascending: false }).limit(50)
+      sb.from("requests").select("id, kind, text, ask, preset, created_at, refunded_at").order("created_at", { ascending: false }).limit(50)
     ]).then(function (r) {
       var prof = r[0].data, free = r[1].data || {}, ledger = r[2].data || [];
       /* null = could not read (keep what this browser has); [] = really empty */
@@ -126,6 +126,12 @@
     removeNote: function (id) {
       if (!sb || !current) return Promise.resolve(false);
       return sb.from("notes").delete().eq("id", id).then(function (r) { return !r.error; }, function () { return false; });
+    },
+    /* any server function this account may call (refundable, request_refund …) */
+    rpc: function (name, args) {
+      if (!sb || !current) return Promise.resolve({ ok: false, error: "not_logged_in" });
+      return sb.rpc(name, args || {}).then(function (r) { return r.error ? { ok: false, error: r.error.message } : r.data; },
+                                           function () { return { ok: false, error: "network" }; });
     },
     refresh: function () { return current ? load(current, "loaded") : Promise.resolve(); },
     deleteMe: function () {

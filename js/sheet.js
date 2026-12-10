@@ -156,6 +156,23 @@
       .then(function (d) { return d && Array.isArray(d.reports) ? d.reports : []; }, function () { return []; });
   }
 
+  /* Automatic refund for one native request (2026-12-10). The sheet script checks for an answer and asks
+     Supabase to return the credits. Resolves { ok, credits, balance } or { ok:false, error }. */
+  function requestRefund(id) {
+    if (!SHEET_URL || !root.fetch || !id) return Promise.resolve({ ok: false, error: "offline" });
+    return fetch(SHEET_URL + "?refund=" + encodeURIComponent(id) + "&cid=" + encodeURIComponent(clientId()) + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return d || { ok: false, error: "failed" }; }, function () { return { ok: false, error: "offline" }; });
+  }
+
+  /* Money refund request (made by Supabase request_refund) → a "To do" row in the Refunds tab. */
+  function moneyRefund(id) {
+    if (!SHEET_URL || !root.fetch || !id) return Promise.resolve({ ok: false, error: "offline" });
+    return fetch(SHEET_URL + "?moneyRefund=" + encodeURIComponent(id) + "&cid=" + encodeURIComponent(clientId()) + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return d || { ok: false }; }, function () { return { ok: false, error: "offline" }; });
+  }
+
   /* The teacher's reply audio for one request, as a Blob (or null). */
   function fetchReplyAudio(id) {
     if (!SHEET_URL || !root.fetch || !id) return Promise.resolve(null);
@@ -204,6 +221,8 @@
     fetchReplies: fetchReplies,
     fetchReplyAudio: fetchReplyAudio,
     fetchReports: fetchReports,
+    requestRefund: requestRefund,
+    moneyRefund: moneyRefund,
     matchKey: matchKey,
     normText: normText,
     onUpdate: function (fn) { listeners.push(fn); }

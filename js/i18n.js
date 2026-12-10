@@ -1650,13 +1650,13 @@
       eyebrow: "Refunds",
       title: "Refund policy",
       lead: "Nuance Korean sells credit packs only. There are no subscriptions, so nothing renews or charges you again.",
-      updated: "Last updated: December 2, 2026",
+      updated: "Last updated: December 10, 2026",
       sections: [
-        { h: "1. Unused credits within 14 days", p: ["Within 14 days of buying a credit pack, you can ask for a refund of the credits from that pack you haven't used. We refund the unused part in proportion to the price you paid. Welcome credits and free daily checks are used first, so they don't reduce your refund."] },
+        { h: "1. Unused credits within 14 days", p: ["Within 14 days of buying a credit pack, you can get a refund for the paid credits from that pack you haven't used. Each paid credit is refunded at the price you paid for it (for example $10 for 100 credits, so $0.10 each).", "Bonus credits that come with a bigger pack are not refunded. Inside a pack, the bonus is counted as used last, and when you refund a pack its leftover bonus credits are removed too.", "Welcome credits and free daily checks are used first, so they don't reduce your refund."] },
         { h: "2. After 14 days", p: ["After 14 days, bought credits are not refunded, except in the cases in section 3. Credits never expire, so you can keep using them."] },
-        { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: we return the credits for that request."] },
-        { h: "4. Not refundable", li: ["Welcome credits and free daily checks (they were free).", "Credits already used for checks or for native answers that were delivered."] },
-        { h: "5. How to ask", p: ["Use More › Report on the site. Choose any area, and write “Refund” with the email you log in with and the purchase date. We reply within about 3 business days. Approved refunds go back to the original payment method through the payment provider; the time it takes to appear depends on your bank."] },
+        { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: you can get the credits for that request back with one click on it in My page › Native feedback."] },
+        { h: "4. Not refundable", li: ["Bonus credits that came with a pack.", "Welcome credits and free daily checks (they were free).", "Credits already used for checks or for native answers that were delivered."] },
+        { h: "5. How to ask", p: ["Go to My page › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away, and we send the money back to your original payment method within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on your bank.", "For anything else (for example a double charge), use More › Report."] },
         { h: "6. Deleting your account", p: ["Deleting your account also deletes your remaining credits. If you want a refund, please ask for it before you delete the account."] },
         { h: "7. Your rights", p: ["This policy doesn't take away any refund rights you have under the consumer law of the country where you live."] }
       ]
@@ -1695,13 +1695,13 @@
       title: "返金ポリシー",
       lead: "Nuance Korean が販売するのはクレジットパックだけです。サブスクリプションはないので、自動更新や再請求はありません。",
       note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
-      updated: "最終更新：2026年12月2日",
+      updated: "最終更新：2026年12月10日",
       sections: [
-        { h: "1. 14日以内の未使用クレジット", p: ["クレジットパックの購入から14日以内なら、そのパックのうち使っていないクレジットの返金を申し込めます。支払った金額に対する未使用分の割合で返金します。ウェルカムクレジットと毎日の無料回数が先に使われるので、返金額は減りません。"] },
+        { h: "1. 14日以内の未使用クレジット", p: ["クレジットパックの購入から14日以内なら、そのパックのうち使っていない有料クレジットを返金できます。有料クレジットは支払った単価で返金します（例：100クレジットで$10なら1クレジット$0.10）。", "大きいパックに付くボーナスクレジットは返金されません。パックの中ではボーナスが最後に使われるものとして計算し、パックを返金すると残っているボーナスも消えます。", "ウェルカムクレジットと毎日の無料回数が先に使われるので、返金額は減りません。"] },
         { h: "2. 14日を過ぎたら", p: ["14日を過ぎた購入クレジットは、3の場合を除き返金されません。クレジットに有効期限はないので、そのまま使い続けられます。"] },
-        { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：そのリクエストのクレジットを戻します。"] },
-        { h: "4. 返金できないもの", li: ["ウェルカムクレジットと毎日の無料回数（無料のため）", "チェックや、回答が届いたネイティブ回答にすでに使ったクレジット"] },
-        { h: "5. 申し込み方法", p: ["サイトの More › Report を使ってください。項目はどれでもよく、「Refund」と書いて、ログインに使うメールと購入日を入れてください。約3営業日以内に返信します。承認された返金は決済会社を通して元の支払い方法に戻ります。反映までの時間は銀行によって異なります。"] },
+        { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：マイページ › Native feedback のそのリクエストからワンクリックでクレジットを戻せます。"] },
+        { h: "4. 返金できないもの", li: ["パックに付いたボーナスクレジット", "ウェルカムクレジットと毎日の無料回数（無料のため）", "チェックや、回答が届いたネイティブ回答にすでに使ったクレジット"] },
+        { h: "5. 申し込み方法", p: ["マイページ › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれ、約3営業日以内に元の支払い方法に返金します。送金したら通知でお知らせします。反映までの時間は銀行によって異なります。", "それ以外（二重請求など）は More › Report からお知らせください。"] },
         { h: "6. アカウント削除", p: ["アカウントを削除すると、残りのクレジットも消えます。返金を希望する場合は、削除する前に申し込んでください。"] },
         { h: "7. あなたの権利", p: ["このポリシーは、お住まいの国の消費者法による返金の権利を奪うものではありません。"] }
       ]
@@ -1740,13 +1740,13 @@
       title: "退款政策",
       lead: "Nuance Korean 只销售点数包。没有订阅，所以不会自动续费或再次扣款。",
       note: "本中文版仅供参考。如内容有出入，以英文版为准。",
-      updated: "最后更新：2026年12月2日",
+      updated: "最后更新：2026年12月10日",
       sections: [
-        { h: "1. 14 天内未使用的点数", p: ["购买点数包后 14 天内，你可以申请退还该点数包中未使用的点数。我们按未使用部分占所付价格的比例退款。欢迎点数和每日免费次数会先被使用，所以不会减少你的退款。"] },
+        { h: "1. 14 天内未使用的点数", p: ["购买点数包后 14 天内，该点数包中未使用的付费点数可以退款。付费点数按你支付的单价退款（例如 100 点 $10，即每点 $0.10）。", "较大点数包附带的赠送点数不予退款。在一个点数包内，赠送点数视为最后使用；退款时该点数包剩余的赠送点数也会一并扣除。", "欢迎点数和每日免费次数会先被使用，所以不会减少你的退款。"] },
         { h: "2. 14 天之后", p: ["超过 14 天后，购买的点数不予退款，第 3 节的情况除外。点数没有有效期，可以继续使用。"] },
-        { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：退还该请求的点数。"] },
-        { h: "4. 不予退款", li: ["欢迎点数和每日免费次数（本来就是免费的）。", "已用于检查或已收到回答的母语者服务的点数。"] },
-        { h: "5. 如何申请", p: ["请使用网站的 More › Report。任选一个区域，写上“Refund”、你登录用的邮箱和购买日期。我们会在约 3 个工作日内回复。批准的退款通过支付服务商退回原付款方式，到账时间取决于你的银行。"] },
+        { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：可在 My page › Native feedback 的该请求上一键退回点数。"] },
+        { h: "4. 不予退款", li: ["点数包附带的赠送点数。", "欢迎点数和每日免费次数（本来就是免费的）。", "已用于检查或已收到回答的母语者服务的点数。"] },
+        { h: "5. 如何申请", p: ["打开 My page › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除，我们会在约 3 个工作日内退回原付款方式。退款完成后会通知你，到账时间取决于你的银行。", "其他情况（例如重复扣款）请使用 More › Report。"] },
         { h: "6. 删除账号", p: ["删除账号也会删除剩余点数。如需退款，请在删除账号前申请。"] },
         { h: "7. 你的权利", p: ["本政策不会剥夺你所在国家消费者法赋予你的退款权利。"] }
       ]
@@ -1791,7 +1791,7 @@
     pricingEyebrow: "Pricing",
     pricingTitle: "Pay as you go",
     pricingLead: "No subscription. Practice free every day, and buy credits only when you need more.",
-    priceBadges: ["No subscription", "Credits never expire", "Unused credits refundable within 14 days"],
+    priceBadges: ["No subscription", "Credits never expire", "Unused paid credits refundable within 14 days"],
     freeTitle: "Free every day",
     freeItems: function (c, a) { return [c + " sentence checks", a + " AI voice checks", "All grammar cards", "20 welcome credits when you sign up"]; },
     freeNote: "Free checks come back at midnight Korea time (KST) and are always used before your credits.",
@@ -1808,7 +1808,7 @@
       ["Is this a subscription?", "No. You pay once for a pack. Nothing renews and you are never charged again automatically."],
       ["Do credits expire?", "No. Credits stay in your account until you use them."],
       ["Which is used first, free checks or credits?", "Free checks. Credits are only used after today's free checks run out."],
-      ["Can I get a refund?", "Yes, for unused credits within 14 days of buying. If a native speaker doesn't answer within 72 hours, those credits come back. See the Refund policy."]
+      ["Can I get a refund?", "Yes. Within 14 days of buying, unused paid credits are refunded with one button in My page › Credits. Bonus credits are not refunded. If a native speaker doesn't answer within 72 hours, you can get those credits back with one click. See the Refund policy."]
     ],
     classLine: "Teaching a class, or want 1:1 lessons?",
     classLessons: "See Lessons", classContact: "Contact us"
@@ -1817,7 +1817,7 @@
     pricingEyebrow: "料金",
     pricingTitle: "使った分だけ",
     pricingLead: "サブスクリプションはありません。毎日無料で練習し、もっと必要なときだけクレジットを買えます。",
-    priceBadges: ["サブスクなし", "クレジットに有効期限なし", "未使用分は14日以内なら返金可"],
+    priceBadges: ["サブスクなし", "クレジットに有効期限なし", "未使用の有料クレジットは14日以内なら返金可"],
     freeTitle: "毎日無料",
     freeItems: function (c, a) { return ["文のチェック " + c + " 回", "AI 音声チェック " + a + " 回", "文法カードすべて", "登録すると 20 ウェルカムクレジット"]; },
     freeNote: "無料回数は韓国時間（KST）の0時に戻り、いつもクレジットより先に使われます。",
@@ -1834,7 +1834,7 @@
       ["サブスクリプションですか？", "いいえ。パックごとに1回払うだけです。自動更新や自動の再請求はありません。"],
       ["クレジットに有効期限はありますか？", "ありません。使うまでアカウントに残ります。"],
       ["無料回数とクレジット、どちらが先に使われますか？", "無料回数です。その日の無料回数がなくなってからクレジットが使われます。"],
-      ["返金できますか？", "購入から14日以内の未使用クレジットは返金できます。ネイティブが72時間以内に答えなかった場合、そのクレジットは戻ります。返金ポリシーをご覧ください。"]
+      ["返金できますか？", "はい。購入から14日以内なら、未使用の有料クレジットをマイページ › Credits のボタン1つで返金できます。ボーナスクレジットは返金されません。ネイティブが72時間以内に答えなかった場合は、そのクレジットをワンクリックで戻せます。返金ポリシーをご覧ください。"]
     ],
     classLine: "クラスで使いたい、または1対1レッスンを受けたいですか？",
     classLessons: "Lessons を見る", classContact: "お問い合わせ"
@@ -1843,7 +1843,7 @@
     pricingEyebrow: "价格",
     pricingTitle: "用多少付多少",
     pricingLead: "没有订阅。每天免费练习，需要更多时再购买积分。",
-    priceBadges: ["没有订阅", "积分永不过期", "未使用积分 14 天内可退款"],
+    priceBadges: ["没有订阅", "积分永不过期", "未使用的付费积分 14 天内可退款"],
     freeTitle: "每天免费",
     freeItems: function (c, a) { return ["句子检查 " + c + " 次", "AI 语音检查 " + a + " 次", "全部语法卡", "注册即送 20 欢迎积分"]; },
     freeNote: "免费次数在韩国时间（KST）午夜恢复，并且总是先于积分使用。",
@@ -1860,7 +1860,7 @@
       ["这是订阅吗？", "不是。每个积分包只付一次，不会自动续费，也不会自动再次扣款。"],
       ["积分会过期吗？", "不会。积分会一直留在账号里，直到你使用。"],
       ["免费次数和积分，哪个先用？", "先用免费次数。当天的免费次数用完后才会使用积分。"],
-      ["可以退款吗？", "购买后 14 天内未使用的积分可以退款。母语者 72 小时内没有回答时，该请求的积分会退还。详见退款政策。"]
+      ["可以退款吗？", "可以。购买后 14 天内，未使用的付费积分可在 My page › Credits 一键退款。赠送积分不予退款。母语者 72 小时内没有回答时，可以一键退回该请求的积分。详见退款政策。"]
     ],
     classLine: "想在课堂上使用，或者想上一对一课程？",
     classLessons: "查看 Lessons", classContact: "联系我们"
@@ -2074,9 +2074,10 @@
   /* 2026-12-10: refunds by the remaining balance (My page › Credits) + credits back for unanswered native requests (Native feedback) */
   extend(I18N.en, {
     rfTitle: "Refund", rfNow: "You can get back now", rfCredits: function (n) { return n === 1 ? "1 unused credit" : n + " unused credits"; },
-    rfShort: "Unused credits from packs bought in the last 14 days, refunded at the price you paid. Welcome and free credits count as used first.",
+    rfShort: "Unused paid credits from packs bought in the last 14 days, at the price you paid for them. Bonus, welcome and free credits are not refunded.",
+    rfBonus: function (b) { return "includes " + b + " leftover bonus credits, which are removed but not refunded"; },
     rfBtn: "Request refund", rfFull: "Refund policy", rfDlgTitle: "Request a refund",
-    rfPoints: ["These credits are taken off your balance right away.", "The money goes back to your original payment method. We send it within about 3 business days.", "You'll get a notification when it's sent."],
+    rfPoints: ["These credits (and that pack's leftover bonus) are taken off your balance right away.", "The money goes back to your original payment method. We send it within about 3 business days.", "You'll get a notification when it's sent."],
     rfConfirm: "Yes, refund it", rfSent: "Refund requested. The credits were taken off your balance.", rfChecking: "Working…",
     rfGetBack: function (n) { return "Get " + n + " credits back"; }, rfLate: "No answer within 72 hours.",
     rfReturned: function (n) { return n + " credits returned"; },
@@ -2088,9 +2089,10 @@
   });
   extend(I18N.ja, {
     rfTitle: "返金", rfNow: "今返金できる金額", rfCredits: function (n) { return "未使用 " + n + " クレジット"; },
-    rfShort: "直近14日以内に購入したパックの未使用クレジットを、支払った価格で返金します。ウェルカム・無料クレジットが先に使われたものとして計算します。",
+    rfShort: "直近14日以内に購入したパックの未使用の有料クレジットを、支払った単価で返金します。ボーナス・ウェルカム・無料クレジットは返金されません。",
+    rfBonus: function (b) { return "残りのボーナス " + b + " クレジットを含みます（消えますが返金されません）"; },
     rfBtn: "返金を申し込む", rfFull: "返金ポリシー", rfDlgTitle: "返金の申し込み",
-    rfPoints: ["このクレジットはすぐに残高から差し引かれます。", "お金は元の支払い方法に戻ります。約3営業日以内に送ります。", "送金したら通知でお知らせします。"],
+    rfPoints: ["このクレジット（そのパックの残りのボーナスも）はすぐに残高から差し引かれます。", "お金は元の支払い方法に戻ります。約3営業日以内に送ります。", "送金したら通知でお知らせします。"],
     rfConfirm: "返金する", rfSent: "返金を受け付けました。クレジットを残高から差し引きました。", rfChecking: "処理中…",
     rfGetBack: function (n) { return n + " クレジットを戻す"; }, rfLate: "72時間以内に回答がありませんでした。",
     rfReturned: function (n) { return n + " クレジット返却済み"; },
@@ -2102,9 +2104,10 @@
   });
   extend(I18N.zh, {
     rfTitle: "退款", rfNow: "现在可退金额", rfCredits: function (n) { return "未使用 " + n + " 点数"; },
-    rfShort: "最近14天内购买的套餐中未使用的点数，按你支付的价格退款。欢迎点数和免费点数视为先使用。",
+    rfShort: "最近14天内购买的套餐中未使用的付费点数，按你支付的单价退款。赠送、欢迎和免费点数不予退款。",
+    rfBonus: function (b) { return "包含剩余的 " + b + " 赠送点数（会扣除但不退款）"; },
     rfBtn: "申请退款", rfFull: "退款政策", rfDlgTitle: "申请退款",
-    rfPoints: ["这些点数会立即从余额中扣除。", "款项退回原付款方式，我们会在约3个工作日内退款。", "退款完成后会通知你。"],
+    rfPoints: ["这些点数（以及该套餐剩余的赠送点数）会立即从余额中扣除。", "款项退回原付款方式，我们会在约3个工作日内退款。", "退款完成后会通知你。"],
     rfConfirm: "确认退款", rfSent: "已收到退款申请，点数已从余额扣除。", rfChecking: "处理中…",
     rfGetBack: function (n) { return "退回 " + n + " 点数"; }, rfLate: "72小时内没有收到回答。",
     rfReturned: function (n) { return "已退回 " + n + " 点数"; },

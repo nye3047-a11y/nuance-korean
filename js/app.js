@@ -1513,15 +1513,16 @@
       amt.appendChild(h("span", "rf-lbl", S.rfNow));
       amt.appendChild(h("b", null, "$" + money.toFixed(2)));
       amt.appendChild(h("span", "note", S.rfCredits(n)));
+      if (r && r.bonus > 0) amt.appendChild(h("span", "note rf-bonus", S.rfBonus(r.bonus)));
       go.disabled = !(n > 0);
       go.className = "btn" + (n > 0 ? " pri" : "");
-      go.onclick = function () { openRefund(n, money); };
+      go.onclick = function () { openRefund(n, money, r && r.bonus); };
     }
     paint(null);
     if (ST.isServer() && AUTH && AUTH.rpc) AUTH.rpc("refundable").then(paint);
     return box;
   }
-  function openRefund(n, money) {
+  function openRefund(n, money, bonus) {
     var S = s(), d = $("#refundDlg");
     if (!d) { d = document.createElement("dialog"); d.id = "refundDlg"; d.className = "tutor-dlg refund-dlg"; document.body.appendChild(d); }
     d.textContent = "";
@@ -1531,6 +1532,7 @@
     sum.appendChild(h("b", null, "$" + money.toFixed(2)));
     sum.appendChild(h("span", null, S.rfCredits(n)));
     d.appendChild(sum);
+    if (bonus > 0) d.appendChild(h("p", "note", S.rfBonus(bonus)));
     var ul = h("ul", "rf-points"); S.rfPoints.forEach(function (x) { ul.appendChild(h("li", null, x)); }); d.appendChild(ul);
     var row = h("div", "row sp");
     var go = btn("pri", S.rfConfirm, function () {

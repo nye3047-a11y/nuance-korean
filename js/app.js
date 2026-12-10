@@ -923,7 +923,9 @@
     var rules = unique(a.issues.map(function (i) { return i.rule; }));
     var nu = ctx.nuance;
     if (rules.length || ctx.level || nu) {
-      res.appendChild(h("div", "h", S.nuanceTitle));
+      /* 2026-12-10 user: folded by default (WHY already explains the fix); open to see how it feels. */
+      var fold = document.createElement("details"); fold.className = "nuance-fold";
+      var sum = document.createElement("summary"); sum.className = "h"; sum.textContent = S.nuanceTitle; fold.appendChild(sum);
       var box = h("div", "nuance");
       /* The chosen ending nuance first: does it fit, and how it compares with the other endings. */
       if (nu && !nu.fail) {
@@ -934,7 +936,8 @@
       rules.forEach(function (r) { if (S.nuance[r]) box.appendChild(h("p", null, S.nuance[r])); });
       if (levelIssue) box.appendChild(h("p", null, S.levelShift[ctx.appliedLevel]));
       else if (ctx.level && !(nu && !nu.fail)) box.appendChild(h("p", null, S.level[ctx.level]));
-      res.appendChild(box);
+      fold.appendChild(box);
+      if (box.childNodes.length) res.appendChild(fold);
     }
 
     if (teacher && teacher.note) res.appendChild(teacherNoteEl(teacher));

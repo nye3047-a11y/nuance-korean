@@ -828,3 +828,10 @@ dialog.site-report { width: min(520px, 94vw); }
 .native-item .rf-back { align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
 .native-item .rf-back .note { margin: 0; }
 .refund-box .rf-amount .rf-bonus { width: 100%; font-size: 12px; }
+/* 2026-12-10: Nuance note folded under WHY */
+.nuance-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; }
+.nuance-fold > summary::-webkit-details-marker { display: none; }
+.nuance-fold > summary::after { content: "▾"; font-size: 12px; letter-spacing: 0; transition: transform .15s; }
+.nuance-fold[open] > summary::after { transform: rotate(180deg); }
+.nuance-fold > summary:hover { color: var(--ink); }
+.nuance-fold > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }

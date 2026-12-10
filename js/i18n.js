@@ -35,7 +35,7 @@
       welcome: "Welcome!", loggedOut: "Logged out",
       footer: "Draft site. Login is simulated and nothing leaves your browser. Korean stays Korean; explanations follow your language.",
 
-      heroTitle: "Check the small words that make Korean sound right.",
+      heroTitle: "Small words. Big nuance.",
       heroLead: "Type a sentence. See what to fix and why.",
       yourSentence: "Your sentence",
       tryExample: "Try an example",
@@ -126,7 +126,7 @@
       welcome: "ようこそ！", loggedOut: "ログアウトしました",
       footer: "試作版サイトです。ログインは模擬で、データはブラウザの外に送られません。韓国語は韓国語のまま、説明はあなたの言語で表示されます。",
 
-      heroTitle: "韓国語を自然にする「小さな言葉」をチェック。",
+      heroTitle: "小さな言葉、大きなニュアンス。",
       heroLead: "文を入力すると、直すところと理由がわかります。",
       yourSentence: "あなたの文",
       tryExample: "例を試す",
@@ -217,7 +217,7 @@
       welcome: "欢迎！", loggedOut: "已退出",
       footer: "这是草稿网站。登录是模拟的，数据不会离开你的浏览器。韩语保持韩语原样，说明使用你的语言。",
 
-      heroTitle: "检查让韩语听起来自然的“小词”。",
+      heroTitle: "小词语，大语感。",
       heroLead: "输入句子，看看哪里要改、为什么。",
       yourSentence: "你的句子",
       tryExample: "试试示例",

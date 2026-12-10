@@ -147,6 +147,15 @@
       .then(function (d) { return d && Array.isArray(d.replies) ? d.replies : []; }, function () { return []; });
   }
 
+  /* Status and note for this browser's own reports (by their random ids, 2026-12-10). Resolves [] on any error. */
+  function fetchReports(ids) {
+    ids = (ids || []).filter(Boolean).slice(0, 50);
+    if (!SHEET_URL || !root.fetch || !ids.length) return Promise.resolve([]);
+    return fetch(SHEET_URL + "?reports=" + encodeURIComponent(ids.join(",")) + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return d && Array.isArray(d.reports) ? d.reports : []; }, function () { return []; });
+  }
+
   /* The teacher's reply audio for one request, as a Blob (or null). */
   function fetchReplyAudio(id) {
     if (!SHEET_URL || !root.fetch || !id) return Promise.resolve(null);
@@ -194,6 +203,7 @@
     sendWaitlist: sendWaitlist,
     fetchReplies: fetchReplies,
     fetchReplyAudio: fetchReplyAudio,
+    fetchReports: fetchReports,
     matchKey: matchKey,
     normText: normText,
     onUpdate: function (fn) { listeners.push(fn); }

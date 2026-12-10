@@ -2054,6 +2054,23 @@
   extend(I18N.ja, { askMoreTitleUnsure: "助詞・語尾は問題なさそうです。文全体も確認しますか？", askMoreBodyUnsure: "このチェッカーが見るのは助詞（조사）・語尾（어미）とよくあるつづりだけです。言葉の選び方や語順に直すところがあるかもしれません。韓国語ネイティブが文全体を確認します。12時間以内（平日）にマイページに返信が届きます。" });
   extend(I18N.zh, { askMoreTitleUnsure: "助词和词尾看起来没问题。要检查整句话吗？", askMoreBodyUnsure: "这个检查器只看助词（조사）、词尾（어미）和常见拼写。用词或语序可能还需要修改，韩语母语者可以帮你检查整句话。12小时内（工作日）回复会发到我的页面。" });
 
+  /* 2026-12-10: bell notifications (native corrections, replies, reports) */
+  extend(I18N.en, { bellLabel: "Notifications", bellTitle: "Notifications", bellEmpty: "No notifications yet. When a native speaker corrects one of your checked sentences, answers your question or handles your report, it shows up here.",
+    bellAllRead: "Mark all as read", bellUnread: function (n) { return n + " unread"; },
+    ntFix: "A native speaker corrected a sentence you checked", ntCustom: "A native speaker answered your question", ntVoice: "A native speaker replied to your recording",
+    ntReport: "Your report was handled", ntSiteReport: "Your report about the site was handled", ntReportDone: "Checked and closed. Thank you!",
+    ntNow: "just now" });
+  extend(I18N.ja, { bellLabel: "お知らせ", bellTitle: "お知らせ", bellEmpty: "お知らせはまだありません。チェックした文をネイティブが直したとき、質問に答えたとき、報告を確認したときにここに表示されます。",
+    bellAllRead: "すべて既読にする", bellUnread: function (n) { return "未読 " + n + " 件"; },
+    ntFix: "チェックした文をネイティブが直しました", ntCustom: "ネイティブが質問に答えました", ntVoice: "ネイティブが録音に返信しました",
+    ntReport: "報告を確認しました", ntSiteReport: "サイトについての報告を確認しました", ntReportDone: "確認して対応しました。ありがとうございます！",
+    ntNow: "たった今" });
+  extend(I18N.zh, { bellLabel: "通知", bellTitle: "通知", bellEmpty: "还没有通知。母语者修改你检查过的句子、回答你的问题或处理你的反馈时，会显示在这里。",
+    bellAllRead: "全部标为已读", bellUnread: function (n) { return n + " 条未读"; },
+    ntFix: "母语者修改了你检查过的句子", ntCustom: "母语者回答了你的问题", ntVoice: "母语者回复了你的录音",
+    ntReport: "你的反馈已处理", ntSiteReport: "你关于网站的反馈已处理", ntReportDone: "已确认并处理，谢谢！",
+    ntNow: "刚刚" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

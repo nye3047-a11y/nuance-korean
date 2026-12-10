@@ -31,6 +31,8 @@
       notes: [],
       requests: [],
       history: [],
+      notifs: [],   /* bell inbox (2026-12-10): [{ id, owner, kind, text, fix, note, href, at, read }] */
+      reports: [],  /* reports sent from this browser: [{ id, owner, kind: "check"|"site", text, at, done }] */
       freeAiUsed: 0,
       daily: { day: "", check: 0, ai: 0 },
       credits: { balance: 0, usage: [], purchases: [] },
@@ -299,7 +301,10 @@
         var q = state.requests.filter(function (x) { return x.id === r.id; })[0];
         if (!q) return;
         if (r.status === "done") {
-          if (q.status !== "done") { fresh++; q.seen = false; }
+          if (q.status !== "done") {
+            fresh++; q.seen = false;
+            api.notify({ id: "reply-" + q.id, kind: q.kind === "custom" ? "custom" : "voice", text: q.text || "", note: r.comment || "", fix: r.fixed || "", href: "#my-native" });
+          }
           q.status = "done";
           q.reply = { audio: r.audio || "", comment: r.comment || "", fixed: r.fixed || "", at: q.reply && q.reply.at || Date.now() };
         }
@@ -311,6 +316,45 @@
       var any = false;
       state.requests.forEach(function (q) { if (q.status === "done" && q.seen === false) { q.seen = true; any = true; } });
       if (any) save();
+    },
+    /* ----- bell notifications (2026-12-10) -----
+       Kept in this browser, one list per account (owner = email). id makes each event appear once. */
+    notifList: function () {
+      var me = state.user ? state.user.email : null;
+      return (state.notifs || []).filter(function (n) { return me && n.owner === me; });
+    },
+    unreadCount: function () { return api.notifList().filter(function (n) { return !n.read; }).length; },
+    notify: function (n) {
+      if (!state.user || !n || !n.id) return false;
+      state.notifs = state.notifs || [];
+      var me = state.user.email;
+      if (state.notifs.some(function (x) { return x.id === n.id && x.owner === me; })) return false;
+      n.owner = me; n.at = n.at || Date.now(); n.read = false;
+      state.notifs.unshift(n);
+      state.notifs = state.notifs.slice(0, 200);
+      save(); changed();
+      return true;
+    },
+    markNotifRead: function (id) {
+      var me = state.user && state.user.email, any = false;
+      (state.notifs || []).forEach(function (n) { if (n.owner === me && (!id || n.id === id) && !n.read) { n.read = true; any = true; } });
+      if (any) { save(); changed(); }
+    },
+    /* reports this browser sent, so the bell can tell the learner when one was handled */
+    addReport: function (r) {
+      state.reports = state.reports || [];
+      r.owner = state.user ? state.user.email : ""; r.at = Date.now(); r.done = false;
+      state.reports.unshift(r);
+      state.reports = state.reports.slice(0, 50);
+      save();
+    },
+    openReports: function () {
+      var me = state.user ? state.user.email : null;
+      return (state.reports || []).filter(function (r) { return me && r.owner === me && !r.done; });
+    },
+    reportDone: function (id) {
+      (state.reports || []).forEach(function (r) { if (r.id === id) r.done = true; });
+      save();
     },
     /* Everything the user checked (Check and Voice Feedback), newest first. Logged-in only. */
     addHistory: function (entry) {

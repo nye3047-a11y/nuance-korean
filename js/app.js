@@ -188,6 +188,7 @@
     /* My page sits beside the account buttons in every state; guests see its login prompt. */
     var my = link("btn my-btn" + (navKey() === "my" ? " on" : ""), s().navMy, "#my-history");
     if (navKey() === "my") my.setAttribute("aria-current", "page");
+    if (u) a.appendChild(bellEl());
     a.appendChild(my);
     if (u) {
       var cr = link("tag credit", s().creditsLeft(ST.get().credits.balance), "#my-credits");
@@ -200,6 +201,92 @@
     wrap.appendChild(a);
     return wrap;
   }
+  /* ---------- bell: learner notifications (2026-12-10) ----------
+     Native corrections of checked sentences, replies to questions / recordings, handled reports.
+     Kept in this browser per account (js/state.js notifs); checked on load and when the tab comes back. */
+  function bellEl() {
+    var S = s(), n = ST.unreadCount(), wrap = h("div", "bell");
+    var b = h("button", "bell-btn");
+    b.type = "button"; b.setAttribute("aria-haspopup", "true"); b.setAttribute("aria-expanded", "false");
+    b.setAttribute("aria-label", S.bellLabel + (n ? " · " + S.bellUnread(n) : ""));
+    b.title = S.bellLabel;
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+    if (n) b.appendChild(h("span", "bell-count", n > 99 ? "99+" : String(n)));
+    var panel = h("div", "bell-panel"); panel.hidden = true;
+    panel.addEventListener("click", function (e) { e.stopPropagation(); });
+    b.onclick = function (e) {
+      e.stopPropagation();
+      var open = panel.hidden;
+      closeBells();
+      if (open) { fillBell(panel); panel.hidden = false; b.setAttribute("aria-expanded", "true"); wrap.classList.add("open"); }
+    };
+    wrap.appendChild(b); wrap.appendChild(panel);
+    return wrap;
+  }
+  function closeBells() {
+    document.querySelectorAll(".bell.open").forEach(function (w) {
+      w.classList.remove("open"); w.querySelector(".bell-panel").hidden = true; w.querySelector(".bell-btn").setAttribute("aria-expanded", "false");
+    });
+  }
+  function notifTitle(n) {
+    var S = s();
+    return n.kind === "fix" ? S.ntFix : n.kind === "custom" ? S.ntCustom : n.kind === "voice" ? S.ntVoice : n.kind === "siteReport" ? S.ntSiteReport : S.ntReport;
+  }
+  function fillBell(panel) {
+    var S = s(), list = ST.notifList();
+    panel.textContent = "";
+    var head = h("div", "bell-head");
+    head.appendChild(h("b", null, S.bellTitle));
+    if (list.some(function (x) { return !x.read; })) head.appendChild(btn("link", S.bellAllRead, function () { ST.markNotifRead(); }));
+    panel.appendChild(head);
+    if (!list.length) { panel.appendChild(h("p", "bell-empty", S.bellEmpty)); return; }
+    var ul = h("ul", "bell-list");
+    list.slice(0, 30).forEach(function (n) {
+      var li = h("li"), a = h("a", "bell-item" + (n.read ? "" : " unread"));
+      a.href = n.href || "#my-history";
+      a.appendChild(h("span", "bt", notifTitle(n)));
+      if (n.text) a.appendChild(ko(h("span", "bs", n.text)));
+      if (n.fix) a.appendChild(ko(h("span", "bf", "→ " + n.fix)));
+      var note = n.note || (n.kind === "report" || n.kind === "siteReport" ? S.ntReportDone : "");
+      if (note) a.appendChild(h("span", "bn", note));
+      a.appendChild(h("span", "bd", fmtDate(n.at)));
+      a.onclick = function () { ST.markNotifRead(n.id); closeBells(); closeSheet(); };
+      li.appendChild(a); ul.appendChild(li);
+    });
+    panel.appendChild(ul);
+  }
+  /* Look for new events: teacher answers that differ from what a learner was shown, replies, handled reports. */
+  var lastNotifCheck = 0;
+  function scanTeacherFixes() {
+    if (!user() || !JE.sheet) return;
+    var norm = JE.sheet.normText || normSentence;
+    (ST.get().history || []).forEach(function (e) {
+      if (e.kind !== "check" || !e.text) return;
+      var t = teacherAnswer(e.text, { preset: e.preset || null, text: e.custom || "" });
+      if (!t || !t.answer || norm(t.answer) === norm(e.corrected || e.text)) return;
+      ST.notify({ id: "fix-" + e.id + "-" + norm(t.answer), kind: "fix", text: e.text, fix: t.answer, note: t.note || "", href: "#my-history" });
+    });
+  }
+  function checkNotifs(force) {
+    if (!user() || !JE.sheet) return;
+    if (!force && Date.now() - lastNotifCheck < 120000) return;
+    lastNotifCheck = Date.now();
+    scanTeacherFixes();
+    var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
+    if (ids.length && JE.sheet.fetchReplies) JE.sheet.fetchReplies(ids).then(function (rs) { if (rs.length) ST.applyReplies(rs); });
+    var rids = ST.openReports().map(function (r) { return r.id; });
+    if (rids.length && JE.sheet.fetchReports) JE.sheet.fetchReports(rids).then(function (rs) {
+      var byId = {}; ST.openReports().forEach(function (r) { byId[r.id] = r; });
+      rs.forEach(function (r) {
+        var mine = byId[r.id];
+        if (!mine || r.status !== "done") return;
+        ST.notify({ id: "report-" + r.id, kind: mine.kind === "site" ? "siteReport" : "report", text: mine.text || "", note: r.note || "", href: mine.kind === "site" ? "#check" : "#my-history" });
+        ST.reportDone(r.id);
+      });
+    });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkNotifs(false); });
+
   function renderChrome() {
     var top = $("#navTop"), act = $("#actionsTop"), sheet = $("#sheet");
     var n = navEl(); n.id = "navTop"; top.replaceWith(n);
@@ -207,9 +294,11 @@
     sheet.textContent = "";
     sheet.appendChild(navEl(true)); sheet.appendChild(actionsEl());
     $("#menuBtn").textContent = sheet.hidden ? s().menu : s().close;
+    $("#menuBtn").classList.toggle("has-unread", !!(user() && ST.unreadCount())); /* bell sits inside the mobile menu */
   }
   /* One page-wide listener: a click outside closes any open "More" menu. */
   document.addEventListener("click", function () {
+    closeBells();
     document.querySelectorAll(".nav-more.open").forEach(function (d) { d.classList.remove("open"); d.querySelector("button").setAttribute("aria-expanded", "false"); });
   });
   function closeSheet() { $("#sheet").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); $("#menuBtn").textContent = s().menu; }
@@ -268,6 +357,7 @@
     if (why === "signedIn") { toast(s().welcome); var then = afterLogin; afterLogin = null; if ($("#dlg").open) $("#dlg").close(); if (then) { then(); return; } }
     if (why === "signedOut" && navKey() === "my") { location.hash = "#check"; return; }
     route();
+    if (why === "signedIn" || why === "loaded") checkNotifs(true);
   });
   window.addEventListener("nk-state", function () { renderChrome(); });
   window.addEventListener("nk-charge-failed", function (e) {
@@ -615,7 +705,7 @@
   }
   /* A newer teacher list arrived from the Google Sheet: redraw the open answer. */
   var refreshCheck = null, refreshTrending = null;
-  if (JE.sheet) JE.sheet.onUpdate(function () { if (refreshCheck) refreshCheck(); if (refreshTrending) refreshTrending(); });
+  if (JE.sheet) JE.sheet.onUpdate(function () { if (refreshCheck) refreshCheck(); if (refreshTrending) refreshTrending(); scanTeacherFixes(); });
 
   function renderFreeUsedUp(res) {
     var S = s();
@@ -1183,8 +1273,10 @@
       if (sel.value === "other" && !q.value.trim()) { toast(S.reportNeedComment); q.focus(); return; }
       d.close();
       var nIss = a.issues.length;
+      var repId = ST.longId();
+      if (user()) ST.addReport({ id: repId, kind: "check", text: text });
       if (JE.sheet && JE.sheet.sendReport) JE.sheet.sendReport({
-        id: ST.longId(), text: text, preset: sit.preset || "", answer: a.correctedText,
+        id: repId, text: text, preset: sit.preset || "", answer: a.correctedText,
         result: nIss ? "Incorrect · " + nIss : "Correct",
         rules: unique(a.issues.map(function (i) { return i.rule; })).join(", "),
         problem: sel.value, comment: q.value.trim(), lang: lang
@@ -1347,7 +1439,9 @@
           fr.readAsDataURL(f.blob);
         });
       })).then(function (enc) {
-        var payload = { id: ST.longId(), text: text, area: sel.value, page: location.hash || "#check", lang: lang,
+        var srId = ST.longId();
+        if (user()) ST.addReport({ id: srId, kind: "site", text: text.slice(0, 120) });
+        var payload = { id: srId, text: text, area: sel.value, page: location.hash || "#check", lang: lang,
           learner: user() ? user().email : "", device: srDevice(), files: enc.filter(Boolean) };
         var p = JE.sheet && JE.sheet.sendSiteReport ? JE.sheet.sendSiteReport(payload) : Promise.resolve(false);
         return p;
@@ -2015,6 +2109,23 @@
     top.appendChild(h("span", "note", fmtDate(i.at)));
     c.appendChild(top);
     var a = i.mode === "tutor" ? null : analyzer.analyze(i.text, { preset: i.preset || null, text: splitKey(i.preset).nuance === "custom" ? (i.custom || "") : "" });
+    /* A native speaker corrected this sentence after it was checked (2026-12-10): show their answer. */
+    var tn = i.kind === "check" ? teacherAnswer(i.text, { preset: i.preset || null, text: i.custom || "" }) : null, nrm = JE.sheet ? JE.sheet.normText : normSentence;
+    if (tn && tn.answer && a && nrm(tn.answer) !== nrm(a.correctedText)) {
+      c.appendChild(ko(h("p", "sentence", i.text)));
+      var same = nrm(tn.answer) === nrm(i.text);
+      if (!same) {
+        var tx = h("p", "sentence fixline"); tx.appendChild(h("span", "arrow", "→ "));
+        tx.appendChild(ko(h("span", null, tn.answer))); tx.appendChild(nativeBadge()); c.appendChild(tx);
+      }
+      c.appendChild(h("p", "note", S.teacherFixed));
+      if (tn.note) c.appendChild(h("p", "note", S.teacherNote + ": " + tn.note));
+      var tf = h("div", "row");
+      tf.appendChild(h("span", "tag " + (same ? "ok" : "bad"), same ? S.noIssue : S.issues(1)));
+      if (same) tf.appendChild(nativeBadge());
+      c.appendChild(tf);
+      return c;
+    }
     if (a && a.issues.length) {
       c.appendChild(hlSentence(a.orig, "bad"));
       var fx = hlSentence(a.fixed, "ok"); fx.className += " fixline";
@@ -2309,4 +2420,6 @@
   window.addEventListener("hashchange", function () { closeSheet(); route(); window.scrollTo(0, 0); });
   applyStatic();
   route();
+  checkNotifs(true);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".bell.open")) closeBells(); });
 })();

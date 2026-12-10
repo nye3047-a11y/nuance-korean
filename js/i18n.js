@@ -36,7 +36,7 @@
       footer: "Draft site. Login is simulated and nothing leaves your browser. Korean stays Korean; explanations follow your language.",
 
       heroTitle: "Check the small words that make Korean sound right.",
-      heroLead: "Particles (조사) and endings (어미) are where learners slip most. Type a sentence, add the situation if you like, and see what to fix and why.",
+      heroLead: "Type a sentence. See what to fix and why.",
       yourSentence: "Your sentence",
       tryExample: "Try an example",
       situation: "Situation (optional)",
@@ -127,7 +127,7 @@
       footer: "試作版サイトです。ログインは模擬で、データはブラウザの外に送られません。韓国語は韓国語のまま、説明はあなたの言語で表示されます。",
 
       heroTitle: "韓国語を自然にする「小さな言葉」をチェック。",
-      heroLead: "助詞（조사）と語尾（어미）は学習者が最もつまずくところです。文を入力し、必要なら状況も書いて、直すところとその理由を確認しましょう。",
+      heroLead: "文を入力すると、直すところと理由がわかります。",
       yourSentence: "あなたの文",
       tryExample: "例を試す",
       situation: "状況（任意）",
@@ -218,7 +218,7 @@
       footer: "这是草稿网站。登录是模拟的，数据不会离开你的浏览器。韩语保持韩语原样，说明使用你的语言。",
 
       heroTitle: "检查让韩语听起来自然的“小词”。",
-      heroLead: "助词（조사）和词尾（어미）是学习者最容易出错的地方。输入句子，可以再写上情境，看看哪里要改、为什么。",
+      heroLead: "输入句子，看看哪里要改、为什么。",
       yourSentence: "你的句子",
       tryExample: "试试示例",
       situation: "情境（可选）",

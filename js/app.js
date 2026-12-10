@@ -809,8 +809,10 @@
   function variantsEl(res, text, sit, mainAnswer, unsure) {
     var S = s(), list = nuanceVariants(text, sit, mainAnswer);
     if (list.length) {
-      res.appendChild(h("div", "h", S.variantTitle));
-      res.appendChild(h("p", "note v-lead", S.variantLead));
+      /* 2026-12-10 user: folded like the Nuance note */
+      var fold = document.createElement("details"); fold.className = "nuance-fold variants-fold";
+      var sum = document.createElement("summary"); sum.className = "h"; sum.textContent = S.variantTitle; fold.appendChild(sum);
+      fold.appendChild(h("p", "note v-lead", S.variantLead));
       var box = h("div", "variants");
       list.forEach(function (v) {
         var it = S.variantIntents[v.intent], c = h("div", "variant");
@@ -829,7 +831,8 @@
         }
         box.appendChild(c);
       });
-      res.appendChild(box);
+      fold.appendChild(box);
+      res.appendChild(fold);
     }
     /* Custom question to a native speaker, moved here from the picker (8 credits). */
     var ask = h("div", "ask-more");

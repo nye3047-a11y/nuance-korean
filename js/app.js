@@ -634,7 +634,6 @@
       freeNote.textContent = n ? s().checkFreeLeft(n, ST.FREE_CHECK) : (user() ? s().checkFreeDoneUser(ST.FREE_CHECK) : s().checkFreeDone(ST.FREE_CHECK));
     }
     paintFreeCheck();
-    c.appendChild(h("p", "note", s().rulesNote));
     if (JE.sheet && JE.sheet.enabled) c.appendChild(privNote(s().sheetNote));
 
     var res = h("div", "card result-card"); res.id = "res"; res.setAttribute("aria-live", "polite");

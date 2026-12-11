@@ -1779,8 +1779,9 @@
       if (!user()) { left.textContent = S.aiLoginFirst; go.textContent = S.runAiFree; return; }
       var n = ST.freeAiLeft();
       left.textContent = n ? S.aiFreeLeft(n) : S.aiFreeDone;
-      /* after the free ones: a paid check (2 credits) if the wallet has enough, else the top-up popup */
-      go.textContent = n ? S.runAiFree : ST.canPayAi() ? S.runAiBtn(ST.COST_AI) : S.runAiOut;
+      /* 2026-12-11 Speak out loud: free only (3 a day), never paid with credits */
+      go.textContent = n ? S.runAiFree : S.runAiOut;
+      go.disabled = !n;
     }
     function empty() {
       res.textContent = "";
@@ -1791,9 +1792,9 @@
     }
     function runAi() {
       if (needLogin(null)) return;
-      if (!ST.freeAiLeft() && !ST.canPayAi()) { openTopUp("ai", ST.COST_AI); return; }
+      if (!ST.freeAiLeft()) { paintFree(); toast(S.aiFreeDone); return; }
       if (!ready()) return;
-      if (!ST.useFreeAi() && !ST.payAi(ta.value.trim())) { paintFree(); openTopUp("ai", ST.COST_AI); return; }
+      if (!ST.useFreeAi()) { paintFree(); toast(S.aiFreeDone); return; }
       paintFree(); renderChrome();
       var text = ta.value.trim(), a = analyzer.analyze(text, situation()), n = a.issues.length;
       var hEntry = ST.addHistory({ kind: "voice", mode: "ai", text: text, corrected: a.correctedText, issues: n, preset: situation().preset || null, hasAudio: !!voiceDraft.url });
@@ -1801,8 +1802,7 @@
       if (hEntry && voiceDraft.url && JE.audio) { hEntry.audioKey = hEntry.id; JE.audio.saveFromUrl(hEntry.id, voiceDraft.url); }
       if (user() && ST.get().settings.autoSave && (n || a.advice.length)) ST.saveNote(a, text, situation(), false, "voice");
       res.textContent = "";
-      var top = h("div", "row between"); top.appendChild(h("div", "h", S.voiceResultTitle)); top.appendChild(h("span", "tag warn", S.demoTag));
-      res.appendChild(top);
+      res.appendChild(h("div", "h", S.voiceResultTitle));
       res.appendChild(h("div", "h", S.youSaid));
       res.appendChild(sentenceEl(a.orig));
       var tags = h("div", "row sp");
@@ -1824,8 +1824,20 @@
         });
         res.appendChild(ul);
       }
-      res.appendChild(h("div", "h", S.pronTitle));
-      var box = h("div", "nuance"); box.appendChild(h("p", null, S.aiDemoResult)); res.appendChild(box);
+      /* listen and compare: example voice (browser text-to-speech) and the learner's own recording */
+      res.appendChild(h("div", "h", S.sayListenLbl));
+      var lr = h("div", "row sp");
+      lr.appendChild(playBtn(S.playModel, function () { speak(say); }, "ai"));
+      var recUrl = voiceDraft.url;
+      if (recUrl) lr.appendChild(playBtn(S.playMineNow, function (b) {
+        if (b._audio && !b._audio.paused) { b._audio.pause(); b.classList.remove("on"); return; }
+        window.speechSynthesis && window.speechSynthesis.cancel();
+        var au = b._audio || (b._audio = new Audio(recUrl));
+        au.currentTime = 0; au.onended = function () { b.classList.remove("on"); };
+        b.classList.add("on"); au.play().catch(function () { b.classList.remove("on"); toast(S.recordingGone); });
+      }));
+      res.appendChild(lr);
+      res.appendChild(h("p", "note sp", S.sayTip));
       res.appendChild(nativePrompt());
       speak(say);
       paintFree();

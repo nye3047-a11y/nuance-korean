@@ -835,3 +835,14 @@ dialog.site-report { width: min(520px, 94vw); }
 .nuance-fold[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .nuance-fold > summary:hover { color: var(--ink); }
 .nuance-fold > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+/* 2026-12-11: nicer line breaks on small screens.
+   English pages: Korean words inside explanations break only at spaces (no 해 / 요체).
+   ja / zh keep the browser default, since keep-all would stop Japanese and Chinese from wrapping. */
+html[lang="en"] body { word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, h3, .h, summary, label, .lead, .eyebrow, .tag { text-wrap: balance; }
+p, li, dd, td, .note { text-wrap: pretty; }
+.sentence { text-wrap: balance; }
+/* the "Open grammar card: … ✅ Native reviewed" button may wrap on phones instead of running past the card */
+.btn { max-width: 100%; }
+.btn:has(.card-ok) { flex-wrap: wrap; row-gap: 4px; }
+.btn .card-ok { white-space: nowrap; }

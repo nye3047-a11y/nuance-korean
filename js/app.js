@@ -47,6 +47,27 @@
     if (txt !== undefined) e.textContent = txt;
     return e;
   }
+  /* 2026-12-11: keep a grammar hyphen on the same line as its Korean form (-지요, not "-" / "지요"). */
+  function nbHyphen(t) {
+    if (t.indexOf("-") >= 0) t = t.replace(/(^|[\s(“"'‘/·,])-(?=[가-힣ㄱ-ㅎ(])/g, "$1\u2011");
+    /* and no break at the slash inside a form like -았/었는데 */
+    if (t.indexOf("/") >= 0) t = t.replace(/([가-힣ㄱ-ㅎ)])\/(?=[\u2011-]?[가-힣ㄱ-ㅎ(])/g, "$1/\u2060");
+    return t;
+  }
+  /* Applied to every text node the page adds (results are drawn after Check, so a one-time pass is not enough).
+     Text inputs are untouched: their value is not a text node. */
+  function fixHyphens(root) {
+    if (root.nodeType === 3) { var t = nbHyphen(root.data); if (t !== root.data) root.data = t; return; }
+    if (root.nodeType !== 1 || /^(TEXTAREA|INPUT|SCRIPT|STYLE)$/.test(root.tagName)) return;
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = tw.nextNode())) list.push(n);
+    list.forEach(fixHyphens);
+  }
+  if (window.MutationObserver && document.body) {
+    fixHyphens(document.body);
+    new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(fixHyphens); }); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
   function ko(el) { el.setAttribute("lang", "ko"); return el; }
   function btn(cls, txt, onclick) {
     var b = h("button", "btn " + (cls || ""), txt);

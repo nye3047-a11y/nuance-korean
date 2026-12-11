@@ -1751,10 +1751,17 @@
     pf.appendChild(go);
     var left = h("p", "note sp"); pf.appendChild(left);
     /* Ask a Native: request a native voice check any time, without using the free AI checks first (2026-12-02 comment) */
-    var an = h("div", "native-prompt ask-native");
-    an.appendChild(h("b", null, S.askNativeTitle));
-    an.appendChild(h("p", null, S.askNativeBody));
-    an.appendChild(btn("", S.nativePromptBtn(COST_TUTOR), openTutor)); /* login is asked when they press the request button (payFor) */
+    /* 2026-12-11 user: same coral box as "Ask a native" under Sentence Check results, so it stands out. */
+    var an = h("div", "ask-more ask-native");
+    an.appendChild(h("span", "ask-icon", "?"));
+    var anTxt = h("div", "ask-text");
+    anTxt.appendChild(h("h3", null, S.askNativeTitle));
+    anTxt.appendChild(h("p", null, S.askNativeBody));
+    an.appendChild(anTxt);
+    var anBtn = btn("pri", S.askMoreBtn, openTutor); /* login is asked when they press the request button (payFor) */
+    anBtn.setAttribute("aria-haspopup", "dialog");
+    anBtn.appendChild(h("span", "chip-cost", S.costLbl(COST_TUTOR)));
+    an.appendChild(anBtn);
     pf.appendChild(an);
 
     var res = h("div", "card result-card voice-result"); res.setAttribute("aria-live", "polite");

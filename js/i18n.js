@@ -2258,6 +2258,30 @@
     costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["Speak out loud", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
   });
 
+  /* 2026-12-11 menu and page renamed "Voice Feedback" → "Speak out loud" (user decision). "Voice feedback"
+     now names only the paid Native Korean Voice Feedback. The page address stays #voice. */
+  ["en", "ja", "zh"].forEach(function (l) {
+    var L = I18N[l];
+    L.navVoice = "Speak out loud"; L.voiceTitle = "Speak out loud";
+    L.histVoice = "Speak out loud"; L.notesVoice = "Speak out loud";
+    var a = {}; for (var k in L.srAreas) a[k] = L.srAreas[k]; a.voice = "Speak out loud"; L.srAreas = a;
+  });
+  extend(I18N.en, {
+    histEmpty: "Nothing yet. Sentences you check in Sentence Check or Speak out loud will show up here.",
+    nativeEmpty: "No native feedback yet. Ask about a recording in Speak out loud, or press “Ask a native” under a Check result.",
+    nativeGoVoice: "Go to Speak out loud"
+  });
+  extend(I18N.ja, {
+    histEmpty: "まだありません。Sentence Check や Speak out loud でチェックした文がここに表示されます。",
+    nativeEmpty: "まだネイティブのフィードバックはありません。Speak out loud で録音について聞くか、Check の結果の下にある「Ask a native」を押してください。",
+    nativeGoVoice: "Speak out loud へ"
+  });
+  extend(I18N.zh, {
+    histEmpty: "还没有记录。在 Sentence Check 或 Speak out loud 中检查的句子会显示在这里。",
+    nativeEmpty: "还没有母语者反馈。可以在 Speak out loud 里请人听录音，或在 Check 结果下方点“Ask a native”。",
+    nativeGoVoice: "前往 Speak out loud"
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

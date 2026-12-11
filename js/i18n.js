@@ -1496,11 +1496,11 @@
           li: ["Why: a native Korean teacher reviews the answers and fixes the checker.", "Sentences that many people check may appear in Trending Question, without who wrote them.", "Please don't type names, phone numbers, addresses or other personal information into a sentence."] },
         { h: "2. Reports", p: ["“Report a problem” on a Check result sends the sentence, our answer and your comment, without your name or email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width) and any screenshots or videos you attach. If you are logged in, your email is included so we can reply.", "“Notify me” on the Pricing page sends the email you type and the pack you chose. We use it only to email you once when buying credits opens."] },
         { h: "3. Questions for a native speaker", p: ["When you ask a native speaker (voice feedback or a custom question), we save your recording or question, the sentence, your note, the tone you chose, your language and your email. The tutor uses them only to answer you."] },
-        { h: "4. Your account", p: ["If you log in (with Google or an email link), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). With Google we receive only your email address, not your Google password or contacts.", "Your history, saved notes, settings and your own recordings still stay only in this browser on this device. Clearing your browser's site data deletes them."] },
+        { h: "4. Your account", p: ["If you log in (with Google or an email link), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). With Google we receive only your email address, not your Google password or contacts.", "Your history and saved notes are kept on the same account server, so you can see them on any device where you log in. Your settings, notifications and your own recordings stay only in this browser on this device. Clearing your browser's site data deletes them."] },
         { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else."],
           li: ["The site is hosted on GitHub Pages, and fonts come from Google Fonts. Like any website, these services may see your IP address when your browser loads the page.", "There are no ads, no analytics and no tracking cookies. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences."] },
         { h: "6. How long we keep it", p: ["We keep checked sentences, reports and requests while the service runs, to improve the checker. You can ask us to delete them at any time."] },
-        { h: "7. Your choices", li: ["Ask us to see or delete what you sent: use More › Report and tell us the sentence or request (and the email you used).", "Delete your account: My page › Settings › Delete account. Delete what is kept in your browser: clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
+        { h: "7. Your choices", li: ["Ask us to see or delete what you sent: email support@nuancekorean.com (or use More › Report) and tell us the sentence or request and the email you used.", "Delete your account: My page › Settings › Delete account. Delete what is kept in your browser: clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
         { h: "8. Changes", p: ["If we change how we use your information, we will update this page and the date above."] }
       ]
     }
@@ -1519,11 +1519,11 @@
           li: ["理由：韓国語ネイティブの講師が答えを確認し、判定を改善するためです。", "多くの人がチェックした文は、書いた人がわからない形で Trending Question に表示されることがあります。", "文の中に名前、電話番号、住所などの個人情報を書かないでください。"] },
         { h: "2. 報告", p: ["Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメントを送ります。名前やメールアドレスは送りません。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画を送ります。ログイン中は返信のためにメールアドレスも送ります。", "Pricing ページの「Notify me」は、入力したメールアドレスと選んだパックを送ります。クレジットの購入が始まったときに一度お知らせするためだけに使います。"] },
         { h: "3. ネイティブへの質問", p: ["ネイティブに質問すると（音声フィードバック・カスタム質問）、録音または質問、文、メモ、選んだ口調、言語、メールアドレスを保存します。講師はあなたへの返信にだけ使います。"] },
-        { h: "4. アカウント", p: ["ログインすると（Google またはメールのリンク）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google からはメールアドレスだけを受け取り、Google のパスワードや連絡先は受け取りません。", "履歴、保存したノート、設定、自分の録音は、今もこの端末のブラウザにだけ保存されます。ブラウザのサイトデータを消すと削除されます。"] },
+        { h: "4. アカウント", p: ["ログインすると（Google またはメールのリンク）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google からはメールアドレスだけを受け取り、Google のパスワードや連絡先は受け取りません。", "履歴と保存したノートも同じアカウント用サーバーに保存されるので、ログインすればどの端末でも見られます。設定、通知、自分の録音はこの端末のブラウザにだけ保存され、ブラウザのサイトデータを消すと削除されます。"] },
         { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
           li: ["サイトは GitHub Pages で公開し、フォントは Google Fonts から読み込みます。一般的なウェブサイトと同じく、ページを読み込むときにこれらのサービスが IP アドレスを見ることがあります。", "広告、アクセス解析、追跡クッキーはありません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。"] },
         { h: "6. 保存期間", p: ["チェックした文、報告、依頼は、判定を改善するためにサービスの運営中は保存します。いつでも削除を依頼できます。"] },
-        { h: "7. あなたができること", li: ["送った内容の確認・削除：More › Report から、文や依頼の内容（と使ったメールアドレス）を書いて送ってください。", "アカウントの削除：My page › Settings › アカウント削除。ブラウザに保存された内容の削除：このサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
+        { h: "7. あなたができること", li: ["送った内容の確認・削除：support@nuancekorean.com にメールするか More › Report から、文や依頼の内容と使ったメールアドレスを書いて送ってください。", "アカウントの削除：My page › Settings › アカウント削除。ブラウザに保存された内容の削除：このサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
         { h: "8. 変更", p: ["情報の使い方を変えるときは、このページと上の日付を更新します。"] }
       ]
     }
@@ -1542,11 +1542,11 @@
           li: ["原因：韩语母语老师会审核答案并改进检查规则。", "很多人检查过的句子可能会出现在 Trending Question 中，但不会显示是谁写的。", "请不要在句子里写姓名、电话、地址等个人信息。"] },
         { h: "2. 反馈问题", p: ["检查结果中的“Report a problem”会发送句子、网站的答案和你的说明，不发送姓名或邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）以及你附上的截图或视频。如果已登录，也会发送邮箱以便回复你。", "Pricing 页面的“Notify me”会发送你填写的邮箱和选择的积分包，只用于在开放购买时通知你一次。"] },
         { h: "3. 向母语者提问", p: ["向母语者提问（语音反馈或自定义问题）时，我们会保存你的录音或问题、句子、备注、所选语气、语言和邮箱。老师只用它们来回复你。"] },
-        { h: "4. 你的账号", p: ["登录后（Google 或邮箱链接），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。通过 Google 我们只获取你的邮箱地址，不会获取 Google 密码或联系人。", "记录、保存的笔记、设置和你自己的录音仍然只保存在这台设备的浏览器中。清除浏览器的网站数据就会删除。"] },
+        { h: "4. 你的账号", p: ["登录后（Google 或邮箱链接），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。通过 Google 我们只获取你的邮箱地址，不会获取 Google 密码或联系人。", "记录和保存的笔记也保存在同一个账号服务器上，登录后在任何设备上都能看到。设置、通知和你自己的录音只保存在这台设备的浏览器中，清除浏览器的网站数据就会删除。"] },
         { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。"],
           li: ["网站托管在 GitHub Pages，字体来自 Google Fonts。和所有网站一样，浏览器加载页面时，这些服务可能会看到你的 IP 地址。", "没有广告、没有访问统计，也没有追踪 Cookie。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。"] },
         { h: "6. 保存多久", p: ["为了改进检查规则，检查过的句子、反馈和请求会在服务运营期间保存。你可以随时要求删除。"] },
-        { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：通过 More › Report 告诉我们句子或请求内容（以及使用的邮箱）。", "删除账号：My page › Settings › 删除账户。删除浏览器里保存的内容：清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
+        { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：发邮件到 support@nuancekorean.com（或使用 More › Report），告诉我们句子或请求内容以及使用的邮箱。", "删除账号：My page › Settings › 删除账户。删除浏览器里保存的内容：清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
         { h: "8. 变更", p: ["如果我们改变信息的使用方式，会更新本页面和上面的日期。"] }
       ]
     }
@@ -1643,7 +1643,7 @@
         { h: "8. Our content", p: ["The grammar cards, explanations and site design belong to Nuance Korean. You may use them for your own study and quote small parts with a link."] },
         { h: "9. Limits of responsibility", p: ["We work hard to keep the site correct and running, but it is provided “as is”, and it may sometimes be down or make mistakes. As far as the law allows, we are not responsible for losses caused by relying on an answer. Nothing in these terms takes away rights you have under consumer law where you live."] },
         { h: "10. Changes and law", p: ["We may update these terms. If a change matters, we will show a notice on the site before it takes effect. These terms are governed by the laws of the Republic of Korea, without taking away the consumer protections of the country where you live."] },
-        { h: "11. Contact", p: ["Questions about these terms: use More › Report on the site."] }
+        { h: "11. Contact", p: ["Questions about these terms or the service: email support@nuancekorean.com. We reply within 3 business days. You can also use More › Report on the site."] }
       ]
     },
     refund: {
@@ -1656,7 +1656,7 @@
         { h: "2. After 14 days", p: ["After 14 days, bought credits are not refunded, except in the cases in section 3. Credits never expire, so you can keep using them."] },
         { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: you can get the credits for that request back with one click on it in My page › Native feedback."] },
         { h: "4. Not refundable", li: ["Bonus credits that came with a pack.", "Welcome credits and free daily checks (they were free).", "Credits already used for checks or for native answers that were delivered."] },
-        { h: "5. How to ask", p: ["Go to My page › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away, and we send the money back to your original payment method within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on your bank.", "For anything else (for example a double charge), use More › Report."] },
+        { h: "5. How to ask", p: ["Go to My page › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away, and we send the money back to your original payment method within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on your bank.", "For anything else (for example a double charge), email support@nuancekorean.com or use More › Report."] },
         { h: "6. Deleting your account", p: ["Deleting your account also deletes your remaining credits. If you want a refund, please ask for it before you delete the account."] },
         { h: "7. Your rights", p: ["This policy doesn't take away any refund rights you have under the consumer law of the country where you live."] }
       ]
@@ -1687,7 +1687,7 @@
         { h: "8. 私たちのコンテンツ", p: ["文法カード、説明、サイトのデザインは Nuance Korean のものです。自分の学習に使うこと、リンク付きで一部を引用することは自由です。"] },
         { h: "9. 責任の範囲", p: ["正確で安定したサイトを目指していますが、サイトは「現状のまま」提供され、止まったり間違えたりすることがあります。法律で認められる範囲で、答えを信頼したことによる損失について責任を負いません。この規約は、お住まいの国の消費者法上の権利を奪うものではありません。"] },
         { h: "10. 変更と準拠法", p: ["この規約は更新することがあります。重要な変更は、効力が生じる前にサイトでお知らせします。この規約は大韓民国の法律に準拠しますが、お住まいの国の消費者保護を奪うものではありません。"] },
-        { h: "11. お問い合わせ", p: ["規約についての質問は、サイトの More › Report からお送りください。"] }
+        { h: "11. お問い合わせ", p: ["規約やサービスについての質問は support@nuancekorean.com までメールしてください。3営業日以内に返信します。サイトの More › Report からも送れます。"] }
       ]
     },
     refund: {
@@ -1701,7 +1701,7 @@
         { h: "2. 14日を過ぎたら", p: ["14日を過ぎた購入クレジットは、3の場合を除き返金されません。クレジットに有効期限はないので、そのまま使い続けられます。"] },
         { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：マイページ › Native feedback のそのリクエストからワンクリックでクレジットを戻せます。"] },
         { h: "4. 返金できないもの", li: ["パックに付いたボーナスクレジット", "ウェルカムクレジットと毎日の無料回数（無料のため）", "チェックや、回答が届いたネイティブ回答にすでに使ったクレジット"] },
-        { h: "5. 申し込み方法", p: ["マイページ › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれ、約3営業日以内に元の支払い方法に返金します。送金したら通知でお知らせします。反映までの時間は銀行によって異なります。", "それ以外（二重請求など）は More › Report からお知らせください。"] },
+        { h: "5. 申し込み方法", p: ["マイページ › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれ、約3営業日以内に元の支払い方法に返金します。送金したら通知でお知らせします。反映までの時間は銀行によって異なります。", "それ以外（二重請求など）は support@nuancekorean.com へのメールか More › Report でお知らせください。"] },
         { h: "6. アカウント削除", p: ["アカウントを削除すると、残りのクレジットも消えます。返金を希望する場合は、削除する前に申し込んでください。"] },
         { h: "7. あなたの権利", p: ["このポリシーは、お住まいの国の消費者法による返金の権利を奪うものではありません。"] }
       ]
@@ -1732,7 +1732,7 @@
         { h: "8. 我们的内容", p: ["语法卡片、说明和网站设计归 Nuance Korean 所有。你可以用于自己的学习，并附上链接引用一小部分。"] },
         { h: "9. 责任范围", p: ["我们努力让网站准确、稳定，但网站按“现状”提供，有时可能无法访问或出错。在法律允许的范围内，我们不对因依赖答案造成的损失负责。本条款不会剥夺你所在国家消费者法赋予你的权利。"] },
         { h: "10. 变更与适用法律", p: ["我们可能更新本条款。重要变更会在生效前在网站上通知。本条款适用大韩民国法律，但不剥夺你所在国家的消费者保护。"] },
-        { h: "11. 联系", p: ["关于本条款的问题，请使用网站的 More › Report。"] }
+        { h: "11. 联系", p: ["关于本条款或服务的问题，请发邮件到 support@nuancekorean.com，我们会在 3 个工作日内回复。也可以使用网站的 More › Report。"] }
       ]
     },
     refund: {
@@ -1746,7 +1746,7 @@
         { h: "2. 14 天之后", p: ["超过 14 天后，购买的点数不予退款，第 3 节的情况除外。点数没有有效期，可以继续使用。"] },
         { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：可在 My page › Native feedback 的该请求上一键退回点数。"] },
         { h: "4. 不予退款", li: ["点数包附带的赠送点数。", "欢迎点数和每日免费次数（本来就是免费的）。", "已用于检查或已收到回答的母语者服务的点数。"] },
-        { h: "5. 如何申请", p: ["打开 My page › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除，我们会在约 3 个工作日内退回原付款方式。退款完成后会通知你，到账时间取决于你的银行。", "其他情况（例如重复扣款）请使用 More › Report。"] },
+        { h: "5. 如何申请", p: ["打开 My page › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除，我们会在约 3 个工作日内退回原付款方式。退款完成后会通知你，到账时间取决于你的银行。", "其他情况（例如重复扣款）请发邮件到 support@nuancekorean.com 或使用 More › Report。"] },
         { h: "6. 删除账号", p: ["删除账号也会删除剩余点数。如需退款，请在删除账号前申请。"] },
         { h: "7. 你的权利", p: ["本政策不会剥夺你所在国家消费者法赋予你的退款权利。"] }
       ]
@@ -2163,6 +2163,29 @@
     buySoonNote: "积分购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。",
     historyLead: "登录后检查过的所有句子，按时间从新到旧排列。",
     notesLead: "你的错误，以及改了什么、为什么。会自动保存。"
+  });
+
+  /* 2026-12-11 support email (Creem review needs a visible, branded support address on the site and in My page). */
+  extend(I18N.en, {
+    footContact: "Contact",
+    bookBody: "Email us to book a lesson. We reply within 3 business days with times that work.",
+    bookBtn: "Email to book a lesson",
+    mySupportPre: "Questions about your account, credits or refunds? Email ",
+    mySupportPost: ". We reply within 3 business days."
+  });
+  extend(I18N.ja, {
+    footContact: "お問い合わせ",
+    bookBody: "レッスンの予約はメールでお願いします。3営業日以内に、空いている時間をお返事します。",
+    bookBtn: "メールで予約する",
+    mySupportPre: "アカウント・クレジット・返金についての質問は ",
+    mySupportPost: " までメールしてください。3営業日以内に返信します。"
+  });
+  extend(I18N.zh, {
+    footContact: "联系我们",
+    bookBody: "预约课程请发邮件给我们。我们会在 3 个工作日内回复可上课的时间。",
+    bookBtn: "发邮件预约课程",
+    mySupportPre: "关于账号、点数或退款的问题，请发邮件到 ",
+    mySupportPost: "。我们会在 3 个工作日内回复。"
   });
 
   root.JE = root.JE || {};

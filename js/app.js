@@ -37,7 +37,9 @@
     if (sp.nuance) out.push(S.nuanceChips[sp.nuance][0]);
     return out.join(" · ");
   }
-  var BOOKING_URL = "https://www.italki.com/"; /* placeholder until the real teacher profile exists */
+  var SUPPORT_EMAIL = "support@nuancekorean.com";
+  /* 2026-12-11: the italki home link was a placeholder; lessons are booked by email until a real booking page exists. */
+  var BOOKING_URL = "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Lesson request");
 
   /* ---------- small helpers ---------- */
   var $ = function (q) { return document.querySelector(q); };
@@ -1950,9 +1952,7 @@
     sec.inner.appendChild(l); view.appendChild(sec.el);
   }
   function bookingLink(cls) {
-    var a = link(cls, s().bookBtn + " ↗", BOOKING_URL);
-    a.target = "_blank"; a.rel = "noopener noreferrer";
-    return a;
+    return link(cls, s().bookBtn, BOOKING_URL);
   }
 
   /* ---------- pricing ---------- */
@@ -2061,6 +2061,12 @@
       tabs.appendChild(a);
     });
     top.appendChild(tabs);
+    /* 2026-12-11 support email in the user dashboard (payment-provider review asks for it). */
+    var sup = h("p", "note my-support");
+    sup.appendChild(document.createTextNode(S.mySupportPre));
+    sup.appendChild(link(null, SUPPORT_EMAIL, "mailto:" + SUPPORT_EMAIL));
+    sup.appendChild(document.createTextNode(S.mySupportPost));
+    top.appendChild(sup);
     var sec = section(); view.appendChild(sec.el);
     if (tab === "history") myHistory(sec.inner);
     else if (tab === "native") myNative(sec.inner);

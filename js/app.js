@@ -890,8 +890,7 @@
     /* Result status: Correct (green) / Incorrect · n (red). Replaces the situation tag (user request 2026-11-25). */
     var assumed = h("div", "row"); assumed.style.marginTop = "8px";
     assumed.appendChild(h("span", "tag status " + (n ? "bad" : "ok"), n ? S.statusIncorrect(n) : S.statusCorrect));
-    if (ctx.pastFrom === "situation") assumed.appendChild(h("span", "tag n", S.assumedPastSit));
-    else if (ctx.past) assumed.appendChild(h("span", "tag n", S.assumedPast));
+    /* "Assumed: already happened (past)" tag removed 2026-12-11 (user): WHY already explains a past-tense fix. */
     res.appendChild(assumed);
 
     /* Two options (2026-11-30, user: 피곤하니까 쉬어 is fine too): when an ending nuance changed the ending,

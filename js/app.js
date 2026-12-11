@@ -1779,9 +1779,8 @@
       if (!user()) { left.textContent = S.aiLoginFirst; go.textContent = S.runAiFree; return; }
       var n = ST.freeAiLeft();
       left.textContent = n ? S.aiFreeLeft(n) : S.aiFreeDone;
-      /* 2026-12-11 Speak out loud: free only (3 a day), never paid with credits */
-      go.textContent = n ? S.runAiFree : S.runAiOut;
-      go.disabled = !n;
+      /* 2026-12-11 Speak out loud: 3 free a day, then 1 credit (COST_AI) if the wallet has enough, else the top-up popup */
+      go.textContent = n ? S.runAiFree : ST.canPayAi() ? S.runAiBtn(ST.COST_AI) : S.runAiOut;
     }
     function empty() {
       res.textContent = "";
@@ -1792,9 +1791,9 @@
     }
     function runAi() {
       if (needLogin(null)) return;
-      if (!ST.freeAiLeft()) { paintFree(); toast(S.aiFreeDone); return; }
+      if (!ST.freeAiLeft() && !ST.canPayAi()) { openTopUp("ai", ST.COST_AI); return; }
       if (!ready()) return;
-      if (!ST.useFreeAi()) { paintFree(); toast(S.aiFreeDone); return; }
+      if (!ST.useFreeAi() && !ST.payAi(ta.value.trim())) { paintFree(); openTopUp("ai", ST.COST_AI); return; }
       paintFree(); renderChrome();
       var text = ta.value.trim(), a = analyzer.analyze(text, situation()), n = a.issues.length;
       var hEntry = ST.addHistory({ kind: "voice", mode: "ai", text: text, corrected: a.correctedText, issues: n, preset: situation().preset || null, hasAudio: !!voiceDraft.url });

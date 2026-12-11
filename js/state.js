@@ -22,7 +22,7 @@
   var KEY = "kgk_state_v1";
   var STARTER_CREDITS = 20;
   var FREE_CHECK = 5, FREE_AI = 3; /* free uses per day */
-  var COST_AI = 2; /* AI Voice Check after the 3 free ones (2026-12-02) */
+  var COST_AI = 1; /* Speak out loud after the 3 free ones (2026-12-11: free-only for a day, then 1 credit; was 2 as AI Voice Check) */
   var MAX_NOTES = 200, MAX_USAGE = 100, MAX_HISTORY = 500;
 
   function blank() {

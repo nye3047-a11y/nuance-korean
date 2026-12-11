@@ -582,7 +582,7 @@
   }
 
   function vCheck(view) {
-    var heroIn = heroBlock(view, s().heroEyebrow, s().heroTitle, s().heroLead);
+    var heroIn = heroBlock(view, null, s().heroTitle, s().heroLead);
     /* 2026-12-09: the AI-then-native box (crossCheck) was removed; the ✅ meaning is one line in the notice */
     /* Scope notice on the right: particles and endings only, word spelling isn't checked (user request 2026-12-04) */
     var heroRow = h("div", "hero-row"), heroMain = h("div", "hero-main"), lead0 = heroIn.querySelector(".lead");
@@ -652,7 +652,8 @@
     pop.inner.appendChild(relNote); pop.inner.appendChild(l); view.appendChild(pop.el);
     function paintRelated(text) {
       l.textContent = ""; relNote.textContent = "";
-      if (!text) { relNote.textContent = s().relatedHint; return; }
+      pop.el.hidden = !text; /* 2026-12-11: shown only after Check */
+      if (!text) return;
       var ids = relatedCardIds(text, situation());
       if (!ids.length) { relNote.textContent = s().relatedNone; return; }
       ids.forEach(function (id) { var d = cardById(id); if (d) l.appendChild(cardItem(d)); });
@@ -1135,12 +1136,7 @@
     });
     feat.inner.appendChild(g); view.appendChild(feat.el);
 
-    /* how lessons work */
-    var asec = section("approach-sec");
-    asec.inner.appendChild(h("h2", null, S.approachTitle));
-    var ol = h("ol", "approach row3");
-    S.approachSteps.forEach(function (x) { var li = h("li"); li.appendChild(h("b", null, x[0])); li.appendChild(h("span", null, x[1])); ol.appendChild(li); });
-    asec.inner.appendChild(ol); view.appendChild(asec.el);
+    /* "How lessons work" removed 2026-12-11 (overlapped the three lesson types above). */
 
     /* About Tutor (draft until the tutor adds name, photo and their own words) + sample feedback */
     var sample = section("band"), sg = h("div", "grid two");
@@ -1150,7 +1146,6 @@
     intro.appendChild(head);
     S.tutorBio.forEach(function (x) { intro.appendChild(h("p", "lead", x)); });
     var fl = h("ul", "facts"); S.tutorFacts.forEach(function (x) { fl.appendChild(h("li", null, x)); }); intro.appendChild(fl);
-    intro.appendChild(h("span", "tag warn", S.tutorPlaceholder));
     var dark = h("div", "card dark-card");
     dark.appendChild(h("div", "h", S.sampleStudent));
     dark.appendChild(ko(h("p", "sentence", "선생님, 어제 친구를 만나는데 너무 재미있었어요.")));
@@ -1179,7 +1174,6 @@
     c2.appendChild(t);
     var right = h("div", "cta-side");
     right.appendChild(bookingLink("btn on-coral lg"));
-    right.appendChild(h("p", "cta-note", S.bookNote));
     c2.appendChild(right);
     book.inner.appendChild(c2); view.appendChild(book.el);
   }
@@ -1721,7 +1715,7 @@
   /* Voice Feedback: left = your voice + what you said, right = instant AI answer (5 free). Tutor below. */
   function vVoice(view) {
     var S = s();
-    heroBlock(view, S.voiceEyebrow, S.voiceTitle, S.voiceLead);
+    heroBlock(view, null, S.voiceTitle, S.voiceLead);
     var tool = section(), g = h("div", "grid two");
     var pf = h("div", "card cream practice");
 
@@ -1765,7 +1759,6 @@
       var free = h("div", "cost"); free.appendChild(h("b", null, S.aiFreeBadge)); free.appendChild(h("span", null, S.aiFreeSub)); top.appendChild(free);
       res.appendChild(top);
       res.appendChild(h("p", "empty", S.voiceEmpty));
-      var steps = h("ol", "steps"); S.aiSteps.forEach(function (x) { steps.appendChild(h("li", null, x)); }); res.appendChild(steps);
     }
     function runAi() {
       if (needLogin(null)) return;
@@ -1874,11 +1867,12 @@
   function vTrending(view) {
     var S = s(), T = JE.TRENDING || { items: [] }, live = T.source === "traffic";
     refreshTrending = function () { if (document.body.contains(view) && location.hash === "#trending") route(); };
-    heroBlock(view, S.trendingEyebrow, S.trendingTitle, S.trendingLead);
+    heroBlock(view, null, S.trendingTitle, S.trendingLead);
     var sec = section();
     var src = h("div", "trend-source");
     src.appendChild(h("span", "tag " + (live ? "ok" : "n"), live ? S.trendLiveTag(T.windowDays) : S.trendSampleTag));
-    src.appendChild(h("p", "note", live ? S.trendLiveNote(T.updatedAt || "") : S.trendSampleNote));
+    var srcNote = live ? S.trendLiveNote(T.updatedAt || "") : S.trendSampleNote;
+    if (srcNote) src.appendChild(h("p", "note", srcNote));
     sec.inner.appendChild(src);
     var l = h("div", "grid two list");
     T.items.slice(0, 5).forEach(function (t, i) {
@@ -1990,7 +1984,6 @@
     var ct = h("table", "list-table"), cb = h("tbody");
     S.costRows.forEach(function (r) { var tr = h("tr"); tr.appendChild(h("td", null, r[0])); tr.appendChild(h("td", "num-cell", typeof r[1] === "number" ? S.costLbl(r[1]) : r[1])); cb.appendChild(tr); });
     ct.appendChild(cb); costs.appendChild(ct);
-    costs.appendChild(h("p", "note sp", S.perCheck));
     g2.appendChild(costs);
     var faq = h("div", "card faq");
     faq.appendChild(h("h3", "title", S.faqTitle));
@@ -2391,15 +2384,6 @@
     var pay = table(S.purchasesTitle, cr.purchases, function (p) {
       return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : p.kind === "admin" ? S.purchaseAdmin : p.kind === "refund" ? S.purchaseRefund : S.purchaseTopup, "+" + p.credits, money(p.amount)];
     }, []);
-    /* Until a real top-up exists, show clearly labelled sample rows so the layout is visible. */
-    if (!cr.purchases.some(function (p) { return p.kind === "topup"; })) {
-      var st = h("table", "list-table sample-rows"), sb = h("tbody");
-      S.samplePayments.forEach(function (r) {
-        var tr = h("tr"); tr.appendChild(h("td", null, S.demoTag)); tr.appendChild(h("td", null, r[0])); tr.appendChild(h("td", null, r[1])); sb.appendChild(tr);
-      });
-      st.appendChild(sb); pay.appendChild(st);
-      pay.appendChild(h("p", "note", S.sampleRowsNote));
-    }
     /* Refund box right under Payments & purchases (2026-12-10): opens the refund guide. */
     var payCol = h("div", "pay-col");
     payCol.appendChild(pay);

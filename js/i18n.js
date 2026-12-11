@@ -2118,6 +2118,53 @@
     purchaseRefund: "点数退回 · 母语者未回答", ntRefund: "点数已退回", ntRefundPaid: "退款已完成"
   });
 
+  /* 2026-12-11: shorter texts (site-wide trim) */
+  extend(I18N.en, {
+    sitNoneHint: "No tone selected: judged from the sentence alone.",
+    nativeEmpty: "No native feedback yet. Ask about a recording in Voice Feedback, or press “Ask a native” under a Check result.",
+    sheetNote: "Don't type personal information. A native teacher may review your sentence.",
+    voiceLead: "Record a sentence and get feedback from AI or a native speaker.",
+    askNativeBody: "Want a person, not the AI? A native Korean speaker listens to your recording and replies with a voice comment within 12 hours.",
+    voiceEmpty: "Record your voice and write what you said. The AI answer appears here.",
+    trendLiveNote: function (u) { return u ? "Updated " + u : ""; },
+    trendSampleNote: "Sample sentences for now.",
+    packUsesLbl: "For example:",
+    packUses: function (n) { return [n.check + " sentence checks", "or " + n.voice + " native voice feedbacks"]; },
+    buySoonNote: "Buying credits opens soon. Press “Notify me” and we’ll email you once.",
+    historyLead: "Every sentence you checked while logged in, newest first.",
+    notesLead: "Your mistakes, with what changed and why. Saved automatically."
+  });
+  extend(I18N.ja, {
+    sitNoneHint: "話し方が選ばれていません：文だけで判断します。",
+    nativeEmpty: "まだネイティブのフィードバックはありません。Voice Feedback で録音について聞くか、Check の結果の下にある「Ask a native」を押してください。",
+    sheetNote: "個人情報は入力しないでください。ネイティブ講師が文を確認することがあります。",
+    voiceLead: "文を録音して、AI またはネイティブからフィードバックをもらいましょう。",
+    askNativeBody: "AIではなく人に聞きたいときは、韓国語ネイティブが録音を聞いて12時間以内に音声でコメントを返します。",
+    voiceEmpty: "声を録音して、話した文を書いてください。AI の答えがここに表示されます。",
+    trendLiveNote: function (u) { return u ? "更新 " + u : ""; },
+    trendSampleNote: "今はサンプルの文です。",
+    packUsesLbl: "たとえば：",
+    packUses: function (n) { return ["文のチェック " + n.check + " 回", "またはネイティブ音声フィードバック " + n.voice + " 回"]; },
+    buySoonNote: "クレジットの購入はまもなく始まります。「知らせて」を押すと、開始時に一度メールでお知らせします。",
+    historyLead: "ログイン中にチェックした文を新しい順に表示します。",
+    notesLead: "間違えたところと、その直し方・理由です。自動で保存されます。"
+  });
+  extend(I18N.zh, {
+    sitNoneHint: "没有选择语气：只根据句子本身判断。",
+    nativeEmpty: "还没有母语者反馈。可以在 Voice Feedback 里请人听录音，或在 Check 结果下方点“Ask a native”。",
+    sheetNote: "请不要输入个人信息。母语老师可能会查看你的句子。",
+    voiceLead: "录下一句话，获得 AI 或母语者的反馈。",
+    askNativeBody: "想听真人而不是 AI 的意见？韩语母语者会听你的录音，并在 12 小时内用语音回复。",
+    voiceEmpty: "录下你的声音，写下你说的句子。AI 的回答会显示在这里。",
+    trendLiveNote: function (u) { return u ? "更新于 " + u : ""; },
+    trendSampleNote: "目前是示例句子。",
+    packUsesLbl: "例如：",
+    packUses: function (n) { return ["句子检查 " + n.check + " 次", "或母语者语音反馈 " + n.voice + " 次"]; },
+    buySoonNote: "积分购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。",
+    historyLead: "登录后检查过的所有句子，按时间从新到旧排列。",
+    notesLead: "你的错误，以及改了什么、为什么。会自动保存。"
+  });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

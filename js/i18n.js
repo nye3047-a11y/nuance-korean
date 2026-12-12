@@ -2313,6 +2313,36 @@
     I18N[l].topTitle = t;
   });
 
+  /* 2026-12-12 login code: the login email has a link AND a one-time code */
+  extend(I18N.en, {
+    authLead: "Use Google, or get a one-time login code by email. No password needed.",
+    authEmailBtn: "Email me a login code",
+    authCodeSent: function (e) { return "We sent a 6-digit code to " + e + ". Type it below. (The link in the email also works if you open it in this browser.)"; },
+    authCodeLbl: "6-digit code from the email", authCodeBtn: "Log in", authCodeBack: "Use another email",
+    authCodeBad: "That code didn't work. Check the newest email, or go back and send a new code."
+  });
+  extend(I18N.ja, {
+    authLead: "Google で続けるか、メールで1回限りのログインコードを受け取ってください。パスワードは不要です。",
+    authEmailBtn: "ログインコードをメールで受け取る",
+    authCodeSent: function (e) { return e + " に6桁のコードを送りました。下に入力してください。（このブラウザで開けば、メールのリンクでもログインできます）"; },
+    authCodeLbl: "メールに届いた6桁のコード", authCodeBtn: "ログイン", authCodeBack: "別のメールを使う",
+    authCodeBad: "コードが正しくありません。いちばん新しいメールを確認するか、戻って新しいコードを送ってください。"
+  });
+  extend(I18N.zh, {
+    authLead: "使用 Google，或通过邮箱获取一次性登录码。不需要密码。",
+    authEmailBtn: "把登录码发到我的邮箱",
+    authCodeSent: function (e) { return "6 位验证码已发送到 " + e + "，请在下面输入。（在这个浏览器中打开邮件里的链接也可以登录）"; },
+    authCodeLbl: "邮件中的 6 位验证码", authCodeBtn: "登录", authCodeBack: "使用其他邮箱",
+    authCodeBad: "验证码不正确。请查看最新的邮件，或返回重新发送验证码。"
+  });
+
+  extend(I18N.en, { loginToCheck: "Please log in to check. It's free: 5 sentence checks and 3 Speak out loud practices every day.",
+    aiLoginFirst: "Log in to practise 3 times a day for free. (Logging in with Google reloads the page, so record after you log in.)" });
+  extend(I18N.ja, { loginToCheck: "チェックするにはログインしてください。無料で、毎日 文のチェック5回・Speak out loud 3回が使えます。",
+    aiLoginFirst: "ログインすると毎日3回まで無料で練習できます。（Google でログインするとページが再読み込みされるので、録音はログイン後にしてください）" });
+  extend(I18N.zh, { loginToCheck: "请先登录再检查。免费：每天可检查句子 5 次、Speak out loud 3 次。",
+    aiLoginFirst: "登录后每天可免费练习 3 次。（用 Google 登录会刷新页面，请登录后再录音）" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -354,9 +354,19 @@
     $("#orTxt").textContent = S.authOr;
     $("#dlgGo").textContent = S.authEmailBtn;
     $("#authNoteTxt").textContent = S.authNoteReal;
+    $("#otpLbl").textContent = S.authCodeLbl;
+    $("#otpGo").textContent = S.authCodeBtn;
+    $("#otpBack").textContent = S.authCodeBack;
+  }
+  /* 2026-12-12 login code: step 1 = email form, step 2 = type the code from the email */
+  var codeEmail = "";
+  function showCodeStep(on) {
+    $("#authForm").hidden = on; $("#codeForm").hidden = !on;
+    $("#gBtn").hidden = on; document.querySelector("#dlg .auth-or").hidden = on;
+    if (on) { $("#otp").value = ""; setTimeout(function () { $("#otp").focus(); }, 50); }
   }
   function dlgMsg(txt, bad) { var m = $("#dlgMsg"); m.textContent = txt || ""; m.hidden = !txt; m.className = "note sp auth-msg" + (bad ? " bad" : ""); }
-  function openDlg(m, then) { afterLogin = then || null; setDlgMode(m); dlgMsg(""); $("#dlg").showModal(); }
+  function openDlg(m, then) { afterLogin = then || null; setDlgMode(m); dlgMsg(""); showCodeStep(false); $("#dlg").showModal(); }
   $("#dlgCancel").onclick = function () { $("#dlg").close(); };
   $("#gBtn").onclick = function () {
     if (!AUTH || !AUTH.available) { dlgMsg(s().authUnavailable, true); return; }
@@ -371,9 +381,21 @@
     AUTH.emailLink(email).then(function (r) {
       $("#dlgGo").disabled = false;
       if (r && r.error) dlgMsg(/rate|limit/i.test(r.error.message || "") ? s().authTooMany : s().authFailed, true);
-      else dlgMsg(s().authLinkSent(email));
+      else { codeEmail = email; dlgMsg(s().authCodeSent(email)); showCodeStep(true); }
     });
   };
+  $("#codeForm").onsubmit = function (e) {
+    e.preventDefault();
+    var code = $("#otp").value.replace(/\D/g, "");
+    if (code.length < 6) { dlgMsg(s().authCodeBad, true); return; }
+    $("#otpGo").disabled = true;
+    AUTH.verifyCode(codeEmail, code).then(function (r) {
+      $("#otpGo").disabled = false;
+      if (r && r.error) dlgMsg(/rate|limit/i.test(r.error.message || "") ? s().authTooMany : s().authCodeBad, true);
+      /* success: onAuthStateChange fires "signedIn", which closes the dialog */
+    });
+  };
+  $("#otpBack").onclick = function () { dlgMsg(""); showCodeStep(false); };
   /* The account (or its numbers) changed: redraw. */
   if (AUTH) AUTH.onChange(function (why) {
     if (why === "signedIn" || why === "loaded") restoreDraft();

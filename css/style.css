@@ -682,6 +682,7 @@ dialog.site-report { width: min(520px, 94vw); }
 .google-btn:hover { background: #f7f8f8; }
 .auth-or { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; color: var(--muted); font-size: 13px; }
 .auth-or::before, .auth-or::after { content: ""; flex: 1; border-top: 1px solid var(--hairline); }
+.otp-input { font-size: 22px; letter-spacing: 6px; text-align: center; font-variant-numeric: tabular-nums; }
 .auth-msg { padding: 10px 12px; border-radius: 8px; background: var(--ok-bg); color: var(--ok-fg); }
 .auth-msg.bad { background: var(--bad-bg); color: var(--bad-fg); }
 

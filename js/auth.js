@@ -102,6 +102,11 @@
       remember();
       return sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: backUrl(), shouldCreateUser: true } });
     },
+    /* 2026-12-12: the same email also carries a one-time code; typing it logs in on any device or browser (no PKCE link needed). */
+    verifyCode: function (email, code) {
+      if (!sb) return Promise.resolve({ error: { message: "unavailable" } });
+      return sb.auth.verifyOtp({ email: email, token: code, type: "email" });
+    },
     signOut: function () { return sb ? sb.auth.signOut() : Promise.resolve(); },
     /* kind: check / ai / voice / custom. Resolves the server's answer ({ok, credits, free_check, free_ai} or {ok:false, error}). */
     charge: function (kind, note, req) {

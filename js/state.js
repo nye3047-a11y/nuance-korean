@@ -235,13 +235,16 @@
     /* Paid features (voice checks). kind is a short label key shown in the usage log. */
     /* After spendN for a native request: resolves {ok:true,…} once the server took the credits. */
     paid: function () { return lastPaid || Promise.resolve({ ok: false }); },
-    spendN: function (n, kind, text) {
+    spendN: function (n, kind, text, extra) {
       if (!state.user || state.credits.balance < n) return false;
       if (server) {
         /* The server creates the request row together with the charge, so the request id is made here. */
         pendingReq = { id: longId(), text: text };
         state.credits.balance -= n; save();
-        lastPaid = serverCharge(kind === "tutor" ? "voice" : kind, text, { id: pendingReq.id, text: text });
+        /* the note / question and tone go to the server too, so other devices show them (2026-12-14) */
+        extra = extra || {};
+        lastPaid = serverCharge(kind === "tutor" ? "voice" : kind, text, { id: pendingReq.id, text: text,
+          ask: String(extra.ask || "").slice(0, 500), preset: String(extra.preset || "").slice(0, 40) });
         return true;
       }
       lastPaid = Promise.resolve({ ok: false, error: "demo" }); /* demo wallet: nothing real is sent */

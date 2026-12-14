@@ -174,9 +174,12 @@
   }
 
   /* The teacher's reply audio for one request, as a Blob (or null). */
-  function fetchReplyAudio(id) {
+  function fetchReplyAudio(id) { return fetchAudio("audio", id); }
+  /* The learner's own recording of a native request (2026-12-14), for other devices. */
+  function fetchMyAudio(id) { return fetchAudio("mine", id); }
+  function fetchAudio(param, id) {
     if (!SHEET_URL || !root.fetch || !id) return Promise.resolve(null);
-    return fetch(SHEET_URL + "?audio=" + encodeURIComponent(id) + "&t=" + Date.now())
+    return fetch(SHEET_URL + "?" + param + "=" + encodeURIComponent(id) + "&t=" + Date.now())
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.data) return null;
@@ -220,6 +223,7 @@
     sendWaitlist: sendWaitlist,
     fetchReplies: fetchReplies,
     fetchReplyAudio: fetchReplyAudio,
+    fetchMyAudio: fetchMyAudio,
     fetchReports: fetchReports,
     requestRefund: requestRefund,
     moneyRefund: moneyRefund,

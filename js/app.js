@@ -1224,10 +1224,10 @@
   /* ---------- voice feedback ---------- */
   var COST_TUTOR = 30; /* 2026-12-02: was 5, then 15 */
   /* Pay for a feature: guests log in first; empty wallets go to top-up. */
-  function payFor(n, kind, text, then) {
+  function payFor(n, kind, text, then, extra) {
     var S = s();
     if (!user()) { toast(S.loginToUse); openDlg("login", function () { route(); }); return; }
-    if (!ST.spendN(n, kind, text)) { openTopUp(kind === "custom" ? "custom" : "voice", n); return; }
+    if (!ST.spendN(n, kind, text, extra)) { openTopUp(kind === "custom" ? "custom" : "voice", n); return; }
     renderChrome(); then();
   }
   /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (3 credits).
@@ -1262,6 +1262,7 @@
       if (!text) { d.close(); toast(S.needSentence); if (ta) ta.focus(); return; }
       if (!ask) { toast(S.customAskNeedQ); q.focus(); return; }
       d.close();
+      var sit0 = situation();
       payFor(COST_CUSTOM, "custom", text, function () {
         var sit = situation(), a = analyzer.analyze(text, sit);
         var req = ST.addRequest(text, ask, { kind: "custom", preset: sit.preset || "" });
@@ -1273,7 +1274,7 @@
             id: req.id, text: text, ask: ask, learner: who, level: level, answer: a.correctedText, lang: lang
           });
         });
-      });
+      }, { ask: ask, preset: sit0.preset || "" });
     }));
     row.appendChild(btn("", S.upLater, function () { d.close(); }));
     d.appendChild(row);
@@ -1904,8 +1905,9 @@
         var text = ta.value.trim();
         if (!text) { d.close(); toast(S.needSentence); ta.focus(); return; }
         d.close();
+        var note0 = ask.value.trim();
         payFor(COST_TUTOR, "tutor", text, function () {
-          var note = ask.value.trim();
+          var note = note0;
           var reqId = ST.addRequest(text, note).id;
           var hEntry = ST.addHistory({ kind: "voice", mode: "tutor", text: text, ask: note, hasAudio: !!voiceDraft.url, audioKey: reqId });
           if (voiceDraft.url && JE.audio) JE.audio.saveFromUrl(reqId, voiceDraft.url);
@@ -1915,7 +1917,7 @@
             preset: situation().preset || "", lang: lang, audioUrl: voiceDraft.url || "", filename: voiceDraft.name || "" };
           /* Sent only after the server took the credits (the sheet checks the request id with the server). */
           ST.paid().then(function (r) { if (r && r.ok && JE.sheet && JE.sheet.sendRequest) JE.sheet.sendRequest(sendReq); });
-        });
+        }, { ask: note0, preset: situation().preset || "" });
       }));
       row.appendChild(btn("", S.upLater, function () { d.close(); }));
       d.appendChild(row);
@@ -2143,7 +2145,8 @@
           c.appendChild(h("p", "q-text", q.ask));
         } else {
           if (q.ask) c.appendChild(h("p", "note", S.nativeNoteLbl + ": " + q.ask));
-          var mine = h("div", "row play-row"); mine.appendChild(playBtn(S.playMine, function (b) { playStored(q.id, b); })); c.appendChild(mine);
+          /* not in this browser (another device) → the copy the request sheet keeps (2026-12-14) */
+          var mine = h("div", "row play-row"); mine.appendChild(playBtn(S.playMine, function (b) { playStored(q.id, b, function () { return JE.sheet.fetchMyAudio(q.id); }, S.recordingGone); })); c.appendChild(mine);
         }
         if (q.status === "done" && q.reply) {
           c.appendChild(h("div", "h", S.nativeReplyTitle));
@@ -2303,7 +2306,10 @@
     /* Voice Feedback: play my own recording, and (AI check) the AI answer read aloud. */
     if (i.kind === "voice") {
       var lr = h("div", "row play-row");
-      if (i.hasAudio) lr.appendChild(playBtn(S.playMine, function (b) { playStored(i.audioKey || i.id, b); }));
+      if (i.hasAudio) lr.appendChild(playBtn(S.playMine, function (b) {
+        var key = i.audioKey || i.id;
+        playStored(key, b, i.mode === "tutor" && JE.sheet ? function () { return JE.sheet.fetchMyAudio(key); } : null, S.recordingGone);
+      }));
       else lr.appendChild(h("span", "note", S.noRecordingSaved));
       if (i.mode !== "tutor") lr.appendChild(playBtn(S.playAi, function () { speak(i.corrected || i.text); }, "ai"));
       c.appendChild(lr);
@@ -2324,7 +2330,7 @@
   /* Plays a recording kept by js/audiostore.js; a second click stops it. */
   var playing = null;
   /* load (optional): fetches the audio when it isn't stored yet (the teacher's reply); it is then kept. */
-  function playStored(key, b, load) {
+  function playStored(key, b, load, goneMsg) {
     if (playing) { playing.audio.pause(); var was = playing.btn; playing.btn.classList.remove("on"); playing = null; if (was === b) return; }
     if (!JE.audio) { toast(s().recordingGone); return; }
     b.classList.add("loading");
@@ -2333,7 +2339,7 @@
       return load().then(function (fresh) { if (fresh) JE.audio.putBlob(key, fresh); return fresh; });
     }).then(function (blob) {
       b.classList.remove("loading");
-      if (!blob) { toast(load ? s().replyAudioGone : s().recordingGone); return; }
+      if (!blob) { toast(goneMsg || (load ? s().replyAudioGone : s().recordingGone)); return; }
       var au = new Audio(URL.createObjectURL(blob));
       playing = { audio: au, btn: b }; b.classList.add("on");
       au.onended = function () { b.classList.remove("on"); if (playing && playing.audio === au) playing = null; };

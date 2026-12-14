@@ -2346,6 +2346,105 @@
   extend(I18N.zh, { loginToCheck: "请先登录再检查。免费：每天可检查句子 5 次、Speak out loud 3 次。",
     aiLoginFirst: "登录后每天可免费练习 3 次。（用 Google 登录会刷新页面，请登录后再录音）" });
 
+
+  /* ---- 2026-12-14: 1:1 lessons booked and paid on this site (Cal.com + PayPal + Google Meet) ---- */
+  extend(I18N.en, {
+    lpSeeBtn: "See prices and times",
+    lpTitle: "Lessons, prices and times",
+    lpLead: "Pick a length, choose a time in your own time zone and pay with PayPal when you book. Lessons are on Google Meet; the link comes with your booking email.",
+    lpMin: function (m) { return m + "-minute lesson"; },
+    lpFor: { 30: "A first lesson, or a quick check of your writing and speaking.", 50: "A full lesson: conversation practice plus corrections and explanations." },
+    lpBook: function (m, p) { return "Book " + m + " min · $" + p; },
+    lpEmail: function (m) { return "Email to book " + m + " min"; },
+    lpHoursTitle: "When lessons are open",
+    lpKst: "Korea time (KST)", lpYours: "Your time",
+    lpHoursNote: "No lessons on Thursdays or weekends. The booking page shows only the times still free.",
+    lpRulesTitle: "Cancelling and changing",
+    lpRules: function (hrs) { return [
+      "Cancel or move a lesson at least " + hrs + " hours before it starts: full refund, or a new time.",
+      "Less than " + hrs + " hours before, or if you don't come: no refund.",
+      "If the teacher has to cancel, you always get a full refund or a new time, your choice.",
+      "Prices are in US dollars. Lessons are paid through PayPal, not with site credits."
+    ]; },
+    bookBody: "Pick a lesson length below, choose a time that suits you, and pay with PayPal when you book."
+  });
+  extend(I18N.ja, {
+    lpSeeBtn: "料金と時間を見る",
+    lpTitle: "レッスン・料金・時間",
+    lpLead: "長さを選び、自分のタイムゾーンで時間を選んで、予約のときに PayPal で支払います。レッスンは Google Meet で、リンクは予約メールに届きます。",
+    lpMin: function (m) { return m + "分レッスン"; },
+    lpFor: { 30: "はじめてのレッスンや、作文・会話の短いチェックに。", 50: "会話練習と、添削・説明までしっかり行うレッスン。" },
+    lpBook: function (m, p) { return m + "分を予約 · $" + p; },
+    lpEmail: function (m) { return m + "分をメールで予約"; },
+    lpHoursTitle: "レッスンできる時間",
+    lpKst: "韓国時間（KST）", lpYours: "あなたの時間",
+    lpHoursNote: "木曜日と週末はレッスンがありません。予約ページには空いている時間だけが表示されます。",
+    lpRulesTitle: "キャンセル・変更",
+    lpRules: function (hrs) { return [
+      "開始の" + hrs + "時間前までのキャンセル・変更：全額返金、または別の時間に変更。",
+      hrs + "時間を切ってからのキャンセルや無断欠席：返金なし。",
+      "講師の都合でキャンセルする場合は、いつでも全額返金か別の時間（お好きな方）。",
+      "料金は米ドルです。レッスンはサイトのクレジットではなく PayPal で支払います。"
+    ]; },
+    bookBody: "下でレッスンの長さを選び、都合のよい時間を選んで、予約のときに PayPal で支払ってください。"
+  });
+  extend(I18N.zh, {
+    lpSeeBtn: "查看价格和时间",
+    lpTitle: "课程、价格和时间",
+    lpLead: "选择课程时长，按你所在时区选时间，预约时用 PayPal 付款。课程在 Google Meet 上进行，链接会随预约邮件发给你。",
+    lpMin: function (m) { return m + " 分钟课程"; },
+    lpFor: { 30: "适合第一次上课，或快速检查写作和口语。", 50: "完整课程：会话练习，加上修改和讲解。" },
+    lpBook: function (m, p) { return "预约 " + m + " 分钟 · $" + p; },
+    lpEmail: function (m) { return "发邮件预约 " + m + " 分钟"; },
+    lpHoursTitle: "可上课时间",
+    lpKst: "韩国时间（KST）", lpYours: "你的时间",
+    lpHoursNote: "周四和周末不上课。预约页面只显示还空着的时间。",
+    lpRulesTitle: "取消和改期",
+    lpRules: function (hrs) { return [
+      "开课前 " + hrs + " 小时以上取消或改期：全额退款，或改到其他时间。",
+      "不足 " + hrs + " 小时取消，或没有来上课：不退款。",
+      "如果老师取消课程，你随时可以选择全额退款或改到其他时间。",
+      "价格以美元计。课程通过 PayPal 付款，不能用网站点数。"
+    ]; },
+    bookBody: "在下面选择课程时长，选一个方便的时间，预约时用 PayPal 付款。"
+  });
+  /* Lesson rules inside the legal pages: inserted before the last section, which moves down one number. */
+  function addSection(doc, sec) {
+    if (!doc || !doc.sections || !doc.sections.length) return;
+    var arr = doc.sections, last = arr[arr.length - 1], n = parseInt(last.h, 10);
+    if (!n) { arr.push(sec); return; }
+    sec.h = n + ". " + sec.h;
+    last.h = (n + 1) + last.h.slice(String(n).length);
+    arr.splice(arr.length - 1, 0, sec);
+  }
+  I18N.en.refund.lead = "Nuance Korean sells credit packs and 1:1 lessons. There are no subscriptions, so nothing renews or charges you again.";
+  I18N.ja.refund.lead = "Nuance Korean が販売するのはクレジットパックと1対1レッスンです。サブスクリプションはないので、自動で更新されたり再び請求されたりすることはありません。";
+  I18N.zh.refund.lead = "Nuance Korean 销售点数包和一对一课程。没有订阅，所以不会自动续费或再次扣款。";
+  addSection(I18N.en.refund, { h: "1:1 lessons", li: [
+    "Lessons are paid through PayPal when you book, not with credits, so sections 1–6 don't apply to them.",
+    "Cancel or move a lesson at least 12 hours before it starts: full refund to your PayPal, or a new time.",
+    "Less than 12 hours before, or if you don't come: no refund.",
+    "If the teacher cancels, or the lesson can't happen because of a problem on our side: full refund or a new time, your choice.",
+    "To cancel or move a lesson, use the link in your booking email, or email support@nuancekorean.com."] });
+  addSection(I18N.ja.refund, { h: "1対1レッスン", li: [
+    "レッスンは予約のときに PayPal で支払い、クレジットは使いません。そのため第1〜6条はレッスンには適用されません。",
+    "開始の12時間前までのキャンセル・変更：PayPal に全額返金、または別の時間に変更。",
+    "12時間を切ってからのキャンセルや無断欠席：返金なし。",
+    "講師がキャンセルした場合や、こちらの問題でレッスンができなかった場合：全額返金か別の時間（お好きな方）。",
+    "キャンセル・変更は予約メールのリンクから、または support@nuancekorean.com へメールで。"] });
+  addSection(I18N.zh.refund, { h: "一对一课程", li: [
+    "课程在预约时通过 PayPal 付款，不使用点数，因此第1–6条不适用于课程。",
+    "开课前 12 小时以上取消或改期：全额退回你的 PayPal，或改到其他时间。",
+    "不足 12 小时取消，或没有来上课：不退款。",
+    "如果老师取消，或因我们这边的问题无法上课：全额退款或改期，由你选择。",
+    "取消或改期请使用预约邮件中的链接，或发邮件到 support@nuancekorean.com。"] });
+  addSection(I18N.en.terms, { h: "1:1 lessons", p: ["One-to-one lessons are booked through our booking page (Cal.com), paid through PayPal and held on Google Meet. Prices, open times and the cancellation rules are on the Lessons page and in the refund policy. Please be on time; the lesson still ends at the booked time if you join late."] });
+  addSection(I18N.ja.terms, { h: "1対1レッスン", p: ["1対1レッスンは予約ページ（Cal.com）で予約し、PayPal で支払い、Google Meet で行います。料金・時間・キャンセル規定は Lessons ページと返金ポリシーにあります。時間どおりに参加してください。遅れて参加しても、レッスンは予約した時間に終わります。"] });
+  addSection(I18N.zh.terms, { h: "一对一课程", p: ["一对一课程通过预约页面（Cal.com）预约，用 PayPal 付款，在 Google Meet 上进行。价格、上课时间和取消规则见 Lessons 页面和退款政策。请准时上课；如果迟到，课程仍按预约的时间结束。"] });
+  addSection(I18N.en.privacy, { h: "1:1 lessons", p: ["When you book a lesson, Cal.com (booking), PayPal (payment) and Google (Meet and calendar) receive the name, email and time you give them, under their own privacy policies. We see your name, email, booking time and payment status, and use them only to give and manage the lesson."] });
+  addSection(I18N.ja.privacy, { h: "1対1レッスン", p: ["レッスンを予約すると、Cal.com（予約）・PayPal（支払い）・Google（Meet とカレンダー）が、入力された名前・メールアドレス・時間を各社のプライバシーポリシーに従って受け取ります。私たちが見るのは名前・メールアドレス・予約時間・支払い状況で、レッスンの提供と管理にだけ使います。"] });
+  addSection(I18N.zh.privacy, { h: "一对一课程", p: ["预约课程时，Cal.com（预约）、PayPal（付款）和 Google（Meet 和日历）会按各自的隐私政策收到你提供的姓名、邮箱和时间。我们能看到你的姓名、邮箱、预约时间和付款状态，只用于提供和管理课程。"] });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -847,3 +847,12 @@ p, li, dd, td, .note { text-wrap: pretty; }
 .btn { max-width: 100%; }
 .btn:has(.card-ok) { flex-wrap: wrap; row-gap: 4px; }
 .btn .card-ok { white-space: nowrap; }
+
+/* 2026-12-14 Lessons: prices, open hours, cancellation rules */
+.lesson-plan { display: flex; flex-direction: column; gap: var(--s-sm); }
+.lesson-plan .lp-price { font-family: var(--font-display, serif); font-size: 44px; line-height: 1; }
+.lesson-plan .btn { align-self: flex-start; margin-top: auto; }
+.lp-table { width: 100%; border-collapse: collapse; margin: var(--s-sm) 0; font-size: 15px; }
+.lp-table th { text-align: left; font-weight: 600; font-size: 13px; color: var(--muted, inherit); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--hairline); }
+.lp-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hairline); }
+.lesson-rules .facts li { margin-bottom: 6px; }

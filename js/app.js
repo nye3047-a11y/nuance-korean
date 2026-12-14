@@ -40,6 +40,15 @@
   var SUPPORT_EMAIL = "support@nuancekorean.com";
   /* 2026-12-11: the italki home link was a placeholder; lessons are booked by email until a real booking page exists. */
   var BOOKING_URL = "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Lesson request");
+  /* 1:1 lessons booked and paid on our own (2026-12-14, after italki said no): Cal.com booking page per
+     lesson length, PayPal at booking, Google Meet link made by Cal.com. Paste each Cal.com event link into
+     cal; while it is empty the button falls back to an email request. Lessons are NOT sold through Creem. */
+  var LESSONS = [
+    { min: 30, price: 15, cal: "https://cal.com/nuancekorean/lesson-30" },
+    { min: 50, price: 25, cal: "https://cal.com/nuancekorean/lesson-50" }
+  ];
+  var LESSON_HOURS = [[1, 15, 18], [2, 13, 19], [3, 15, 18], [5, 13, 19]]; /* [weekday 0=Sun, from, to] in Korea time */
+  var LESSON_CANCEL_H = 12;
 
   /* ---------- small helpers ---------- */
   var $ = function (q) { return document.querySelector(q); };
@@ -1167,7 +1176,7 @@
     var S = s();
     var top = heroBlock(view, S.lessonsEyebrow, S.lessonsTitle, S.lessonsLead);
     var cta = h("div", "row"); cta.style.marginTop = "32px";
-    cta.appendChild(bookingLink("btn pri lg"));
+    cta.appendChild(toPlansBtn("btn pri lg"));
     top.appendChild(cta);
 
     var feat = section(), g = h("div", "grid three");
@@ -1213,13 +1222,69 @@
     sg.appendChild(intro); sg.appendChild(samplesCol);
     sample.inner.appendChild(sg); view.appendChild(sample.el);
 
+    view.appendChild(lessonPlans());
+
     var book = section("band tight"), c2 = h("div", "cta");
     var t = h("div"); t.appendChild(h("h2", null, S.bookTitle)); t.appendChild(h("p", null, S.bookBody));
     c2.appendChild(t);
     var right = h("div", "cta-side");
-    right.appendChild(bookingLink("btn on-coral lg"));
+    right.appendChild(toPlansBtn("btn on-coral lg"));
     c2.appendChild(right);
     book.inner.appendChild(c2); view.appendChild(book.el);
+  }
+  function toPlansBtn(cls) {
+    return btn(cls, s().lpSeeBtn, function () { var el = $("#lesson-plans"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  }
+  /* Lesson lengths + prices, open hours (Korea time and the learner's own time), cancellation rules. */
+  function lessonPlans() {
+    var S = s(), sec = section(); sec.el.id = "lesson-plans";
+    sec.inner.appendChild(h("h2", null, S.lpTitle));
+    sec.inner.appendChild(h("p", "lead flush", S.lpLead));
+    var g = h("div", "grid two lesson-plans"); g.style.marginTop = "24px";
+    LESSONS.forEach(function (L) {
+      var c = h("div", "card lesson-plan");
+      c.appendChild(h("p", "eyebrow", S.lpMin(L.min)));
+      c.appendChild(h("div", "lp-price", "$" + L.price));
+      c.appendChild(h("p", "note", S.lpFor[L.min] || ""));
+      var url = L.cal || ("mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Lesson request (" + L.min + " min)"));
+      var a = link("btn pri", L.cal ? S.lpBook(L.min, L.price) : S.lpEmail(L.min), url);
+      if (L.cal) { a.target = "_blank"; a.rel = "noopener"; }
+      c.appendChild(a);
+      g.appendChild(c);
+    });
+    sec.inner.appendChild(g);
+
+    var g2 = h("div", "grid two"); g2.style.marginTop = "24px";
+    var hrs = h("div", "card lesson-hours");
+    hrs.appendChild(h("h3", null, S.lpHoursTitle));
+    var here = (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), seoul = here === "Asia/Seoul";
+    var loc = lang === "ja" ? "ja-JP" : lang === "zh" ? "zh-CN" : "en-US";
+    function at(day, hour, tz, withDay) {
+      /* 2026-01-04 is a Sunday; hour is Korea time (UTC+9) */
+      var d = new Date(Date.UTC(2026, 0, 4 + day, hour - 9));
+      var o = { hour: "numeric", minute: "2-digit", timeZone: tz };
+      if (withDay) o.weekday = "short";
+      return d.toLocaleString(loc, o);
+    }
+    var tb = h("table", "lp-table"), hr = h("tr");
+    hr.appendChild(h("th", null, S.lpKst)); if (!seoul) hr.appendChild(h("th", null, S.lpYours));
+    var thead = h("thead"); thead.appendChild(hr); tb.appendChild(thead);
+    var tbody = h("tbody");
+    LESSON_HOURS.forEach(function (x) {
+      var tr = h("tr");
+      tr.appendChild(h("td", null, at(x[0], x[1], "Asia/Seoul", true) + " – " + at(x[0], x[2], "Asia/Seoul")));
+      if (!seoul) tr.appendChild(h("td", null, at(x[0], x[1], here, true) + " – " + at(x[0], x[2], here, true)));
+      tbody.appendChild(tr);
+    });
+    tb.appendChild(tbody); hrs.appendChild(tb);
+    hrs.appendChild(h("p", "note", S.lpHoursNote));
+    var pol = h("div", "card lesson-rules");
+    pol.appendChild(h("h3", null, S.lpRulesTitle));
+    var ul = h("ul", "facts"); S.lpRules(LESSON_CANCEL_H).forEach(function (x) { ul.appendChild(h("li", null, x)); });
+    pol.appendChild(ul);
+    g2.appendChild(hrs); g2.appendChild(pol);
+    sec.inner.appendChild(g2);
+    return sec.el;
   }
   /* ---------- voice feedback ---------- */
   var COST_TUTOR = 30; /* 2026-12-02: was 5, then 15 */

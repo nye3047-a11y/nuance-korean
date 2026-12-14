@@ -1360,7 +1360,7 @@
     srSent: "Thanks! Your report was sent to the Nuance Korean team.", srCaptureNo: "Screen capture isn’t available here. Upload a screenshot instead.",
     srOnlyMedia: "Only images and videos can be attached.", srTooBig: "That file is too large (up to 10 MB each, 15 MB in total).",
     srTooMany: function (n) { return "You can attach up to " + n + " files."; },
-    srPrivacy: "We send your message, the files you attach, the page and your browser type. If you are logged in, your email is included so we can reply."
+    srPrivacy: "We send your message, the files you attach, the page, your browser type and your account email, so we can email you our answer."
   });
   extend(I18N.ja, {
     srTitle: "報告の詳細", srPh: "問題をくわしく書いてください", srPasteHint: "画像をここに貼り付けると、スクリーンショットとして追加できます。",
@@ -1369,7 +1369,7 @@
     srSent: "ありがとうございます！報告を Nuance Korean チームに送りました。", srCaptureNo: "ここでは画面キャプチャが使えません。スクリーンショットをアップロードしてください。",
     srOnlyMedia: "添付できるのは画像と動画だけです。", srTooBig: "ファイルが大きすぎます（1つ10MBまで、合計15MBまで）。",
     srTooMany: function (n) { return "添付は" + n + "個までです。"; },
-    srPrivacy: "メッセージ、添付ファイル、ページ、ブラウザの種類を送ります。ログイン中は返信のためにメールアドレスも送ります。"
+    srPrivacy: "メッセージ、添付ファイル、ページ、ブラウザの種類と、返信をメールで送るためにアカウントのメールアドレスを送ります。"
   });
   extend(I18N.zh, {
     srTitle: "反馈详情", srPh: "请详细描述问题", srPasteHint: "也可以把图片直接粘贴到这里，作为截图添加。",
@@ -1378,7 +1378,7 @@
     srSent: "谢谢！你的反馈已发送给 Nuance Korean 团队。", srCaptureNo: "这里无法截取屏幕，请上传截图。",
     srOnlyMedia: "只能添加图片和视频。", srTooBig: "文件太大（每个最多 10 MB，总共最多 15 MB）。",
     srTooMany: function (n) { return "最多可以添加 " + n + " 个文件。"; },
-    srPrivacy: "我们会发送你的说明、附件、所在页面和浏览器类型。如果已登录，也会发送邮箱以便回复你。"
+    srPrivacy: "我们会发送你的说明、附件、所在页面、浏览器类型和账号邮箱，以便用邮件回复你。"
   });
 
   /* 2026-11-30: Report a problem → the teacher's sheet ("Reports" tab) */
@@ -1391,7 +1391,8 @@
     reportCommentLbl: "Details (optional)", reportCommentPh: "e.g. I think 봤어요 is more natural here.",
     reportNeedComment: "Please write a few words about the problem.",
     reportSend: "Send report", reportDone: "Reported",
-    reportPrivacy: "We send your sentence, our answer and your note, but not your name or email. Please don’t include personal information.",
+    reportPrivacy: "We send your sentence, our answer, your note and your account email, so we can email you our answer. Please don’t include other personal information.",
+    loginToReport: "Please log in to send a report, so we can email you our answer.",
     toastReport: "Thanks! A native Korean teacher will check your report."
   });
   extend(I18N.ja, {
@@ -1403,7 +1404,8 @@
     reportCommentLbl: "詳しく（任意）", reportCommentPh: "例：ここは 봤어요 のほうが自然だと思います。",
     reportNeedComment: "問題について少し書いてください。",
     reportSend: "報告を送る", reportDone: "報告済み",
-    reportPrivacy: "文・サイトの答え・メモを送ります。名前やメールアドレスは送りません。個人情報は書かないでください。",
+    reportPrivacy: "文・サイトの答え・メモと、返信をメールで送るためにアカウントのメールアドレスを送ります。それ以外の個人情報は書かないでください。",
+    loginToReport: "報告を送るにはログインしてください。答えをメールでお送りします。",
     toastReport: "ありがとうございます！韓国語ネイティブの講師が報告を確認します。"
   });
   extend(I18N.zh, {
@@ -1415,7 +1417,8 @@
     reportCommentLbl: "详细说明（选填）", reportCommentPh: "例：我觉得这里用 봤어요 更自然。",
     reportNeedComment: "请简单写一下问题。",
     reportSend: "发送反馈", reportDone: "已反馈",
-    reportPrivacy: "我们会发送你的句子、网站的答案和你的说明，不会发送姓名或邮箱。请不要填写个人信息。",
+    reportPrivacy: "我们会发送你的句子、网站的答案、你的说明和账号邮箱，以便用邮件回复你。请不要填写其他个人信息。",
+    loginToReport: "请先登录再发送反馈，我们会用邮件回复你。",
     toastReport: "谢谢！韩语母语老师会查看你的反馈。"
   });
 
@@ -1490,11 +1493,11 @@
       eyebrow: "Privacy",
       title: "What we keep, and why",
       lead: "Nuance Korean is run by one Korean tutor. We keep only what we need to check your Korean and answer you. We don't show ads, sell data or use tracking cookies.",
-      updated: "Last updated: December 1, 2026",
+      updated: "Last updated: December 14, 2026",
       sections: [
         { h: "1. Sentence Check", p: ["When you press Check, we save the sentence, the tone and nuance you chose, our answer, your explanation language and the time. We don't save your name or email."],
           li: ["Why: a native Korean teacher reviews the answers and fixes the checker.", "Sentences that many people check may appear in Trending Question, without who wrote them.", "Please don't type names, phone numbers, addresses or other personal information into a sentence."] },
-        { h: "2. Reports", p: ["“Report a problem” on a Check result sends the sentence, our answer and your comment, without your name or email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width) and any screenshots or videos you attach. If you are logged in, your email is included so we can reply.", "“Notify me” on the Pricing page sends the email you type and the pack you chose. We use it only to email you once when buying credits opens."] },
+        { h: "2. Reports", p: ["You need to log in to send a report. “Report a problem” on a Check result sends the sentence, our answer, your comment and your account email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width), any screenshots or videos you attach and your account email.", "When we answer a report, a question for a native speaker or a refund, we email the answer to your account email from support@nuancekorean.com. These emails are only about what you sent us.", "“Notify me” on the Pricing page sends the email you type and the pack you chose. We use it only to email you once when buying credits opens."] },
         { h: "3. Questions for a native speaker", p: ["When you ask a native speaker (voice feedback or a custom question), we save your recording or question, the sentence, your note, the tone you chose, your language and your email. The tutor uses them only to answer you."] },
         { h: "4. Your account", p: ["If you log in (with Google or an email link), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). With Google we receive only your email address, not your Google password or contacts.", "Your history and saved notes are kept on the same account server, so you can see them on any device where you log in. Your settings, notifications and your own recordings stay only in this browser on this device. Clearing your browser's site data deletes them."] },
         { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else."],
@@ -1513,11 +1516,11 @@
       eyebrow: "プライバシー",
       title: "保存する情報とその理由",
       lead: "Nuance Korean は韓国語講師1人が運営しています。韓国語のチェックと返信に必要なものだけを保存します。広告、データの販売、追跡クッキーはありません。",
-      updated: "最終更新：2026年12月1日",
+      updated: "最終更新：2026年12月14日",
       sections: [
         { h: "1. 文のチェック", p: ["Check を押すと、文、選んだ口調とニュアンス、サイトの答え、説明の言語、時刻を保存します。名前やメールアドレスは保存しません。"],
           li: ["理由：韓国語ネイティブの講師が答えを確認し、判定を改善するためです。", "多くの人がチェックした文は、書いた人がわからない形で Trending Question に表示されることがあります。", "文の中に名前、電話番号、住所などの個人情報を書かないでください。"] },
-        { h: "2. 報告", p: ["Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメントを送ります。名前やメールアドレスは送りません。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画を送ります。ログイン中は返信のためにメールアドレスも送ります。", "Pricing ページの「Notify me」は、入力したメールアドレスと選んだパックを送ります。クレジットの購入が始まったときに一度お知らせするためだけに使います。"] },
+        { h: "2. 報告", p: ["報告を送るにはログインが必要です。Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメント、アカウントのメールアドレスを送ります。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画、アカウントのメールアドレスを送ります。", "報告、ネイティブへの質問、返金に答えたときは、support@nuancekorean.com からアカウントのメールアドレスに答えをお送りします。送ってくださった内容についてのメールだけです。", "Pricing ページの「Notify me」は、入力したメールアドレスと選んだパックを送ります。クレジットの購入が始まったときに一度お知らせするためだけに使います。"] },
         { h: "3. ネイティブへの質問", p: ["ネイティブに質問すると（音声フィードバック・カスタム質問）、録音または質問、文、メモ、選んだ口調、言語、メールアドレスを保存します。講師はあなたへの返信にだけ使います。"] },
         { h: "4. アカウント", p: ["ログインすると（Google またはメールのリンク）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google からはメールアドレスだけを受け取り、Google のパスワードや連絡先は受け取りません。", "履歴と保存したノートも同じアカウント用サーバーに保存されるので、ログインすればどの端末でも見られます。設定、通知、自分の録音はこの端末のブラウザにだけ保存され、ブラウザのサイトデータを消すと削除されます。"] },
         { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
@@ -1536,11 +1539,11 @@
       eyebrow: "隐私",
       title: "我们保存什么，以及原因",
       lead: "Nuance Korean 由一位韩语老师运营。我们只保存检查你的韩语和回复你所需要的内容。没有广告，不出售数据，也不使用追踪 Cookie。",
-      updated: "最后更新：2026年12月1日",
+      updated: "最后更新：2026年12月14日",
       sections: [
         { h: "1. 句子检查", p: ["按下 Check 时，我们会保存句子、你选择的语气和语感、网站的答案、说明语言和时间。不保存你的姓名或邮箱。"],
           li: ["原因：韩语母语老师会审核答案并改进检查规则。", "很多人检查过的句子可能会出现在 Trending Question 中，但不会显示是谁写的。", "请不要在句子里写姓名、电话、地址等个人信息。"] },
-        { h: "2. 反馈问题", p: ["检查结果中的“Report a problem”会发送句子、网站的答案和你的说明，不发送姓名或邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）以及你附上的截图或视频。如果已登录，也会发送邮箱以便回复你。", "Pricing 页面的“Notify me”会发送你填写的邮箱和选择的积分包，只用于在开放购买时通知你一次。"] },
+        { h: "2. 反馈问题", p: ["发送反馈需要先登录。检查结果中的“Report a problem”会发送句子、网站的答案、你的说明和账号邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）、你附上的截图或视频以及账号邮箱。", "我们回复你的反馈、母语者问题或退款时，会从 support@nuancekorean.com 把回复发送到你的账号邮箱。这些邮件只和你发给我们的内容有关。", "Pricing 页面的“Notify me”会发送你填写的邮箱和选择的积分包，只用于在开放购买时通知你一次。"] },
         { h: "3. 向母语者提问", p: ["向母语者提问（语音反馈或自定义问题）时，我们会保存你的录音或问题、句子、备注、所选语气、语言和邮箱。老师只用它们来回复你。"] },
         { h: "4. 你的账号", p: ["登录后（Google 或邮箱链接），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。通过 Google 我们只获取你的邮箱地址，不会获取 Google 密码或联系人。", "记录和保存的笔记也保存在同一个账号服务器上，登录后在任何设备上都能看到。设置、通知和你自己的录音只保存在这台设备的浏览器中，清除浏览器的网站数据就会删除。"] },
         { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。"],

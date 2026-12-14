@@ -451,10 +451,10 @@
   function keepDraft(run) {
     try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ text: draft.text, level: draft.level, nuance: draft.nuance, voice: voiceDraft.text, run: run || null })); } catch (e) {}
   }
-  function needLogin(run) {
+  function needLogin(run, msg) {
     if (user()) return false;
     keepDraft(run);
-    toast(s().loginToCheck);
+    toast(msg || s().loginToCheck);
     openDlg("login");
     return true;
   }
@@ -1286,6 +1286,7 @@
   /* Report a problem: what looks wrong + optional comment → sheet "Reports" tab (no name or email). */
   var REPORT_KINDS = ["wrongFix", "missed", "explain", "other"];
   function openReport(text, sit, a, repBtn) {
+    if (needLogin(null, s().loginToReport)) return; /* 2026-12-14: reports only from logged-in learners (we email the answer) */
     var S = s(), d = $("#reportDlg");
     if (!d) { d = document.createElement("dialog"); d.id = "reportDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
     d.textContent = "";
@@ -1323,7 +1324,7 @@
         id: repId, text: text, preset: sit.preset || "", answer: a.correctedText,
         result: nIss ? "Incorrect · " + nIss : "Correct",
         rules: unique(a.issues.map(function (i) { return i.rule; })).join(", "),
-        problem: sel.value, comment: q.value.trim(), lang: lang
+        problem: sel.value, comment: q.value.trim(), lang: lang, learner: user() ? user().email : ""
       });
       toast(S.toastReport);
       if (repBtn) { repBtn.textContent = "✓ " + S.reportDone; repBtn.disabled = true; }
@@ -1396,6 +1397,7 @@
   }
   function srSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
   function openSiteReport(pre) {
+    if (needLogin(null, s().loginToReport)) return; /* 2026-12-14: reports only from logged-in learners */
     var S = s(), d = $("#siteReportDlg"), files = [];
     pre = pre && typeof pre === "object" && !pre.type ? pre : {};
     if (!d) { d = document.createElement("dialog"); d.id = "siteReportDlg"; d.className = "tutor-dlg site-report"; document.body.appendChild(d); }

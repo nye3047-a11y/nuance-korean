@@ -146,6 +146,13 @@
                                            function () { return { ok: false, error: "network" }; });
     },
     refresh: function () { return current ? load(current, "loaded") : Promise.resolve(); },
+    /* Only the paid native requests, without redrawing the page: a request sent from another device shows up here
+       while this page stays open (2026-12-15 owner test). null = could not read. */
+    myRequests: function () {
+      if (!sb || !current) return Promise.resolve(null);
+      return sb.from("requests").select("id, kind, text, ask, preset, created_at, refunded_at").order("created_at", { ascending: false }).limit(50)
+        .then(function (r) { return r.error ? null : r.data || []; }, function () { return null; });
+    },
     deleteMe: function () {
       if (!sb) return Promise.resolve({ error: { message: "unavailable" } });
       return sb.rpc("delete_me").then(function (r) {

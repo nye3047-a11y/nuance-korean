@@ -289,8 +289,10 @@
   }
   /* Look for new events: teacher answers that differ from what a learner was shown, replies, handled reports. */
   var lastNotifCheck = 0;
+  /* 2026-12-15 (user decision): no notice when the operator judges a sentence in the sheet.
+     Sheet rows merge all learners, so it would notify people who never asked. Bell = only learner requests. */
   function scanTeacherFixes() {
-    if (!user() || !JE.sheet) return;
+    return;
     var norm = JE.sheet.normText || normSentence;
     (ST.get().history || []).forEach(function (e) {
       if (e.kind !== "check" || !e.text) return;
@@ -304,8 +306,13 @@
     if (!force && Date.now() - lastNotifCheck < 120000) return;
     lastNotifCheck = Date.now();
     scanTeacherFixes();
-    var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
-    if (ids.length && JE.sheet.fetchReplies) JE.sheet.fetchReplies(ids).then(function (rs) { if (rs.length) ST.applyReplies(rs); });
+    /* first pick up requests sent from another device, then ask the sheet for replies to all of them */
+    var mine = JE.auth && JE.auth.myRequests ? JE.auth.myRequests() : Promise.resolve(null);
+    mine.then(function (rows) {
+      if (rows) ST.mergeRequests(rows);
+      var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
+      if (ids.length && JE.sheet.fetchReplies) JE.sheet.fetchReplies(ids).then(function (rs) { if (rs.length) ST.applyReplies(rs); });
+    });
     var rids = ST.openReports().map(function (r) { return r.id; });
     if (rids.length && JE.sheet.fetchReports) JE.sheet.fetchReports(rids).then(function (rs) {
       var byId = {}; ST.openReports().forEach(function (r) { byId[r.id] = r; });
@@ -639,14 +646,24 @@
     var heroIn = heroBlock(view, null, s().heroTitle, s().heroLead);
     /* 2026-12-09: the AI-then-native box (crossCheck) was removed; the ✅ meaning is one line in the notice */
     /* Scope notice on the right: particles and endings only, word spelling isn't checked (user request 2026-12-04) */
-    var heroRow = h("div", "hero-row"), heroMain = h("div", "hero-main"), lead0 = heroIn.querySelector(".lead");
-    if (lead0) heroMain.appendChild(lead0);
-    var notice = h("aside", "hero-notice");
-    notice.setAttribute("aria-label", s().noticeTitle);
-    notice.appendChild(h("p", "n-title", s().noticeTitle));
-    notice.appendChild(h("p", null, s().noticeBody));
-    notice.appendChild(h("p", "n-ok", s().noticeOk));
-    heroMain.appendChild(notice); heroRow.appendChild(heroMain); /* 2026-12-09: notice sits under the lead (was a right column) */
+    /* 2026-12-15 (owner test): computer = title + lead on the left, notice on the right, so the Check box is on the first screen;
+       phone = the notice moves under the Check box (noticeBelow). The lead breaks after each sentence on a phone. */
+    var heroRow = h("div", "hero-row"), heroMain = h("div", "hero-main"), lead0 = heroIn.querySelector(".lead"), h1 = heroIn.querySelector("h1");
+    if (h1) heroMain.appendChild(h1);
+    if (lead0) {
+      var parts = String(s().heroLead).replace(/([.!?])\s+/g, "$1\n").split("\n"); /* no look-behind: older iPhone Safari cannot parse it */
+      if (parts.length > 1) { lead0.textContent = ""; parts.forEach(function (t, i) { lead0.appendChild(h("span", "ln", (i ? " " : "") + t)); }); }
+      heroMain.appendChild(lead0);
+    }
+    function noticeBox(cls) {
+      var n = h("aside", "hero-notice " + cls);
+      n.setAttribute("aria-label", s().noticeTitle);
+      n.appendChild(h("p", "n-title", s().noticeTitle));
+      n.appendChild(h("p", null, s().noticeBody));
+      n.appendChild(h("p", "n-ok", s().noticeOk));
+      return n;
+    }
+    heroRow.appendChild(heroMain); heroRow.appendChild(noticeBox("top"));
     heroIn.appendChild(heroRow);
 
     var tool = section(), g = h("div", "grid two"), c = h("div", "card cream");
@@ -691,7 +708,7 @@
     if (JE.sheet && JE.sheet.enabled) c.appendChild(privNote(s().sheetNote));
 
     var res = h("div", "card result-card"); res.id = "res"; res.setAttribute("aria-live", "polite");
-    g.appendChild(c); g.appendChild(res); tool.inner.appendChild(g); view.appendChild(tool.el);
+    g.appendChild(c); g.appendChild(res); tool.inner.appendChild(g); tool.inner.appendChild(noticeBox("below")); view.appendChild(tool.el);
 
     ta.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } };
     ta.oninput = function () { draft.text = ta.value; if (draft.checked) show(); };
@@ -1360,7 +1377,7 @@
     var t2 = h("div", "row between"); var t = h("h2", null, S.customAskTitle); t.id = "askDlgTitle";
     t2.appendChild(t); t2.appendChild(costPill(COST_CUSTOM)); d.appendChild(t2);
     d.appendChild(h("p", null, S.customAskBody));
-    var turn = h("p", "turnaround"); turn.appendChild(h("span", "dot")); turn.appendChild(document.createTextNode(S.tutorTurnaround)); d.appendChild(turn);
+    var turn = h("p", "turnaround"); turn.appendChild(h("span", "dot")); turn.appendChild(h("span", "t", S.tutorTurnaround)); d.appendChild(turn);
     var text = ta ? ta.value.trim() : "";
     var sendBox = h("div", "tutor-sending");
     sendBox.appendChild(h("div", "h", S.tutorSendingLbl));
@@ -2005,7 +2022,7 @@
       var t2 = h("div", "row between"); var t = h("h2", null, S.tutorVoiceTitle); t.id = "tutorDlgTitle";
       t2.appendChild(t); t2.appendChild(costPill(COST_TUTOR)); d.appendChild(t2);
       d.appendChild(h("p", null, S.tutorVoiceBody));
-      var turn = h("p", "turnaround"); turn.appendChild(h("span", "dot")); turn.appendChild(document.createTextNode(S.tutorTurnaround)); d.appendChild(turn);
+      var turn = h("p", "turnaround"); turn.appendChild(h("span", "dot")); turn.appendChild(h("span", "t", S.tutorTurnaround)); d.appendChild(turn);
       /* What will be sent */
       var sendBox = h("div", "tutor-sending");
       sendBox.appendChild(h("div", "h", S.tutorSendingLbl));
@@ -2070,9 +2087,9 @@
       var r = h("div", "row"); r.appendChild(h("span", "num", "#" + (i + 1)));
       if (d) r.appendChild(typeTag(d.type)); else if (it) r.appendChild(h("span", "tag end", typeLabel("ending")));
       if (t.preset) r.appendChild(h("span", "tag n", presetLabel(t.preset)));
-      if (live && t.count) r.appendChild(h("span", "count", S.trendCount(t.count)));
       if (live && t.sample) r.appendChild(h("span", "tag n", S.trendSampleTag));
       if (teacher || nativeConfirmed(t.text, t.preset)) r.appendChild(nativeBadge());
+      if (live && t.count) r.appendChild(h("span", "count", S.trendCount(t.count))); /* last: its own line on a phone (2026-12-15) */
       c.appendChild(r);
       if (byTeacher) {
         var same = normSentence(teacher.answer) === normSentence(t.text);
@@ -2375,17 +2392,21 @@
       });
     }
     draw();
-    /* Ask the request sheet for replies, then redraw; new replies get a "New" tag once. */
-    var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
-    if (ids.length && JE.sheet && JE.sheet.fetchReplies) {
-      status.textContent = S.nativeChecking;
+    /* Pick up requests sent from another device, then ask the request sheet for replies and redraw;
+       new replies get a "New" tag once. */
+    status.textContent = S.nativeChecking;
+    var mine = JE.auth && JE.auth.myRequests ? JE.auth.myRequests() : Promise.resolve(null);
+    mine.then(function (rows) {
+      if (rows && ST.mergeRequests(rows) && document.body.contains(list)) draw();
+      var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
+      if (!ids.length || !JE.sheet || !JE.sheet.fetchReplies) { status.textContent = ""; ST.markRepliesSeen(); return; }
       JE.sheet.fetchReplies(ids).then(function (rs) {
         var fresh = ST.applyReplies(rs);
         status.textContent = fresh ? S.nativeGotNew(fresh) : "";
         if (document.body.contains(list)) draw();
         ST.markRepliesSeen();
       });
-    } else ST.markRepliesSeen();
+    });
   }
 
   /* History: every Check and Voice Feedback the user ran, split by category. */

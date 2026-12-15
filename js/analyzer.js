@@ -934,6 +934,8 @@
        -러 + 가다/오다 (식당에 먹으러 가요, 한국에 일하러 왔어요) and a following motion verb keep 에. */
     var SEE = /^(봐|봤|보고$|봅니다|본다|보는$|봐요)/; /* 영화관에 영화를 보고 */
     var MOTION = /^(가|갑|갈|간|와|왔|오|온|올|옵|다니|다녀|갔|살|돌아|보내|들어|나가|나와|떠나|이사)/;
+    /* words that start with 가/갈/간 but are not 가다 (가르쳐요, 가져요, 가까워요, 갈아타요, 간단해요). 2026-12-15 owner test: 학교에서 가르쳐요 → 학교에 ✕ */
+    var NOT_GO = /^(가르|가지|가져|가깝|가까|가볍|가벼|가득|가끔|가장|가늘|가려워|가려운|가렵|갈아|갈비|갈색|간단|간식|간직|간호)/;
     /* 2026-12-08 (native review): with 일하다 / 먹다, workplaces and a few more places take 에서 too (대사관에 일하고, 연구소에, 주유소에,
        파티에 먹고, 지하철 안에). The reviewer kept 에 with many other nouns (직장에 일하고, 이탈리아에 먹은, 계절에 먹는), so only this list. */
     var WIDE_PLACE = /(시설|연구소|회사|부서|농장|농업장|공장|주유소|대사관|인사부|센터|사무소|기관|파티|지하철|근처|밭|곳|거기|여기|저기|환경)$/; /* 곳·거기·환경: 2026-12-09 review */
@@ -955,7 +957,7 @@
       for (var k = i + 1; k < real.length; k++) {
         var x = real[k], arr = real;
         if (/^(있|없)/.test(x.core)) { if (k > i + 1 && /고$/.test(arr[k - 1].core)) continue; if (hit) break; return; } /* -고 있다 = progressive */
-        if (MOTION.test(x.core)) return;
+        if (MOTION.test(x.core) && !NOT_GO.test(x.core)) return;
         if (ACTIONS.test(x.core) || SEE.test(x.core) || WORK_EAT.test(x.core)) { /* 부산에 일하고 (일하다 is not in ACTIONS) */
           if (wide && !WORK_EAT.test(x.core)) { if (hit) break; return; }
           if (/^먹(을|는|은)$/.test(x.core) && k + 1 < real.length && /^(게|거|것|것이|것은|것도|것을|건|걸)$/.test(real[k + 1].core)) return; /* 거기에 먹을 게 없다 = existence: 에 (2026-12-09) */
@@ -984,7 +986,7 @@
       var lastW = rest[rest.length - 1].core, maxLen = 2;
       /* 갈 거예요 / 갈 겁니다 / 가려고 해요: the verb sits before an auxiliary word (2026-12-02 Reddit 40) */
       if (rest.length >= 2 && /^(거|것|겁|게|수|예정)/.test(lastW) && /^갈$/.test(rest[rest.length - 2].core)) { lastW = "갈"; maxLen = 3; }
-      if (!/^(가|갔|갈)/.test(lastW) || rest.length > maxLen) return;
+      if (!/^(가|갔|갈)/.test(lastW) || NOT_GO.test(lastW) || rest.length > maxLen) return;
       var st2 = w.particle.stem;
       setIssue(w, [{ t: st2 }, { t: "에서", c: "bad" }], st2 + "에", [{ t: st2 }, { t: "에", c: "ok" }], { rule: "placeTo", card: "e-eseo", conf: "low" });
     });

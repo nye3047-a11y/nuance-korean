@@ -182,6 +182,14 @@
       mergeServer(info);
       save(); changed();
     },
+    /* requests read again from the server while the page is open (another device may have sent one) */
+    mergeRequests: function (rows) {
+      if (!rows || !server) return 0;
+      var before = state.requests.length;
+      mergeServer({ requests: rows });
+      if (state.requests.length !== before) { save(); changed(); }
+      return state.requests.length - before;
+    },
     /* Returns true if a real account was logged out here. */
     serverClear: function () {
       if (!server && !(state.user && state.user.server)) return false;
@@ -325,6 +333,8 @@
        Kept in this browser, one list per account (owner = email). id makes each event appear once. */
     notifList: function () {
       var me = state.user ? state.user.email : null;
+      /* 2026-12-15: sentence-correction ("fix") notices removed: operator sheet reviews are not learner requests. */
+      if ((state.notifs || []).some(function (n) { return n.kind === "fix"; })) { state.notifs = state.notifs.filter(function (n) { return n.kind !== "fix"; }); save(); }
       return (state.notifs || []).filter(function (n) { return me && n.owner === me; });
     },
     unreadCount: function () { return api.notifList().filter(function (n) { return !n.read; }).length; },

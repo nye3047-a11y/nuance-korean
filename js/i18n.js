@@ -1032,7 +1032,7 @@
     aiVoiceBody: "Record or upload your voice and get a quick check on whether your particles and endings sound natural. 3 checks a day are free.",
     upTitle: "Today’s 3 free checks are used up",
     upBody: "Nice practice! Your free checks come back at midnight Korea time (KST). To keep checking now, top up credits. See the plans and credit packs on the Pricing page.",
-    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["AI Voice Check", "Free · 3 a day"], ["Native Korean Voice Feedback", 5]]
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["AI Voice Check", "Free · 3 a day"], ["Native Korean Voice Feedback", 5]]
   });
   extend(I18N.ja, {
     checkFreeLeft: function (n, max) { return "今日の無料チェック残り " + n + " / " + max + " 回 · 韓国時間の0時に戻ります"; },
@@ -1044,7 +1044,7 @@
     aiVoiceBody: "声を録音またはアップロードすると、助詞や語尾が自然に聞こえるかをすぐにチェックします。1日3回まで無料です。",
     upTitle: "今日の無料チェック3回を使い切りました",
     upBody: "よく練習しましたね。無料チェックは韓国時間の0時に戻ります。今すぐ続けるにはクレジットのチャージが必要です。料金プランとクレジットは Pricing ページで確認できます。",
-    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["AI Voice Check", "無料 · 1日3回"], ["Native Korean Voice Feedback", 5]]
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["AI Voice Check", "無料 · 1日3回"], ["Native Korean Voice Feedback", 5]]
   });
   extend(I18N.zh, {
     checkFreeLeft: function (n, max) { return "今天的免费检查还剩 " + n + " / " + max + " 次 · 韩国时间午夜恢复"; },
@@ -1056,7 +1056,7 @@
     aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。每天前 3 次免费。",
     upTitle: "今天的 3 次免费检查已用完",
     upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续，需要充值积分。可以在 Pricing 页面查看套餐和积分包。",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5]]
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5]]
   });
 
   /* Native Korean Voice Feedback request uses the recording on the left (2026-11-27) */
@@ -1440,7 +1440,7 @@
     customWaitingNote: "A native Korean teacher will read your question and answer here.",
     nativeLead: "Your voice recordings and custom questions for a native Korean speaker, with their replies. Replies usually arrive within 12 hours (weekdays).",
     nativeEmpty: "No native feedback yet. Ask about a recording in Voice Feedback, or press Custom on Check to ask a question.",
-    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["AI Voice Check", "Free · 3 a day"], ["Native Korean Voice Feedback", 5], ["Custom question (native answer)", 3]]
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["AI Voice Check", "Free · 3 a day"], ["Native Korean Voice Feedback", 5], ["Custom question (native answer)", 3]]
   });
   extend(I18N.ja, {
     customAskTitle: "ネイティブに質問する",
@@ -1459,7 +1459,7 @@
     customWaitingNote: "韓国語ネイティブの講師が質問を読んで、ここに答えます。",
     nativeLead: "韓国語ネイティブへの録音・自由質問と、その返信です。返信はふつう12時間以内（平日）に届きます。",
     nativeEmpty: "まだネイティブのフィードバックはありません。Voice Feedback で録音について聞くか、Check の Custom で質問できます。",
-    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["AI Voice Check", "無料 · 1日3回"], ["Native Korean Voice Feedback", 5], ["自由質問（ネイティブの回答）", 3]]
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["AI Voice Check", "無料 · 1日3回"], ["Native Korean Voice Feedback", 5], ["自由質問（ネイティブの回答）", 3]]
   });
   extend(I18N.zh, {
     customAskTitle: "向母语者提问",
@@ -1478,7 +1478,7 @@
     customWaitingNote: "韩语母语老师会阅读你的问题，并在这里回答。",
     nativeLead: "你发给韩语母语者的录音和自定义问题，以及他们的回复。回复通常在 12 小时内（工作日）送达。",
     nativeEmpty: "还没有母语者反馈。可以在 Voice Feedback 里请人听录音，或在 Check 点 Custom 提问。",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5], ["自定义问题（母语者回答）", 3]]
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5], ["自定义问题（母语者回答）", 3]]
   });
   I18N.en.nuanceChips.custom = ["Custom · Ask a native", ""];
   I18N.ja.nuanceChips.custom = ["Custom · ネイティブに質問", ""];
@@ -1765,7 +1765,7 @@
     checkFreeSub: "5 a day, then 1 credit",
     upTitle: "Not enough credits for another check",
     upBody: "Nice practice! Your free checks come back at midnight Korea time (KST). To keep checking now (2 credits each), top up credits on the Pricing page.",
-    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["AI Voice Check", "Free · 3 a day, then 2"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]],
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["AI Voice Check", "Free · 3 a day, then 2"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]],
     samplePayments: [["Starter pack · 100 credits", "$10.00"], ["Value pack · 220 credits", "$20.00"]]
   });
   extend(I18N.ja, {
@@ -1775,7 +1775,7 @@
     checkFreeSub: "1日5回、その後1クレジット",
     upTitle: "チェックに必要なクレジットが足りません",
     upBody: "よく練習しましたね。無料チェックは韓国時間の0時に戻ります。今すぐ続ける（1回2クレジット）には Pricing ページでクレジットをチャージしてください。",
-    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["AI Voice Check", "無料 · 1日3回、その後2"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]],
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["AI Voice Check", "無料 · 1日3回、その後2"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]],
     samplePayments: [["スターターパック · 100 クレジット", "$10.00"], ["お得パック · 220 クレジット", "$20.00"]]
   });
   extend(I18N.zh, {
@@ -1785,7 +1785,7 @@
     checkFreeSub: "每天 5 次，之后 1 积分",
     upTitle: "积分不足，无法继续检查",
     upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续（每次 2 积分），请在 Pricing 页面充值积分。",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["AI Voice Check", "免费 · 每天 3 次，之后 2"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]],
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["AI Voice Check", "免费 · 每天 3 次，之后 2"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]],
     samplePayments: [["入门包 · 100 积分", "$10.00"], ["超值包 · 220 积分", "$20.00"]]
   });
 
@@ -2214,7 +2214,7 @@
     playMineNow: "My recording",
     sayTip: "Play the example, then your recording. Listen for the particles and the sentence ending. This doesn’t score your pronunciation.",
     freeItems: function (c, a) { return [c + " sentence checks", a + " Speak out loud practices", "All grammar cards", "20 welcome credits when you sign up"]; },
-    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["Speak out loud", "Free · 3 a day"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]]
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["Speak out loud", "Free · 3 a day"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]]
   });
   extend(I18N.ja, {
     aiVoiceTitle: "Speak out loud", usageAi: "Speak out loud", histAi: "Speak out loud",
@@ -2236,7 +2236,7 @@
     playMineNow: "自分の録音",
     sayTip: "お手本を聞いてから自分の録音を聞き、助詞と文の終わりに注意してみましょう。発音の採点はしません。",
     freeItems: function (c, a) { return ["文のチェック " + c + " 回", "Speak out loud " + a + " 回", "文法カードすべて", "登録すると 20 ウェルカムクレジット"]; },
-    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["Speak out loud", "無料 · 1日3回"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]]
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["Speak out loud", "無料 · 1日3回"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]]
   });
   extend(I18N.zh, {
     aiVoiceTitle: "Speak out loud", usageAi: "Speak out loud", histAi: "Speak out loud",
@@ -2258,7 +2258,7 @@
     playMineNow: "我的录音",
     sayTip: "先听示范，再听自己的录音，注意助词和句尾。这里不会给发音打分。",
     freeItems: function (c, a) { return ["句子检查 " + c + " 次", "Speak out loud " + a + " 次", "全部语法卡", "注册即送 20 欢迎积分"]; },
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["Speak out loud", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["Speak out loud", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
   });
 
   /* 2026-12-11 menu and page renamed "Voice Feedback" → "Speak out loud" (user decision). "Voice feedback"
@@ -2292,7 +2292,7 @@
     aiVoiceBody: "Record your voice, check the sentence you said, and compare it with an example voice. 3 a day free, then 1 credit each.",
     runAiBtn: function (n) { return "Check and listen · " + n + " credit" + (n === 1 ? "" : "s"); },
     runAiOut: "Get more credits",
-    costRows: [["Sentence check", "Free · 5 a day, then 1"], ["Speak out loud", "Free · 3 a day, then 1"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]]
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["Speak out loud", "Free · 3 a day, then 1 credit"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]]
   });
   extend(I18N.ja, {
     aiFreeSub: "1日3回、その後1クレジット",
@@ -2300,7 +2300,7 @@
     aiVoiceBody: "声を録音し、話した文をチェックして、お手本の音声と聞き比べます。1日3回まで無料、その後は1回1クレジットです。",
     runAiBtn: function (n) { return "チェックして聞く · " + n + " クレジット"; },
     runAiOut: "クレジットを追加する",
-    costRows: [["文のチェック", "無料 · 1日5回、その後1"], ["Speak out loud", "無料 · 1日3回、その後1"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]]
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["Speak out loud", "無料 · 1日3回、その後1クレジット"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]]
   });
   extend(I18N.zh, {
     aiFreeSub: "每天 3 次，之后 1 积分",
@@ -2308,7 +2308,7 @@
     aiVoiceBody: "录下你的声音，检查你说的句子，并和示范语音对比。每天前 3 次免费，之后每次 1 积分。",
     runAiBtn: function (n) { return "检查并收听 · " + n + " 积分"; },
     runAiOut: "获取更多积分",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1"], ["Speak out loud", "免费 · 每天 3 次，之后 1"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["Speak out loud", "免费 · 每天 3 次，之后 1 积分"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
   });
   ["en", "ja", "zh"].forEach(function (l) {
     var t = {}; for (var k in I18N[l].topTitle) t[k] = I18N[l].topTitle[k];

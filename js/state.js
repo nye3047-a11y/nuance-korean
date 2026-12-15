@@ -364,17 +364,35 @@
       r.owner = state.user ? state.user.email : ""; r.at = Date.now(); r.done = false;
       state.reports.unshift(r);
       state.reports = state.reports.slice(0, 50);
+      /* 2026-12-15: also a hidden History row (kind "report"), so My page › Reports shows it on every device */
+      if (state.user) api.addHistory({ kind: "report", rkind: r.kind, rid: r.id, text: r.text || "" });
       save();
     },
-    openReports: function () {
-      var me = state.user ? state.user.email : null;
-      return (state.reports || []).filter(function (r) { return me && r.owner === me && !r.done; });
+    /* every report of this account: this browser's list + the History rows from other devices, newest first */
+    myReports: function () {
+      var me = state.user ? state.user.email : null, seen = {}, out = [], st = state.reportStatus || {};
+      if (!me) return out;
+      (state.reports || []).forEach(function (r) { if (r.owner === me && !seen[r.id]) { seen[r.id] = 1; out.push({ id: r.id, kind: r.kind, text: r.text, at: r.at, done: r.done || !!(st[r.id] && st[r.id].done), note: st[r.id] ? st[r.id].note : "" }); } });
+      (state.history || []).forEach(function (e) {
+        if (e.kind !== "report" || !e.rid || seen[e.rid]) return;
+        seen[e.rid] = 1; out.push({ id: e.rid, kind: e.rkind, text: e.text, at: e.at, done: !!(st[e.rid] && st[e.rid].done), note: st[e.rid] ? st[e.rid].note : "" });
+      });
+      return out.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     },
-    reportDone: function (id) {
+    openReports: function () { return api.myReports().filter(function (r) { return !r.done; }); },
+    reportDone: function (id, note) {
       (state.reports || []).forEach(function (r) { if (r.id === id) r.done = true; });
+      state.reportStatus = state.reportStatus || {};
+      state.reportStatus[id] = { done: true, note: note || "" };
       save();
     },
     /* Everything the user checked (Check and Voice Feedback), newest first. Logged-in only. */
+    /* 2026-12-15: the same sentence + tone checked earlier today (Korea date) is checked again for free */
+    checkedToday: function (text, preset) {
+      function day(t) { try { return new Date(t).toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" }); } catch (e) { return new Date(t).toDateString(); } }
+      var d = day(Date.now()), p = preset || null;
+      return (state.history || []).some(function (e) { return e.kind === "check" && e.text === text && (e.preset || null) === p && e.at && day(e.at) === d; });
+    },
     addHistory: function (entry) {
       if (!state.user) return;
       entry.id = server ? uuid() : uid(); entry.at = Date.now();

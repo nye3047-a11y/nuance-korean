@@ -320,8 +320,8 @@
         var mine = byId[r.id];
         if (!mine || r.status !== "done") return;
         var nk = mine.kind === "site" ? "siteReport" : mine.kind === "refund" ? "refundPaid" : "report";
-        ST.notify({ id: "report-" + r.id, kind: nk, text: mine.text || "", note: r.note || "", href: nk === "refundPaid" ? "#my-credits" : nk === "siteReport" ? "#check" : "#my-history" });
-        ST.reportDone(r.id);
+        ST.notify({ id: "report-" + r.id, kind: nk, text: mine.text || "", note: r.note || "", href: nk === "refundPaid" ? "#my-credits" : "#my-reports" });
+        ST.reportDone(r.id, r.note || "");
       });
     });
   }
@@ -736,6 +736,9 @@
       draft.text = ta.value;
       var text = ta.value.trim();
       if (charge && text && needLogin("check")) return;
+      /* 2026-12-15 (owner decision): same sentence + same tone again today = free, no new History or sheet row */
+      var again = !!(charge && text && ST.checkedToday(text, situation().preset));
+      if (again) { toast(s().recheckFree); charge = false; }
       if (charge && text && !ST.useFreeCheck()) {
         /* Today's free checks are used up: guests are asked to sign up, members pay 1 credit. */
         if (!user()) { renderFreeUsedUp(res); paintFreeCheck(); return; }
@@ -757,7 +760,7 @@
           others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
         });
       }
-      renderResult(res, text, situation(), charge);
+      renderResult(res, text, situation(), charge || again);
       paintRelated(text);
       if (charge) renderChrome();
     }
@@ -1053,7 +1056,6 @@
     if (user()) {
       var credit = h("p", "note sp"); credit.appendChild(link(null, S.creditsLeft(ST.get().credits.balance), "#my-credits"));
       res.appendChild(credit);
-      if (charge && ST.get().settings.autoSave && (n || a.advice.length)) ST.saveNote(a, text, sit, false);
     }
   }
 
@@ -1115,7 +1117,6 @@
     if (user()) {
       var credit = h("p", "note sp"); credit.appendChild(link(null, S.creditsLeft(ST.get().credits.balance), "#my-credits"));
       res.appendChild(credit);
-      if (charge && ST.get().settings.autoSave && !same) ST.saveNote(forNote, text, sit, false);
     }
   }
 
@@ -1959,7 +1960,7 @@
       var hEntry = ST.addHistory({ kind: "voice", mode: "ai", text: text, corrected: a.correctedText, issues: n, preset: situation().preset || null, hasAudio: !!voiceDraft.url });
       /* keep this recording in the browser so History can play it again */
       if (hEntry && voiceDraft.url && JE.audio) { hEntry.audioKey = hEntry.id; JE.audio.saveFromUrl(hEntry.id, voiceDraft.url); }
-      if (user() && ST.get().settings.autoSave && (n || a.advice.length)) ST.saveNote(a, text, situation(), false, "voice");
+      /* 2026-12-15 (owner test): notes are saved only with the button, never automatically */
       res.textContent = "";
       res.appendChild(h("div", "h", S.voiceResultTitle));
       res.appendChild(h("div", "h", S.youSaid));
@@ -1997,6 +1998,9 @@
       }));
       res.appendChild(lr);
       res.appendChild(h("p", "note sp", S.sayTip));
+      var vsave = btn("", S.saveNote); vsave.style.marginTop = "12px";
+      vsave.onclick = function () { ST.saveNote(a, text, situation(), true, "voice"); vsave.textContent = "✓ " + S.savedNote; vsave.disabled = true; toast(S.savedToast); };
+      res.appendChild(vsave);
       res.appendChild(nativePrompt());
       speak(say);
       paintFree();
@@ -2225,7 +2229,7 @@
       return;
     }
     var tabs = h("div", "my-tabs"); tabs.setAttribute("role", "tablist");
-    [["history", S.tabHistory], ["native", S.tabNative], ["lessons", S.tabLessons], ["notes", S.tabNotes], ["credits", S.tabCredits], ["settings", S.tabSettings]].forEach(function (x) {
+    [["history", S.tabHistory], ["native", S.tabNative], ["lessons", S.tabLessons], ["reports", S.tabReports], ["notes", S.tabNotes], ["credits", S.tabCredits], ["settings", S.tabSettings]].forEach(function (x) {
       var a = link("tab", x[1], "#my-" + x[0]);
       a.setAttribute("role", "tab");
       a.setAttribute("aria-selected", x[0] === tab ? "true" : "false");
@@ -2243,9 +2247,41 @@
     if (tab === "history") myHistory(sec.inner);
     else if (tab === "native") myNative(sec.inner);
     else if (tab === "lessons") myLessons(sec.inner);
+    else if (tab === "reports") myReports(sec.inner);
     else if (tab === "credits") myCredits(sec.inner);
     else if (tab === "settings") mySettings(sec.inner);
     else myNotes(sec.inner);
+  }
+
+  /* My page › Reports (2026-12-15 owner test): reports sent from Report a problem, More › Report and refund requests,
+     with the operator's note once the sheet row is answered. */
+  function myReports(w) {
+    var S = s();
+    w.appendChild(h("p", "lead flush", S.rpLead));
+    var list = h("div", "hist"); list.style.marginTop = "24px"; w.appendChild(list);
+    function draw() {
+      list.textContent = "";
+      var rs = ST.myReports();
+      if (!rs.length) { list.appendChild(h("p", "empty", S.rpEmpty)); return; }
+      rs.forEach(function (r) {
+        var c = h("article", "card native-item" + (r.done ? " done" : ""));
+        var top = h("div", "row between"), tags = h("div", "row");
+        tags.appendChild(h("span", "tag " + (r.done ? "ok" : "warn"), r.done ? S.rpDone : S.rpWaiting));
+        tags.appendChild(h("span", "tag n", S.rpKind[r.kind] || S.rpKind.site));
+        top.appendChild(tags); top.appendChild(h("span", "when", fmtDate(r.at)));
+        c.appendChild(top);
+        if (r.text) { var t = h("p", r.kind === "check" ? "sentence" : "q-text", r.text); if (r.kind === "check") ko(t); c.appendChild(t); }
+        if (r.done) { c.appendChild(h("div", "h", S.rpReply)); c.appendChild(h("p", "q-text", r.note || S.ntReportDone)); }
+        list.appendChild(c);
+      });
+    }
+    draw();
+    var ids = ST.myReports().map(function (r) { return r.id; });
+    if (ids.length && JE.sheet && JE.sheet.fetchReports) JE.sheet.fetchReports(ids).then(function (rs) {
+      var changed = false;
+      rs.forEach(function (r) { if (r.status === "done") { ST.reportDone(r.id, r.note || ""); changed = true; } });
+      if (changed && document.body.contains(list)) draw();
+    });
   }
 
   /* My page › Lessons (2026-12-15): bookings the cal-webhook function saved for this login email.
@@ -2412,7 +2448,7 @@
   /* History: every Check and Voice Feedback the user ran, split by category. */
   var historyFilter = "all";
   function myHistory(w) {
-    var S = s(), items = ST.get().history || [];
+    var S = s(), items = (ST.get().history || []).filter(function (i) { return i.kind !== "report"; });
     w.appendChild(h("p", "lead flush", S.historyLead));
     var chips = h("div", "chips"); chips.style.marginTop = "24px";
     var list = h("div", "hist"); list.style.marginTop = "24px";
@@ -2430,7 +2466,7 @@
     w.appendChild(chips); w.appendChild(list);
     function draw() {
       list.textContent = "";
-      var shown = items.filter(function (i) { return historyFilter === "all" || i.kind === historyFilter; });
+      var shown = items.filter(function (i) { return i.kind !== "report" && (historyFilter === "all" || i.kind === historyFilter); });
       if (!shown.length) { list.appendChild(h("p", "empty", items.length ? S.histEmptyFilter : S.histEmpty)); return; }
       shown.forEach(function (i) { list.appendChild(historyCard(i)); });
     }
@@ -2727,10 +2763,6 @@
     sel.onchange = function () { ST.setSetting("defaultPreset", sel.value || null); setPreset(sel.value || null); };
     f.appendChild(sel); a.appendChild(f);
 
-    var chk = h("label", "check-row"), cb = h("input"); cb.type = "checkbox"; cb.checked = !!st.settings.autoSave;
-    cb.onchange = function () { ST.setSetting("autoSave", cb.checked); };
-    chk.appendChild(cb); chk.appendChild(h("span", null, S.setAutoSave));
-    a.appendChild(chk);
     g.appendChild(a);
 
     var b = h("div", "card settings");

@@ -2556,6 +2556,18 @@
     for (var i = 0; i < secs.length; i++) if (/1:1|1対1|一对一/.test(secs[i].h) && secs[i].p) { secs[i].p[0] += x[1]; break; }
   });
 
+
+  /* 2026-12-15 batch 3: notes are saved only with the button */
+  extend(I18N.en, { notesLead: "Sentences you saved with “Save to notes”, with what changed and why.", recheckFree: "You checked this today with the same tone, so this one is free.",
+    tabReports: "Reports", rpLead: "Problems you reported and refund requests, with our answer.", rpEmpty: "No reports yet. Use “Report a problem” under a Check result or More › Report.",
+    rpWaiting: "Waiting", rpDone: "Answered", rpReply: "Our answer", rpKind: { check: "Sentence check", site: "Site", refund: "Refund" } });
+  extend(I18N.ja, { notesLead: "「ノートに保存」で保存した文と、直したところ・その理由です。", recheckFree: "今日同じ話し方でチェックした文なので、今回は無料です。",
+    tabReports: "報告", rpLead: "送った報告と返金申請、そして私たちの返事です。", rpEmpty: "まだ報告はありません。Check の結果の下の「Report a problem」か More › Report から送れます。",
+    rpWaiting: "確認待ち", rpDone: "返事あり", rpReply: "私たちの返事", rpKind: { check: "文のチェック", site: "サイト", refund: "返金" } });
+  extend(I18N.zh, { notesLead: "你用“保存到笔记”保存的句子，以及改了哪里、为什么。", recheckFree: "今天已用相同语气检查过这个句子，这次免费。",
+    tabReports: "反馈", rpLead: "你提交的问题反馈和退款申请，以及我们的回复。", rpEmpty: "还没有反馈。可以在 Check 结果下方的“Report a problem”或 More › Report 提交。",
+    rpWaiting: "等待处理", rpDone: "已回复", rpReply: "我们的回复", rpKind: { check: "句子检查", site: "网站", refund: "退款" } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

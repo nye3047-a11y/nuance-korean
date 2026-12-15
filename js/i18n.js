@@ -2477,7 +2477,7 @@
     mlPayHint: "Payment wasn't finished. Open the booking page to pay, or the time will be released.",
     mlOpenBooking: "Open booking",
     bkKorea: "Paying with a PayPal account or card from Korea? PayPal doesn't allow payments between Korean accounts. Email {email} and we'll arrange a bank transfer instead.",
-    mlRefund: { bank: "We'll send your refund to your bank account within 3 business days.", refunded: "Refunded in full to your PayPal.", late: "Cancelled less than 12 hours before the lesson, so it isn't refunded.", pending: "Your refund is being processed. We'll send it to your PayPal within 3 business days." }
+    mlRefund: { bankDone: "Refunded in full to your bank account.", bank: "We'll send your refund to your bank account within 3 business days.", refunded: "Refunded in full to your PayPal.", late: "Cancelled less than 12 hours before the lesson, so it isn't refunded.", pending: "Your refund is being processed. We'll send it to your PayPal within 3 business days." }
   });
   extend(I18N.ja, {
     bkTitle: "レッスンを予約",
@@ -2510,7 +2510,7 @@
     mlPayHint: "支払いが完了していません。予約ページで支払わないと、この時間は取り消されます。",
     mlOpenBooking: "予約を開く",
     bkKorea: "韓国の PayPal アカウントやカードで支払いますか？ PayPal では韓国のアカウント同士の支払いができません。{email} までメールをいただければ、銀行振込でご案内します。",
-    mlRefund: { bank: "3営業日以内に銀行口座へ返金します。", refunded: "PayPal に全額返金しました。", late: "レッスンの12時間前を過ぎてのキャンセルのため、返金はありません。", pending: "返金を処理しています。3営業日以内に PayPal へ返金します。" }
+    mlRefund: { bankDone: "銀行口座に全額返金しました。", bank: "3営業日以内に銀行口座へ返金します。", refunded: "PayPal に全額返金しました。", late: "レッスンの12時間前を過ぎてのキャンセルのため、返金はありません。", pending: "返金を処理しています。3営業日以内に PayPal へ返金します。" }
   });
   extend(I18N.zh, {
     bkTitle: "预约课程",
@@ -2543,7 +2543,7 @@
     mlPayHint: "付款还没完成。请在预约页面付款，否则这个时间会被释放。",
     mlOpenBooking: "打开预约",
     bkKorea: "使用韩国的 PayPal 账户或银行卡付款吗？PayPal 不允许韩国账户之间付款。请发邮件到 {email}，我们会改用银行转账为你安排。",
-    mlRefund: { bank: "我们会在 3 个工作日内退款到你的银行账户。", refunded: "已全额退回你的 PayPal。", late: "在上课前不足 12 小时取消，因此不退款。", pending: "退款正在处理，3 个工作日内退回你的 PayPal。" }
+    mlRefund: { bankDone: "已全额退回你的银行账户。", bank: "我们会在 3 个工作日内退款到你的银行账户。", refunded: "已全额退回你的 PayPal。", late: "在上课前不足 12 小时取消，因此不退款。", pending: "退款正在处理，3 个工作日内退回你的 PayPal。" }
   });
   /* the booking calendar is loaded from Cal.com on our Lessons page */
   [["en", " The booking calendar on the Lessons page is loaded from Cal.com. We keep your bookings (time, length, status, Meet link) to show them in My page › Lessons."],

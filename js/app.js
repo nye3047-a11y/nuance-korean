@@ -2283,8 +2283,8 @@
       if (here !== "Asia/Seoul") c.appendChild(h("p", "note", S.mlKst(when(start, "Asia/Seoul"))));
       if (grp === "gone" && x.status === "cancelled" && x.paid) {
         /* 2026-12-15: PayPal refund result from cal-webhook */
-        var rk = x.refund_status === "refunded" ? "refunded" : x.refund_status === "none_late" ? "late" : x.refund_status === "bank" ? "bank" : x.refund_status ? "pending" : null;
-        if (rk) c.appendChild(h("p", "note" + (rk === "refunded" ? " ok" : ""), S.mlRefund[rk]));
+        var rk = x.refund_status === "refunded" ? "refunded" : x.refund_status === "bank_done" ? "bankDone" : x.refund_status === "none_late" ? "late" : x.refund_status === "bank" ? "bank" : x.refund_status ? "pending" : null;
+        if (rk) c.appendChild(h("p", "note" + (rk === "refunded" || rk === "bankDone" ? " ok" : ""), S.mlRefund[rk]));
       }
       if (grp !== "up") return c;
       var acts = h("div", "row ml-acts");

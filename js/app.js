@@ -2205,8 +2205,8 @@
   }
 
   /* ---------- my page ---------- */
-  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style" };
-  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending" };
+  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style" };
+  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending" };
   function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
   function noteTags(n) {
     var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });

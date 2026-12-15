@@ -158,7 +158,7 @@
 
   /* Places + an action verb → 에서 (학교에 공부해요 → 학교에서 공부해요) */
   var PLACES = /^(학교|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|방|교실|헬스장|체육관|백화점|은행|병원|학원|편의점|마트|영화관|회의실|사무실|부엌|기숙사|한국|서울|부산|일본|중국|미국|바다|호텔|공항|요가원|스튜디오|소파|침대|거실|안방)$/;
-  var ACTIONS = /^(공부|일[하해했합]|먹|놀|운동|읽|배[우워웠]|쉬|요리|마[시셔셨]|만[나났]|기다[리려렸]|노래|춤|샤워|산책|쇼핑|청소|일을|책을|밥을|커피를|요가|필라테스|수업|아르바이트|알바|자고$|자요$|잤|잡니다|자는$)/;
+  var ACTIONS = /^(공부|일[하해했합]|먹|놀|운동|읽|배[우워웠]|쉬|요리|마[시셔셨]|만[나났]|기다[리려렸]|노래|춤|샤워|산책|쇼핑|청소|일을|책을|밥을|커피를|요가|필라테스|수업|아르바이트|알바|자고$|자요$|잤|잡니다|자는$|뛰(?!어[가갔갈오왔올들])|뛴|뜁|달리|달려(?![가갔갈오왔올])|달렸)/; /* 뛰다·달리다 (2026-12-15 owner test: 공원에 뛰다 → 공원에서); 뛰어가다·달려오다 are motion */
 
   /* Request / suggestion endings. 세요 alone can also be an honorific statement, so it is low confidence. */
   var COMMAND_STRONG = /(십시오|마세요|마십시오|하자|자|자요|어라|아라|해라)$/;
@@ -545,7 +545,10 @@
     [/^좋아자/, "좋아하"], [/^좋아잘$/, "좋아질"], [/^힘들(졌|져)/, "힘들어$1"], [/([가-힣][아어])진어(요?)$/, "$1져$2"], [/([가-힣][아어])져다$/, "$1졌다"],
     [/^떠부터$/, "때부터"], [/^셋기/, "세끼"], [/^여덜/, "여덟"], [/^재미었/, "재미있었"], [/^십(습니|어요|었)/, "싶$1"], [/([가-힣]{2})면소$/, "$1면서"],
     [/^(.*)전에부터$/, "$1전부터"], [/^대해만$/, "대해서만"], [/^일찍에$/, "일찍"], [/^사화(에|는|가|의|를|와|에서)$/, "사회$1"], [/^쩨일$/, "제일"],
-    [/^가변워/, "가벼워"], [/^이루야$/, "이뤄야"], [/습나다$/, "습니다"], [/([았었였했셨])어습니다$/, "$1습니다"]
+    [/^가변워/, "가벼워"], [/^이루야$/, "이뤄야"], [/습나다$/, "습니다"], [/([았었였했셨])어습니다$/, "$1습니다"],
+    /* 2026-12-15 (owner test before Reddit) */
+    [/^마니$/, "많이"], [/^(.*)해면$/, "$1하면"], [/^가튼$/, "같은"], [/^가타(요|서)?$/, "같아$1"], [/^시러(요|서|도)?$/, "싫어$1"], [/^시렀/, "싫었"],
+    [/저녘/g, "저녁"], [/불럽요$/, "불러요"], [/([가-힣])하요$/, "$1해요"]
   ];
   var MOTION_NEXT = /^(가|갑|갈|간|갔|와|왔|오|온|올|옵|다니|다녀)/;
   /* Returns { word, conf } or null. next = the following word (for 하로 가요, 셋 번째). */
@@ -565,6 +568,8 @@
     if (/^(깁니다|건다)$/.test(out) && prev && isH(last(prev)) && parts(last(prev)).jong === JONG_L) out = out === "깁니다" ? "겁니다" : "거다";
     if (/^흘러/.test(out) && /^땀(을|이)?$/.test(prev || "")) out = out.replace(/^흘러/, "흘려");
     if (out === "마십시다" && /지$/.test(prev || "")) out = "맙시다"; /* 먹지 마십시다 → 먹지 맙시다 (마시다 "drink" + -ㅂ시다 stays) */
+    /* ㄹ dropped before -니까 / -세요: 살니까 → 사니까, 만들세요 → 만드세요 (2026-12-15 owner test) */
+    if ((m = out.match(/^(.*)([가-힣])(니까요?|세요)$/)) && parts(m[2]).jong === JONG_L) out = m[1] + withJong(m[2], 0) + m[3];
     /* -ㄹ께(요) → -ㄹ게(요): 할께요 → 할게요 */
     if ((m = out.match(/^(.*[가-힣])께(요?)$/)) && parts(last(m[1])).jong === JONG_L) out = m[1] + "게" + m[2];
     /* past forms before a noun: 먹어던 → 먹었던, 해던 → 했던, 재미있었은 → 재미있었던 */
@@ -1021,6 +1026,20 @@
       if (/^(기분|맛)$/.test(w.particle.stem)) return; /* 저는 … 기분이 좋아합니다 → 좋습니다 (feelGood), not 기분을 (2026-12-09) */
       var st4 = w.particle.stem, rl = hasFinal(last(st4)) ? "을" : "를";
       setIssue(w, [{ t: st4 }, { t: w.particle.p, c: "bad" }], st4 + rl, [{ t: st4 }, { t: rl, c: "ok" }], { rule: "likeObj", card: "eul-reul", conf: LIKE_THING.test(st4) ? "high" : "low" });
+    });
+
+    /* 밥이 먹었어요 → 밥을: food and drink are what you eat / drink, so they take 을/를 (2026-12-15 owner test).
+       Only known food words (고양이가 먹었어요 = the cat ate). 빵이 먹고 싶어요 is fine spoken Korean, so -고 싶다 is left alone. */
+    var EAT_THING = /^(밥|빵|고기|과일|사과|바나나|딸기|라면|김치|국|찌개|떡볶이|김밥|비빔밥|불고기|생선|계란|달걀|음식|피자|치킨|햄버거|케이크|아이스크림|과자|점심|저녁|커피|차|물|우유|주스|술|맥주|소주|와인|녹차)$/;
+    real.forEach(function (w, i) {
+      if (w.fix || !w.particle || (w.particle.p !== "이" && w.particle.p !== "가") || !EAT_THING.test(w.particle.stem)) return;
+      var k = i + 1;
+      while (k < real.length && ADVERBS.test(real[k].core)) k++;
+      if (k >= real.length || !/^(먹|마시|마셔|마셨|마십|마신)/.test(real[k].core)) return;
+      if (/^(먹|마시)고$/.test(real[k].core) && /^싶/.test((real[k + 1] || {}).core || "")) return;
+      if (/(는|은|던|을|ㄹ)$/.test(real[k].core) && k < real.length - 1) return; /* 밥이 먹는 … : a clause in front of a noun */
+      var st5 = w.particle.stem, rl5 = hasFinal(last(st5)) ? "을" : "를";
+      setIssue(w, [{ t: st5 }, { t: w.particle.p, c: "bad" }], st5 + rl5, [{ t: st5 }, { t: rl5, c: "ok" }], { rule: "eatObj", card: "eul-reul", conf: "high" });
     });
 
     /* 기분이 좋아해요 → 좋아요: a feeling / taste / the weather is 좋다, not 좋아하다 (2026-12-08 native review).

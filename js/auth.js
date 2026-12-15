@@ -132,6 +132,13 @@
       if (!sb || !current) return Promise.resolve(false);
       return sb.from("notes").delete().eq("id", id).then(function (r) { return !r.error; }, function () { return false; });
     },
+    /* 1:1 lessons booked on Cal.com (2026-12-15): rows the cal-webhook function saved for this login email. */
+    lessons: function () {
+      if (!sb || !current) return Promise.resolve({ ok: false, error: "not_logged_in" });
+      return sb.from("lessons").select("uid,event_slug,minutes,start_at,end_at,status,paid,meet_url,replaced_by,cancelled_by,refund_status").order("start_at", { ascending: false }).limit(100)
+        .then(function (r) { return r.error ? { ok: false, error: r.error.message } : { ok: true, rows: r.data || [] }; },
+              function () { return { ok: false, error: "network" }; });
+    },
     /* any server function this account may call (refundable, request_refund …) */
     rpc: function (name, args) {
       if (!sb || !current) return Promise.resolve({ ok: false, error: "not_logged_in" });

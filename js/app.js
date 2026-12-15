@@ -1179,58 +1179,108 @@
     cta.appendChild(toPlansBtn("btn pri lg"));
     top.appendChild(cta);
 
-    var feat = section(), g = h("div", "grid three");
-    S.lessonFeatures.forEach(function (f, i) {
-      var c = h("div", "card cream feature");
-      c.appendChild(h("span", "num", "0" + (i + 1)));
-      c.appendChild(h("h3", null, f[0]));
-      c.appendChild(h("p", null, f[1]));
-      g.appendChild(c);
-    });
-    feat.inner.appendChild(g); view.appendChild(feat.el);
+    /* Three lesson-type cards (Conversation coaching / Writing feedback / Particle & ending clinic) removed 2026-12-14:
+       lessons are live Meet sessions, and the lead line now says what a lesson covers. */
 
     /* "How lessons work" removed 2026-12-11 (overlapped the three lesson types above). */
 
     /* About Tutor (draft until the tutor adds name, photo and their own words) + sample feedback */
-    var sample = section("band"), sg = h("div", "grid two");
+    var sample = section("band"), sg = h("div", "tutor-solo");
     var intro = h("div", "about-tutor");
-    var head = h("div", "row"); var av = h("div", "avatar", "NK"); av.setAttribute("aria-hidden", "true"); head.appendChild(av);
+    var head = h("div", "row"); var av = h("img", "avatar photo"); av.src = "img/tutor.jpg"; av.alt = ""; av.width = 96; av.height = 96; head.appendChild(av);
     var nm = h("div"); nm.appendChild(h("p", "eyebrow", S.tutorTitle)); nm.appendChild(h("h2", null, S.tutorName)); head.appendChild(nm);
     intro.appendChild(head);
     S.tutorBio.forEach(function (x) { intro.appendChild(h("p", "lead", x)); });
     var fl = h("ul", "facts"); S.tutorFacts.forEach(function (x) { fl.appendChild(h("li", null, x)); }); intro.appendChild(fl);
-    var dark = h("div", "card dark-card");
-    dark.appendChild(h("div", "h", S.sampleStudent));
-    dark.appendChild(ko(h("p", "sentence", "선생님, 어제 친구를 만나는데 너무 재미있었어요.")));
-    dark.appendChild(h("div", "h", S.sampleTeacher));
-    var fixed = ko(h("p", "sentence"));
-    fixed.appendChild(document.createTextNode("선생님, 어제 친구를 "));
-    fixed.appendChild(h("span", "ok", "만났는데"));
-    fixed.appendChild(document.createTextNode(" "));
-    fixed.appendChild(h("span", "ok", "정말"));
-    fixed.appendChild(document.createTextNode(" 재미있었어요."));
-    dark.appendChild(fixed);
-    dark.appendChild(h("p", "teacher-note", S.sampleNote));
-    var dark2 = h("div", "card dark-card");
-    dark2.appendChild(h("div", "h", S.sampleStudent));
-    dark2.appendChild(ko(h("p", "sentence", S.sample2Student)));
-    dark2.appendChild(h("div", "h", S.sampleTeacher));
-    var f2 = ko(h("p", "sentence")); f2.appendChild(document.createTextNode("사장님, 내일 시간 ")); f2.appendChild(h("span", "ok", "있으세요")); f2.appendChild(document.createTextNode("?"));
-    dark2.appendChild(f2);
-    dark2.appendChild(h("p", "teacher-note", S.sample2Note));
-    var samplesCol = h("div", "stack"); samplesCol.appendChild(h("p", "eyebrow", S.sampleTitle)); samplesCol.appendChild(dark); samplesCol.appendChild(dark2);
-    sg.appendChild(intro); sg.appendChild(samplesCol);
+    /* Example feedback cards removed 2026-12-14 (user request); the tutor intro now stands alone with a photo. */
+    sg.appendChild(intro);
+    sg.className = "tutor-book";
+    sg.appendChild(bookingCard()); /* 2026-12-15: Cal.com calendar right of the tutor intro */
     sample.inner.appendChild(sg); view.appendChild(sample.el);
 
     view.appendChild(lessonPlans());
 
-    var book = section("band tight"), c2 = h("div", "cta");
-    var t = h("div"); t.appendChild(h("h2", null, S.bookTitle)); t.appendChild(h("p", null, S.bookBody));
-    c2.appendChild(t);
-    var right = h("div", "cta-side");
-    right.appendChild(toPlansBtn("btn on-coral lg"));
-    c2.appendChild(right);
-    book.inner.appendChild(c2); view.appendChild(book.el);
+    /* Bottom "Book a lesson" band removed 2026-12-14: the price cards right above already have the Book buttons. */
+  }
+  /* ---------- booking calendar (Cal.com inline embed, 2026-12-15) ---------- */
+  var CAL_ORIGIN = "https://app.cal.com";
+  var bookLen = 30;
+  function calLink(L) { return L.cal ? L.cal.replace(/^https:\/\/cal\.com\//, "") : ""; }
+  function loadCalEmbed() {
+    /* Cal.com's own loader: queues calls until embed.js has loaded */
+    (function (C, A, L) {
+      var p = function (a, ar) { a.q.push(ar); }; var d = C.document;
+      C.Cal = C.Cal || function () {
+        var cal = C.Cal; var ar = arguments;
+        if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; var sc = d.createElement("script"); sc.src = A; sc.onerror = function () { cal.failed = true; }; d.head.appendChild(sc); cal.loaded = true; }
+        if (ar[0] === L) {
+          var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || [];
+          if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); }
+          else p(cal, ar);
+          return;
+        }
+        p(cal, ar);
+      };
+    })(window, CAL_ORIGIN + "/embed/embed.js", "init");
+  }
+  function isDark() {
+    var t = document.documentElement.getAttribute("data-theme");
+    return t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  function bookingCard() {
+    var S = s(), card = h("div", "card book-card"); card.id = "book";
+    card.appendChild(h("h3", null, S.bkTitle));
+    card.appendChild(h("p", "note", S.bkLead));
+    /* 2026-12-15: PayPal blocks Korea-to-Korea payments → bank transfer by email */
+    var kr = h("p", "note book-kr"), kp = S.bkKorea.split("{email}");
+    kr.appendChild(document.createTextNode(kp[0]));
+    var ka = h("a", null, SUPPORT_EMAIL); ka.href = "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Lesson by bank transfer (Korea)");
+    kr.appendChild(ka); kr.appendChild(document.createTextNode(kp[1] || ""));
+    card.appendChild(kr);
+    var seg = h("div", "book-len"); seg.setAttribute("role", "tablist");
+    var holder = h("div", "cal-holder");
+    var foot = h("p", "note book-foot");
+    function draw() {
+      var L = LESSONS.filter(function (x) { return x.min === bookLen; })[0] || LESSONS[0];
+      Array.prototype.forEach.call(seg.children, function (b) { var on = +b.getAttribute("data-min") === L.min; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+      holder.textContent = "";
+      var ns = "lesson" + L.min, box = h("div", "cal-inline"); box.id = "cal-inline-" + L.min;
+      var wait = h("p", "note cal-wait", S.bkLoading); holder.appendChild(wait); holder.appendChild(box);
+      if (!calLink(L)) { wait.textContent = ""; holder.appendChild(link("btn pri", S.lpEmail(L.min), "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Lesson request (" + L.min + " min)"))); return; }
+      loadCalEmbed();
+      var cfg = { layout: "month_view", theme: isDark() ? "dark" : "light" };
+      var u = user(); if (u && u.email) cfg.email = u.email;
+      Cal("init", ns, { origin: CAL_ORIGIN });
+      Cal.ns[ns]("inline", { elementOrSelector: box, calLink: calLink(L), config: cfg });
+      Cal.ns[ns]("ui", { hideEventTypeDetails: true, showTimezoneWhenEventDetailsHidden: true, layout: "month_view", cssVarsPerTheme: { light: { "cal-brand": "#cc785c" }, dark: { "cal-brand": "#d4886c" } } });
+      Cal.ns[ns]("on", { action: "linkReady", callback: function () { if (wait.parentNode) wait.remove(); } });
+      Cal.ns[ns]("on", { action: "linkFailed", callback: function () { failed(L); } });
+      Cal.ns[ns]("on", { action: "bookingSuccessfulV2", callback: function () { toast(S.bkDone); } });
+      setTimeout(function () { if (wait.parentNode && (window.Cal && Cal.failed || !box.querySelector("iframe"))) failed(L); }, 15000);
+      function failed(L2) {
+        if (!holder.isConnected) return;
+        wait.textContent = S.bkFailed + " ";
+        var a = link(null, S.bkOpenPage, L2.cal); a.target = "_blank"; a.rel = "noopener"; wait.appendChild(a);
+      }
+    }
+    LESSONS.forEach(function (L) {
+      var b = btn("seg-btn", S.bkLen(L.min, L.price), function () { if (bookLen !== L.min) { bookLen = L.min; draw(); } });
+      b.setAttribute("data-min", L.min); b.setAttribute("role", "tab"); seg.appendChild(b);
+    });
+    if (!user()) {
+      /* 2026-12-15: only logged-in learners book here, so the booking uses (and locks) their login email */
+      var gate = h("div", "book-gate");
+      gate.appendChild(h("p", null, S.bkLoginFirst));
+      gate.appendChild(btn("pri", S.login, function () { openDlg("login", function () { route(); }); }));
+      card.appendChild(gate);
+      return card;
+    }
+    card.appendChild(seg); card.appendChild(holder);
+    foot.appendChild(document.createTextNode(S.bkSameEmail + " "));
+    foot.appendChild(link(null, S.bkMine, "#my-lessons"));
+    card.appendChild(foot);
+    setTimeout(draw, 0);
+    return card;
   }
   function toPlansBtn(cls) {
     return btn(cls, s().lpSeeBtn, function () { var el = $("#lesson-plans"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
@@ -1247,8 +1297,11 @@
       c.appendChild(h("div", "lp-price", "$" + L.price));
       c.appendChild(h("p", "note", S.lpFor[L.min] || ""));
       var url = L.cal || ("mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Lesson request (" + L.min + " min)"));
-      var a = link("btn pri", L.cal ? S.lpBook(L.min, L.price) : S.lpEmail(L.min), url);
-      if (L.cal) { a.target = "_blank"; a.rel = "noopener"; }
+      var a = L.cal ? btn("btn pri", S.lpBook(L.min, L.price), function () {
+        /* 2026-12-15: open the calendar on this page with this length */
+        bookLen = L.min; var b2 = document.querySelector('.book-len [data-min="' + L.min + '"]'); if (b2) b2.click();
+        var el = $("#book"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }) : link("btn pri", S.lpEmail(L.min), url);
       c.appendChild(a);
       g.appendChild(c);
     });
@@ -2155,7 +2208,7 @@
       return;
     }
     var tabs = h("div", "my-tabs"); tabs.setAttribute("role", "tablist");
-    [["history", S.tabHistory], ["native", S.tabNative], ["notes", S.tabNotes], ["credits", S.tabCredits], ["settings", S.tabSettings]].forEach(function (x) {
+    [["history", S.tabHistory], ["native", S.tabNative], ["lessons", S.tabLessons], ["notes", S.tabNotes], ["credits", S.tabCredits], ["settings", S.tabSettings]].forEach(function (x) {
       var a = link("tab", x[1], "#my-" + x[0]);
       a.setAttribute("role", "tab");
       a.setAttribute("aria-selected", x[0] === tab ? "true" : "false");
@@ -2172,9 +2225,92 @@
     var sec = section(); view.appendChild(sec.el);
     if (tab === "history") myHistory(sec.inner);
     else if (tab === "native") myNative(sec.inner);
+    else if (tab === "lessons") myLessons(sec.inner);
     else if (tab === "credits") myCredits(sec.inner);
     else if (tab === "settings") mySettings(sec.inner);
     else myNotes(sec.inner);
+  }
+
+  /* My page › Lessons (2026-12-15): bookings the cal-webhook function saved for this login email.
+     Change time / cancel go to Cal.com's own pages for that booking; inside LESSON_CANCEL_H hours they are hidden. */
+  function myLessons(w) {
+    var S = s();
+    var top = h("div", "row ml-top");
+    top.appendChild(h("p", "lead flush", S.mlLead));
+    top.appendChild(link("btn pri", S.mlBook, "#lessons"));
+    w.appendChild(top);
+    var box = h("div", "ml-list"); box.appendChild(h("p", "note", S.mlLoading)); w.appendChild(box);
+    var here = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Seoul";
+    var loc = lang === "ja" ? "ja-JP" : lang === "zh" ? "zh-CN" : "en-US";
+    function when(d, tz, withTz) {
+      var o = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz };
+      if (withTz) o.timeZoneName = "short";
+      return d.toLocaleString(loc, o);
+    }
+    if (!AUTH || !AUTH.lessons) { box.textContent = ""; box.appendChild(h("p", "note", S.mlError)); return; }
+    AUTH.lessons().then(function (r) {
+      box.textContent = "";
+      if (!r || !r.ok) { box.appendChild(h("p", "note", S.mlError)); return; }
+      var now = Date.now(), up = [], past = [], gone = [];
+      r.rows.forEach(function (x) {
+        var end = new Date(x.end_at || x.start_at).getTime();
+        if (x.status === "cancelled" || x.status === "rescheduled") gone.push(x);
+        else if (end < now) past.push(x);
+        else up.push(x);
+      });
+      var t = function (x) { return new Date(x.start_at).getTime(); };
+      up.sort(function (a, b) { return t(a) - t(b); }); past.sort(function (a, b) { return t(b) - t(a); }); gone.sort(function (a, b) { return t(b) - t(a); }); /* soonest first, then newest */
+      if (!r.rows.length) {
+        box.appendChild(h("p", "empty", S.mlEmpty));
+        box.appendChild(h("p", "note", S.mlEmptyHint));
+        return;
+      }
+      [[S.mlUpcoming, up, "up"], [S.mlPast, past, "past"], [S.mlCancelled, gone, "gone"]].forEach(function (grp) {
+        if (!grp[1].length) return;
+        box.appendChild(h("h3", "ml-h", grp[0]));
+        grp[1].forEach(function (x) { box.appendChild(lessonCard(x, grp[2])); });
+      });
+      if (!up.length) box.appendChild(h("p", "note", S.mlEmptyHint));
+    });
+    function lessonCard(x, grp) {
+      var start = new Date(x.start_at), c = h("div", "card ml-card ml-" + grp);
+      var st = grp === "past" ? "done" : x.status;
+      var head = h("div", "ml-head");
+      head.appendChild(h("strong", null, S.mlMin(x.minutes || (x.event_slug === "lesson-50" ? 50 : 30))));
+      head.appendChild(h("span", "tag " + (st === "booked" ? "ok" : st === "awaiting_payment" ? "warn" : "n"), (S.mlStatus && S.mlStatus[st]) || st));
+      c.appendChild(head);
+      c.appendChild(h("p", "ml-when", when(start, here, true)));
+      if (here !== "Asia/Seoul") c.appendChild(h("p", "note", S.mlKst(when(start, "Asia/Seoul"))));
+      if (grp === "gone" && x.status === "cancelled" && x.paid) {
+        /* 2026-12-15: PayPal refund result from cal-webhook */
+        var rk = x.refund_status === "refunded" ? "refunded" : x.refund_status === "none_late" ? "late" : x.refund_status === "bank" ? "bank" : x.refund_status ? "pending" : null;
+        if (rk) c.appendChild(h("p", "note" + (rk === "refunded" ? " ok" : ""), S.mlRefund[rk]));
+      }
+      if (grp !== "up") return c;
+      var acts = h("div", "row ml-acts");
+      var hoursLeft = (start.getTime() - Date.now()) / 36e5;
+      if (x.status === "awaiting_payment") {
+        c.appendChild(h("p", "note warn", S.mlPayHint));
+        var pay = link("btn pri", S.mlOpenBooking, "https://cal.com/booking/" + encodeURIComponent(x.uid)); pay.target = "_blank"; pay.rel = "noopener"; acts.appendChild(pay);
+        c.appendChild(acts); return c; /* not paid yet: nothing to change or refund */
+      } else if (x.meet_url && /^https:\/\//.test(x.meet_url)) {
+        var j = link("btn pri", S.mlJoin, x.meet_url); j.target = "_blank"; j.rel = "noopener"; acts.appendChild(j);
+      } else c.appendChild(h("p", "note", S.mlJoinSoon));
+      if (hoursLeft >= LESSON_CANCEL_H) {
+        var rs = link("btn", S.mlReschedule, "https://cal.com/reschedule/" + encodeURIComponent(x.uid)); rs.target = "_blank"; rs.rel = "noopener";
+        var cn = link("btn", S.mlCancel, "https://cal.com/booking/" + encodeURIComponent(x.uid) + "?cancel=true"); cn.target = "_blank"; cn.rel = "noopener";
+        acts.appendChild(rs); acts.appendChild(cn);
+        c.appendChild(acts);
+        c.appendChild(h("p", "note", S.mlCancelRule(LESSON_CANCEL_H)));
+      } else {
+        c.appendChild(acts);
+        var tl = h("p", "note");
+        tl.appendChild(document.createTextNode(S.mlTooLate(LESSON_CANCEL_H) + " "));
+        tl.appendChild(link(null, SUPPORT_EMAIL, "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent("Lesson " + x.uid)));
+        c.appendChild(tl);
+      }
+      return c;
+    }
   }
 
   /* Native feedback (2026-11-27): only the native voice feedback requests and the teacher's replies.

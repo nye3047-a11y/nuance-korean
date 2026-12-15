@@ -322,7 +322,7 @@
 
     lessonsEyebrow: "Lessons",
     lessonsTitle: "Learn with a native Korean teacher.",
-    lessonsLead: "One-to-one lessons for the parts an app can’t fully teach: tone, nuance, and how Koreans actually talk to friends, family and coworkers.",
+    lessonsLead: "One-to-one lessons for the parts an app can’t fully teach: tone, nuance, and how Koreans actually talk to friends, family and coworkers. Practise speaking, bring your own writing, and fix the particles and endings you keep mixing up.",
     lessonFeatures: [
       ["Conversation coaching", "Practise real situations, from chatting with friends to talking to your boss, and get corrected on the spot."],
       ["Writing feedback", "Send diaries, messages or emails. Get line-by-line corrections with the reason for each change."],
@@ -399,7 +399,7 @@
 
     lessonsEyebrow: "レッスン",
     lessonsTitle: "ネイティブ講師と学ぶ韓国語。",
-    lessonsLead: "アプリだけでは身につきにくい、トーンやニュアンス、友達・家族・同僚との実際の話し方を1対1で学べます。",
+    lessonsLead: "アプリだけでは身につきにくい、トーンやニュアンス、友達・家族・同僚との実際の話し方を1対1で学べます。会話の練習をしたり、自分で書いた文を持ってきたり、よく間違える助詞・語尾を直したりできます。",
     lessonFeatures: [
       ["会話コーチング", "友達とのおしゃべりから上司との会話まで、実際の場面を練習し、その場で直してもらえます。"],
       ["作文フィードバック", "日記・メッセージ・メールを送ると、直した理由つきで1行ずつ添削します。"],
@@ -476,7 +476,7 @@
 
     lessonsEyebrow: "课程",
     lessonsTitle: "跟韩语母语老师一起学。",
-    lessonsLead: "一对一课程，学习应用难以完全教会的部分：语气、语感，以及韩国人和朋友、家人、同事之间真正的说话方式。",
+    lessonsLead: "一对一课程，学习应用难以完全教会的部分：语气、语感，以及韩国人和朋友、家人、同事之间真正的说话方式。可以练习口语、带上自己写的文字，并改正总是混淆的助词和词尾。",
     lessonFeatures: [
       ["会话辅导", "练习真实场景，从和朋友聊天到跟上司说话，当场纠正。"],
       ["写作反馈", "发来日记、消息或邮件，逐句修改并说明每处修改的原因。"],
@@ -2444,6 +2444,114 @@
   addSection(I18N.en.privacy, { h: "1:1 lessons", p: ["When you book a lesson, Cal.com (booking), PayPal (payment) and Google (Meet and calendar) receive the name, email and time you give them, under their own privacy policies. We see your name, email, booking time and payment status, and use them only to give and manage the lesson."] });
   addSection(I18N.ja.privacy, { h: "1対1レッスン", p: ["レッスンを予約すると、Cal.com（予約）・PayPal（支払い）・Google（Meet とカレンダー）が、入力された名前・メールアドレス・時間を各社のプライバシーポリシーに従って受け取ります。私たちが見るのは名前・メールアドレス・予約時間・支払い状況で、レッスンの提供と管理にだけ使います。"] });
   addSection(I18N.zh.privacy, { h: "一对一课程", p: ["预约课程时，Cal.com（预约）、PayPal（付款）和 Google（Meet 和日历）会按各自的隐私政策收到你提供的姓名、邮箱和时间。我们能看到你的姓名、邮箱、预约时间和付款状态，只用于提供和管理课程。"] });
+
+  /* ---- 2026-12-15: booking calendar on Lessons + My page › Lessons ---- */
+  extend(I18N.en, {
+    bkTitle: "Book a lesson",
+    bkLead: "Pick a length, then a free time. You pay with PayPal at the end.",
+    bkLen: function (m, p) { return m + " min · $" + p; },
+    bkSameEmail: "The booking uses your login email, so the lesson shows up in My page › Lessons.",
+    bkLoginFirst: "Log in to book a lesson. Your booking is linked to your account, so you can see, change or cancel it in My page › Lessons.",
+    bkMine: "My lessons",
+    bkLoading: "Loading the calendar…",
+    bkFailed: "The calendar didn't load. You can book on the booking page instead:",
+    bkOpenPage: "Open booking page",
+    bkDone: "Booked! Your Google Meet link is in the confirmation email.",
+    tabLessons: "Lessons",
+    mlLead: "Your 1:1 lessons. Times are shown in your time and in Korea time.",
+    mlBook: "Book a lesson",
+    mlUpcoming: "Upcoming", mlPast: "Past", mlCancelled: "Cancelled or moved",
+    mlEmpty: "No lessons yet.",
+    mlEmptyHint: "Booked with a different email? Only bookings made with your login email show here.",
+    mlLoading: "Loading your lessons…",
+    mlError: "Couldn't load your lessons. Please try again later.",
+    mlMin: function (m) { return m + "-min lesson"; },
+    mlKst: function (t) { return "Korea time: " + t; },
+    mlStatus: { booked: "Booked", awaiting_payment: "Waiting for payment", cancelled: "Cancelled", rescheduled: "Moved to a new time", done: "Finished" },
+    mlJoin: "Join Google Meet",
+    mlJoinSoon: "The Meet link is in your booking email.",
+    mlReschedule: "Change time",
+    mlCancel: "Cancel lesson",
+    mlCancelRule: function (h) { return "You can cancel or change the time up to " + h + " hours before the lesson; the refund goes back to your PayPal automatically."; },
+    mlTooLate: function (h) { return "Less than " + h + " hours left, so this lesson can't be changed or refunded. Problem on our side? Email us."; },
+    mlPayHint: "Payment wasn't finished. Open the booking page to pay, or the time will be released.",
+    mlOpenBooking: "Open booking",
+    bkKorea: "Paying with a PayPal account or card from Korea? PayPal doesn't allow payments between Korean accounts. Email {email} and we'll arrange a bank transfer instead.",
+    mlRefund: { bank: "We'll send your refund to your bank account within 3 business days.", refunded: "Refunded in full to your PayPal.", late: "Cancelled less than 12 hours before the lesson, so it isn't refunded.", pending: "Your refund is being processed. We'll send it to your PayPal within 3 business days." }
+  });
+  extend(I18N.ja, {
+    bkTitle: "レッスンを予約",
+    bkLead: "長さを選んでから、空いている時間を選んでください。最後に PayPal で支払います。",
+    bkLen: function (m, p) { return m + "分 · $" + p; },
+    bkSameEmail: "予約にはログインのメールアドレスを使うので、レッスンは My page › Lessons に表示されます。",
+    bkLoginFirst: "レッスンを予約するにはログインしてください。予約はアカウントにつながるので、My page › Lessons で確認・変更・キャンセルができます。",
+    bkMine: "マイレッスン",
+    bkLoading: "カレンダーを読み込んでいます…",
+    bkFailed: "カレンダーを読み込めませんでした。予約ページから予約できます：",
+    bkOpenPage: "予約ページを開く",
+    bkDone: "予約しました！Google Meet のリンクは確認メールにあります。",
+    tabLessons: "レッスン",
+    mlLead: "あなたの1対1レッスンです。時間はあなたの時間と韓国時間で表示します。",
+    mlBook: "レッスンを予約",
+    mlUpcoming: "これから", mlPast: "終わったレッスン", mlCancelled: "キャンセル・変更済み",
+    mlEmpty: "まだレッスンはありません。",
+    mlEmptyHint: "別のメールアドレスで予約しましたか？ここにはログインのメールアドレスで予約したレッスンだけが表示されます。",
+    mlLoading: "レッスンを読み込んでいます…",
+    mlError: "レッスンを読み込めませんでした。あとでもう一度お試しください。",
+    mlMin: function (m) { return m + "分レッスン"; },
+    mlKst: function (t) { return "韓国時間：" + t; },
+    mlStatus: { booked: "予約済み", awaiting_payment: "支払い待ち", cancelled: "キャンセル", rescheduled: "別の時間に変更", done: "終了" },
+    mlJoin: "Google Meet に参加",
+    mlJoinSoon: "Meet のリンクは予約メールにあります。",
+    mlReschedule: "時間を変更",
+    mlCancel: "キャンセル",
+    mlCancelRule: function (h) { return "レッスンの" + h + "時間前までならキャンセル・時間変更ができ、キャンセルすると PayPal に自動で全額返金されます。"; },
+    mlTooLate: function (h) { return "開始まで" + h + "時間を切ったため、変更・返金はできません。こちらの問題の場合はメールでご連絡ください。"; },
+    mlPayHint: "支払いが完了していません。予約ページで支払わないと、この時間は取り消されます。",
+    mlOpenBooking: "予約を開く",
+    bkKorea: "韓国の PayPal アカウントやカードで支払いますか？ PayPal では韓国のアカウント同士の支払いができません。{email} までメールをいただければ、銀行振込でご案内します。",
+    mlRefund: { bank: "3営業日以内に銀行口座へ返金します。", refunded: "PayPal に全額返金しました。", late: "レッスンの12時間前を過ぎてのキャンセルのため、返金はありません。", pending: "返金を処理しています。3営業日以内に PayPal へ返金します。" }
+  });
+  extend(I18N.zh, {
+    bkTitle: "预约课程",
+    bkLead: "先选课程时长，再选空闲时间，最后用 PayPal 付款。",
+    bkLen: function (m, p) { return m + " 分钟 · $" + p; },
+    bkSameEmail: "预约使用你的登录邮箱，课程会显示在 My page › Lessons。",
+    bkLoginFirst: "请先登录再预约课程。预约会关联到你的账户，你可以在 My page › Lessons 查看、改期或取消。",
+    bkMine: "我的课程",
+    bkLoading: "正在加载日历…",
+    bkFailed: "日历没有加载出来。你也可以在预约页面预约：",
+    bkOpenPage: "打开预约页面",
+    bkDone: "预约成功！Google Meet 链接在确认邮件里。",
+    tabLessons: "课程",
+    mlLead: "你的一对一课程。时间按你的时间和韩国时间显示。",
+    mlBook: "预约课程",
+    mlUpcoming: "即将上课", mlPast: "已上过", mlCancelled: "已取消或改期",
+    mlEmpty: "还没有课程。",
+    mlEmptyHint: "用别的邮箱预约了？这里只显示用登录邮箱预约的课程。",
+    mlLoading: "正在加载你的课程…",
+    mlError: "无法加载课程，请稍后再试。",
+    mlMin: function (m) { return m + " 分钟课程"; },
+    mlKst: function (t) { return "韩国时间：" + t; },
+    mlStatus: { booked: "已预约", awaiting_payment: "等待付款", cancelled: "已取消", rescheduled: "已改到其他时间", done: "已结束" },
+    mlJoin: "进入 Google Meet",
+    mlJoinSoon: "Meet 链接在预约邮件里。",
+    mlReschedule: "改时间",
+    mlCancel: "取消课程",
+    mlCancelRule: function (h) { return "开课前 " + h + " 小时以上可以取消或改时间，取消后会自动全额退回你的 PayPal。"; },
+    mlTooLate: function (h) { return "距离上课不足 " + h + " 小时，不能改期或退款。如果是我们这边的问题，请发邮件联系。"; },
+    mlPayHint: "付款还没完成。请在预约页面付款，否则这个时间会被释放。",
+    mlOpenBooking: "打开预约",
+    bkKorea: "使用韩国的 PayPal 账户或银行卡付款吗？PayPal 不允许韩国账户之间付款。请发邮件到 {email}，我们会改用银行转账为你安排。",
+    mlRefund: { bank: "我们会在 3 个工作日内退款到你的银行账户。", refunded: "已全额退回你的 PayPal。", late: "在上课前不足 12 小时取消，因此不退款。", pending: "退款正在处理，3 个工作日内退回你的 PayPal。" }
+  });
+  /* the booking calendar is loaded from Cal.com on our Lessons page */
+  [["en", " The booking calendar on the Lessons page is loaded from Cal.com. We keep your bookings (time, length, status, Meet link) to show them in My page › Lessons."],
+   ["ja", " Lessons ページの予約カレンダーは Cal.com から読み込まれます。予約（時間・長さ・状態・Meet リンク）は My page › Lessons に表示するために保存します。"],
+   ["zh", " Lessons 页面上的预约日历从 Cal.com 加载。我们会保存你的预约（时间、时长、状态、Meet 链接），以便在 My page › Lessons 中显示。"]].forEach(function (x) {
+    var secs = I18N[x[0]].privacy && I18N[x[0]].privacy.sections; if (!secs) return;
+    for (var i = 0; i < secs.length; i++) if (/1:1|1対1|一对一/.test(secs[i].h) && secs[i].p) { secs[i].p[0] += x[1]; break; }
+  });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

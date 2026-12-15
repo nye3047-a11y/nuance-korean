@@ -856,3 +856,33 @@ p, li, dd, td, .note { text-wrap: pretty; }
 .lp-table th { text-align: left; font-weight: 600; font-size: 13px; color: var(--muted, inherit); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--hairline); }
 .lp-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hairline); }
 .lesson-rules .facts li { margin-bottom: 6px; }
+
+/* 2026-12-14 Lessons: tutor photo (round, small) and intro without the example cards */
+.avatar.photo { width: 96px; height: 96px; object-fit: cover; padding: 0; background: var(--surface-card, #efe9de); }
+.tutor-solo { max-width: 720px; }
+
+/* 2026-12-15 Lessons: tutor intro + Cal.com booking calendar side by side; My page › Lessons */
+.tutor-book { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-xl); align-items: start; }
+@media (max-width: 1023px) { .tutor-book { grid-template-columns: 1fr; } }
+.book-card { background: var(--surface-white); display: flex; flex-direction: column; gap: var(--s-sm); scroll-margin-top: 90px; }
+.book-card h3 { margin: 0; }
+.book-card > .note { margin: 0; }
+.book-len { display: flex; gap: var(--s-xs); flex-wrap: wrap; }
+.book-len .btn { border: 1px solid var(--hairline); background: transparent; color: var(--ink); }
+.book-len .btn.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.cal-holder { min-height: 460px; }
+.cal-inline { width: 100%; overflow: auto; }
+.cal-wait { margin: var(--s-md) 0; }
+.ml-top { justify-content: space-between; align-items: center; gap: var(--s-md); flex-wrap: wrap; }
+.ml-list { margin-top: var(--s-lg); display: flex; flex-direction: column; gap: var(--s-sm); max-width: 720px; }
+.ml-h { margin: var(--s-md) 0 0; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+.ml-card { background: var(--surface-white); display: flex; flex-direction: column; gap: 6px; }
+.ml-card p { margin: 0; }
+.ml-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-sm); }
+.ml-when { font-size: 18px; }
+.ml-acts { gap: var(--s-xs); flex-wrap: wrap; margin-top: 6px; }
+.ml-past, .ml-gone { opacity: .75; }
+.note.warn { color: var(--warn-fg); }
+.book-gate { display: flex; flex-direction: column; gap: var(--s-sm); align-items: flex-start; padding: var(--s-md) 0; }
+.book-gate p { margin: 0; }
+.note.ok { color: var(--ok-fg); }

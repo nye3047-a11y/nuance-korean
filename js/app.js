@@ -2209,8 +2209,8 @@
   }
 
   /* ---------- my page ---------- */
-  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style" };
-  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending" };
+  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style", futureGet: "past", goGet: "past", beoryeoSeo: "reason" };
+  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending", futureGet: "ending", goGet: "ending", beoryeoSeo: "ending" };
   function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
   function noteTags(n) {
     var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });
@@ -2499,6 +2499,9 @@
       else if (it.rule === "dictVerb") { key = "dictVerb"; label = "-ㄴ다/-는다"; }
       else if (it.rule === "pastAfter") { key = "pastAfter"; label = "-(으)ㄴ 후에"; }
       else if (it.rule === "letsSelf") { key = "letsSelf"; label = "-ㅂ니다/-ㅂ시다"; }
+      else if (it.rule === "futureGet" || it.rule === "future") { key = "future"; label = "-(으)ㄹ 거예요"; }
+      else if (it.rule === "goGet") { key = "goGet"; label = "가다/-어지다"; }
+      else if (it.rule === "beoryeoSeo") { key = "beoryeoSeo"; label = "-아/어 버리다"; }
       else if (it.rule === "jiNews") { key = "ji"; label = "-지"; }
       else if (it.rule === "nuance" && NUANCE_FORM[it.nuance]) {
         var rr = String(it.right || "");

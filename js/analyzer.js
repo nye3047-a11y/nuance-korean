@@ -458,6 +458,9 @@
   /* 피곤해서 → 피곤하니까, 먹어서 → 먹으니까, 가서 → 가니까. null when unsure. */
   function toNikka(core) {
     if (!/서$/.test(core) || /(에서|께서|에게서|한테서|로서|부터서)$/.test(core) || core.length < 2 || NOT_SEO.test(core)) return null; /* 어머니께서 = particle (2026-12-04 corpus) */
+    /* 블라인드 시험 2026-12-16: 열어버려서 / 열어 놓아서 = 열어서 + helper verb: same "then" meaning as 열어서 */
+    var auxM = core.match(/^(.+?[아어])(버려|놓아|놔|둬|두어)서$/);
+    if (auxM && NOT_SEO.test(auxM[1] + "서")) return null;
     var body = core.slice(0, -1); /* drop 서 */
     if (/해$/.test(body)) return body.slice(0, -1) + "하니까";
     if (SEO_EXCEPTIONS.hasOwnProperty(body)) return SEO_EXCEPTIONS[body] ? SEO_EXCEPTIONS[body] + "니까" : null;
@@ -865,6 +868,13 @@
         var pc = core.charAt(core.length - 3);
         if (isH(pc) && parts(pc).jong === JONG_SS && !/[있겠]/.test(pc)) {
           var ps0 = core.slice(0, -3) + withJong(pc, 0) + "서";
+          /* 블라인드 시험 2026-12-16: 자았어서 → 자서 (not 자아서), 갔었어서 → 가서 (not 갔어서) */
+          var pp = core.length >= 4 ? core.charAt(core.length - 4) : "";
+          if (/^[았었]$/.test(pc) && pp && isH(pp)) {
+            var ppp = parts(pp), pcj = parts(pc).jung;
+            if (ppp.jong === JONG_SS) ps0 = core.slice(0, -4) + withJong(pp, 0) + "서";
+            else if (ppp.jong === 0 && ppp.jung === pcj) ps0 = core.slice(0, -3) + "서";
+          }
           setIssue(w, [{ t: core.slice(0, -3) }, { t: core.slice(-3), c: "bad" }], ps0, null, { rule: "pastSeo", card: "aseo-nikka", conf: "high" });
           return;
         }
@@ -1133,6 +1143,9 @@
     if ((strong || weak) && real.length > 1) {
       real.slice(0, -1).forEach(function (w) {
         if (w.fix) return;
+        /* 블라인드 시험 2026-12-16 (원어민 답): 창문을 열어버려서 환기 좀 시키자 → 열어서. -아/어 버리다 (done for good, regret) does not fit a request */
+        var bm = w.core.match(/^(.+[아어])버려서$/);
+        if (bm) { setIssue(w, [{ t: w.core, c: "bad" }], bm[1] + "서", null, { rule: "beoryeoSeo", card: null, conf: strong ? "high" : "low" }); return; }
         var r = toNikka(w.core);
         var j = real.indexOf(w);
         if (!r && w.core === "와서" && j > 0 && real.slice(Math.max(0, j - 2), j).some(function (x) { return /^(비가|눈이)$/.test(x.core); })) r = "오니까"; /* 비가 (많이) 와서 = because it rains */
@@ -1170,16 +1183,45 @@
     /* Only when the time word is in the last clause: 내일 비가 올 것 같아서 우산을 챙겼어요 is right (내일 belongs to the rain). */
     var futureClause = false;
     real.forEach(function (w, i) {
-      if (!FUTURE_WORDS.test(w.core)) return;
+      /* 다음 주에 / 다음 달에 written apart (2026-12-16) */
+      if (!FUTURE_WORDS.test(w.core) && !(w.core === "다음" && real[i + 1] && /^(주|달)(에|에는|부터|까지)?$/.test(real[i + 1].core) && !(i > 0 && /^(그|그러고|그리고)$/.test(real[i - 1].core)))) return;
       /* -면 / -ㄹ 때 clauses share the future time, so they do not break it */
       futureClause = !real.slice(i + 1, -1).some(function (x) { return (/(서|니까|는데|은데|지만|고)$/.test(x.core) && !/에서$/.test(x.core)) || /,/.test(x.punct || ""); });
     });
     if (lw && !lw.fix && futureClause && FUTURE_WORDS.test(text) && !PAST_WORDS.test(text)) {
       var pf = parsePredicate(lw.core, /\?/.test(lw.punct || ""));
       var fs = pf && pf.kind === "past" ? stemFromPast(pf.P) : null;
+      /* 블라인드 시험 2026-12-16: 오겠어요 is already future (the ㅆ of 겠 is not past: 오겔 거예요 ✕),
+         and 한국에 가졌어요 is a -어지다 misuse of 가다, not 가지다 (가질 거예요 ✕): leave both for a native */
+      var fl0 = target || level || "polite", fixF = null, ruleF = "future";
+      /* 블라인드 시험 2026-12-16 (원어민 답): 나는 내일 영화를 보겠어요 → 볼 거예요. With "I" + a future word, -겠어(요) sounds like a stiff
+         announcement; a plan is -(으)ㄹ 거예요. 비가 오겠어요 (a guess about weather) and the formal promise -겠습니다 stay. */
+      var selfSubj = real.some(function (x) { return /^(나는|난|내가|저는|전|제가)$/.test(x.core); });
+      if (pf && /겠$/.test(pf.P) && selfSubj && /겠어요?$/.test(lw.core) && !/\?/.test(lw.punct || "")) {
+        var gs = pf.P.slice(0, -1);
+        if (gs && isH(last(gs))) { fixF = withL(gs) + (fl0 === "casual" ? " 거야" : fl0 === "formal" ? " 겁니다" : fl0 === "plain" ? " 것이다" : " 거예요"); ruleF = "futureGet"; }
+      }
+      if (pf && /겠/.test(pf.P)) fs = null;
+      /* 다음달에 한국에 가졌어요 → 가요 (원어민 답): -어지다 on 가다 / 오다 after a destination 에 is a learner form of "go / come" */
+      if (fs && /[가와]지$/.test(fs) && /에$/.test(prevLast) && !/\?/.test(lw.punct || "")) {
+        var gb = fs.slice(0, -1), gh = gb.slice(0, -1), goV = /가$/.test(gb);
+        fixF = fl0 === "casual" ? gb : fl0 === "formal" ? gh + (goV ? "갑니다" : "옵니다") : fl0 === "plain" ? gh + (goV ? "간다" : "온다") : gb + "요";
+        ruleF = "goGet"; fs = null;
+      }
+      if (fixF) {
+        setIssue(lw, [{ t: lw.core, c: "bad" }], fixF, [{ t: fixF, c: "ok" }], { rule: ruleF, card: null, conf: "high" });
+        issues[issues.length - 1].from = level; issues[issues.length - 1].to = fl0;
+        if (fl0 !== level) { applied = fl0; mapPronouns(fl0, level); }
+        target = null; lw = null; fs = null;
+      }
       if (fs && !/\?/.test(lw.punct || "")) {
         var fl = target || level || "polite";
-        var fw = withL(fs) + (fl === "casual" ? " 거야" : fl === "formal" ? " 겁니다" : fl === "plain" ? " 것이다" : " 거예요");
+        /* irregular stems (2026-12-16): 추웠 → 추울, 도왔 → 도울 (ㅂ), 들었 → 들을, 걸었 → 걸을 (ㄷ); withL gave 춥을 / 듣을 */
+        var fsL = withL(fs), lfs = last(fs), pfs = parts(lfs), pBefore = pf.P.length >= 1 ? pf.P.charAt(pf.P.length - 1) : "";
+        if (pfs.jong === JONG_B && /[웠왔]$/.test(pf.P)) fsL = fs.slice(0, -1) + withJong(lfs, 0) + "울";
+        else if (/^(도왔|고왔)$/.test(pf.P)) fsL = pf.P.charAt(0) + "울";
+        else if (pfs.jong === 7 && pf.P.length >= 2 && parts(pf.P.charAt(pf.P.length - 2)).jong === JONG_L) fsL = fs.slice(0, -1) + withJong(lfs, JONG_L) + "을";
+        var fw = fsL + (fl === "casual" ? " 거야" : fl === "formal" ? " 겁니다" : fl === "plain" ? " 것이다" : " 거예요");
         setIssue(lw, [{ t: lw.core, c: "bad" }], fw, [{ t: fw, c: "ok" }], { rule: "future", card: null, conf: "high" });
         issues[issues.length - 1].from = level; issues[issues.length - 1].to = fl;
         if (fl !== level) { applied = fl; mapPronouns(fl, level); }

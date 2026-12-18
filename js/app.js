@@ -2209,8 +2209,8 @@
   }
 
   /* ---------- my page ---------- */
-  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style", futureGet: "past", goGet: "past", beoryeoSeo: "reason", irreg: "past", vowelJoin: "past", nativeNum: "style", motAdj: "style", qTopic: "topicSubj", quote: "style", nikkaFeel: "reason", giveMe: "style", placeAt: "place", reoRyeogo: "reason", nde: "past" };
-  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending", futureGet: "ending", goGet: "ending", beoryeoSeo: "ending", irreg: "ending", vowelJoin: "ending", nativeNum: "particle", motAdj: "particle", qTopic: "particle", quote: "ending", nikkaFeel: "ending", giveMe: "ending", placeAt: "particle", reoRyeogo: "ending", nde: "ending" };
+  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style", futureGet: "past", goGet: "past", beoryeoSeo: "reason", irreg: "past", vowelJoin: "past", nativeNum: "style", motAdj: "style", qTopic: "topicSubj", quote: "style", nikkaFeel: "reason", giveMe: "style", placeAt: "place", reoRyeogo: "reason", nde: "past", callTo: "obj", timeTake: "topicSubj", carryObj: "obj", byMeans: "place", withPerson: "obj", transObj: "obj", pastWord: "past" };
+  var RULE_KIND = { topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending", futureGet: "ending", goGet: "ending", beoryeoSeo: "ending", irreg: "ending", vowelJoin: "ending", nativeNum: "particle", motAdj: "particle", qTopic: "particle", quote: "ending", nikkaFeel: "ending", giveMe: "ending", placeAt: "particle", reoRyeogo: "ending", nde: "ending", callTo: "particle", timeTake: "particle", carryObj: "particle", byMeans: "particle", withPerson: "particle", transObj: "particle", pastWord: "ending" };
   function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
   function noteTags(n) {
     var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });
@@ -2509,6 +2509,8 @@
       else if (it.rule === "giveMe") { key = "giveMe"; label = "주다/드리다"; }
       else if (it.rule === "reoRyeogo") { key = "reoRyeogo"; label = "-(으)러/-(으)려고"; }
       else if (it.rule === "nde") { key = "nde"; label = "-는데"; }
+      else if (it.rule === "callTo") { key = "callTo"; label = "에게/한테"; }
+      else if (it.rule === "pastWord") { key = "pastWord"; label = "-았/었-"; }
       else if (it.rule === "jiNews") { key = "ji"; label = "-지"; }
       else if (it.rule === "nuance" && NUANCE_FORM[it.nuance]) {
         var rr = String(it.right || "");

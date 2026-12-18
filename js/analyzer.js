@@ -860,7 +860,7 @@
     /* the same vowel twice: 만나아서 → 만나서, 서어요 → 서요, 쓰어요 → 써요, 바쁘아 → 바빠 (나아요 from 낫다 and 그어 from 긋다 are right) */
     if ((m = core.match(/^(.*?)([가-힣])([아어았었])(.*)$/)) && (m[1] + m[2]) !== "나" && (m[1] + m[2]) !== "그" && !hasFinal(m[2])) {
       var vj = parts(m[2]).jung, e = m[3], body = m[1] + m[2];
-      var same = (vj === 0 && /[아았]/.test(e)) || ((vj === 4 || vj === 6) && /[어었]/.test(e)) || (vj === 18 && body.length >= 1);
+      var same = (vj === 0 && (/[아았]/.test(e) || (/[어었]/.test(e) && body !== "가"))) || /* 자었어요 / 자어요 → 잤어요 / 자요 (블라인드 3회차 2026-12-18) */ ((vj === 4 || vj === 6) && /[어었]/.test(e)) || (vj === 18 && body.length >= 1);
       if (same && /^(|서|요|도|야|라|서요|어요|어|다|습니다|는데|고|지|던|으니까|을|ㄹ)$/.test(m[4]) && !/[았었]어서$/.test(core)) {
         var jf = /[았었]/.test(e) ? pastStem(body) : inf(body);
         if (jf && jf !== body + e) return { word: jf + m[4], rule: "vowelJoin", conf: "high" };
@@ -1230,6 +1230,41 @@
       setIssue(w, [{ t: st7 }, { t: w.particle.p, c: "bad" }], st7 + ob, [{ t: st7 }, { t: ob, c: "ok" }], { rule: "helpObj", card: "eul-reul", conf: "high" });
     });
 
+    /* 블라인드 시험 3회차 (2026-12-18, 원어민 답) */
+    function nextPred(i) { var k = i + 1; while (k < real.length && ADVERBS.test(real[k].core)) k++; return k < real.length ? k : -1; }
+    function swapPart(w, to, rule, card, conf) {
+      var st = w.particle.stem;
+      setIssue(w, [{ t: st }, { t: w.particle.p, c: "bad" }], st + to, [{ t: st }, { t: to, c: "ok" }], { rule: rule, card: card, conf: conf });
+    }
+    var PERSON = /(친구|동생|언니|오빠|형|누나|엄마|아빠|어머니|아버지|부모님|가족|선생님|사람|동료|룸메이트|남자친구|여자친구|남편|아내|아이|선배|후배)$/;
+    real.forEach(function (w, i) {
+      if (w.fix || !w.particle) return;
+      var p = w.particle.p, st = w.particle.stem, k = nextPred(i), nx = k >= 0 ? real[k].core : "";
+      /* 친구를 전화해요 → 친구에게: 전화하다 takes 에게 */
+      if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nx)) return swapPart(w, "에게", "callTo", null, "high");
+      /* 삼십 분을 걸려요 → 삼십 분이: time 걸리다 takes 이/가 */
+      if ((p === "을" || p === "를") && /(분|시간|초|일|주|주일|달|개월|년)$/.test(st) && /^걸(려|리|렸|립|린)/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "timeTake", "i-ga", "high");
+      /* 우산이 가지고 → 우산을: things you carry are objects (친구가 가지고 왔어요 = the friend brought it, so people are left alone) */
+      if ((p === "이" || p === "가") && /^(가지고|갖고|가져)/.test(nx) && /(우산|가방|책|돈|휴대폰|핸드폰|카메라|도시락|여권|지갑|컴퓨터|노트북|선물|짐|열쇠|표|공책|연필|펜|카드|물|옷)$/.test(st)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "carryObj", "eul-reul", "high");
+      /* 키를 커요 → 키가: 크다 is an adjective (커요 is not in the adjective list because of 커피) */
+      if ((p === "을" || p === "를") && /(키|몸|집|방|눈|손|발|코|입|귀|머리|소리|목소리|차이|가방|옷|사이즈|규모|도시|건물|화면|글씨)$/.test(st) && /^(커요|커|커서|컸어요|컸다|컸어|크다|크고|큽니다|크네요|커졌어요|커요\?)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "adjSubj", "i-ga", "high");
+      /* 지하철에서 학교를 가요 → 지하철로: how you go is 로 */
+      if (p === "에서" && /^(지하철|버스|택시|기차|자전거|비행기|배|차|오토바이|전철|고속버스|KTX)$/.test(st)) {
+        for (var q = i + 1; q < real.length; q++) {
+          var c = real[q].core;
+          if (/^(내리|내려|내렸|타|탔|갈아|자|잤|먹|읽|봤|보|만나|졸|잠)/.test(c)) return;
+          if (/^(가요|가|갑니다|갔|가고|가서|가는|간다|와|와요|왔|오|옵니다|다녀|다니|다녔|출근|퇴근|등교|통학|통근|이동)/.test(c)) return swapPart(w, parts(last(st)).jong === 0 || parts(last(st)).jong === JONG_L ? "로" : "으로", "byMeans", "euro", "high");
+          if (!/(을|를|에|까지|도|은|는)$/.test(c) && !ADVERBS.test(c) && !/^(매일|아침마다|보통|항상|늘|자주|같이|혼자)$/.test(c)) return;
+        }
+      }
+      /* 친구를 같이 / 친구에게 같이 → 친구와 같이 (친구를 같이 데려가다 is right) */
+      if ((p === "을" || p === "를" || p === "에게" || p === "한테") && PERSON.test(st) && (real[i + 1] || {}).core === "같이" && !/(데려|데리|모시|모셔|초대|부르|불러)/.test(real.slice(i + 2).map(function (x) { return x.core; }).join(" "))) return swapPart(w, hasFinal(last(st)) ? "과" : "와", "withPerson", "hago-rang", "high");
+      /* 저는 … 한국어가 공부하고 싶어요 → 한국어를 (low): with "I" as the topic, N이/가 before a verb that needs an object */
+      if ((p === "이" || p === "가") && hasTopic && !/^(제|내|네|저|나|너|우리|저희)$/.test(st) && !/들$/.test(st) && /^(공부하|공부해|공부했|배우|배워|배웠|만나|만났|읽|가르치|가르쳐)/.test(nx) && !/(는|던|한|난|운|친)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "low");
+      /* 공부를 하다가 친구가 만났어요 → 친구를 (low): 만나다 with no other partner in the sentence */
+      if ((p === "이" || p === "가") && PERSON.test(st) && !/들$/.test(st) && /다가$/.test((real[i - 1] || {}).core || "") && /^(만났|만나요|만나)/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "low");
+    });
+
     /* 좋아하는 것을 '칼나발'입니다 → 것은: 것을 right before a final noun + 이다 is the topic (2026-12-08 review) */
     if (real.length >= 2) {
       var kw = real[real.length - 2], kp = parsePredicate(real[real.length - 1].core, false);
@@ -1272,7 +1307,7 @@
       selfLets = true;
     }
     /* reason -아/어서 + request / suggestion → -(으)니까 */
-    var strong = COMMAND_STRONG.test(lastWord) || (letsEnding(lastWord) && !selfLets), weak = !strong && COMMAND_WEAK.test(lastWord);
+    var strong = (COMMAND_STRONG.test(lastWord) && !/^(자|자요|잠자|잠자요)$/.test(lastWord)) || /* 자요 = sleep (2026-12-18) */ (letsEnding(lastWord) && !selfLets), weak = !strong && COMMAND_WEAK.test(lastWord);
     if (weak && real.some(function (x) { return HON_PERSON.test(x.core); })) weak = false; /* 할머니는 반에서 주무세요 = statement */
     if (lastReal && /\?/.test(lastReal.punct || "")) strong = weak = false; /* 잠이 안 오세요? is a question, not a request */
     /* -아/어서 + -지 마세요 (negative request) is correct (teacher, 2026-11-30: 목이 아파서 말을 많이 하지 마세요). */
@@ -1363,6 +1398,37 @@
         issues[issues.length - 1].from = level; issues[issues.length - 1].to = fl;
         if (fl !== level) { applied = fl; mapPronouns(fl, level); }
         target = null; lw = null;
+      }
+    }
+    /* 어제 … 놀고 있어요 → 있었어요, 어렸을 때 … 운동을 해요 → 했어요: a past time word in the last clause with a present /
+       -겠- ending (블라인드 3회차 2026-12-18, 원어민 답). low. Left alone: 어제부터 (still going), 지금 / 요즘 / 이제 / 내일,
+       a clause break after the time word (-는데, -지만, -니까, -면, -수록), 때문이에요, -더라, -ㄹ 거예요, and relative clauses (어제 산 책, 어제 먹었던). */
+    if (lw && !lw.fix && real.length >= 2 && !/\?/.test(lw.punct || "") && !/(지금|요즘|이제|앞으로|내일|부터|아직|매일 아침마다|때문)/.test(text)) {
+      var pIdx = -1;
+      real.forEach(function (w, i) {
+        if (i < real.length - 1 && /^(어제|그저께|그제|작년|재작년|어렸을|어릴|옛날에|지난주|지난달|지난해)/.test(w.core) && !/부터$/.test(w.core)) pIdx = i;
+      });
+      var brk = pIdx < 0 || real.slice(pIdx + 1, -1).some(function (x) {
+        return /(는데|은데|ㄴ데|지만|니까|으면|면|수록|도록|거든|든지)$/.test(x.core) || /[.!?,]/.test(x.punct || "") || /(던|았던|었던)$/.test(x.core);
+      });
+      /* 어제 산 책 / 어제 본 영화: the time word belongs to a clause in front of a noun */
+      var nxt = pIdx >= 0 ? (real[pIdx + 1] || {}).core || "" : "";
+      if (/^(밤에|아침에|저녁에|오후에|오전에|때|때는|때에|저녁|밤|아침)$/.test(nxt)) nxt = (real[pIdx + 2] || {}).core || "";
+      if (!brk && nxt && nxt.length <= 2 && isH(last(nxt)) && parts(last(nxt)).jong === JONG_N && real.indexOf(lw) !== real.indexOf(real[pIdx + 1])) brk = true;
+      var pp = !brk ? parsePredicate(lw.core, false, prevLast) : null, pst = null;
+      if (pp && pp.kind === "pres" && pp.stem && !/더라/.test(lw.core)) pst = pastStem(pp.stem);
+      else if (pp && pp.kind === "past" && /겠$/.test(pp.P) && pp.P.length > 1) pst = pastStem(pp.P.slice(0, -1));
+      else if (pp && pp.kind === "past" && last(pp.P) === "있") pst = pastStem(pp.P); /* 있어요 is read as ㅆ "past": 놀고 있어요 → 있었어요 */
+      /* 어제 늦게 자서 피곤해요: the feeling is now, so it stays */
+      if (pst && pp.stem && (/(피곤하|아프|졸리|배고프|힘들|목마르|슬프|기쁘|행복하|괜찮)$/.test(pp.stem) || (isDescriptive(pp.stem) && !/(있|없)$/.test(pp.stem))) && real.some(function (x) { return /서$/.test(x.core) && !/에서$/.test(x.core); })) pst = null;
+      if (pst && !/^(거|것|겁)/.test(lw.core) && !/(데|고|서|지만|면|니까)$/.test(lw.core)) {
+        var pl = level || "polite", pw = renderLevel({ kind: "past", P: pst }, pl, false);
+        if (pw && pw !== lw.core) {
+          setIssue(lw, [{ t: lw.core, c: "bad" }], pw, [{ t: pw, c: "ok" }], { rule: "pastWord", card: null, conf: "low" });
+          issues[issues.length - 1].from = level; issues[issues.length - 1].to = pl;
+          if (target && target !== level) { var rl0 = renderLevel({ kind: "past", P: pst }, target, false); if (rl0) { lw.fix.right = rl0; lw.fix.segs = [{ t: rl0, c: "ok" }]; issues[issues.length - 1].right = rl0; issues[issues.length - 1].to = target; applied = target; mapPronouns(target, level); } }
+          target = null; lw = null;
+        }
       }
     }
     /* Statement -었지 / -었죠 about something that happened: -지 assumes the listener already knows,

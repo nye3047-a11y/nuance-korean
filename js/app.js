@@ -460,6 +460,20 @@
     { text: "어제 영화 봤어.", preset: "formal" },
     { text: "그 식당 음식이 정말 맛있었어.", preset: "polite+recall" }
   ];
+  /* 2026-12-22 (owner): the example sentences are free for everyone, without login. They are not saved to
+     History or the sheet, so they don't count in Trending or "Your top 2 mistakes". */
+  function isSample(text) { var t = normSentence(text); return SAMPLES.some(function (x) { return x.text === t; }); }
+  function hasKorean(text) { return /[가-힣]/.test(text); }
+  /* On a phone the answer is below the button: move to it after a check (2026-12-22). */
+  function showAnswer(res, input) {
+    if (input) input.blur(); /* closes the phone keyboard */
+    setTimeout(function () {
+      var r = res.getBoundingClientRect();
+      if (r.width < window.innerWidth * 0.6) return; /* two columns: already beside the button */
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      res.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    }, 30);
+  }
   /* Translations for corrected sample sentences (shown only on an exact match). */
   var KNOWN = {
     "어제 친구를 만났는데 너무 재미있었어요.": { en: "I met a friend yesterday, and it was so much fun.", ja: "昨日友達に会ったのですが、とても楽しかったです。", zh: "昨天见了朋友，非常开心。" },
@@ -699,7 +713,10 @@
     head.appendChild(price);
     f1.appendChild(head);
     var ta = ko(h("textarea")); ta.id = "s"; ta.spellcheck = false; ta.rows = 3; ta.value = draft.text;
-    f1.appendChild(ta);
+    var tw = h("div", "ta-wrap"), clr = h("button", "ta-clear", "×"); clr.type = "button";
+    clr.setAttribute("aria-label", s().clearSentence); clr.title = s().clearSentence;
+    clr.onclick = function () { ta.value = ""; draft.text = ""; show(); ta.focus(); };
+    tw.appendChild(ta); tw.appendChild(clr); f1.appendChild(tw);
     var samples = h("div", "row sample");
     samples.appendChild(h("span", null, s().tryExample));
     SAMPLES.forEach(function (x, i) {
@@ -735,7 +752,7 @@
     g.appendChild(c); g.appendChild(res); tool.inner.appendChild(g); tool.inner.appendChild(noticeBox("below")); view.appendChild(tool.el);
 
     ta.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } };
-    ta.oninput = function () { draft.text = ta.value; if (draft.checked) show(); };
+    ta.oninput = function () { draft.text = ta.value; clr.hidden = !ta.value; if (draft.checked) show(); };
 
     /* Grammar cards for the checked sentence (2026-11-30, replaces "Popular grammar cards"):
        the cards of its fixes first, then of every particle / ending marked in the sentence and in Try this. */
@@ -759,10 +776,22 @@
     function run(charge) {
       draft.text = ta.value;
       var text = ta.value.trim();
+      var pressed = charge;
+      /* 2026-12-22: nothing to check without Korean letters, so no login and no free check used */
+      if (pressed && text && !hasKorean(text)) {
+        draft.checked = null; res.textContent = ""; res.appendChild(h("p", "empty", s().needKorean)); paintRelated(null);
+        toast(s().needKorean); ta.focus(); return;
+      }
+      var sample = pressed && text && isSample(text);
+      if (sample) charge = false;
       if (charge && text && needLogin("check")) return;
-      /* 2026-12-15 (owner decision): same sentence + same tone again today = free, no new History or sheet row */
-      var again = !!(charge && text && ST.checkedToday(text, situation().preset));
-      if (again) { toast(s().recheckFree); charge = false; }
+      /* 2026-12-15 / 2026-12-22 (owner decisions): the same sentence again today is free in any tone, no new History row.
+         A tone not checked yet today still goes to the sheet once, so the teacher can judge it. */
+      var again = !!(charge && text && ST.checkedToday(text));
+      if (again) {
+        toast(s().recheckFree); charge = false;
+        if (!ST.checkedToday(text, situation().preset) && !toneSent[checkedKey()]) { toneSent[checkedKey()] = true; logCheck(text); }
+      }
       if (charge && text && !ST.useFreeCheck()) {
         /* Today's free checks are used up: guests are asked to sign up, members pay 1 credit. */
         if (!user()) { renderFreeUsedUp(res); paintFreeCheck(); return; }
@@ -773,35 +802,44 @@
       if (charge && text) {
         var sit0 = situation(), a0 = analyzer.analyze(text, sit0), t0 = teacherAnswer(text, sit0);
         ST.addHistory({ kind: "check", text: text, corrected: t0 ? t0.answer : a0.correctedText, issues: t0 ? (normSentence(t0.answer) === normSentence(text) ? 0 : 1) : a0.issues.length, preset: sit0.preset || null, custom: sit0.text || "" });
-        /* One row in the teacher's Google Sheet (no name or email). */
-        if (JE.sheet) JE.sheet.log({
-          text: text, preset: sit0.preset || "",
-          answer: a0.correctedText,
-          result: (t0 ? "[already confirmed] " : "") + (a0.issues.length ? "Incorrect · " + a0.issues.length : "Correct"),
-          rules: unique(a0.issues.map(function (i) { return i.rule; })).join(", "),
-          lang: lang,
-          /* the "Same sentence, different feel" cards → sheet column D, numbered (2026-12-04) */
-          others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
-        });
+        logCheck(text);
       }
       renderResult(res, text, situation(), charge || again);
       paintRelated(text);
       if (charge) renderChrome();
+      if (pressed && text) showAnswer(res, ta);
+    }
+    /* One row in the teacher's Google Sheet (no name or email). */
+    function logCheck(text) {
+      if (!JE.sheet) return;
+      var sit0 = situation(), a0 = analyzer.analyze(text, sit0), t0 = teacherAnswer(text, sit0);
+      JE.sheet.log({
+        text: text, preset: sit0.preset || "",
+        answer: a0.correctedText,
+        result: (t0 ? "[already confirmed] " : "") + (a0.issues.length ? "Incorrect · " + a0.issues.length : "Correct"),
+        rules: unique(a0.issues.map(function (i) { return i.rule; })).join(", "),
+        lang: lang,
+        /* the "Same sentence, different feel" cards → sheet column D, numbered (2026-12-04) */
+        others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
+      });
     }
     /* The answer shows only after Check: same sentence + same situation as the last Check. */
     function checkedKey() { var sit = situation(); return ta.value.trim() + "\u0000" + (sit.preset || "") + "\u0000" + (sit.text || ""); }
     function show() {
-      draft.text = ta.value;
+      draft.text = ta.value; clr.hidden = !ta.value;
       if (draft.checked && draft.checked === checkedKey()) { renderResult(res, ta.value.trim(), situation(), false); paintRelated(ta.value.trim()); return; }
       draft.checked = null;
       res.textContent = "";
-      res.appendChild(h("p", "empty", s().pressCheck));
+      /* the same sentence in another tone is free today: say so instead of just clearing the answer */
+      var t = ta.value.trim(), free = t && (isSample(t) || (user() && ST.checkedToday(t)));
+      res.appendChild(h("p", "empty", free ? (isSample(t) ? s().pressCheckSample : s().pressCheckFree) : s().pressCheck));
       paintRelated(null);
     }
     refreshCheck = function () { if (document.body.contains(res)) show(); };
     show();
     if (autoRun === "check" && user()) { autoRun = null; run(true); }
   }
+  var toneSent = {};
   /* A newer teacher list arrived from the Google Sheet: redraw the open answer. */
   var refreshCheck = null, refreshTrending = null;
   if (JE.sheet) JE.sheet.onUpdate(function () { if (refreshCheck) refreshCheck(); if (refreshTrending) refreshTrending(); scanTeacherFixes(); });
@@ -942,6 +980,13 @@
       });
       fold.appendChild(box);
       res.appendChild(fold);
+    }
+    /* a guest just saw an example's answer: invite them to check their own sentence (2026-12-22) */
+    if (!user()) {
+      var gt = h("div", "guest-try");
+      gt.appendChild(h("h3", null, S.guestTryTitle)); gt.appendChild(h("p", null, S.guestTryBody(ST.FREE_CHECK)));
+      gt.appendChild(btn("pri", S.guestTryBtn, function () { openDlg("signup", function () { route(); }); }));
+      res.appendChild(gt);
     }
     /* Custom question to a native speaker, moved here from the picker (8 credits). */
     var ask = h("div", "ask-more");
@@ -1280,7 +1325,47 @@
       x.appendChild(b); x.appendChild(tx); c.appendChild(x);
     });
     w.appendChild(c);
+    cardQuiz(w, d);
+    cardNext(w, d);
     view.appendChild(hero.el);
+  }
+  /* End of a grammar card (2026-12-22): a short fill-in question (data: card.quiz = [sentence with ___, right, wrong]) … */
+  function cardQuiz(w, d) {
+    var qs = d.quiz || [], at = 0, S = s();
+    if (!qs.length) return;
+    var box = h("div", "card card-quiz mk-quiz"); w.appendChild(box);
+    function draw(focus) {
+      box.textContent = "";
+      var q = qs[at], cut = q[0].split("___");
+      var top = h("div", "mk-qhead"); top.appendChild(h("h2", null, S.cardQuizTitle)); if (qs.length > 1) top.appendChild(h("span", null, (at + 1) + " / " + qs.length)); box.appendChild(top);
+      var line = ko(h("p", "sentence")), gap = h("span", "mk-gap", "\u00a0?\u00a0");
+      line.appendChild(document.createTextNode(cut[0])); line.appendChild(gap); line.appendChild(document.createTextNode(cut[1])); box.appendChild(line);
+      var opts = h("div", "row mk-opts"), out = h("div", "mk-out"); out.setAttribute("aria-live", "polite");
+      var pick = [q[1], q[2]]; if ((q[0].length + at) % 2) pick.reverse();
+      pick.forEach(function (word) {
+        var b = ko(btn("mk-opt", word, function () {
+          Array.prototype.forEach.call(opts.children, function (y) { y.disabled = true; if (y._w === q[1]) y.classList.add("yes"); });
+          if (word !== q[1]) b.classList.add("no");
+          gap.textContent = q[1]; gap.classList.add("done");
+          out.appendChild(h("p", "mk-res", word === q[1] ? S.mkRight : S.mkWrong));
+          if (at + 1 < qs.length) { var nx = btn("mk-more", S.mkMore, function () { at++; draw(true); }); out.appendChild(nx); nx.focus({ preventScroll: true }); }
+        }));
+        b._w = word; opts.appendChild(b);
+      });
+      box.appendChild(opts); box.appendChild(out);
+      if (focus) opts.firstChild.focus({ preventScroll: true });
+    }
+    draw();
+  }
+  /* … then where to go next: check a sentence, or the previous / next card. */
+  function cardNext(w, d) {
+    var S = s(), i = CARDS.indexOf(d), n = CARDS.length;
+    var nav = h("nav", "card-nav"); nav.setAttribute("aria-label", S.cardNavLbl);
+    function go(cls, c, label) { var a = link("btn " + cls, "", "#card-" + c.id); a.appendChild(h("small", null, label)); a.appendChild(ko(h("span", null, c.title))); nav.appendChild(a); }
+    go("prev", CARDS[(i - 1 + n) % n], S.cardPrev);
+    go("next pri", CARDS[(i + 1) % n], S.cardNext);
+    w.appendChild(nav);
+    w.appendChild(link("btn link card-try", S.cardTry, "#check"));
   }
 
   /* ---------- lessons ---------- */
@@ -2016,6 +2101,7 @@
     function ready() {
       if (!vin.has()) { toast(S.aiNeedRecord); return false; }
       if (!ta.value.trim()) { toast(S.needSentence); ta.focus(); return false; }
+      if (!hasKorean(ta.value)) { toast(S.needKorean); ta.focus(); return false; }
       return true;
     }
     function paintFree() {
@@ -2086,6 +2172,7 @@
       res.appendChild(nativePrompt());
       speak(say);
       paintFree();
+      showAnswer(res, ta);
     }
     empty(); paintFree();
 

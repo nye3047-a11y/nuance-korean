@@ -397,10 +397,12 @@
     },
     /* Everything the user checked (Check and Voice Feedback), newest first. Logged-in only. */
     /* 2026-12-15: the same sentence + tone checked earlier today (Korea date) is checked again for free */
+    /* checkedToday(text) without a tone: checked today in any tone (2026-12-22: other tones are free too) */
     checkedToday: function (text, preset) {
+      var any = arguments.length < 2;
       function day(t) { try { return new Date(t).toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" }); } catch (e) { return new Date(t).toDateString(); } }
       var d = day(Date.now()), p = preset || null;
-      return (state.history || []).some(function (e) { return e.kind === "check" && e.text === text && (e.preset || null) === p && e.at && day(e.at) === d; });
+      return (state.history || []).some(function (e) { return e.kind === "check" && e.text === text && (any || (e.preset || null) === p) && e.at && day(e.at) === d; });
     },
     addHistory: function (entry) {
       if (!state.user) return;

@@ -1635,11 +1635,11 @@
       eyebrow: "Terms",
       title: "Terms of service",
       lead: "These terms explain how Nuance Korean works and what we both agree to when you use it. We tried to keep them short and plain.",
-      updated: "Last updated: December 2, 2026",
+      updated: "Last updated: December 22, 2026",
       sections: [
         { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is run by one Korean tutor as an individual operator (“we”). By using the site you agree to these terms and to our Privacy policy."] },
         { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사) and endings (어미), explains the nuance, and lets you ask a native Korean speaker for feedback."],
-          li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours, but this is a goal, not a promise."] },
+          li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours on weekdays, but this is a goal, not a promise."] },
         { h: "3. Your account", p: ["You can log in with Google or with a one-time email link. Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Account › Settings."] },
         { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free Speak out loud practices. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. After the 3 free Speak out loud practices, each one costs 1 credit. A native voice feedback request costs 30 credits, and a custom question to a native speaker costs 8 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
         { h: "5. Buying credits", p: ["Credit packs will be sold through a payment provider, which handles your card details. We never see your full card number. Buying credits is not available yet; this section will be updated before it opens. There are no subscriptions."] },
@@ -1679,11 +1679,11 @@
       title: "利用規約",
       lead: "Nuance Korean の仕組みと、ご利用にあたってお互いに約束することをまとめました。できるだけ短く、わかりやすく書いています。",
       note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
-      updated: "最終更新：2026年12月2日",
+      updated: "最終更新：2026年12月22日",
       sections: [
         { h: "1. 運営者", p: ["Nuance Korean（nuancekorean.com）は韓国語講師1人が個人で運営しています（以下「私たち」）。サイトを利用すると、この規約とプライバシーポリシーに同意したことになります。"] },
         { h: "2. サービス内容", p: ["Nuance Korean は韓国語の助詞（조사）と語尾（어미）をチェックし、ニュアンスを説明し、韓国語ネイティブにフィードバックを頼めるサービスです。"],
-          li: ["文のチェックはルールにもとづく判定です。間違えたり、ミスを見落としたりすることがあるので、最終的な答えではなく学習の手助けとして使ってください。", "✅ Native Confirmed・✅ Native reviewed の表示がある答えはネイティブが確認したものです。それ以外は確認されていません。", "ネイティブの回答は人が書きます。12時間以内の回答を目指していますが、目標であり保証ではありません。"] },
+          li: ["文のチェックはルールにもとづく判定です。間違えたり、ミスを見落としたりすることがあるので、最終的な答えではなく学習の手助けとして使ってください。", "✅ Native Confirmed・✅ Native reviewed の表示がある答えはネイティブが確認したものです。それ以外は確認されていません。", "ネイティブの回答は人が書きます。平日は12時間以内の回答を目指していますが、目標であり保証ではありません。"] },
         { h: "3. アカウント", p: ["Google、またはメールで届く1回限りのログインリンクでログインできます。メールアカウントは安全に管理してください。メールを開ける人は誰でもログインできます。アカウントはマイページ › 設定からいつでも削除できます。"] },
         { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回と Speak out loud（音読練習）3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントには20ウェルカムクレジットが付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット、Speak out loud は無料3回のあと1回 = 1クレジット。ネイティブ音声フィードバックは30クレジット、ネイティブへのカスタム質問は8クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
         { h: "5. クレジットの購入", p: ["クレジットパックは決済会社を通して販売し、カード情報は決済会社が扱います。私たちがカード番号全体を見ることはありません。購入はまだできません。開始前にこの項目を更新します。サブスクリプション（定期購読）はありません。"] },
@@ -1724,11 +1724,11 @@
       title: "服务条款",
       lead: "这些条款说明 Nuance Korean 如何运作，以及你使用时我们双方的约定。我们尽量写得简短易懂。",
       note: "本中文版仅供参考。如内容有出入，以英文版为准。",
-      updated: "最后更新：2026年12月2日",
+      updated: "最后更新：2026年12月22日",
       sections: [
         { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由一位韩语老师以个人身份运营（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
         { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）和词尾（어미），说明语气差别，并让你向韩语母语者请求反馈。"],
-          li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在 12 小时内回答，但这是目标而不是保证。"] },
+          li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在工作日 12 小时内回答，但这是目标而不是保证。"] },
         { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录链接登录。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › Account › 设置 中删除账号。"] },
         { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、Speak out loud（朗读练习）3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 欢迎点数。", "免费次数用完后，句子检查每次 1 点，Speak out loud 免费 3 次之后每次 1 点。母语者语音反馈 30 点，向母语者提自定义问题 8 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
         { h: "5. 购买点数", p: ["点数包将通过支付服务商销售，卡片信息由支付服务商处理，我们看不到完整卡号。目前还不能购买，开放前会更新本节。没有订阅。"] },
@@ -2771,6 +2771,29 @@
   extend(I18N.en, { tabAccount: "Account", histSaved: "Saved", notesEmptySaved: "No saved sentences yet. Press “Save to notes” under a result to keep it here." });
   extend(I18N.ja, { tabNative: "ネイティブの回答", tabAccount: "アカウント", histSaved: "保存済み", notesEmptySaved: "保存した文はまだありません。結果の下の「ノートに保存」を押すと、ここに残ります。" });
   extend(I18N.zh, { tabAccount: "账户", histSaved: "已保存", notesEmptySaved: "还没有保存的句子。点结果下方的“保存到笔记”，就会保留在这里。" });
+
+  /* 2026-12-22: eight fixes from trying the site as a learner */
+  extend(I18N.en, { needKorean: "Please write a sentence in Korean. Nothing was used.", clearSentence: "Clear the sentence",
+    checkLoginFirst: function (max) { return "Examples 1–6 are free without logging in. Log in to check your own sentences · " + max + " free every day"; },
+    pressCheckSample: "Press Check to see the answer. Examples are free.", pressCheckFree: "Press Check again to see this tone. You checked this sentence today, so it’s free.",
+    recheckFree: "You already checked this sentence today, so this one is free.",
+    guestTryTitle: "Now try your own sentence", guestTryBody: function (max) { return "Log in for free: " + max + " checks every day and 20 welcome credits. No password needed."; }, guestTryBtn: "Check my own sentence",
+    cardQuizTitle: "Try it: which one fits?", mkMore: "Next sentence", cardNavLbl: "Other grammar cards", cardPrev: "← Previous card", cardNext: "Next card →", cardTry: "Check your own sentence",
+    askNativeBody: "We don’t analyse your pronunciation automatically. A native Korean speaker listens to your recording and replies with a voice comment within 12 hours (weekdays)." });
+  extend(I18N.ja, { needKorean: "韓国語の文を入力してください。回数は減っていません。", clearSentence: "文を消す",
+    checkLoginFirst: function (max) { return "例文1〜6はログインなしで無料です。自分の文はログインしてチェック · 毎日 " + max + " 回無料"; },
+    pressCheckSample: "Check を押すと答えが出ます。例文は無料です。", pressCheckFree: "もう一度 Check を押すと、この話し方の答えが出ます。今日チェックした文なので無料です。",
+    recheckFree: "今日すでにチェックした文なので、今回は無料です。",
+    guestTryTitle: "次は自分の文を試してみましょう", guestTryBody: function (max) { return "無料でログイン：毎日 " + max + " 回のチェックと20クレジット。パスワードは不要です。"; }, guestTryBtn: "自分の文をチェック",
+    cardQuizTitle: "やってみよう：どちらが合う？", cardNavLbl: "ほかの文法カード", cardPrev: "← 前のカード", cardNext: "次のカード →", cardTry: "自分の文をチェックする",
+    askNativeBody: "発音の自動分析はしていません。韓国語ネイティブが録音を聞いて、12時間以内（平日）に音声でコメントを返します。" });
+  extend(I18N.zh, { needKorean: "请输入韩语句子。没有扣除次数。", clearSentence: "清空句子",
+    checkLoginFirst: function (max) { return "例句 1–6 无需登录即可免费查看。登录后可检查自己的句子 · 每天免费 " + max + " 次"; },
+    pressCheckSample: "按 Check 查看答案。例句免费。", pressCheckFree: "再按一次 Check 即可查看这种语气。这个句子今天已检查过，所以免费。",
+    recheckFree: "这个句子今天已经检查过，这次免费。",
+    guestTryTitle: "现在试试你自己的句子", guestTryBody: function (max) { return "免费登录：每天 " + max + " 次检查，另送 20 积分。无需密码。"; }, guestTryBtn: "检查我的句子",
+    cardQuizTitle: "试一试：哪个合适？", cardNavLbl: "其他语法卡片", cardPrev: "← 上一张", cardNext: "下一张 →", cardTry: "检查自己的句子",
+    askNativeBody: "我们不会自动分析你的发音。韩语母语者会听你的录音，并在 12 小时内（工作日）用语音回复。" });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

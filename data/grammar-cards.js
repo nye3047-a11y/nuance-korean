@@ -13,6 +13,7 @@
   var CARDS = [
     {
       id: "eun-neun", type: "particle", title: "은 / 는", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["제 이름___ 마리아예요.", "은", "는"], ["저___ 학생이에요.", "는", "은"]],
       summary: {
         en: "Marks the topic of the sentence, or sets one thing against another.",
         ja: "文の話題（主題）を示したり、ほかのものと対比したりします。",
@@ -33,6 +34,7 @@
     },
     {
       id: "i-ga", type: "particle", title: "이 / 가", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["날씨___ 좋아요.", "가", "이"], ["누가 왔어요? — 동생___ 왔어요.", "이", "은"]],
       summary: {
         en: "Marks the subject, especially new information or the answer to “who / what”.",
         ja: "主語を示します。特に新しい情報や「誰が・何が」の答えに使います。",
@@ -57,6 +59,7 @@
     },
     {
       id: "eul-reul", type: "particle", title: "을 / 를", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["커피___ 마셔요.", "를", "을"], ["음악___ 들어요.", "을", "를"]],
       summary: { en: "Marks the object of the verb.", ja: "動詞の目的語を示します。", zh: "表示动词的宾语。" },
       form_rules: [
         { label: { en: "After a consonant (받침)", ja: "パッチムあり", zh: "有收音（받침）" }, ko: "을 · 책을" },
@@ -73,6 +76,7 @@
     },
     {
       id: "e-eseo", type: "particle", title: "에 / 에서", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["도서관___ 공부해요.", "에서", "에"], ["책이 책상 위___ 있어요.", "에", "에서"]],
       summary: {
         en: "에 marks a destination, a time, or where something exists. 에서 marks where an action happens.",
         ja: "에は行き先・時間・存在する場所を、에서は動作が行われる場所を示します。",
@@ -93,6 +97,7 @@
     },
     {
       id: "neunde", type: "ending", title: "-는데", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["날씨가 ___ 산책할까요?", "좋은데", "좋는데"], ["저는 김치를 잘 ___ 동생은 못 먹어요.", "먹는데", "먹은데"]],
       summary: {
         en: "Sets up a present background or a contrast, then continues.",
         ja: "今の背景や対比を示して、後ろの内容につなげます。",
@@ -114,6 +119,7 @@
     },
     {
       id: "past-neunde", type: "ending", title: "-았/었는데", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["어제 영화를 ___ 재미있었어요.", "봤는데", "보는데"], ["지난주에 김치찌개를 ___ 너무 매웠어요.", "먹었는데", "먹는데"]],
       summary: {
         en: "The past version of -는데: the background situation is already over.",
         ja: "-는데の過去形です。背景になる出来事がすでに終わっているときに使います。",
@@ -135,6 +141,7 @@
     },
     {
       id: "aseo-nikka", type: "ending", title: "-아/어서 vs -(으)니까", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["비가 ___ 우산을 가져가세요.", "오니까", "와서"], ["___ 미안해요.", "늦어서", "늦으니까"]],
       summary: {
         en: "Both give a reason, but only -(으)니까 can be followed by a request or a suggestion (a “don’t …” -지 마세요 request can follow -아/어서 too).",
         ja: "どちらも理由を表しますが、後ろに依頼・提案が来られるのは -(으)니까 だけです（「〜しないでください」の -지 마세요 は -아/어서 の後でもOK）。",
@@ -157,6 +164,7 @@
     /* ---------- 2026-11-30: 7 more cards (draft, from the user's list, edited) ---------- */
     {
       id: "euro", type: "particle", title: "(으)로", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["저는 버스___ 가요.", "로", "으로"], ["젓가락___ 먹어요.", "으로", "로"]],
       summary: {
         en: "Shows a direction (toward), a means or tool (by, with), or a choice (as).",
         ja: "方向（〜へ）、手段・道具（〜で）、選択（〜に・〜で）を表します。",
@@ -178,6 +186,7 @@
     },
     {
       id: "hago-rang", type: "particle", title: "하고 / (이)랑 / 와(과)", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["친구___ 영화를 봤어요.", "랑", "이랑"], ["가족___ 여행을 갔어요.", "이랑", "랑"]],
       summary: {
         en: "All three mean “and / with” between nouns. 하고 and (이)랑 are for everyday speech; 와/과 sounds written or formal.",
         ja: "どれも名詞をつなぐ「と」です。하고・(이)랑は日常会話で、와/과は書き言葉や改まった場で使います。",
@@ -199,6 +208,7 @@
     },
     {
       id: "geodeunyo", type: "ending", title: "-거든요", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["안녕하세요. 저는 ___.", "학생이에요", "학생이거든요"], ["이거 사세요. 정말 ___.", "좋거든요", "좋아거든요"]],
       summary: {
         en: "Gives a reason or background the listener doesn’t know yet, softly, like “you see”.",
         ja: "相手がまだ知らない理由や背景を「〜なんですよ」とやわらかく伝えます。",
@@ -225,6 +235,7 @@
     },
     {
       id: "janayo", type: "ending", title: "-잖아요", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["오늘은 월요일___.", "이잖아요", "잖아요"], ["좋은 소식이 있어요! 저 시험에 ___.", "합격했어요", "합격했잖아요"]],
       summary: {
         en: "Reminds the listener of something they already know or should know (“you know”, “as you know”).",
         ja: "相手もすでに知っている（知っているはずの）ことを「〜じゃないですか」と思い出させます。",
@@ -251,6 +262,7 @@
     },
     {
       id: "neyo", type: "ending", title: "-네요", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["집이 정말 ___!", "머네요", "멀네요"], ["처음 뵙겠습니다. 저는 ___.", "학생이에요", "학생이네요"]],
       summary: {
         en: "A light reaction to something you just saw, heard or realized (“Oh, …!”).",
         ja: "今見たり聞いたり気づいたりしたことへの軽い反応・感嘆です（「〜ですね！」）。",
@@ -277,6 +289,7 @@
     },
     {
       id: "ji-jyo", type: "ending", title: "-지 / -죠", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["오늘 날씨가 ___?", "좋죠", "좋죠요"], ["한국어가 ___?", "재미있죠", "재미있어죠"]],
       summary: {
         en: "Softly checks or asks for agreement (“…, right?”), or says something you both take for granted. -죠 is short for -지요.",
         ja: "「〜でしょう？」と確認したり同意を求めたり、お互いに当然のことを言ったりします。-죠は -지요 の縮約形です。",
@@ -303,6 +316,7 @@
     },
     {
       id: "deoragoyo", type: "ending", title: "-더라고요", version: 1, reviewed: true, reviewedAt: "2026-11-30",
+      quiz: [["그 영화가 정말 ___.", "재미있더라고요", "재미있어더라고요"], ["저는 어제 집에서 ___.", "쉬었어요", "쉬었더라고요"]],
       summary: {
         en: "Reports what you yourself saw, heard or felt in the past, like telling someone about your own experience.",
         ja: "自分が過去に直接見たり聞いたり感じたりしたことを、相手に伝えるときに使います。",

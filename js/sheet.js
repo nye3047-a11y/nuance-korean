@@ -81,10 +81,18 @@
     root.JE = root.JE || {};
     var live = trend && Array.isArray(trend.items) ? trend.items.filter(function (x) { return x && x.text; }) : [];
     if (!live.length) { root.JE.TRENDING = { source: "sample", windowDays: SAMPLE.windowDays || 90, updatedAt: null, items: SAMPLE.items.slice(0, TREND_TOP) }; return; }
-    var list = live.slice(0, TREND_TOP), seen = {};
-    list.forEach(function (x) { seen[matchKey(x.text, x.preset)] = true; });
+    /* 2026-12-22 (owner): one place per sentence (tones added together, the most-checked tone is shown),
+       and the site's own example sentences (data/trending.js, exclude) don't count. */
+    var list = [], seen = {};
+    (SAMPLE.exclude || []).forEach(function (t) { seen[normText(t)] = {}; });
+    live.forEach(function (x) {
+      var k = normText(x.text);
+      if (seen[k]) { seen[k].count += x.count || 0; return; }
+      seen[k] = { text: x.text, preset: x.preset || null, count: x.count || 0 }; list.push(seen[k]);
+    });
+    list = list.sort(function (a, b) { return b.count - a.count; }).slice(0, TREND_TOP);
     SAMPLE.items.forEach(function (x) {
-      if (list.length < TREND_TOP && !seen[matchKey(x.text, x.preset)]) list.push({ text: x.text, preset: x.preset || null, count: null, sample: true });
+      if (list.length < TREND_TOP && !seen[normText(x.text)]) list.push({ text: x.text, preset: x.preset || null, count: null, sample: true });
     });
     root.JE.TRENDING = { source: "traffic", windowDays: trend.windowDays || 90, updatedAt: trend.updatedAt || null, items: list };
   }

@@ -353,11 +353,12 @@
   }
   /* 반말 for humble / formal phrases: 시작하겠습니다 → 시작할게 (not 시작하겠어), 감사드립니다 → 고마워. null = use the normal form. */
   var GIVE_NOUN = /^(설명|안내|소개|답변|추천)$/, TALK_NOUN = /^(연락|전화|부탁|인사|보고|약속|문의)$/, GIVE_AUX = /^(도와|알려|보여|빌려|찾아|가르쳐|보내|들려)$/;
-  function casualPhrase(pr, base, cs, i) {
+  function casualPhrase(pr, base, cs, i, polite) { /* polite: only the last part, 시작하겠습니다 → 시작할게요, 연락드리겠습니다 → 연락드릴게요 (not -겠어요) */
     if (!pr) return null;
     var elder = cs.some(function (x) { return HON_PERSON.test(x) || /(께|께서|께서는|님|님을)$/.test(x); });
     var will = pr.kind === "past" && /겠$/.test(pr.P), st = will ? pr.P.slice(0, -1) : pr.kind === "past" ? pr.P : pr.stem;
     if (!st) return null;
+    if (polite) elder = true; /* 해요체 keeps -드리다, 감사드려요, 죄송해요 */
     if (!elder && pr.kind === "pres") {
       if (/^(감사드리|감사하)$/.test(st)) return "고마워";
       if (/^(죄송하|죄송드리)$/.test(st)) return "미안해";
@@ -382,7 +383,7 @@
     if (will && /겠습니다$/.test(base) && !isDescriptive(st) && !/(시|지|뵙|알|모르|늦|죽|나|내리|그치|개|흐리|맑|못하|않|야하|야 하)$/.test(st) &&
         !(st === "하" && /야$/.test(cs[i - 1] || "")) &&
         !cs.slice(0, i).some(function (x) { return /^(비|눈|날씨|기온|전국|지역|구름|바람)/.test(x); }) &&
-        !lastClause(cs, i).some(function (x) { return !/^(제가|내가|저희가|우리가|같이|많이|깊이|열심히)$/.test(x) && /[이가]$/.test(x) && splitParticle(x) && /^(이|가)$/.test(splitParticle(x).p); })) return withL(st) + "게";
+        !lastClause(cs, i).some(function (x, k, arr) { return !arr.slice(k + 1).some(function (y) { return /^(후|후에|뒤에|전에|때|때에|때는)$/.test(y); }) /* 회의가 끝난 후에 … 보내드릴게요 */ && !/^(제가|내가|저희가|우리가|같이|많이|깊이|열심히)$/.test(x) && /[이가]$/.test(x) && splitParticle(x) && /^(이|가)$/.test(splitParticle(x).p); })) return withL(st) + (polite ? "게요" : "게");
     return null;
   }
   function commandStem(word, cs, i) {
@@ -1593,6 +1594,7 @@
         if (ik === "amb") return null;
       }
       if (!q && tgt === "casual") { var cp = casualPhrase(pr, base, cs, n); if (cp) return cp; }
+      if (!q && tgt === "polite") { var pp2 = casualPhrase(pr, base, cs, n, true); if (pp2) return pp2; }
       return renderLevel(pr, tgt, q);
     }
     function markCmd(pr, base, i, q) {

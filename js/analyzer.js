@@ -1009,6 +1009,14 @@
     return null;
   }
   var MOTION_PRED = /^(가|갑|갈|간|갔|와|왔|오|온|올|옵|다니|다녀|나가|나갔|나와|나왔|들어가|들어갔|들어오|들어와|들어왔|올라|내려|돌아|모이|모였|떠나|떠났|출발|놀러|가시|가셨|오시|오셨|여행)/;
+  var DID_NOUN = {
+    "만나": /^(친구|사람|남자|여자|분|선생님|학생|손님|선배|후배|동료|외국인)(들)?(이|가|은|는|도)$/,
+    "먹": /^(음식|밥|빵|고기|김치|김밥|라면|비빔밥|불고기|떡볶이|케이크|과일|사과|피자|치킨|국수|냉면|삼겹살|점심|저녁)(이|가|은|는|도)$/,
+    "마시": /^(커피|차|술|맥주|소주|주스|우유|물)(이|가|은|는|도)$/,
+    "보": /^(영화|드라마|공연|뮤지컬|콘서트|연극|경기|시험)(이|가|은|는|도)$/,
+    "읽": /^(책|소설|기사|만화)(이|가|은|는|도)$/,
+    "사": /^(옷|신발|가방|책|빵|사과|과일|커피|선물|모자|바지|치마|우산|케이크)(이|가|은|는|도)$/
+  };
   function morphFix(core, ctx) {
     var m, out, next = ctx.cores[ctx.i + 1] || "", prev = ctx.cores[ctx.i - 1] || "";
     /* irregular verbs and adjectives written as regular: 맵어서 → 매워서, 듣어요 → 들어요, 파랗아요 → 파래요, 낫았어요 → 나았어요, 모르아요 → 몰라요 */
@@ -1108,6 +1116,15 @@
       var es = m[1], el = last(es);
       var ew = parts(el).jong === 0 ? es.slice(0, -1) + withJong(el, JONG_N) : parts(el).jong === JONG_L ? es.slice(0, -1) + withJong(el, JONG_N) : es + "은";
       return { word: ew, rule: "expAdn", conf: "high" };
+    }
+    /* 어제 만나는 친구가 → 어제 만난 친구가 (2026-12-22, owner): a finished one-time action before a noun takes -(으)ㄴ.
+       Narrow on purpose, because 어제 자주 가는 식당, 어제 우는 아이 are fine: a past word right before the verb (only a place
+       or 같이 may stand between), a few verbs with a matching noun, and the noun is the topic or subject. */
+    if ((m = core.match(/^(만나|먹|마시|보|읽|사)는$/)) && DID_NOUN[m[1]].test(next) && !/^(있|없|많)/.test(next2)) {
+      var pi = ctx.i - 1;
+      while (pi >= 0 && ctx.i - pi <= 3 && (/^(같이|함께|처음|우연히)$/.test(ctx.cores[pi]) || /.(에서|하고|랑)$/.test(ctx.cores[pi]) || (/^앞|^옆|^근처/.test(ctx.cores[pi + 1] || "") && /[가-힣]/.test(ctx.cores[pi])))) pi--;
+      if (pi >= 0 && (/^(어제|어젯밤에|그저께|그제|아까|지난주에?|지난달에?|지난번에|작년에?)$/.test(ctx.cores[pi]) || (/^(주|달|주말|번)에$/.test(ctx.cores[pi]) && ctx.cores[pi - 1] === "지난")))
+        return { word: { "만나": "만난", "먹": "먹은", "마시": "마신", "보": "본", "읽": "읽은", "사": "산" }[m[1]], rule: "pastAdn", conf: "high" };
     }
     /* -하다 adjective + 는: 조용하는 곳 → 조용한 곳, 행복하는 살고 → 행복하게 살고 */
     if ((m = core.match(/^(.+)하는$/)) && HA_ADJ.test(m[1] + "하") && !/(만|듯|법|뻔|직)$/.test(m[1]) && next) {

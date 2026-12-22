@@ -19,8 +19,9 @@
   --ink: #141413;
   --body-strong: #252523;
   --body: #3d3d3a;
-  --muted: #6c6a64;
-  --muted-soft: #8e8b82;
+  --muted: #5f5d57;
+  --muted-soft: #67655e;
+  --link: #9a4c34; /* coral, dark enough to read at small sizes */
   /* surfaces */
   --canvas: #faf9f5;
   --surface-soft: #f5f0e8;
@@ -66,7 +67,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ink: #faf9f5; --body-strong: #ece9e2; --body: #d6d2ca; --muted: #a09d96; --muted-soft: #8e8b82;
+    --ink: #faf9f5; --body-strong: #ece9e2; --body: #d6d2ca; --muted: #aba89f; --muted-soft: #a09d96; --link: #e39478;
     --canvas: #181715; --surface-soft: #1f1e1b; --surface-card: #252320; --surface-cream-strong: #302d29;
     --hairline: #34312c; --hairline-soft: #2a2824;
     --surface-dark: #0f0e0d; --surface-dark-elevated: #1f1e1b;
@@ -84,7 +85,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #faf9f5; --body-strong: #ece9e2; --body: #d6d2ca; --muted: #a09d96; --muted-soft: #8e8b82;
+  --ink: #faf9f5; --body-strong: #ece9e2; --body: #d6d2ca; --muted: #aba89f; --muted-soft: #a09d96; --link: #e39478;
   --canvas: #181715; --surface-soft: #1f1e1b; --surface-card: #252320; --surface-cream-strong: #302d29;
   --hairline: #34312c; --hairline-soft: #2a2824;
   --surface-dark: #0f0e0d; --surface-dark-elevated: #1f1e1b;
@@ -1005,4 +1006,57 @@ p, li, dd, td, .note { text-wrap: pretty; }
 @media (max-width: 640px) {
   .my-tabs { gap: 0; justify-content: space-between; }
   .my-tabs .tab { font-size: 14px; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+}
+
+/* ---------- tidy-up of 2026-12-22 ---------- */
+/* links and small coral text (the brand coral itself is too light for small text) */
+a, .item .more, .feature .num, .item .num, .mk-gap { color: var(--link); }
+.foot a { color: var(--on-dark-soft); }
+.cost b, .plan:not(.featured) .pack-credits .bonus { color: var(--link); }
+.ph { display: inline-block; }
+
+/* footer: menu · policies · contact */
+.foot li a { display: inline-block; padding: 5px 0; }
+.foot ul { gap: 0; }
+.fine { color: var(--on-dark-soft); }
+.fine p { margin: 0 0 4px; }
+@media (min-width: 768px) { .foot { grid-template-columns: 2fr 1fr 1fr 1.2fr; } }
+@media (max-width: 767px) {
+  .foot { grid-template-columns: 1fr 1fr; column-gap: var(--s-md); }
+  .foot > :first-child, .foot > .foot-contact { grid-column: 1 / -1; }
+  .foot li a { padding: 10px 0; }
+}
+
+/* phone menu */
+.nav-sub { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--s-sm); padding-top: var(--s-sm); border-top: 1px solid var(--hairline); }
+.sheet nav.main .nav-sub a { font-size: 15px; }
+@media (max-width: 1099px) {
+  .sheet .auth { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-sm); }
+  .sheet .auth .btn { width: 100%; height: 44px; }
+  .sheet .auth .btn.link { border-color: var(--hairline); }
+  .sheet .auth .bell.open { grid-column: 1 / -1; }
+  .sheet .auth .credit { justify-self: end; align-self: center; order: 1; }
+  .sheet .auth .bell { order: 0; }
+  .sheet .auth .btn { order: 2; }
+  .sheet .auth:not(:has(.bell)) .my-btn { grid-column: 1 / -1; }
+}
+
+/* Check result: folded parts are clear rows, buttons line up */
+.result-card .nuance-fold { margin: 0; border-top: 1px solid var(--hairline); }
+.result-card ul.why + .nuance-fold { margin-top: var(--s-md); }
+.result-card .nuance-fold > summary { margin: 0; padding: 14px 4px 14px 0; justify-content: space-between; }
+.result-card .nuance-fold[open] { padding-bottom: var(--s-md); }
+.result-card .variants-fold { border-bottom: 1px solid var(--hairline); }
+.res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-xs); }
+.res-actions .btn { width: 100%; margin: 0; }
+.res-actions .res-card { grid-column: 1 / -1; height: auto; min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+
+/* My page */
+.my-support { margin: var(--s-xl) 0 0; }
+.hist-item .row > .gblocks { margin: 0; }
+.hist-item .gblock { min-height: 32px; padding: 2px 12px; }
+@media (max-width: 767px) {
+  .cr-grid { display: flex; flex-direction: column; }
+  .cr-grid > .pay-col { display: contents; }
+  .balance { order: 0; } .cr-up { order: 1; } .cr-costs { order: 2; } .cr-use { order: 3; } .cr-pay { order: 4; } .cr-rf { order: 5; }
 }

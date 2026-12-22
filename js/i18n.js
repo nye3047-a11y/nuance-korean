@@ -2795,6 +2795,14 @@
     cardQuizTitle: "试一试：哪个合适？", cardNavLbl: "其他语法卡片", cardPrev: "← 上一张", cardNext: "下一张 →", cardTry: "检查自己的句子",
     askNativeBody: "我们不会自动分析你的发音。韩语母语者会听你的录音，并在 12 小时内（工作日）用语音回复。" });
 
+  /* 2026-12-22: tidier footer */
+  extend(I18N.en, { footPolicy: "Policies" });
+  extend(I18N.ja, { footPolicy: "規約とポリシー", tutorTitle: "講師について",
+    /* "|" = a good place to break the line (app.js phrased) */
+    guestTryTitle: "次は自分の文を|試してみましょう", lessonsTitle: "ネイティブ講師と|学ぶ韓国語。" });
+  extend(I18N.zh, { footPolicy: "条款与政策", tutorTitle: "关于老师",
+    lessonsTitle: "跟韩语母语老师|一起学。" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -23,7 +23,9 @@
     minUsers: 5,
     updatedAt: null,
     /* the example buttons 1–6 of Sentence Check (same as SAMPLES in js/app.js): never listed as trending */
-    exclude: ["어제 친구를 만나는데 너무 재미있었어요.", "저는 책를 읽어요.", "학교에 공부해요.", "피곤해서 쉬세요.", "어제 영화 봤어.", "그 식당 음식이 정말 맛있었어."],
+    exclude: ["어제 친구를 만나는데 너무 재미있었어요.", "저는 책를 읽어요.", "학교에 공부해요.", "피곤해서 쉬세요.", "어제 영화 봤어.", "그 식당 음식이 정말 맛있었어.",
+      /* typed by the operator to test the checker (2026-12-22) */
+      "어제 친구는 만나서 밥은 먹고 영화을 봤은 후에 집애 가서 요리을 해 먹엇다"],
     items: [
       { text: "강아지은 산책을 해요.", count: null },
       { text: "저는 커피을 좋아해요.", count: null },

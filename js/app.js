@@ -109,10 +109,16 @@
     p.appendChild(link("", s().refundLink, "#refund"));
     return p;
   }
+  /* Japanese and Chinese have no spaces, so a title could break inside a word: keep each phrase (up to 、。？！， or a "|" in the text) on one line. */
+  function phrased(el, text) {
+    if (lang === "en") { el.textContent = text; return el; }
+    (String(text).match(/[^、。？！，|]+[、。？！，]*/g) || [text]).forEach(function (x) { el.appendChild(h("span", "ph", x)); });
+    return el;
+  }
   function heroBlock(view, eyebrow, title, lead) {
     var hero = section("hero");
     if (eyebrow) hero.inner.appendChild(h("p", "eyebrow", eyebrow));
-    hero.inner.appendChild(h("h1", null, title));
+    hero.inner.appendChild(phrased(h("h1"), title));
     if (lead) hero.inner.appendChild(h("p", "lead", lead));
     view.appendChild(hero.el);
     return hero.inner;
@@ -181,7 +187,13 @@
       r.onclick = function (e) { e.preventDefault(); if (after) after(); openSiteReport(); };
       return r;
     }
-    if (flat) { main.concat(more).forEach(function (x) { n.appendChild(item(x)); }); n.appendChild(reportItem(closeSheet)); return n; }
+    if (flat) { /* phone menu: the four main pages, then the rest smaller in two columns */
+      main.forEach(function (x) { n.appendChild(item(x)); });
+      var sub = h("div", "nav-sub");
+      more.forEach(function (x) { sub.appendChild(item(x)); });
+      sub.appendChild(reportItem(closeSheet)); n.appendChild(sub);
+      return n;
+    }
     main.forEach(function (x) { n.appendChild(item(x)); });
     var inMore = more.some(function (x) { return x[0] === key; });
     var dd = h("div", "nav-more");
@@ -349,6 +361,7 @@
     closeBells();
     document.querySelectorAll(".nav-more.open").forEach(function (d) { d.classList.remove("open"); d.querySelector("button").setAttribute("aria-expanded", "false"); });
   });
+  $("#footReport").onclick = function (e) { e.preventDefault(); openSiteReport(); };
   function closeSheet() { $("#sheet").hidden = true; $("#menuBtn").setAttribute("aria-expanded", "false"); $("#menuBtn").textContent = s().menu; }
   $("#menuBtn").onclick = function () {
     var sh = $("#sheet"), open = sh.hidden;
@@ -984,7 +997,7 @@
     /* a guest just saw an example's answer: invite them to check their own sentence (2026-12-22) */
     if (!user()) {
       var gt = h("div", "guest-try");
-      gt.appendChild(h("h3", null, S.guestTryTitle)); gt.appendChild(h("p", null, S.guestTryBody(ST.FREE_CHECK)));
+      gt.appendChild(phrased(h("h3"), S.guestTryTitle)); gt.appendChild(h("p", null, S.guestTryBody(ST.FREE_CHECK)));
       gt.appendChild(btn("pri", S.guestTryBtn, function () { openDlg("signup", function () { route(); }); }));
       res.appendChild(gt);
     }
@@ -995,7 +1008,7 @@
     /* unsure (2026-12-08): the rules changed nothing in a long sentence. They only check particles, endings and
        common spelling, so word choice / order may still need a fix: say so in the same box. */
     if (unsure) ask.classList.add("unsure");
-    txt.appendChild(h("h3", null, unsure ? S.askMoreTitleUnsure : S.askMoreTitle));
+    txt.appendChild(phrased(h("h3"), unsure ? S.askMoreTitleUnsure : S.askMoreTitle));
     txt.appendChild(h("p", null, unsure ? S.askMoreBodyUnsure : S.askMoreBody));
     ask.appendChild(txt);
     var b = btn("pri", S.askMoreBtn, function () { openCustomAsk(); });
@@ -1162,12 +1175,12 @@
 
     /* Listen button removed from Check results (2026-11-30, user: overlaps Voice Feedback). */
 
-    var row = h("div", "row sp");
+    var row = h("div", "row sp res-actions");
     if (n) {
       var withCard = a.issues.filter(function (i) { return issueCard(i); })[0];
       var card = withCard && issueCard(withCard);
       if (card) {
-        var b = link("btn", S.openCard + ": ", "#card-" + card.id);
+        var b = link("btn res-card", S.openCard + ": ", "#card-" + card.id);
         b.appendChild(ko(h("span", null, card.title)));
         if (card.reviewed) b.appendChild(h("span", "tag ok card-ok", S.reviewedBadge));
         row.appendChild(b);
@@ -1187,7 +1200,7 @@
     };
     row.appendChild(save);
     /* Report a problem (2026-11-30): popup → one row in the sheet's "Reports" tab. Shown for Correct results too. */
-    var repBtn = btn("link", S.report, function () { openReport(text, sit, a, repBtn); });
+    var repBtn = btn("", S.report, function () { openReport(text, sit, a, repBtn); });
     row.appendChild(repBtn);
     res.appendChild(row);
 
@@ -2414,7 +2427,6 @@
     sup.appendChild(document.createTextNode(S.mySupportPre));
     sup.appendChild(link(null, SUPPORT_EMAIL, "mailto:" + SUPPORT_EMAIL));
     sup.appendChild(document.createTextNode(S.mySupportPost));
-    top.appendChild(sup);
     var sec = section(); view.appendChild(sec.el);
     if (tab === "native") myNative(sec.inner);
     else if (tab === "lessons") myLessons(sec.inner);
@@ -2423,6 +2435,7 @@
       if (sub === "reports") myReports(sec.inner);
       else if (sub === "settings") mySettings(sec.inner);
       else myCredits(sec.inner);
+      sec.inner.appendChild(sup); /* only under Account, below the content (2026-12-22) */
     }
     else { topMistakes(sec.inner); myHistory(sec.inner); }
   }
@@ -2899,6 +2912,7 @@
     tags.appendChild(h("span", "tag " + (i.kind === "voice" ? "end" : "part"), i.kind === "voice" ? S.histVoice : S.histCheck));
     if (i.mode) tags.appendChild(h("span", "tag n", i.mode === "tutor" ? S.histTutor : S.histAi));
     if (i.preset) tags.appendChild(h("span", "tag n", presetLabel(i.preset)));
+    if (typeof i.issues === "number") tags.appendChild(h("span", "tag " + (i.issues ? "bad" : "ok"), i.issues ? S.issues(i.issues) : S.noIssue));
     top.appendChild(tags);
     top.appendChild(h("span", "note", fmtDate(i.at)));
     c.appendChild(top);
@@ -2908,10 +2922,10 @@
     if (tn && tn.answer && a && nrm(tn.answer) !== nrm(a.correctedText)) {
       var same = nrm(tn.answer) === nrm(i.text);
       c.appendChild(compareEl(i.text, i.preset, tn.answer, null, function (nat) { if (tn.note) nat.appendChild(h("p", "cmp-memo", tn.note)); }));
-      var tf = h("div", "row");
-      tf.appendChild(h("span", "tag " + (same ? "ok" : "bad"), same ? S.noIssue : S.issues(1)));
-      if (same) tf.appendChild(nativeBadge());
-      c.appendChild(tf);
+      var old = tags.querySelector(".tag.bad, .tag.ok"); /* the native speaker's answer decides */
+      var tf = h("span", "tag " + (same ? "ok" : "bad"), same ? S.noIssue : S.issues(1));
+      if (old) old.replaceWith(tf); else tags.appendChild(tf);
+      if (same) tags.appendChild(nativeBadge());
       return c;
     }
     if (a && a.issues.length) {
@@ -2926,10 +2940,11 @@
       }
     }
     var foot = h("div", "row");
-    if (typeof i.issues === "number") foot.appendChild(h("span", "tag " + (i.issues ? "bad" : "ok"), i.issues ? S.issues(i.issues) : S.noIssue));
     if (i.mode === "tutor") foot.appendChild(h("span", "tag warn", S.reqWaiting));
     if (i.ask) foot.appendChild(h("span", "note", S.histAsk + " " + i.ask));
-    c.appendChild(foot);
+    var gb = a ? grammarBlocks(a.issues) : null;
+    if (gb) { gb.setAttribute("aria-label", S.histCards); foot.appendChild(gb); }
+    if (foot.childNodes.length) c.appendChild(foot);
     /* Voice Feedback: play my own recording, and (AI check) the AI answer read aloud. */
     if (i.kind === "voice") {
       var lr = h("div", "row play-row");
@@ -2941,8 +2956,6 @@
       if (i.mode !== "tutor") lr.appendChild(playBtn(S.playAi, function () { speak(i.corrected || i.text); }, "ai"));
       c.appendChild(lr);
     }
-    var gb = a ? grammarBlocks(a.issues) : null;
-    if (gb) { var gr = h("div", "row gb-row"); gr.appendChild(h("span", "note", S.histCards)); gr.appendChild(gb); c.appendChild(gr); }
     return c;
   }
 
@@ -3022,14 +3035,16 @@
 
   function myCredits(w) {
     var S = s(), cr = ST.get().credits;
-    var g = h("div", "grid two");
+    /* two columns that fill on their own (no gap under the shorter card); on a phone CSS orders the cards */
+    var g = h("div", "grid two cr-grid"), left = h("div", "pay-col"), right = h("div", "pay-col");
+    g.appendChild(left); g.appendChild(right); w.appendChild(g);
     var bal = h("div", "card dark-card balance");
     bal.appendChild(h("div", "h", S.balanceLbl));
     var num = h("div", "big", String(cr.balance)); num.appendChild(h("small", null, S.creditsUnit(cr.balance)));
     bal.appendChild(num);
     bal.appendChild(h("p", "teacher-note", S.perCheck));
     var r = h("div", "row sp"); r.appendChild(link("btn on-dark", S.seePlans, "#pricing")); bal.appendChild(r);
-    g.appendChild(bal);
+    left.appendChild(bal);
 
     var up = h("div", "card");
     up.appendChild(h("h3", "title", S.topUpTitle));
@@ -3045,30 +3060,26 @@
     up.appendChild(packs);
     up.appendChild(h("p", "note sp", S.billingNote));
     up.appendChild(legalLinks());
-    g.appendChild(up);
-    w.appendChild(g);
+    up.classList.add("cr-up"); right.appendChild(up);
 
-    var g2 = h("div", "grid two"); g2.style.marginTop = "24px";
-    g2.appendChild(table(S.usageTitle, cr.usage, function (u) {
+    var use = table(S.usageTitle, cr.usage, function (u) {
       var what = u.kind === "ai" ? S.usageAi + " · " + u.text : u.kind === "tutor" ? S.usageTutor + " · " + u.text : u.kind === "custom" ? S.usageCustom + " · " + u.text : u.text;
       return [fmtDate(u.at), what, String(u.credits)];
-    }, [1]));
+    }, [1]);
+    use.classList.add("cr-use");
     var pay = table(S.purchasesTitle, cr.purchases, function (p) {
       return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : p.kind === "admin" ? S.purchaseAdmin : p.kind === "refund" ? S.purchaseRefund : S.purchaseTopup, "+" + p.credits, money(p.amount)];
     }, []);
     /* Refund box right under Payments & purchases (2026-12-10): opens the refund guide. */
-    var payCol = h("div", "pay-col");
-    payCol.appendChild(pay);
-    payCol.appendChild(refundBox());
-    g2.appendChild(payCol);
-    w.appendChild(g2);
+    pay.classList.add("cr-pay"); right.appendChild(pay);
+    var rf = refundBox(); rf.classList.add("cr-rf"); right.appendChild(rf);
 
-    var costs = h("div", "card"); costs.style.marginTop = "24px";
+    var costs = h("div", "card cr-costs");
     costs.appendChild(h("h3", "title", S.costsTitle));
     var ct = h("table", "list-table"), cb = h("tbody");
     S.costRows.forEach(function (r) { var tr = h("tr"); tr.appendChild(h("td", null, r[0])); tr.appendChild(h("td", "num-cell", typeof r[1] === "number" ? S.costLbl(r[1]) : r[1])); cb.appendChild(tr); });
     ct.appendChild(cb); costs.appendChild(ct);
-    w.appendChild(costs);
+    left.appendChild(costs); left.appendChild(use);
   }
   function table(title, rows, cells, koCols) {
     var c = h("div", "card");

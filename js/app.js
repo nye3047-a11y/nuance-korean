@@ -942,9 +942,12 @@
 
     /* Result status: Correct (green) / Incorrect · n (red). Replaces the situation tag (user request 2026-11-25). */
     var assumed = h("div", "row"); assumed.style.marginTop = "8px";
-    assumed.appendChild(h("span", "tag status " + (n ? "bad" : "ok"), n ? S.statusIncorrect(n) : S.statusCorrect));
+    /* 2026-12-22: "✓ Correct" only when a native speaker confirmed it; otherwise "No issues found" (the rules can miss mistakes). */
+    var sure = !!teacher || nativeConfirmed(text, sit.preset);
+    assumed.appendChild(h("span", "tag status " + (n ? "bad" : sure ? "ok" : "unsure"), n ? S.statusIncorrect(n) : sure ? S.statusCorrect : S.statusNoIssues));
     /* "Assumed: already happened (past)" tag removed 2026-12-11 (user): WHY already explains a past-tense fix. */
     res.appendChild(assumed);
+    if (!n && !sure) res.appendChild(h("p", "note", S.noIssuesNote));
 
     /* Two options (2026-11-30, user: 피곤하니까 쉬어 is fine too): when an ending nuance changed the ending,
        also show the tone-only answer first, if it differs from both the nuance answer and the learner's sentence. */

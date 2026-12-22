@@ -2655,6 +2655,11 @@
     tabReports: "反馈", rpLead: "你提交的问题反馈和退款申请，以及我们的回复。", rpEmpty: "还没有反馈。可以在 Check 结果下方的“Report a problem”或 More › Report 提交。",
     rpWaiting: "等待处理", rpDone: "已回复", rpReply: "我们的回复", rpKind: { check: "句子检查", site: "网站", refund: "退款" } });
 
+  /* 2026-12-22: "No issues found" instead of "✓ Correct" unless a native speaker confirmed the sentence */
+  extend(I18N.en, { statusNoIssues: "No issues found", noIssuesNote: "We found nothing to fix, but the checker can miss mistakes. ✓ Correct appears only when a native speaker has confirmed the sentence." });
+  extend(I18N.ja, { statusNoIssues: "問題は見つかりませんでした", noIssuesNote: "直すところは見つかりませんでしたが、見落としの可能性もあります。「✓ 正しい」は、ネイティブが確認した文にだけ表示されます。" });
+  extend(I18N.zh, { statusNoIssues: "未发现问题", noIssuesNote: "没有发现需要修改的地方，但检查器可能会漏掉错误。只有母语者确认过的句子才会显示“✓ 正确”。" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

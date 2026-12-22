@@ -16,6 +16,27 @@
   var SB_KEY = "sb_publishable_Ysb7orGhf80hmWYNMmAcmg_f87O8Bxy"; /* public by design */
   var BACK_KEY = "nk_back_hash";
 
+  /* 2026-12-22: ad links look like nuancekorean.com/?from=ph-insta. Only that name is kept here (30 days), and it is
+     saved on the account once, right after sign-up (server: note_source). It is removed from the address bar. */
+  var FROM_KEY = "nk_from_v1";
+  (function () {
+    var m = /[?&]from=([A-Za-z0-9_-]{1,32})(?=&|$)/.exec(location.search);
+    if (!m) return;
+    try { localStorage.setItem(FROM_KEY, JSON.stringify({ s: m[1].toLowerCase(), at: Date.now() })); } catch (e) {}
+    try {
+      var rest = location.search.slice(1).split("&").filter(function (x) { return x && x.indexOf("from=") !== 0; }).join("&");
+      history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    } catch (e) {}
+  })();
+  function sendSource() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(FROM_KEY) || "null"); } catch (e) {}
+    if (!d || !d.s) return;
+    function done() { try { localStorage.removeItem(FROM_KEY); } catch (e) {} }
+    if (Date.now() - d.at > 30 * 864e5) { done(); return; }
+    sb.rpc("note_source", { p_from: d.s }).then(function (r) { if (!r.error) done(); }, function () {});
+  }
+
   var sb = null;
   try {
     if (root.supabase && root.supabase.createClient) {
@@ -75,6 +96,7 @@
         if (u) {
           var first = loadedFor !== u.id;
           loadedFor = u.id;
+          if (first) sendSource();
           /* Back from Google / the email link: return to the screen the learner was on. */
           if (event === "SIGNED_IN" && hasBack()) { var back = restoreUrl(); if (location.hash !== back) location.hash = back; }
           if (first || event === "SIGNED_IN" || event === "USER_UPDATED") load(u, first && event === "SIGNED_IN" ? "signedIn" : "loaded");

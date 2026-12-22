@@ -2660,6 +2660,21 @@
   extend(I18N.ja, { statusNoIssues: "問題は見つかりませんでした", noIssuesNote: "直すところは見つかりませんでしたが、見落としの可能性もあります。「✓ 正しい」は、ネイティブが確認した文にだけ表示されます。" });
   extend(I18N.zh, { statusNoIssues: "未发现问题", noIssuesNote: "没有发现需要修改的地方，但检查器可能会漏掉错误。只有母语者确认过的句子才会显示“✓ 正确”。" });
 
+  /* 2026-12-22: sign-up source (ad links with ?from=name) in the privacy policy */
+  function sourceNote(L, updated, account, tracking) {
+    var P = I18N[L].privacy;
+    P.updated = updated; P.sections[3].p.push(account); P.sections[4].li[1] = tracking;
+  }
+  sourceNote("en", "Last updated: December 22, 2026",
+    "If you open the site from one of our ads or posts, the link has a short name such as “ph-insta”. When you create an account, we save that name with it, so we can count how many people each link brought, used the checker, came back or bought credits. The name waits in your browser for up to 30 days. We don't send it to any ad company.",
+    "The site shows no ads and has no tracking cookies or outside analytics tools. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences.");
+  sourceNote("ja", "最終更新：2026年12月22日",
+    "当サイトの広告や投稿のリンクには「ph-insta」のような短い名前が付いています。そのリンクから来てアカウントを作ると、その名前をアカウントと一緒に保存し、リンクごとに登録した人、チェックを使った人、また来た人、クレジットを買った人の数を数えます。名前はブラウザに最長30日間残ります。広告会社には送りません。",
+    "サイトに広告は表示せず、追跡クッキーや外部のアクセス解析ツールも使いません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。");
+  sourceNote("zh", "最后更新：2026年12月22日",
+    "我们的广告或帖子里的链接带有简短的名称，例如“ph-insta”。如果你通过这种链接来到网站并创建账号，我们会把该名称和账号一起保存，用来统计每个链接带来的注册人数，以及使用过检查、再次访问和购买点数的人数。该名称最多在你的浏览器中保留 30 天。我们不会把它发送给广告公司。",
+    "本网站不显示广告，也不使用追踪 Cookie 或外部统计工具。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。");
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

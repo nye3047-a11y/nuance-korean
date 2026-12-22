@@ -2563,6 +2563,36 @@
 
   /* Native feedback (2026-11-27): only the native voice feedback requests and the teacher's replies.
      Replies come from the request sheet (Status "Done" + a Drive link), fetched for this browser's own ids. */
+  /* 2026-12-22: my sentence → the site's answer → the native speaker's answer, side by side (stacked on a phone).
+     The site's answer is worked out again with today's rules. Green in step 2 = what the site changed;
+     green in step 3 = what differs from the site's answer. */
+  function compareEl(text, preset, fixed, fillYou, fillNative) {
+    var S = s(), nrm = JE.sheet ? JE.sheet.normText : normSentence, box = h("div", "cmp");
+    var a = analyzer.analyze(text, { preset: preset || null, text: "" }), site = a.correctedText;
+    function step(n, title, cls) {
+      var el = h("div", "cmp-step" + (cls ? " " + cls : "")), hd = h("div", "cmp-h");
+      hd.appendChild(h("span", "cmp-n", String(n))); hd.appendChild(h("span", null, title)); el.appendChild(hd); box.appendChild(el); return el;
+    }
+    var you = step(1, S.cmpYou);
+    you.appendChild(sentenceEl([[{ t: normSentence(text) }]]));
+    if (preset && presetLabel(preset)) you.appendChild(h("span", "tag n", presetLabel(preset)));
+    if (fillYou) fillYou(you);
+    var st = step(2, S.cmpSite);
+    st.appendChild(sentenceEl(a.issues.length ? wordDiff(text, site, "ok") : [[{ t: normSentence(text) }]]));
+    if (a.issues.length) {
+      var ch = h("div", "row cmp-changes");
+      a.issues.forEach(function (i) { var t = ko(h("span", "change")); t.appendChild(h("s", null, i.wrong)); t.appendChild(document.createTextNode(" → ")); t.appendChild(h("b", null, i.right)); ch.appendChild(t); });
+      st.appendChild(ch);
+    } else st.appendChild(h("p", "note", S.statusNoIssues));
+    var nat = step(3, S.cmpNative, "native");
+    if (fixed) {
+      var same = nrm(fixed) === nrm(site), right = nrm(fixed) === nrm(text);
+      nat.appendChild(sentenceEl(same ? [[{ t: normSentence(fixed) }]] : wordDiff(site, fixed, "ok")));
+      nat.appendChild(h("span", "tag " + (right || same ? "ok" : "coral"), right ? S.cmpRight : same ? S.cmpSame : S.cmpDiff));
+    }
+    if (fillNative) fillNative(nat);
+    return box;
+  }
   function myNative(w) {
     var S = s();
     w.appendChild(h("p", "lead flush", S.nativeLead));
@@ -2587,39 +2617,32 @@
         if (q.status === "done" && q.seen === false) tags.appendChild(h("span", "tag coral", S.nativeNew));
         top.appendChild(tags); top.appendChild(h("span", "when", fmtDate(q.at)));
         c.appendChild(top);
-        c.appendChild(h("div", "h", S.nativeYouSent));
-        c.appendChild(ko(h("p", "sentence", q.text)));
-        if (isQ) {
-          if (q.preset) c.appendChild(h("span", "tag n", presetLabel(q.preset)));
-          c.appendChild(h("div", "h", S.customYourQ));
-          c.appendChild(h("p", "q-text", q.ask));
-        } else {
-          if (q.ask) c.appendChild(h("p", "note", S.nativeNoteLbl + ": " + q.ask));
+        if (isQ && q.ask) { c.appendChild(h("div", "h", S.customYourQ)); c.appendChild(h("p", "q-text", q.ask)); }
+        else if (q.ask) c.appendChild(h("p", "note", S.nativeNoteLbl + ": " + q.ask));
+        c.appendChild(compareEl(q.text, q.preset, q.status === "done" && q.reply ? q.reply.fixed : null, function (you) {
+          if (isQ) return;
           /* not in this browser (another device) → the copy the request sheet keeps (2026-12-14) */
-          var mine = h("div", "row play-row"); mine.appendChild(playBtn(S.playMine, function (b) { playStored(q.id, b, function () { return JE.sheet.fetchMyAudio(q.id); }, S.recordingGone); })); c.appendChild(mine);
-        }
-        if (q.status === "done" && q.reply) {
-          c.appendChild(h("div", "h", S.nativeReplyTitle));
-          if (q.reply.audio) {
-            /* The reply audio comes from the request sheet (not Drive's embedded player, which
-               other sites and Safari cannot load) and is kept in this browser after the first play. */
-            var rr = h("div", "row play-row");
-            rr.appendChild(playBtn(S.playNative, function (b) { playStored("reply-" + q.id, b, function () { return JE.sheet.fetchReplyAudio(q.id); }); }, "native"));
-            rr.appendChild(h("span", "tag n native-src", S.nativeVoiceBadge));
-            c.appendChild(rr);
+          var mine = h("div", "row play-row"); mine.appendChild(playBtn(S.playMine, function (b) { playStored(q.id, b, function () { return JE.sheet.fetchMyAudio(q.id); }, S.recordingGone); })); you.appendChild(mine);
+        }, function (nat) {
+          if (q.status === "done" && q.reply) {
+            if (q.reply.audio) {
+              /* The reply audio comes from the request sheet (not Drive's embedded player, which
+                 other sites and Safari cannot load) and is kept in this browser after the first play. */
+              var rr = h("div", "row play-row");
+              rr.appendChild(playBtn(S.playNative, function (b) { playStored("reply-" + q.id, b, function () { return JE.sheet.fetchReplyAudio(q.id); }); }, "native"));
+              rr.appendChild(h("span", "tag n native-src", S.nativeVoiceBadge));
+              nat.appendChild(rr);
+            }
+            if (q.reply.comment) nat.appendChild(h("p", "cmp-memo", q.reply.comment));
+            return;
           }
-          if (q.reply.comment) { var box = h("div", "nuance"); box.appendChild(h("p", null, q.reply.comment)); c.appendChild(box); }
-          if (q.reply.fixed) {
-            c.appendChild(h("div", "h", S.customFixedLbl));
-            var fx = h("div", "fix"); fx.appendChild(ko(h("p", "sentence", q.reply.fixed))); c.appendChild(fx);
-          }
-        } else {
-          if (!back) c.appendChild(h("p", "note", isQ ? S.customWaitingNote : S.nativeWaitingNote));
+          nat.classList.add("empty");
+          if (!back) nat.appendChild(h("p", "note", isQ ? S.customWaitingNote : S.nativeWaitingNote));
           /* no answer in 72 hours → credits come back by themselves (2026-12-22) */
           var rs = refundState(q);
-          if (rs === "wait") c.appendChild(h("p", "note", S.rfAuto(isQ ? COST_CUSTOM : COST_TUTOR)));
-          else if (rs === "done") c.appendChild(h("span", "tag ok", "✓ " + S.rfReturned(isQ ? COST_CUSTOM : COST_TUTOR)));
-        }
+          if (rs === "wait") nat.appendChild(h("p", "note", S.rfAuto(isQ ? COST_CUSTOM : COST_TUTOR)));
+          else if (rs === "done") nat.appendChild(h("span", "tag ok", "✓ " + S.rfReturned(isQ ? COST_CUSTOM : COST_TUTOR)));
+        }));
         list.appendChild(c);
       });
     }
@@ -2748,14 +2771,8 @@
     /* A native speaker corrected this sentence after it was checked (2026-12-10): show their answer. */
     var tn = i.kind === "check" ? teacherAnswer(i.text, { preset: i.preset || null, text: i.custom || "" }) : null, nrm = JE.sheet ? JE.sheet.normText : normSentence;
     if (tn && tn.answer && a && nrm(tn.answer) !== nrm(a.correctedText)) {
-      c.appendChild(ko(h("p", "sentence", i.text)));
       var same = nrm(tn.answer) === nrm(i.text);
-      if (!same) {
-        var tx = h("p", "sentence fixline"); tx.appendChild(h("span", "arrow", "→ "));
-        tx.appendChild(ko(h("span", null, tn.answer))); tx.appendChild(nativeBadge()); c.appendChild(tx);
-      }
-      c.appendChild(h("p", "note", S.teacherFixed));
-      if (tn.note) c.appendChild(h("p", "note", S.teacherNote + ": " + tn.note));
+      c.appendChild(compareEl(i.text, i.preset, tn.answer, null, function (nat) { if (tn.note) nat.appendChild(h("p", "cmp-memo", tn.note)); }));
       var tf = h("div", "row");
       tf.appendChild(h("span", "tag " + (same ? "ok" : "bad"), same ? S.noIssue : S.issues(1)));
       if (same) tf.appendChild(nativeBadge());

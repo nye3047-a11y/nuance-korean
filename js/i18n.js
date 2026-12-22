@@ -2748,6 +2748,11 @@
       motAn: "못 表示“不能做”，用于动作；춥다 这类词用 안。",
       dwae: "돼 是 되어 的缩写。能换成 되어 就写 돼：돼요、됐어요。" } });
 
+  /* 2026-12-22: my sentence → site → native speaker, side by side */
+  extend(I18N.en, { cmpYou: "Your sentence", cmpSite: "Site’s answer", cmpNative: "Native speaker", cmpRight: "✓ Your sentence was right", cmpSame: "✓ Agrees with the site", cmpDiff: "Different from the site" });
+  extend(I18N.ja, { cmpYou: "あなたの文", cmpSite: "サイトの答え", cmpNative: "ネイティブの答え", cmpRight: "✓ あなたの文で正解", cmpSame: "✓ サイトと同じ答え", cmpDiff: "サイトと違う答え" });
+  extend(I18N.zh, { cmpYou: "你的句子", cmpSite: "网站的答案", cmpNative: "母语者的答案", cmpRight: "✓ 你的句子是对的", cmpSame: "✓ 与网站答案一致", cmpDiff: "与网站答案不同" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -42,7 +42,7 @@
     "따르": "따랐", "치르": "치렀", "들르": "들렀"
   };
   /* ㅂ-irregular stems (ㅂ → 우/워). 돕/곱 are listed above. */
-  var B_IRREGULAR = /(춥|덥|어렵|쉽|맵|가깝|무겁|가볍|귀엽|즐겁|반갑|아름답|고맙|굽|눕|줍|부럽|시끄럽|더럽|뜨겁|차갑|무섭)$/;
+  var B_IRREGULAR = /(미끄럽|춥|덥|어렵|쉽|맵|가깝|무겁|가볍|귀엽|즐겁|반갑|아름답|고맙|굽|눕|줍|부럽|시끄럽|더럽|뜨겁|차갑|무섭)$/;
 
   /* Returns the past stem ending in ㅆ (만나 → 만났, 듣 → 들었), or null. */
   function pastStem(stem) {
@@ -309,6 +309,8 @@
   function parsePredicate(word, q, prev) {
     var m, sf = parseSfx(word, q);
     if (sf) return sf;
+    /* 마음에 들어요, 잠이 들어요, 힘이 들어요 = 들다 (듭니다); 들어요 alone could also be 듣다 (2026-12-22) */
+    if (/^들어요?$/.test(word) && /^(마음에|맘에|눈에|잠이|힘이|힘도|나이가|정이|철이|돈이|시간이|비용이|감기가|감기에|생각이|기분이|느낌이|햇빛이|물이|단풍이)$/.test(prev || "")) return { kind: "pres", stem: "들" };
     if (/^겁니[다까]$/.test(word)) return { kind: "cop", noun: "거" }; /* 겁니다 = 것입니다, not 거 + -ㅂ니다 (2026-12-04 corpus) */
     if ((m = word.match(/^(.+?)(이에요|예요|입니다|입니까|이야|이다)$/)) && m[1]) {
       var noun = m[1];
@@ -389,6 +391,13 @@
       if (q) return null;
       return pr.past ? pr.P + "다" : plainPres(pr.stem);
     }
+    if (pr.kind === "hon" && pr.honSubj) {
+      /* 어머니께서는 … 준비하세요 tells what someone respected does: 준비하십니다 / 준비하셔, not the command 준비하십시오 (2026-12-22) */
+      var hst = pr.stem + (hasFinal(last(pr.stem)) ? "으" : "");
+      if (target === "casual") return hst + "셔";
+      if (target === "formal") return hst + (q ? "십니까" : "십니다");
+      return target === "plain" && !q ? hst + "신다" : null;
+    }
     if (pr.kind === "hon") {
       if (/^(주무|드|계)$/.test(pr.stem)) return null; /* 주무세요 / 드세요 / 계세요 are special honorific verbs (주뭐 ✕) */
       if (target === "casual") return inf(pr.stem);
@@ -425,10 +434,12 @@
   /* Questions to a boss sound more natural in 해요체 than in 합니까. */
   function adjustForQuestion(target, q) { return target === "formal" && q ? "polite" : target; }
 
-  var PRON_DOWN = { "저는": "나는", "저도": "나도", "제가": "내가", "저를": "나를", "저한테": "나한테", "저랑": "나랑", "저의": "나의", "제": "내", "저": "나", "저희": "우리", "저희는": "우리는" };
+  var PRON_DOWN = { "저는": "나는", "저도": "나도", "제가": "내가", "저를": "나를", "저한테": "나한테", "저랑": "나랑", "저의": "나의", "제": "내", "저": "나", "저희": "우리", "저희는": "우리는",
+    "저에게": "나에게", "저에게는": "나에게는", "저에게도": "나에게도", "저한테는": "나한테는", "저한테도": "나한테도", "제게": "내게", "저하고": "나하고", "저와": "나와", "저보다": "나보다", "저만": "나만", "저희가": "우리가", "저희를": "우리를", "저희에게": "우리에게" };
   /* 저 + these nouns is the demonstrative "that" (저 사람), not "I" */
   var DEM_NEXT = /^(사람|분|것|거|곳|쪽|집|건물|아이|애|남자|여자|친구|학생|책|차|산|나무|가게|식당|방|옷|강아지|고양이|하늘|위|아래|앞|뒤|옆|안|밖|때|날|길|문|건|게|정도|만큼)/;
-  var PRON_UP = { "나는": "저는", "나도": "저도", "내가": "제가", "나를": "저를", "나한테": "저한테", "나랑": "저랑", "나의": "저의", "내": "제", "난": "전", "나": "저" };
+  var PRON_UP = { "나는": "저는", "나도": "저도", "내가": "제가", "나를": "저를", "나한테": "저한테", "나랑": "저랑", "나의": "저의", "내": "제", "난": "전", "나": "저",
+    "나에게": "저에게", "나에게는": "저에게는", "나에게도": "저에게도", "나한테는": "저한테는", "나한테도": "저한테도", "내게": "제게", "나하고": "저하고", "나보다": "저보다", "나만": "저만" }; /* not 나와: also "come out" */
 
   /* ---------- Analysis ---------- */
   function splitParticle(core) {
@@ -681,6 +692,10 @@
   /* Returns { word, punct?, formalPlain? } or { fail: adviceKey }. */
   /* Suggestion questions that are already soft (쉬는 게 어때?, 쉬지 그래?): 어때 / 그래 are not stems to add -지 / -거든 to
      (that made 어때지?, 그래지?). Soft / Ask keep them and only fit the level; Explain / Recall give advice. */
+  /* the last clause, so 지금 in an earlier one does not count */
+  /* -(으)ㄹ 생각 / 계획 (산책할 생각), not 좋은 생각 */
+  function planBefore(t) { var m = String(t || "").match(/([가-힣])\s+(?:생각|계획|예정|작정)\S*\s*$/); return !!m && parts(m[1]).jong === JONG_L; }
+  function clauseTail(t) { return " " + String(t || "").trim().replace(/[.!~…]+$/, "").split(/(?:지만|는데|은데|니까|아서|어서|해서|[.!?,])\s+/).pop(); }
   var SUGGEST_END = { "어때": "어때", "어때요": "어때", "어떻습니까": "어때", "그래": "그래", "그래요": "그래" };
   function renderNuance(pr, nu, T, q, text, base) {
     /* A sentence that stops on a connecting ending (공부해서, 하는데, 입학하고 나서, 옆에서) has no final predicate to reshape (2026-12-08 review: all hidden) */
@@ -772,12 +787,15 @@
         if (T === "formal") return formal();
         return { word: P + (T === "casual" ? "나" : "나요") };
       }
+      /* 산책할 생각이더라고요 ✕: a plan is the speaker's own unless someone else is the topic (2026-12-22) */
+      if (cop !== null && /^(생각|계획|예정|작정)$/.test(cop) && !past && planBefore(text) && !/(^|\s)(?!(?:비|눈|시간|수업|시험|일|학교|회사|날씨|저|나)(?:은|는|이|가)\s)[가-힣]*(친구|동생|언니|누나|오빠|형|씨|님|어머니|아버지|엄마|아빠|할머니|할아버지|사람|남편|아내|딸|아들|그|그녀|그들|학생|들)(은|는|이|가|도|께서|께서는)\s/.test(text || "")) return { fail: "nuanceRecallSelf" };
       if (cop !== null && /(^|\s)(저는|나는|전|난|제가|내가)\s/.test(text || "")) return { fail: "nuanceRecallSelf" }; /* 나는 학생이더라 ✕ */
       /* My own feelings take no -더라: 저는 행복하더라고요 ✕, (나는) 기쁘더라 ✕ (2026-12-09 review) */
       if (!past && stem && /(행복하|기쁘|슬프|외롭|우울하|괴롭|서운하|섭섭하|속상하)$/.test(stem) && /(^|\s)(저는|나는|전|난|제가|내가)\s/.test(text || "")) return { fail: "nuanceRecallSelf" };
       /* Formal (2026-12-04, user): -더군요 is rarely said in real life → -더라고요 (해요체, fine at work too). */
       if (T === "formal") return desc && (cop !== null || stem) ? { word: (cop !== null ? B : stem) + "더라고요" } : formal();
       if (past && /[가-힣]이었$/.test(P) && P.length > 3) return { word: P.slice(0, -1) + (T === "casual" ? "더라" : "더라고요") }; /* 휴관일이었 → 휴관일이더라고요, not 이었었죠 */
+      if (past && /(^|\s)(지금|지금은|이제|이제는|요즘|요즘은|현재|현재는)\s/.test(clauseTail(text))) return { fail: "nuanceNoPredicate" }; /* 지금은 익숙해졌었죠 ✕: -었었- is about back then, not now (2026-12-22) */
       if (past && !desc) return { word: P + (T === "casual" ? "었지" : "었죠") };   /* 봤었죠: looking back at it */
       if (!past && !desc) return { fail: "nuanceRecallPast" };                  /* 마시더라고요 needs a past event */
       var S0 = cop !== null ? B : stem;
@@ -958,6 +976,17 @@
     return null;
   }
 
+  /* A particle stuck on a finished sentence: 좋아해요가. → 좋아해요., 먹었어요에게. → 먹었어요. (2026-12-22, owner's 50 sentences).
+     Only at the end of a sentence, and only after a real 해요체 / 합니다체 ending: 요가, 필요가, 담요를, 가요를 are nouns. */
+  var YO_NOUN = /^(필요|중요|수요|담요|동요|민요|소요|주요|개요|강요|고요|속요|노래요)$/;
+  function endParticle(core, prev) {
+    var m = core.match(/^(.+(?:요|니다))(가|이|를|을|에게|한테|은|는)$/);
+    if (!m || YO_NOUN.test(m[1])) return null;
+    if (m[1] === "가요" && !/(에|로|자주|매일|같이|안|못|꼭|빨리)$/.test(prev || "")) return null; /* 가요 = pop song */
+    if (!parsePredicate(m[1], false, prev)) return null;
+    return { word: m[1], p: m[2] };
+  }
+
   function analyze(text, situation) {
     var sit = readSituation(situation);
     /* 친구야, 어제 숙제 했어요? → 했어? (2026-12-16 blind test): calling someone with -야 / -아 is 반말, so the sentence follows it
@@ -999,6 +1028,15 @@
       wi++;
       var before = seenText; seenText += core + " ";
       var prevW0 = prevCore; prevCore = core;
+
+      if (wi === cores.length - 1 || /[.!?。…]/.test(w.punct || "")) {
+        var ep = endParticle(core, prevW0);
+        if (ep) {
+          setIssue(w, [{ t: ep.word }, { t: ep.p, c: "bad" }], ep.word, [{ t: ep.word, c: "ok" }], { rule: "endPart", card: null, conf: "high" });
+          w.spell = true;
+          return;
+        }
+      }
 
       /* common misspelled words (2026-12-08): 됬 → 됐, 먹어러 → 먹으러, 곳이예요 → 곳이에요 … */
       var sw = spellWord(core, cores[wi + 1], cores[wi - 1]);
@@ -1265,6 +1303,8 @@
       var k = i + 1;
       while (k < real.length && ADVERBS.test(real[k].core)) k++;
       if (k >= real.length || !/^(도와|도왔|초대)/.test(real[k].core)) return;
+      /* 선생님에게 도와 달라고 했어요 = asked the teacher for help: 에게 goes with the asking (2026-12-22) */
+      if (/(달라|달래|달랬)/.test(real[k].core) || (real[k + 1] && /^(달라|달래|달랬)/.test(real[k + 1].core))) return;
       var st7 = w.particle.stem, ob = hasFinal(last(st7)) ? "을" : "를";
       setIssue(w, [{ t: st7 }, { t: w.particle.p, c: "bad" }], st7 + ob, [{ t: st7 }, { t: ob, c: "ok" }], { rule: "helpObj", card: "eul-reul", conf: "high" });
     });
@@ -1388,6 +1428,14 @@
       });
     }
 
+    /* the word's own sentence has a respected subject: 어머니께서는, 선생님이 … */
+    function markHon(pr, i) {
+      if (!pr || pr.kind !== "hon") return pr;
+      for (var k = i - 1; k >= 0 && !/[.!?。]/.test(real[k].punct || ""); k--) {
+        if (/께서는?$/.test(real[k].core) || (HON_PERSON.test(real[k].core) && /(은|는|이|가)$/.test(real[k].core))) { pr.honSubj = true; break; }
+      }
+      return pr;
+    }
     /* speech level: rewrite the last word for the situation; advice when we can't */
     var level = speechLevel(lastWord), target = targetLevel(sit, level), applied = level;
     var lw = real[real.length - 1];
@@ -1518,7 +1566,7 @@
       var q = /\?/.test(lw.punct || "");
       target = adjustForQuestion(target, q);
       var base = lw.spell ? lw.fix.right : lw.core;
-      var pr = jiPast ? { kind: "past", P: jiPast.P } : parsePredicate(base, q, prevLast);
+      var pr = jiPast ? { kind: "past", P: jiPast.P } : markHon(parsePredicate(base, q, prevLast), real.length - 1);
       var lvRule = jiPast ? "jiNews" : "level";
       var nw = renderLevel(pr, target, q);
       /* 힘들어요 → 힘들어: going down to 반말 only drops 요, no stem needed (듣/들 can't be told apart). */
@@ -1543,6 +1591,36 @@
         if (target !== level) mapPronouns(target, level); /* only -지 changed: keep 저/나 */
       } else target = null;
     } else target = null;
+    /* Two or more sentences: the earlier ones follow the chosen tone too (2026-12-22: only the last one changed before). */
+    if (sit.given) {
+      var midFrom = null, midTo = null, inQuote = false;
+      real.forEach(function (w, i) {
+        var qs = (w.core + (w.punct || "")).match(/["“”]/g), wasIn = inQuote;
+        if (qs && qs.length % 2) inQuote = !inQuote;
+        if (i === real.length - 1 || wasIn || qs || !/[.!?。]/.test(w.punct || "") || (w.fix && !w.spell)) return;
+        var bm0 = w.spell ? w.fix.right : w.core, qm = /\?/.test(w.punct);
+        if (/^(안녕하세요|안녕하십니까|아니요|아니에요|네|예)$/.test(bm0)) return;
+        var lm = speechLevel(bm0), tm = targetLevel(sit, lm);
+        if (!tm) return;
+        /* "주변 분위기를 밝게." / "여행을 통해서." are fragments, not 반말: only sure 반말 endings count here */
+        if (lm === "casual" && !(isH(bm0.charAt(bm0.length - 2)) && parts(bm0.charAt(bm0.length - 2)).jong === JONG_SS && /어$/.test(bm0)) && !/(이야|거야|해)$/.test(bm0)) return;
+        tm = adjustForQuestion(tm, qm);
+        if (tm === lm) return;
+        var nm = renderLevel(markHon(parsePredicate(bm0, qm, i > 0 ? real[i - 1].core : ""), i), tm, qm);
+        if (!nm && tm === "casual" && /[아어워해와봐줘셔켜려혀]요$/.test(bm0)) nm = bm0.slice(0, -1);
+        if (!nm || nm === bm0) return;
+        if (w.spell) {
+          w.fix = { right: nm, segs: diffSegs(w.core, nm) };
+          issues.push({ rule: "level", wrong: bm0, right: nm, card: null, confidence: "high", fromSituation: false });
+        } else {
+          var km = 0; while (km < nm.length && km < w.core.length && nm.charAt(km) === w.core.charAt(km)) km++;
+          setIssue(w, [{ t: w.core.slice(0, km) }, { t: w.core.slice(km), c: "bad" }], nm, null, { rule: "level", card: null, conf: "high" });
+        }
+        issues[issues.length - 1].from = lm; issues[issues.length - 1].to = tm;
+        midFrom = lm; midTo = tm;
+      });
+      if (midTo) mapPronouns(midTo, midFrom);
+    }
     function flatFix(w) { return w.fix && typeof w.fix.right === "string" ? w.fix.right : w.core; }
     /* 저/제가 + 반말 or -다 (저는 학생이야, 제가 숙제를 했다) → 나/내가.
        The pronoun follows the final ending, tone chosen or not (2026-12-08, user: -다 writing uses 나 too).
@@ -1550,7 +1628,7 @@
     var finalLv = applied || level, finalW = real.length ? flatFix(real[real.length - 1]) : "";
     /* Only 저 → 나 (user's request). 나 + -요 is kept: the reviewed answers left 나는 … 갔어요 as it is.
        The last word must really end the sentence: not a noun (제 바지) or a connective (왔는데). */
-    var endsHere = finalW && !/(서|는데|은데|던데|지만|면서|니까|고|며|면|읍시다)$/.test(finalW) && !letsEnding(finalW) && /* 갑시다 is "let's", not the -다 style */
+    var endsHere = finalW && !/(서|는데|은데|던데|지만|면서|니까|고|며|면|읍시다)$/.test(finalW) && !/^(요가|휴가)$/.test(finalW) && !GA_NOUNS.test(finalW) && !letsEnding(finalW) && /* 갑시다 is "let's", not the -다 style */
       (finalLv === "plain" || !!parsePredicate(finalW, false, real.length > 1 ? real[real.length - 2].core : ""));
     if ((finalLv === "casual" || finalLv === "plain") && endsHere && !selfLets && real.length > 1) {
       var pmap = PRON_DOWN, inQ = false;
@@ -1573,10 +1651,24 @@
       if (sit.listener === "diary" && (level === "polite" || level === "formal")) advice.push("diaryStyle");
     }
 
+    /* 어제 밤에 / 어제밤에 → 어젯밤에 (standard spelling, 2026-12-22 user decision). Two words become one, so it runs last:
+       the other rules above still see 어제. */
+    words.forEach(function (w, i) {
+      if (w.fix || !w.core) return;
+      var one = w.core.match(/^어제밤(.*)$/), sp = words[i + 1], nx = words[i + 2];
+      if (one) { var o1 = "어젯밤" + one[1]; setIssue(w, [{ t: w.core, c: "bad" }], o1, [{ t: o1, c: "ok" }], { rule: "spellWord", card: null, conf: "high" }); return; }
+      if (w.core !== "어제" || w.punct || !sp || sp.space === undefined || !nx || nx.fix || !/^밤(에|에는|에도|에만|부터|까지|의|은|이|엔)?$/.test(nx.core || "")) return;
+      var r2 = "어젯" + nx.core;
+      setIssue(w, [{ t: w.core, c: "bad" }], r2, [{ t: r2, c: "ok" }], { rule: "spellWord", card: null, conf: "high" });
+      issues[issues.length - 1].wrong = w.core + " " + nx.core;
+      nx.segs = [{ t: nx.core, c: "bad" }]; nx.fix = { right: "", segs: [] };
+      sp.dropped = true;
+    });
+
     /* Build display groups. */
     var orig = [], fixed = [];
     words.forEach(function (w) {
-      if (w.space !== undefined) { orig.push([{ t: w.space }]); fixed.push([{ t: w.space }]); return; }
+      if (w.space !== undefined) { orig.push([{ t: w.space }]); fixed.push([{ t: w.dropped ? "" : w.space }]); return; }
       var o = w.segs.slice(), f = w.fix ? w.fix.segs.slice() : w.segs.map(function (s) { return { t: s.t, c: s.c === "bad" ? undefined : s.c }; });
       var fp = w.fix && w.fix.punct !== undefined ? w.fix.punct : w.punct;
       if (w.punct) o.push({ t: w.punct });

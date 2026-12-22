@@ -32,7 +32,7 @@
     /* The teacher's own sentence for #8: the reason rule would change 있어서 + 마세요 to 있으니까. */
     { text: "동생이 방에서 자고 있어서 깨우지 마세요.", preset: null, answer: "동생이 방에서 자고 있어서 깨우지 마세요.", by: "Adelin", at: "2026-11-30", src: "test100 #8 answer" },
     { text: "친구한테 선물을 받았어요, 그래서 기분이 좋았는데.", preset: null, answer: "친구한테 선물을 받았어요, 그래서 기분이 좋았는데.", by: "Adelin", at: "2026-11-30", src: "test100 #13" },
-    { text: "어제 밤에 늦게 자서 오늘 아침에 일찍 일어나세요.", preset: null, answer: "어제 밤에 늦게 잤지만 오늘 아침은 일찍 일어나세요.", by: "Adelin", at: "2026-11-30", src: "test100 #16" },
+    { text: "어제 밤에 늦게 자서 오늘 아침에 일찍 일어나세요.", preset: null, answer: "어젯밤에 늦게 잤지만 오늘 아침은 일찍 일어나세요.", by: "Adelin", at: "2026-11-30", src: "test100 #16" },
     { text: "한국어 공부가 재미있는데 매일 공부해요.", preset: null, answer: "한국어 공부가 재미있어서 매일 공부해요.", by: "Adelin", at: "2026-11-30", src: "test100 #17" },
     { text: "어제 친구랑 전화하는데 2시간 동안 했어요.", preset: null, answer: "어제 친구랑 전화했는데 2시간 동안 했어요.", by: "Adelin", at: "2026-11-30", src: "test100 #23" },
     { text: "서울에 도착하니까 친구한테 연락하세요.", preset: null, answer: "서울에 도착하면 친구한테 연락하세요.", by: "Adelin", at: "2026-11-30", src: "test100 #24" },
@@ -46,7 +46,7 @@
     { text: "한국에 살면서 한국 문화가 이해해요.", preset: null, answer: "한국에 살면서 한국 문화를 이해해요.", by: "Adelin", at: "2026-11-30", src: "test100 #40" },
     { text: "오늘 기분이 좋아서 노래를 부르세요.", preset: null, answer: "오늘 기분이 좋으니까 노래를 불러요.", by: "Adelin", at: "2026-11-30", src: "test100 #43" },
     { text: "물은 마시고 싶어서 카페에 들어갔어요.", preset: null, answer: "물을 마시고 싶어서 카페에 들어갔어요.", by: "Adelin", at: "2026-11-30", src: "test100 #45" },
-    { text: "어제 밤에 비가 많이 오는데 잠을 못 잤어요.", preset: null, answer: "어제 밤에 비가 많이 와서 잠을 못 잤어요.", by: "Adelin", at: "2026-11-30", src: "test100 #47" },
+    { text: "어제 밤에 비가 많이 오는데 잠을 못 잤어요.", preset: null, answer: "어젯밤에 비가 많이 와서 잠을 못 잤어요.", by: "Adelin", at: "2026-11-30", src: "test100 #47" },
     { text: "친구가 나 보고 같이 가자고 했어요.", preset: null, answer: "친구가 나 보고 같이 가자고 했어요.", by: "Adelin", at: "2026-11-30", src: "test100 #49" },
     { text: "나는 주말마다 등산을 가는데 건강해졌어요.", preset: null, answer: "나는 주말마다 등산을 가서 건강해졌어요.", by: "Adelin", at: "2026-11-30", src: "test100 #53" },
     { text: "어제 친구 집에서 놀는데 너무 늦게 집에 왔어요.", preset: null, answer: "어제 친구 집에서 놀았는데 너무 늦게 집에 왔어요.", by: "Adelin", at: "2026-11-30", src: "test100 #55" },

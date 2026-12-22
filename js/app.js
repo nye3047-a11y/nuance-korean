@@ -312,6 +312,7 @@
     var mine = JE.auth && JE.auth.myRequests ? JE.auth.myRequests() : Promise.resolve(null);
     mine.then(function (rows) {
       if (rows) ST.mergeRequests(rows);
+      notifyCreditsBack();
       var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
       if (ids.length && JE.sheet.fetchReplies) JE.sheet.fetchReplies(ids).then(function (rs) { if (rs.length) ST.applyReplies(rs); });
     });
@@ -1742,31 +1743,19 @@
      the server takes those credits off the balance and makes a refund id, the sheet adds a "To do" row in
      the Refunds tab, the owner sends the money and sets Done → the learner's bell.
      Credits back for a native request with no answer in 72 hours: a button on that card in Native feedback. */
-  var RF_HOURS = 72;
   function refundState(q) {
     if (q.refundedAt) return "done";
     if (q.status === "done" || q.reply || !q.srv) return "answered";
-    return (q.paidAt || q.at || 0) + RF_HOURS * 3600e3 - Date.now() > 0 ? "wait" : "ready";
+    return "wait";
   }
-  function creditsBackBtn(q, after) {
-    var S = s(), cost = q.kind === "custom" ? COST_CUSTOM : COST_TUTOR;
-    var b = btn("", S.rfGetBack(cost), function () {
-      b.disabled = true; b.textContent = S.rfChecking;
-      JE.sheet.requestRefund(q.id).then(function (r) {
-        if (r && r.ok) {
-          ST.markRefunded(q.id);
-          ST.notify({ id: "refund-" + q.id, kind: "refund", text: q.text || "", note: S.rfDoneNote(r.credits), href: "#my-native" });
-          toast(S.rfDoneToast(r.credits));
-          if (AUTH && AUTH.refresh) AUTH.refresh();
-        } else {
-          var e = r && r.error;
-          if (e === "already") ST.markRefunded(q.id);
-          toast(S.rfErr[e] || S.rfErr.failed);
-        }
-        if (after) after();
-      });
+  /* Credits of an unanswered request come back by themselves after 72 hours (the sheet's hourly timer, 2026-12-22):
+     tell the learner once in the bell. The same thing also goes out by email. */
+  function notifyCreditsBack() {
+    var S = s();
+    (ST.get().requests || []).forEach(function (q) {
+      if (!q.srv || !q.refundedAt || Date.now() - q.refundedAt > 30 * 864e5) return;
+      ST.notify({ id: "refund-" + q.id, kind: "refund", text: q.text || "", note: S.rfDoneNote(q.kind === "custom" ? COST_CUSTOM : COST_TUTOR), at: q.refundedAt, href: "#my-native" });
     });
-    return b;
   }
   /* The refund box under Payments & purchases. */
   function refundBox() {
@@ -2332,13 +2321,131 @@
     sup.appendChild(document.createTextNode(S.mySupportPost));
     top.appendChild(sup);
     var sec = section(); view.appendChild(sec.el);
-    if (tab === "history") myHistory(sec.inner);
+    if (tab === "history") { topMistakes(sec.inner); myHistory(sec.inner); }
     else if (tab === "native") myNative(sec.inner);
     else if (tab === "lessons") myLessons(sec.inner);
     else if (tab === "reports") myReports(sec.inner);
     else if (tab === "credits") myCredits(sec.inner);
     else if (tab === "settings") mySettings(sec.inner);
     else myNotes(sec.inner);
+  }
+
+  /* ---------- My page: the learner's two most repeated mistakes (2026-12-22) ----------
+     Built from the saved history, in this browser: every sentence is checked again without a tone and each correction is put
+     into a confusion the learner can recognise (에 or 에서). Counted once per different sentence; tone changes and one-off
+     spelling fixes are not counted, nor sentences where a native speaker gave another answer. */
+  var PATTERN_OF = {
+    place: "place", placeTo: "place", placeAt: "place",
+    likeObj: "objSubj", eatObj: "objSubj", adjSubj: "objSubj", transObj: "objSubj", missPerson: "objSubj", timeTake: "objSubj", carryObj: "objSubj",
+    helpObj: "person", callTo: "person", withPerson: "person",
+    feelGood: "like", likeAdj: "like",
+    tense: "time", pastWord: "time", future: "time", futureGet: "time",
+    reason: "because", nikkaFeel: "because",
+    irreg: "change", vowelJoin: "change", lDrop: "change", spell: "change", pastSeo: "change",
+    dictVerb: "finish", formFix: "finish", spellNida: "finish",
+    adj: "nde", nde: "nde", quote: "quote", nativeNum: "number", motAdj: "motAn"
+  };
+  var PATTERN_KO = { place: ["에", "에서"], objSubj: ["이/가", "을/를"], person: ["에게", "을/를"], like: ["좋다", "좋아하다"], time: ["-아요", "-았어요"],
+    because: ["-아서", "-(으)니까"], quote: ["-다고", "-라고"], motAn: ["안", "못"], dwae: ["되", "돼"] };
+  var SHAPE_PAIRS = { "을를": 1, "를을": 1, "은는": 1, "는은": 1, "이가": 1, "가이": 1 };
+  function patternOf(it) {
+    var w = String(it.wrong || ""), r = String(it.right || "");
+    if (it.rule === "obj" || it.rule === "topic" || it.rule === "subj") {
+      return w.length > 1 && w.slice(0, -1) === r.slice(0, -1) && SHAPE_PAIRS[w.slice(-1) + r.slice(-1)] ? "batchim" : null;
+    }
+    if (it.rule === "spellWord") return /[돼됐]/.test(r) && /[되됬]/.test(w) ? "dwae" : null;
+    return PATTERN_OF[it.rule] || null;
+  }
+  /* the corrected sentence cut around the corrected word, or null when the word can't be found as a whole word */
+  function cutAround(full, word) {
+    var from = 0, i;
+    while ((i = full.indexOf(word, from)) >= 0) {
+      if ((i === 0 || /[\s"'“‘(]/.test(full[i - 1])) && !/[가-힣]/.test(full[i + word.length] || "")) return [full.slice(0, i), full.slice(i + word.length)];
+      from = i + 1;
+    }
+    return null;
+  }
+  function findMistakes() {
+    var seen = {}, by = {}, total = 0, sentences = 0, nrm = JE.sheet ? JE.sheet.normText : normSentence;
+    (ST.get().history || []).slice().sort(function (a, b) { return new Date(b.at) - new Date(a.at); }).forEach(function (i) {
+      if (!(i.kind === "check" || (i.kind === "voice" && i.mode !== "tutor")) || !i.text) return;
+      var key = nrm(i.text); if (seen[key]) return; seen[key] = 1; sentences++;
+      var a = analyzer.analyze(i.text, { preset: null, text: "" });
+      if (!a.issues.length) return;
+      var t = teacherAnswer(i.text, { preset: i.preset || null, text: i.custom || "" }) || teacherAnswer(i.text, { preset: null, text: "" });
+      if (t && t.answer && nrm(t.answer) !== nrm(a.correctedText) && nrm(t.answer) !== nrm(i.corrected || "")) return;
+      var here = {};
+      a.issues.forEach(function (it) {
+        if (isStyle(it)) return;
+        total++;
+        var p = patternOf(it); if (!p || here[p]) return; here[p] = 1;
+        (by[p] = by[p] || []).push({ at: i.at, text: i.text, full: a.correctedText, wrong: it.wrong, right: it.right });
+      });
+    });
+    var top = Object.keys(by).filter(function (p) { return by[p].length > 1; }).map(function (p) { return { id: p, hits: by[p] }; })
+      .sort(function (a, b) { return b.hits.length - a.hits.length || new Date(b.hits[0].at) - new Date(a.hits[0].at); }).slice(0, 2);
+    return { top: top, total: total, sentences: sentences };
+  }
+  function topMistakes(w) {
+    var S = s(), f = findMistakes(), box = h("div", "mistakes");
+    w.appendChild(box);
+    if (!f.top.length) {
+      box.className += " none";
+      box.appendChild(h("h2", null, S.mkTitle)); box.appendChild(h("p", null, S.mkEmpty));
+      box.appendChild(link("btn pri", S.mkGoCheck, "#check"));
+      return;
+    }
+    box.appendChild(h("h2", null, f.top.length > 1 ? S.mkTitle : S.mkTitleOne));
+    box.appendChild(h("p", "note", S.mkFrom(f.sentences)));
+    var grid = h("div", "mk-grid"); box.appendChild(grid);
+    f.top.forEach(function (m, n) { grid.appendChild(mistakeCard(m, n, f.sentences)); });
+    if (f.top.length < 2) { var nx = h("div", "mk-card mk-next"); nx.appendChild(h("p", null, S.mkNext)); nx.appendChild(link("btn", S.mkGoCheck, "#check")); grid.appendChild(nx); }
+  }
+  /* the big heading: the two particles the learner mixes most (은/는, 이/가 or 을/를), or their own word for verb-shape mistakes */
+  function pairFor(m) {
+    if (m.id === "batchim") {
+      var c = {}, best = null;
+      m.hits.forEach(function (x) { var k = [x.wrong.slice(-1), x.right.slice(-1)].sort(function (a, b) { return "은이을".indexOf(b) - "은이을".indexOf(a); }).join(","); c[k] = (c[k] || 0) + 1; if (!best || c[k] > c[best]) best = k; });
+      return best.split(",");
+    }
+    if (/^(change|finish|nde|number)$/.test(m.id)) return [m.hits[0].wrong, m.hits[0].right];
+    return PATTERN_KO[m.id];
+  }
+  function mistakeCard(m, n, sentences) {
+    var S = s(), T = S.mkPatterns[m.id], c = h("article", "mk-card" + (n ? "" : " first")), hits = m.hits;
+    var top = h("div", "mk-top"); top.appendChild(h("span", "mk-rank", String(n + 1))); top.appendChild(h("span", null, S.mkCount(hits.length))); c.appendChild(top);
+    var big = ko(h("p", "mk-big")), pair = pairFor(m);
+    big.appendChild(h("span", null, pair[0])); big.appendChild(h("span", "vs", "vs")); big.appendChild(h("span", null, pair[1])); c.appendChild(big);
+    var bar = h("div", "mk-bar"), fill = h("i"); fill.style.width = Math.max(4, Math.round(100 * hits.length / Math.max(1, sentences))) + "%"; bar.setAttribute("aria-hidden", "true"); bar.appendChild(fill); c.appendChild(bar);
+    c.appendChild(h("p", "mk-tip", T));
+
+    var quiz = h("div", "mk-quiz"); c.appendChild(quiz);
+    /* the learner's own sentences become the questions, the most recent first */
+    var qs = hits.map(function (x) { var cut = cutAround(x.full, x.right); return cut && { x: x, cut: cut }; }).filter(Boolean), at = 0;
+    function draw(focus) {
+      quiz.textContent = "";
+      var q = qs[at % qs.length], x = q.x;
+      var head = h("div", "mk-qhead"); head.appendChild(h("span", null, S.mkQuiz)); if (qs.length > 1) head.appendChild(h("span", null, (at % qs.length + 1) + " / " + qs.length)); quiz.appendChild(head);
+      var line = ko(h("p", "sentence")), gap = h("span", "mk-gap", "\u00a0?\u00a0");
+      line.appendChild(document.createTextNode(q.cut[0])); line.appendChild(gap); line.appendChild(document.createTextNode(q.cut[1])); quiz.appendChild(line);
+      var opts = h("div", "row mk-opts"), out = h("div", "mk-out"); out.setAttribute("aria-live", "polite");
+      var pick = [x.wrong, x.right]; if ((x.text.length + at) % 2) pick.reverse();
+      pick.forEach(function (word) {
+        var b = ko(btn("mk-opt", word, function () {
+          Array.prototype.forEach.call(opts.children, function (y) { y.disabled = true; if (y.textContent === x.right) y.classList.add("yes"); });
+          if (word !== x.right) b.classList.add("no");
+          gap.textContent = x.right; gap.classList.add("done");
+          out.appendChild(h("p", "mk-res", word === x.right ? S.mkRight : S.mkWrong));
+          var was = h("p", "mk-was"); was.appendChild(h("span", null, S.mkYouWrote + " ")); was.appendChild(ko(h("span", null, x.text))); out.appendChild(was);
+          if (qs.length > 1) { var nx = btn("mk-more", S.mkMore, function () { at++; draw(true); }); out.appendChild(nx); nx.focus({ preventScroll: true }); }
+        }));
+        opts.appendChild(b);
+      });
+      quiz.appendChild(opts); quiz.appendChild(out);
+      if (focus) opts.firstChild.focus({ preventScroll: true });
+    }
+    if (qs.length) draw(); else quiz.remove();
+    return c;
   }
 
   /* My page › Reports (2026-12-15 owner test): reports sent from Report a problem, More › Report and refund requests,
@@ -2474,7 +2581,8 @@
         var top = h("div", "row between");
         var tags = h("div", "row");
         var isQ = q.kind === "custom";
-        tags.appendChild(h("span", "tag " + (q.status === "done" ? "ok" : "warn"), q.status === "done" ? (isQ ? S.customAnswered : S.nativeDone) : S.reqWaiting));
+        var back = refundState(q) === "done" && q.status !== "done"; /* credits already returned: not "waiting" any more */
+        if (!back) tags.appendChild(h("span", "tag " + (q.status === "done" ? "ok" : "warn"), q.status === "done" ? (isQ ? S.customAnswered : S.nativeDone) : S.reqWaiting));
         tags.appendChild(h("span", "tag n", isQ ? S.customTag : S.voiceTag));
         if (q.status === "done" && q.seen === false) tags.appendChild(h("span", "tag coral", S.nativeNew));
         top.appendChild(tags); top.appendChild(h("span", "when", fmtDate(q.at)));
@@ -2506,10 +2614,10 @@
             var fx = h("div", "fix"); fx.appendChild(ko(h("p", "sentence", q.reply.fixed))); c.appendChild(fx);
           }
         } else {
-          c.appendChild(h("p", "note", isQ ? S.customWaitingNote : S.nativeWaitingNote));
-          /* no answer in 72 hours → credits back in one click (2026-12-10) */
+          if (!back) c.appendChild(h("p", "note", isQ ? S.customWaitingNote : S.nativeWaitingNote));
+          /* no answer in 72 hours → credits come back by themselves (2026-12-22) */
           var rs = refundState(q);
-          if (rs === "ready") { var rb = h("div", "row rf-back"); rb.appendChild(h("span", "note", S.rfLate)); rb.appendChild(creditsBackBtn(q, draw)); c.appendChild(rb); }
+          if (rs === "wait") c.appendChild(h("p", "note", S.rfAuto(isQ ? COST_CUSTOM : COST_TUTOR)));
           else if (rs === "done") c.appendChild(h("span", "tag ok", "✓ " + S.rfReturned(isQ ? COST_CUSTOM : COST_TUTOR)));
         }
         list.appendChild(c);
@@ -2522,6 +2630,7 @@
     var mine = JE.auth && JE.auth.myRequests ? JE.auth.myRequests() : Promise.resolve(null);
     mine.then(function (rows) {
       if (rows && ST.mergeRequests(rows) && document.body.contains(list)) draw();
+      notifyCreditsBack();
       var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
       if (!ids.length || !JE.sheet || !JE.sheet.fetchReplies) { status.textContent = ""; ST.markRepliesSeen(); return; }
       JE.sheet.fetchReplies(ids).then(function (rs) {

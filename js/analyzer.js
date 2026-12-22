@@ -1480,6 +1480,7 @@
         /* irregular stems (2026-12-16): 추웠 → 추울, 도왔 → 도울 (ㅂ), 들었 → 들을, 걸었 → 걸을 (ㄷ); withL gave 춥을 / 듣을 */
         var fsL = withL(fs), lfs = last(fs), pfs = parts(lfs), pBefore = pf.P.length >= 1 ? pf.P.charAt(pf.P.length - 1) : "";
         if (pfs.jong === JONG_B && /[웠왔]$/.test(pf.P)) fsL = fs.slice(0, -1) + withJong(lfs, 0) + "울";
+        else if (/되었$/.test(pf.P)) fsL = pf.P.slice(0, -2) + "될"; /* 되었어요 → 될 거예요 (not 되얼) (2026-12-22) */
         else if (/^(도왔|고왔)$/.test(pf.P)) fsL = pf.P.charAt(0) + "울";
         else if (pfs.jong === 7 && pf.P.length >= 2 && parts(pf.P.charAt(pf.P.length - 2)).jong === JONG_L) fsL = fs.slice(0, -1) + withJong(lfs, JONG_L) + "을";
         var fw = fsL + (fl === "casual" ? " 거야" : fl === "formal" ? " 겁니다" : fl === "plain" ? " 것이다" : " 거예요");

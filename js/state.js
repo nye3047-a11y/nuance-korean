@@ -159,6 +159,12 @@
         if (have[r.id]) { have[r.id].srv = true; have[r.id].refundedAt = ra || have[r.id].refundedAt || 0; have[r.id].paidAt = Date.parse(r.created_at) || have[r.id].at; return; }
         state.requests.push({ id: r.id, kind: r.kind === "custom" ? "custom" : undefined, text: r.text, ask: r.ask || "", preset: r.preset || undefined, status: "waiting", at: Date.parse(r.created_at) || Date.now(), paidAt: Date.parse(r.created_at) || 0, refundedAt: ra, srv: true });
       });
+      /* a paid request the server no longer has (deleted test rows) must not stay in this browser as "waiting";
+         one sent in the last 10 minutes may simply not be in this answer yet (2026-12-22) */
+      if (info.requests.length < 50) {
+        var onServer = {}; info.requests.forEach(function (r) { onServer[r.id] = true; });
+        state.requests = state.requests.filter(function (q) { return !q.srv || onServer[q.id] || Date.now() - (q.at || 0) < 600000; });
+      }
       state.requests.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
     }
   }
@@ -185,10 +191,12 @@
     /* requests read again from the server while the page is open (another device may have sent one) */
     mergeRequests: function (rows) {
       if (!rows || !server) return 0;
-      var before = state.requests.length;
+      var sig = function () { return state.requests.map(function (q) { return q.id + (q.refundedAt ? "r" : ""); }).join(); };
+      var before = sig();
       mergeServer({ requests: rows });
-      if (state.requests.length !== before) { save(); changed(); }
-      return state.requests.length - before;
+      if (sig() === before) return 0;
+      save(); changed();
+      return 1;
     },
     /* Returns true if a real account was logged out here. */
     serverClear: function () {

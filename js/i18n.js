@@ -1660,7 +1660,7 @@
       sections: [
         { h: "1. Unused credits within 14 days", p: ["Within 14 days of buying a credit pack, you can get a refund for the paid credits from that pack you haven't used. Each paid credit is refunded at the price you paid for it (for example $10 for 100 credits, so $0.10 each).", "Bonus credits that come with a bigger pack are not refunded. Inside a pack, the bonus is counted as used last, and when you refund a pack its leftover bonus credits are removed too.", "Welcome credits and free daily checks are used first, so they don't reduce your refund."] },
         { h: "2. After 14 days", p: ["After 14 days, bought credits are not refunded, except in the cases in section 3. Credits never expire, so you can keep using them."] },
-        { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: you can get the credits for that request back with one click on it in My page › Native feedback."] },
+        { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: the credits for that request come back to your balance automatically, and we tell you on the site and by email."] },
         { h: "4. Not refundable", li: ["Bonus credits that came with a pack.", "Welcome credits and free daily checks (they were free).", "Credits already used for checks or for native answers that were delivered."] },
         { h: "5. How to ask", p: ["Go to My page › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away, and we send the money back to your original payment method within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on your bank.", "For anything else (for example a double charge), email support@nuancekorean.com or use More › Report."] },
         { h: "6. Deleting your account", p: ["Deleting your account also deletes your remaining credits. If you want a refund, please ask for it before you delete the account."] },
@@ -1705,7 +1705,7 @@
       sections: [
         { h: "1. 14日以内の未使用クレジット", p: ["クレジットパックの購入から14日以内なら、そのパックのうち使っていない有料クレジットを返金できます。有料クレジットは支払った単価で返金します（例：100クレジットで$10なら1クレジット$0.10）。", "大きいパックに付くボーナスクレジットは返金されません。パックの中ではボーナスが最後に使われるものとして計算し、パックを返金すると残っているボーナスも消えます。", "ウェルカムクレジットと毎日の無料回数が先に使われるので、返金額は減りません。"] },
         { h: "2. 14日を過ぎたら", p: ["14日を過ぎた購入クレジットは、3の場合を除き返金されません。クレジットに有効期限はないので、そのまま使い続けられます。"] },
-        { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：マイページ › Native feedback のそのリクエストからワンクリックでクレジットを戻せます。"] },
+        { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：そのクレジットは自動で残高に戻り、サイトの通知とメールでお知らせします。"] },
         { h: "4. 返金できないもの", li: ["パックに付いたボーナスクレジット", "ウェルカムクレジットと毎日の無料回数（無料のため）", "チェックや、回答が届いたネイティブ回答にすでに使ったクレジット"] },
         { h: "5. 申し込み方法", p: ["マイページ › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれ、約3営業日以内に元の支払い方法に返金します。送金したら通知でお知らせします。反映までの時間は銀行によって異なります。", "それ以外（二重請求など）は support@nuancekorean.com へのメールか More › Report でお知らせください。"] },
         { h: "6. アカウント削除", p: ["アカウントを削除すると、残りのクレジットも消えます。返金を希望する場合は、削除する前に申し込んでください。"] },
@@ -1750,7 +1750,7 @@
       sections: [
         { h: "1. 14 天内未使用的点数", p: ["购买点数包后 14 天内，该点数包中未使用的付费点数可以退款。付费点数按你支付的单价退款（例如 100 点 $10，即每点 $0.10）。", "较大点数包附带的赠送点数不予退款。在一个点数包内，赠送点数视为最后使用；退款时该点数包剩余的赠送点数也会一并扣除。", "欢迎点数和每日免费次数会先被使用，所以不会减少你的退款。"] },
         { h: "2. 14 天之后", p: ["超过 14 天后，购买的点数不予退款，第 3 节的情况除外。点数没有有效期，可以继续使用。"] },
-        { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：可在 My page › Native feedback 的该请求上一键退回点数。"] },
+        { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：该请求的点数会自动退回余额，并通过网站通知和邮件告诉你。"] },
         { h: "4. 不予退款", li: ["点数包附带的赠送点数。", "欢迎点数和每日免费次数（本来就是免费的）。", "已用于检查或已收到回答的母语者服务的点数。"] },
         { h: "5. 如何申请", p: ["打开 My page › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除，我们会在约 3 个工作日内退回原付款方式。退款完成后会通知你，到账时间取决于你的银行。", "其他情况（例如重复扣款）请发邮件到 support@nuancekorean.com 或使用 More › Report。"] },
         { h: "6. 删除账号", p: ["删除账号也会删除剩余点数。如需退款，请在删除账号前申请。"] },
@@ -1814,7 +1814,7 @@
       ["Is this a subscription?", "No. You pay once for a pack. Nothing renews and you are never charged again automatically."],
       ["Do credits expire?", "No. Credits stay in your account until you use them."],
       ["Which is used first, free checks or credits?", "Free checks. Credits are only used after today's free checks run out."],
-      ["Can I get a refund?", "Yes. Within 14 days of buying, unused paid credits are refunded with one button in My page › Credits. Bonus credits are not refunded. If a native speaker doesn't answer within 72 hours, you can get those credits back with one click. See the Refund policy."]
+      ["Can I get a refund?", "Yes. Within 14 days of buying, unused paid credits are refunded with one button in My page › Credits. Bonus credits are not refunded. If a native speaker doesn't answer within 72 hours, those credits come back automatically. See the Refund policy."]
     ],
     classLine: "Teaching a class, or want 1:1 lessons?",
     classLessons: "See Lessons", classContact: "Contact us"
@@ -1840,7 +1840,7 @@
       ["サブスクリプションですか？", "いいえ。パックごとに1回払うだけです。自動更新や自動の再請求はありません。"],
       ["クレジットに有効期限はありますか？", "ありません。使うまでアカウントに残ります。"],
       ["無料回数とクレジット、どちらが先に使われますか？", "無料回数です。その日の無料回数がなくなってからクレジットが使われます。"],
-      ["返金できますか？", "はい。購入から14日以内なら、未使用の有料クレジットをマイページ › Credits のボタン1つで返金できます。ボーナスクレジットは返金されません。ネイティブが72時間以内に答えなかった場合は、そのクレジットをワンクリックで戻せます。返金ポリシーをご覧ください。"]
+      ["返金できますか？", "はい。購入から14日以内なら、未使用の有料クレジットをマイページ › Credits のボタン1つで返金できます。ボーナスクレジットは返金されません。ネイティブが72時間以内に答えなかった場合は、そのクレジットは自動で戻ります。返金ポリシーをご覧ください。"]
     ],
     classLine: "クラスで使いたい、または1対1レッスンを受けたいですか？",
     classLessons: "Lessons を見る", classContact: "お問い合わせ"
@@ -1866,7 +1866,7 @@
       ["这是订阅吗？", "不是。每个积分包只付一次，不会自动续费，也不会自动再次扣款。"],
       ["积分会过期吗？", "不会。积分会一直留在账号里，直到你使用。"],
       ["免费次数和积分，哪个先用？", "先用免费次数。当天的免费次数用完后才会使用积分。"],
-      ["可以退款吗？", "可以。购买后 14 天内，未使用的付费积分可在 My page › Credits 一键退款。赠送积分不予退款。母语者 72 小时内没有回答时，可以一键退回该请求的积分。详见退款政策。"]
+      ["可以退款吗？", "可以。购买后 14 天内，未使用的付费积分可在 My page › Credits 一键退款。赠送积分不予退款。母语者 72 小时内没有回答时，该请求的积分会自动退回。详见退款政策。"]
     ],
     classLine: "想在课堂上使用，或者想上一对一课程？",
     classLessons: "查看 Lessons", classContact: "联系我们"
@@ -2175,7 +2175,7 @@
     rfBtn: "Request refund", rfFull: "Refund policy", rfDlgTitle: "Request a refund",
     rfPoints: ["These credits (and that pack's leftover bonus) are taken off your balance right away.", "The money goes back to your original payment method. We send it within about 3 business days.", "You'll get a notification when it's sent."],
     rfConfirm: "Yes, refund it", rfSent: "Refund requested. The credits were taken off your balance.", rfChecking: "Working…",
-    rfGetBack: function (n) { return "Get " + n + " credits back"; }, rfLate: "No answer within 72 hours.",
+    rfGetBack: function (n) { return "Get " + n + " credits back"; }, rfAuto: function (n) { return "No answer within 72 hours? Your " + n + " credits come back automatically."; },
     rfReturned: function (n) { return n + " credits returned"; },
     rfDoneToast: function (n) { return n + " credits are back in your balance."; }, rfDoneNote: function (n) { return n + " credits were returned to your balance."; },
     rfPaidNote: "The money was sent to your original payment method.",
@@ -2190,7 +2190,7 @@
     rfBtn: "返金を申し込む", rfFull: "返金ポリシー", rfDlgTitle: "返金の申し込み",
     rfPoints: ["このクレジット（そのパックの残りのボーナスも）はすぐに残高から差し引かれます。", "お金は元の支払い方法に戻ります。約3営業日以内に送ります。", "送金したら通知でお知らせします。"],
     rfConfirm: "返金する", rfSent: "返金を受け付けました。クレジットを残高から差し引きました。", rfChecking: "処理中…",
-    rfGetBack: function (n) { return n + " クレジットを戻す"; }, rfLate: "72時間以内に回答がありませんでした。",
+    rfGetBack: function (n) { return n + " クレジットを戻す"; }, rfAuto: function (n) { return "72時間以内に回答がない場合、" + n + " クレジットは自動で戻ります。"; },
     rfReturned: function (n) { return n + " クレジット返却済み"; },
     rfDoneToast: function (n) { return n + " クレジットが残高に戻りました。"; }, rfDoneNote: function (n) { return n + " クレジットを残高に戻しました。"; },
     rfPaidNote: "元の支払い方法に返金しました。",
@@ -2205,7 +2205,7 @@
     rfBtn: "申请退款", rfFull: "退款政策", rfDlgTitle: "申请退款",
     rfPoints: ["这些点数（以及该套餐剩余的赠送点数）会立即从余额中扣除。", "款项退回原付款方式，我们会在约3个工作日内退款。", "退款完成后会通知你。"],
     rfConfirm: "确认退款", rfSent: "已收到退款申请，点数已从余额扣除。", rfChecking: "处理中…",
-    rfGetBack: function (n) { return "退回 " + n + " 点数"; }, rfLate: "72小时内没有收到回答。",
+    rfGetBack: function (n) { return "退回 " + n + " 点数"; }, rfAuto: function (n) { return "如果 72 小时内没有回答，" + n + " 点数会自动退回。"; },
     rfReturned: function (n) { return "已退回 " + n + " 点数"; },
     rfDoneToast: function (n) { return n + " 点数已退回余额。"; }, rfDoneNote: function (n) { return n + " 点数已退回你的余额。"; },
     rfPaidNote: "款项已退回原付款方式。",
@@ -2685,6 +2685,68 @@
     toneTipTitle: "文法の間違いではありません", toneTipBody: "黄色の言葉は実際に使う韓国語ですが、口調やニュアンスがこの場面に合わないかもしれません。より合う言い方は「こう直してみましょう」にあります。" });
   extend(I18N.zh, { statusTone: function (n) { return "语气 / 语感 · " + n; }, tipTone: "语气 / 语感", tonesTitle: "换成其他语气",
     toneTipTitle: "这不是语法错误", toneTipBody: "黄色的词是正确的韩语，但语气或语感可能不适合这个场合。更合适的说法请看“试试这样改”。" });
+
+  /* 2026-12-22: My page, the two most repeated mistakes */
+  extend(I18N.en, { mkTitle: "Your top 2 mistakes", mkTitleOne: "Your most repeated mistake",
+    mkFrom: function (n) { return "Found in the " + n + " sentences you checked. Tone changes are not counted."; },
+    mkEmpty: "Keep checking your sentences. When the same kind of mistake shows up in 2 sentences, you will see it here.",
+    mkNext: "Your second mistake will appear here when it shows up in 2 sentences.", mkGoCheck: "Check a sentence",
+    mkCount: function (n) { return "in " + n + " of your sentences"; }, mkQuiz: "Fix your own sentence", mkRight: "✓ Right!", mkWrong: "Not this time. The green one is right.", mkYouWrote: "You wrote:", mkMore: "Next sentence",
+    mkPatterns: {
+      batchim: "Look at the last letter of the noun. With a final consonant: 은, 이, 을. Without one: 는, 가, 를.",
+      place: "Doing something at a place? 에서. Going there, or just being there? 에.",
+      objSubj: "좋아하다, 먹다 and 배우다 take 을/를. 좋다, 되다 and 크다 take 이/가.",
+      person: "Each verb picks its own particle: 친구에게 전화하다, 친구를 도와주다, 친구와 같이.",
+      like: "이/가 좋다 means something is good. 을/를 좋아하다 means you like it.",
+      time: "Match the verb to the time word: 어제 goes with 했어요, 내일 goes with 할 거예요.",
+      because: "Before a request or a suggestion, use -(으)니까. With 반갑다, 고맙다 and 미안하다, use -아/어서.",
+      change: "Some verbs change shape before an ending: 듣다 becomes 들어요, 춥다 becomes 추워요.",
+      finish: "The dictionary form can't end a sentence. 먹다 becomes 먹는다, 먹어요 or 먹습니다.",
+      nde: "Action verbs, 있다 and 없다 take -는데. Descriptive words take -(으)ㄴ데.",
+      quote: "After a verb or adjective, use -다고. After a noun, use -(이)라고.",
+      number: "Count things, people and hours with 한, 두, 세. Use 일, 이, 삼 for minutes, dates and money.",
+      motAn: "못 means you can't do it, so it goes with actions. With words like 춥다, use 안.",
+      dwae: "돼 is short for 되어. If 되어 fits, write 돼: 돼요, 됐어요." } });
+  extend(I18N.ja, { mkTitle: "あなたの間違い トップ2", mkTitleOne: "いちばん多い間違い",
+    mkFrom: function (n) { return "チェックした" + n + "文から見つけました。口調の変更は数えていません。"; },
+    mkEmpty: "文のチェックを続けてください。同じ種類の間違いが2つの文で見つかると、ここに表示されます。",
+    mkNext: "2つ目の間違いは、2つの文で見つかるとここに表示されます。", mkGoCheck: "文をチェックする",
+    mkCount: function (n) { return n + "つの文で"; }, mkQuiz: "自分の文を直してみましょう", mkRight: "✓ 正解！", mkWrong: "残念。緑のほうが正解です。", mkYouWrote: "あなたの文：", mkMore: "次の文",
+    mkPatterns: {
+      batchim: "名詞の最後にパッチムがあれば 은・이・을、なければ 는・가・를 です。",
+      place: "その場所で何かをするなら 에서。そこへ行く、そこにいる・あるなら 에。",
+      objSubj: "좋아하다・먹다・배우다 には 을/를、좋다・되다・크다 には 이/가 を使います。",
+      person: "助詞は動詞で決まります：친구에게 전화하다、친구를 도와주다、친구와 같이。",
+      like: "이/가 좋다 は「〜が良い」、을/를 좋아하다 は「〜が好きだ」です。",
+      time: "時の言葉に動詞を合わせます：어제 なら 했어요、내일 なら 할 거예요。",
+      because: "お願いや誘いの前は -(으)니까。반갑다・고맙다・미안하다 の前は -아/어서。",
+      change: "語尾の前で形が変わる動詞があります：듣다 → 들어요、춥다 → 추워요。",
+      finish: "辞書の形のままでは文を終えられません。먹다 → 먹는다・먹어요・먹습니다。",
+      nde: "動作の動詞と 있다・없다 は -는데、様子を表す言葉は -(으)ㄴ데。",
+      quote: "動詞・形容詞の後は -다고、名詞の後は -(이)라고。",
+      number: "物・人・時刻の「時」は 한, 두, 세。分・日付・お金は 일, 이, 삼。",
+      motAn: "못 は「できない」なので動作に使います。춥다 のような言葉には 안。",
+      dwae: "돼 は 되어 の短い形です。되어 に置き換えられれば 돼：돼요、됐어요。" } });
+  extend(I18N.zh, { mkTitle: "你最常犯的 2 个错误", mkTitleOne: "你重复最多的错误",
+    mkFrom: function (n) { return "来自你检查过的 " + n + " 个句子。语气的修改不计算在内。"; },
+    mkEmpty: "请继续检查句子。同一类错误在 2 个句子中出现后，就会显示在这里。",
+    mkNext: "第二个错误在 2 个句子中出现后，会显示在这里。", mkGoCheck: "检查句子",
+    mkCount: function (n) { return "出现在你的 " + n + " 个句子中"; }, mkQuiz: "改一改自己的句子", mkRight: "✓ 答对了！", mkWrong: "没答对。绿色的才是正确答案。", mkYouWrote: "你写的是：", mkMore: "下一句",
+    mkPatterns: {
+      batchim: "看名词最后有没有收音。有收音：은、이、을；没有收音：는、가、를。",
+      place: "在某个地方做事用 에서；去某个地方，或只是在那里，用 에。",
+      objSubj: "좋아하다、먹다、배우다 用 을/를；좋다、되다、크다 用 이/가。",
+      person: "助词由动词决定：친구에게 전화하다、친구를 도와주다、친구와 같이。",
+      like: "이/가 좋다 表示“某物很好”，을/를 좋아하다 表示“喜欢某物”。",
+      time: "动词要和时间词一致：어제 配 했어요，내일 配 할 거예요。",
+      because: "请求或提议前用 -(으)니까；和 반갑다、고맙다、미안하다 一起用 -아/어서。",
+      change: "有些动词在词尾前会变形：듣다 → 들어요，춥다 → 추워요。",
+      finish: "词典形不能直接结束句子。먹다 → 먹는다、먹어요、먹습니다。",
+      nde: "动作动词和 있다、없다 用 -는데；描述性的词用 -(으)ㄴ데。",
+      quote: "动词、形容词后用 -다고；名词后用 -(이)라고。",
+      number: "数东西、人和“几点”用 한、두、세；分钟、日期和钱用 일、이、삼。",
+      motAn: "못 表示“不能做”，用于动作；춥다 这类词用 안。",
+      dwae: "돼 是 되어 的缩写。能换成 되어 就写 돼：돼요、됐어요。" } });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

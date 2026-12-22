@@ -2299,7 +2299,6 @@
     if (n.advice && n.advice.length) t.push("style");
     return unique(t);
   }
-  var notesFilter = "all";
 
   function vMy(view, tab) {
     var S = s();
@@ -2310,8 +2309,12 @@
       b.style.marginTop = "24px"; top.appendChild(b);
       return;
     }
+    /* 2026-12-22 four menus: notes live inside History (Saved), credits / reports / settings inside Account. Old addresses still open. */
+    if (tab === "notes") { historyFilter = "saved"; tab = "history"; }
+    var sub = tab === "account" ? "credits" : tab;
+    if (ACCOUNT_TABS.indexOf(sub) >= 0) tab = "account";
     var tabs = h("div", "my-tabs"); tabs.setAttribute("role", "tablist");
-    [["history", S.tabHistory], ["native", S.tabNative], ["lessons", S.tabLessons], ["reports", S.tabReports], ["notes", S.tabNotes], ["credits", S.tabCredits], ["settings", S.tabSettings]].forEach(function (x) {
+    [["history", S.tabHistory], ["native", S.tabNative], ["lessons", S.tabLessons], ["account", S.tabAccount]].forEach(function (x) {
       var a = link("tab", x[1], "#my-" + x[0]);
       a.setAttribute("role", "tab");
       a.setAttribute("aria-selected", x[0] === tab ? "true" : "false");
@@ -2326,13 +2329,26 @@
     sup.appendChild(document.createTextNode(S.mySupportPost));
     top.appendChild(sup);
     var sec = section(); view.appendChild(sec.el);
-    if (tab === "history") { topMistakes(sec.inner); myHistory(sec.inner); }
-    else if (tab === "native") myNative(sec.inner);
+    if (tab === "native") myNative(sec.inner);
     else if (tab === "lessons") myLessons(sec.inner);
-    else if (tab === "reports") myReports(sec.inner);
-    else if (tab === "credits") myCredits(sec.inner);
-    else if (tab === "settings") mySettings(sec.inner);
-    else myNotes(sec.inner);
+    else if (tab === "account") {
+      sec.inner.appendChild(accountNav(sub));
+      if (sub === "reports") myReports(sec.inner);
+      else if (sub === "settings") mySettings(sec.inner);
+      else myCredits(sec.inner);
+    }
+    else { topMistakes(sec.inner); myHistory(sec.inner); }
+  }
+  var ACCOUNT_TABS = ["credits", "reports", "settings"];
+  function accountNav(sub) {
+    var S = s(), nav = h("div", "chips account-nav");
+    [["credits", S.tabCredits], ["reports", S.tabReports], ["settings", S.tabSettings]].forEach(function (x) {
+      var b = h("button", "tab", x[1]); b.type = "button";
+      b.setAttribute("aria-pressed", x[0] === sub ? "true" : "false");
+      b.onclick = function () { location.hash = "#my-" + x[0]; };
+      nav.appendChild(b);
+    });
+    return nav;
   }
 
   /* ---------- My page: the learner's two most repeated mistakes (2026-12-22) ----------
@@ -2695,24 +2711,28 @@
   var historyFilter = "all";
   function myHistory(w) {
     var S = s(), items = (ST.get().history || []).filter(function (i) { return i.kind !== "report"; });
-    w.appendChild(h("p", "lead flush", S.historyLead));
+    var lead = h("p", "lead flush"); w.appendChild(lead);
     var chips = h("div", "chips"); chips.style.marginTop = "24px";
     var list = h("div", "hist"); list.style.marginTop = "24px";
-    [["all", S.histAll], ["check", S.histCheck], ["voice", S.histVoice]].forEach(function (x) {
-      var n = x[0] === "all" ? items.length : items.filter(function (i) { return i.kind === x[0]; }).length;
-      var b = h("button", "tab", x[1] + " · " + n); b.type = "button";
-      b.setAttribute("aria-pressed", x[0] === historyFilter ? "true" : "false");
-      b.onclick = function () {
-        historyFilter = x[0];
-        Array.prototype.forEach.call(chips.children, function (y) { y.setAttribute("aria-pressed", "false"); });
-        b.setAttribute("aria-pressed", "true"); draw();
-      };
-      chips.appendChild(b);
-    });
     w.appendChild(chips); w.appendChild(list);
     function draw() {
-      list.textContent = "";
-      var shown = items.filter(function (i) { return i.kind !== "report" && (historyFilter === "all" || i.kind === historyFilter); });
+      var notes = ST.get().notes || [], saved = historyFilter === "saved";
+      chips.textContent = ""; list.textContent = "";
+      [["all", S.histAll], ["check", S.histCheck], ["voice", S.histVoice], ["saved", S.histSaved]].forEach(function (x) {
+        var n = x[0] === "saved" ? notes.length : x[0] === "all" ? items.length : items.filter(function (i) { return i.kind === x[0]; }).length;
+        var b = h("button", "tab", x[1] + " · " + n); b.type = "button";
+        b.setAttribute("aria-pressed", x[0] === historyFilter ? "true" : "false");
+        b.onclick = function () { historyFilter = x[0]; draw(); };
+        chips.appendChild(b);
+      });
+      lead.textContent = saved ? S.notesLead : S.historyLead;
+      list.className = saved ? "notes" : "hist";
+      if (saved) {
+        if (!notes.length) { list.appendChild(h("p", "empty", S.notesEmptySaved)); return; }
+        notes.forEach(function (n) { list.appendChild(noteCard(n, draw)); });
+        return;
+      }
+      var shown = items.filter(function (i) { return historyFilter === "all" || i.kind === historyFilter; });
       if (!shown.length) { list.appendChild(h("p", "empty", items.length ? S.histEmptyFilter : S.histEmpty)); return; }
       shown.forEach(function (i) { list.appendChild(historyCard(i)); });
     }
@@ -2863,35 +2883,6 @@
       au.onended = function () { b.classList.remove("on"); if (playing && playing.audio === au) playing = null; };
       au.play().catch(function () { b.classList.remove("on"); playing = null; toast(s().recordingGone); });
     });
-  }
-
-  /* Saved notes: two categories only, Sentences (from Check) and Voice Feedback (from AI Voice Check). */
-  function myNotes(w) {
-    var S = s(), notes = ST.get().notes;
-    function inCat(n, cat) { if (cat === "all") return true; return cat === "voice" ? n.source === "voice" : n.source !== "voice"; }
-    w.appendChild(h("p", "lead flush", S.notesLead));
-    var chips = h("div", "chips"); chips.style.marginTop = "24px";
-    var list = h("div", "notes");
-    [["all", S.histAll], ["check", S.notesSentences], ["voice", S.notesVoice]].forEach(function (x) {
-      var count = notes.filter(function (n) { return inCat(n, x[0]); }).length;
-      var b = h("button", "tab", x[1] + " · " + count); b.type = "button";
-      b.setAttribute("aria-pressed", x[0] === notesFilter ? "true" : "false");
-      b.onclick = function () {
-        notesFilter = x[0];
-        Array.prototype.forEach.call(chips.children, function (y) { y.setAttribute("aria-pressed", "false"); });
-        b.setAttribute("aria-pressed", "true"); draw();
-      };
-      chips.appendChild(b);
-    });
-    w.appendChild(chips); w.appendChild(list);
-
-    function draw() {
-      list.textContent = "";
-      var shown = notes.filter(function (n) { return inCat(n, notesFilter); });
-      if (!shown.length) { list.appendChild(h("p", "empty", notesFilter === "voice" ? S.notesEmptyVoice : S.notesEmpty)); return; }
-      shown.forEach(function (n) { list.appendChild(noteCard(n, draw)); });
-    }
-    draw();
   }
 
   function noteCard(n, redraw) {

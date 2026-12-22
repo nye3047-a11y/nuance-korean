@@ -973,3 +973,10 @@ p, li, dd, td, .note { text-wrap: pretty; }
 /* Native feedback: two lists (2026-12-22) */
 .native-list > .btn { justify-self: start; }
 .tab-new { margin-left: 8px; }
+
+/* My page › Account sub-menu (2026-12-22) */
+.account-nav { margin-bottom: var(--s-xl); }
+@media (max-width: 640px) {
+  .my-tabs { gap: 0; justify-content: space-between; }
+  .my-tabs .tab { font-size: 14px; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+}

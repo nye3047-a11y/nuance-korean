@@ -314,7 +314,7 @@
     },
     adviceDiaryStyle: "Diaries and notes usually use the plain -다 style (예: 재미있었다), not -요 or -습니다.",
     saveNote: "Save to notes", savedNote: "Saved",
-    savedToast: "Saved to My page → Saved notes",
+    savedToast: "Saved to My page → History → Saved",
     loginToSave: "Log in to save notes.",
     outOfCredits: "You’re out of credits. Top up to keep checking.",
     topUpNow: "Top up",
@@ -391,7 +391,7 @@
     },
     adviceDiaryStyle: "日記やメモでは、-요 や -습니다 ではなく -다 体（例：재미있었다）を使うのが一般的です。",
     saveNote: "ノートに保存", savedNote: "保存済み",
-    savedToast: "マイページ →「保存したノート」に保存しました",
+    savedToast: "My page → 履歴 → 保存済み に保存しました",
     loginToSave: "ノートを保存するにはログインしてください。",
     outOfCredits: "クレジットがありません。チャージして続けましょう。",
     topUpNow: "チャージ",
@@ -468,7 +468,7 @@
     },
     adviceDiaryStyle: "日记和笔记一般用 -다 体（例：재미있었다），而不是 -요 或 -습니다。",
     saveNote: "保存到笔记", savedNote: "已保存",
-    savedToast: "已保存到 我的 → 已保存笔记",
+    savedToast: "已保存到 My page → 记录 → 已保存",
     loginToSave: "登录后才能保存笔记。",
     outOfCredits: "点数用完了，充值后可以继续检查。",
     topUpNow: "充值",
@@ -1506,7 +1506,7 @@
         { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else."],
           li: ["The site is hosted on GitHub Pages, and fonts come from Google Fonts. Like any website, these services may see your IP address when your browser loads the page.", "There are no ads, no analytics and no tracking cookies. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences."] },
         { h: "6. How long we keep it", p: ["We keep checked sentences, reports and requests while the service runs, to improve the checker. You can ask us to delete them at any time."] },
-        { h: "7. Your choices", li: ["Ask us to see or delete what you sent: email support@nuancekorean.com (or use More › Report) and tell us the sentence or request and the email you used.", "Delete your account: My page › Settings › Delete account. Delete what is kept in your browser: clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
+        { h: "7. Your choices", li: ["Ask us to see or delete what you sent: email support@nuancekorean.com (or use More › Report) and tell us the sentence or request and the email you used.", "Delete your account: My page › Account › Settings › Delete account. Delete what is kept in your browser: clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
         { h: "8. Changes", p: ["If we change how we use your information, we will update this page and the date above."] }
       ]
     }
@@ -1529,7 +1529,7 @@
         { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
           li: ["サイトは GitHub Pages で公開し、フォントは Google Fonts から読み込みます。一般的なウェブサイトと同じく、ページを読み込むときにこれらのサービスが IP アドレスを見ることがあります。", "広告、アクセス解析、追跡クッキーはありません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。"] },
         { h: "6. 保存期間", p: ["チェックした文、報告、依頼は、判定を改善するためにサービスの運営中は保存します。いつでも削除を依頼できます。"] },
-        { h: "7. あなたができること", li: ["送った内容の確認・削除：support@nuancekorean.com にメールするか More › Report から、文や依頼の内容と使ったメールアドレスを書いて送ってください。", "アカウントの削除：My page › Settings › アカウント削除。ブラウザに保存された内容の削除：このサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
+        { h: "7. あなたができること", li: ["送った内容の確認・削除：support@nuancekorean.com にメールするか More › Report から、文や依頼の内容と使ったメールアドレスを書いて送ってください。", "アカウントの削除：My page › Account › Settings › アカウント削除。ブラウザに保存された内容の削除：このサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
         { h: "8. 変更", p: ["情報の使い方を変えるときは、このページと上の日付を更新します。"] }
       ]
     }
@@ -1552,7 +1552,7 @@
         { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。"],
           li: ["网站托管在 GitHub Pages，字体来自 Google Fonts。和所有网站一样，浏览器加载页面时，这些服务可能会看到你的 IP 地址。", "没有广告、没有访问统计，也没有追踪 Cookie。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。"] },
         { h: "6. 保存多久", p: ["为了改进检查规则，检查过的句子、反馈和请求会在服务运营期间保存。你可以随时要求删除。"] },
-        { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：发邮件到 support@nuancekorean.com（或使用 More › Report），告诉我们句子或请求内容以及使用的邮箱。", "删除账号：My page › Settings › 删除账户。删除浏览器里保存的内容：清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
+        { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：发邮件到 support@nuancekorean.com（或使用 More › Report），告诉我们句子或请求内容以及使用的邮箱。", "删除账号：My page › Account › Settings › 删除账户。删除浏览器里保存的内容：清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
         { h: "8. 变更", p: ["如果我们改变信息的使用方式，会更新本页面和上面的日期。"] }
       ]
     }
@@ -1640,7 +1640,7 @@
         { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is run by one Korean tutor as an individual operator (“we”). By using the site you agree to these terms and to our Privacy policy."] },
         { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사) and endings (어미), explains the nuance, and lets you ask a native Korean speaker for feedback."],
           li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours, but this is a goal, not a promise."] },
-        { h: "3. Your account", p: ["You can log in with Google or with a one-time email link. Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Settings."] },
+        { h: "3. Your account", p: ["You can log in with Google or with a one-time email link. Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Account › Settings."] },
         { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free Speak out loud practices. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. After the 3 free Speak out loud practices, each one costs 1 credit. A native voice feedback request costs 30 credits, and a custom question to a native speaker costs 8 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
         { h: "5. Buying credits", p: ["Credit packs will be sold through a payment provider, which handles your card details. We never see your full card number. Buying credits is not available yet; this section will be updated before it opens. There are no subscriptions."] },
         { h: "6. Fair use", p: ["Please don't:"], li: ["send other people's personal information, or anything illegal, hateful or harmful,", "flood the site with automatic or repeated requests, or try to get around the daily limits,", "copy the grammar cards or the site's content in bulk, or try to break or attack the site."] },
@@ -1662,7 +1662,7 @@
         { h: "2. After 14 days", p: ["After 14 days, bought credits are not refunded, except in the cases in section 3. Credits never expire, so you can keep using them."] },
         { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: the credits for that request come back to your balance automatically, and we tell you on the site and by email."] },
         { h: "4. Not refundable", li: ["Bonus credits that came with a pack.", "Welcome credits and free daily checks (they were free).", "Credits already used for checks or for native answers that were delivered."] },
-        { h: "5. How to ask", p: ["Go to My page › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away, and we send the money back to your original payment method within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on your bank.", "For anything else (for example a double charge), email support@nuancekorean.com or use More › Report."] },
+        { h: "5. How to ask", p: ["Go to My page › Account › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away, and we send the money back to your original payment method within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on your bank.", "For anything else (for example a double charge), email support@nuancekorean.com or use More › Report."] },
         { h: "6. Deleting your account", p: ["Deleting your account also deletes your remaining credits. If you want a refund, please ask for it before you delete the account."] },
         { h: "7. Your rights", p: ["This policy doesn't take away any refund rights you have under the consumer law of the country where you live."] }
       ]
@@ -1707,7 +1707,7 @@
         { h: "2. 14日を過ぎたら", p: ["14日を過ぎた購入クレジットは、3の場合を除き返金されません。クレジットに有効期限はないので、そのまま使い続けられます。"] },
         { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：そのクレジットは自動で残高に戻り、サイトの通知とメールでお知らせします。"] },
         { h: "4. 返金できないもの", li: ["パックに付いたボーナスクレジット", "ウェルカムクレジットと毎日の無料回数（無料のため）", "チェックや、回答が届いたネイティブ回答にすでに使ったクレジット"] },
-        { h: "5. 申し込み方法", p: ["マイページ › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれ、約3営業日以内に元の支払い方法に返金します。送金したら通知でお知らせします。反映までの時間は銀行によって異なります。", "それ以外（二重請求など）は support@nuancekorean.com へのメールか More › Report でお知らせください。"] },
+        { h: "5. 申し込み方法", p: ["マイページ › アカウント › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれ、約3営業日以内に元の支払い方法に返金します。送金したら通知でお知らせします。反映までの時間は銀行によって異なります。", "それ以外（二重請求など）は support@nuancekorean.com へのメールか More › Report でお知らせください。"] },
         { h: "6. アカウント削除", p: ["アカウントを削除すると、残りのクレジットも消えます。返金を希望する場合は、削除する前に申し込んでください。"] },
         { h: "7. あなたの権利", p: ["このポリシーは、お住まいの国の消費者法による返金の権利を奪うものではありません。"] }
       ]
@@ -1729,7 +1729,7 @@
         { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由一位韩语老师以个人身份运营（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
         { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）和词尾（어미），说明语气差别，并让你向韩语母语者请求反馈。"],
           li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在 12 小时内回答，但这是目标而不是保证。"] },
-        { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录链接登录。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › 设置 中删除账号。"] },
+        { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录链接登录。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › Account › 设置 中删除账号。"] },
         { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、Speak out loud（朗读练习）3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 欢迎点数。", "免费次数用完后，句子检查每次 1 点，Speak out loud 免费 3 次之后每次 1 点。母语者语音反馈 30 点，向母语者提自定义问题 8 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
         { h: "5. 购买点数", p: ["点数包将通过支付服务商销售，卡片信息由支付服务商处理，我们看不到完整卡号。目前还不能购买，开放前会更新本节。没有订阅。"] },
         { h: "6. 合理使用", p: ["请不要："], li: ["发送他人的个人信息，或违法、仇恨、有害的内容；", "用自动或重复请求冲击网站，或试图绕过每日限制；", "大量复制语法卡片或网站内容，或试图破坏、攻击网站。"] },
@@ -1752,7 +1752,7 @@
         { h: "2. 14 天之后", p: ["超过 14 天后，购买的点数不予退款，第 3 节的情况除外。点数没有有效期，可以继续使用。"] },
         { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：该请求的点数会自动退回余额，并通过网站通知和邮件告诉你。"] },
         { h: "4. 不予退款", li: ["点数包附带的赠送点数。", "欢迎点数和每日免费次数（本来就是免费的）。", "已用于检查或已收到回答的母语者服务的点数。"] },
-        { h: "5. 如何申请", p: ["打开 My page › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除，我们会在约 3 个工作日内退回原付款方式。退款完成后会通知你，到账时间取决于你的银行。", "其他情况（例如重复扣款）请发邮件到 support@nuancekorean.com 或使用 More › Report。"] },
+        { h: "5. 如何申请", p: ["打开 My page › Account › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除，我们会在约 3 个工作日内退回原付款方式。退款完成后会通知你，到账时间取决于你的银行。", "其他情况（例如重复扣款）请发邮件到 support@nuancekorean.com 或使用 More › Report。"] },
         { h: "6. 删除账号", p: ["删除账号也会删除剩余点数。如需退款，请在删除账号前申请。"] },
         { h: "7. 你的权利", p: ["本政策不会剥夺你所在国家消费者法赋予你的退款权利。"] }
       ]
@@ -1814,7 +1814,7 @@
       ["Is this a subscription?", "No. You pay once for a pack. Nothing renews and you are never charged again automatically."],
       ["Do credits expire?", "No. Credits stay in your account until you use them."],
       ["Which is used first, free checks or credits?", "Free checks. Credits are only used after today's free checks run out."],
-      ["Can I get a refund?", "Yes. Within 14 days of buying, unused paid credits are refunded with one button in My page › Credits. Bonus credits are not refunded. If a native speaker doesn't answer within 72 hours, those credits come back automatically. See the Refund policy."]
+      ["Can I get a refund?", "Yes. Within 14 days of buying, unused paid credits are refunded with one button in My page › Account › Credits. Bonus credits are not refunded. If a native speaker doesn't answer within 72 hours, those credits come back automatically. See the Refund policy."]
     ],
     classLine: "Teaching a class, or want 1:1 lessons?",
     classLessons: "See Lessons", classContact: "Contact us"
@@ -1840,7 +1840,7 @@
       ["サブスクリプションですか？", "いいえ。パックごとに1回払うだけです。自動更新や自動の再請求はありません。"],
       ["クレジットに有効期限はありますか？", "ありません。使うまでアカウントに残ります。"],
       ["無料回数とクレジット、どちらが先に使われますか？", "無料回数です。その日の無料回数がなくなってからクレジットが使われます。"],
-      ["返金できますか？", "はい。購入から14日以内なら、未使用の有料クレジットをマイページ › Credits のボタン1つで返金できます。ボーナスクレジットは返金されません。ネイティブが72時間以内に答えなかった場合は、そのクレジットは自動で戻ります。返金ポリシーをご覧ください。"]
+      ["返金できますか？", "はい。購入から14日以内なら、未使用の有料クレジットをマイページ › アカウント › Credits のボタン1つで返金できます。ボーナスクレジットは返金されません。ネイティブが72時間以内に答えなかった場合は、そのクレジットは自動で戻ります。返金ポリシーをご覧ください。"]
     ],
     classLine: "クラスで使いたい、または1対1レッスンを受けたいですか？",
     classLessons: "Lessons を見る", classContact: "お問い合わせ"
@@ -1866,7 +1866,7 @@
       ["这是订阅吗？", "不是。每个积分包只付一次，不会自动续费，也不会自动再次扣款。"],
       ["积分会过期吗？", "不会。积分会一直留在账号里，直到你使用。"],
       ["免费次数和积分，哪个先用？", "先用免费次数。当天的免费次数用完后才会使用积分。"],
-      ["可以退款吗？", "可以。购买后 14 天内，未使用的付费积分可在 My page › Credits 一键退款。赠送积分不予退款。母语者 72 小时内没有回答时，该请求的积分会自动退回。详见退款政策。"]
+      ["可以退款吗？", "可以。购买后 14 天内，未使用的付费积分可在 My page › Account › Credits 一键退款。赠送积分不予退款。母语者 72 小时内没有回答时，该请求的积分会自动退回。详见退款政策。"]
     ],
     classLine: "想在课堂上使用，或者想上一对一课程？",
     classLessons: "查看 Lessons", classContact: "联系我们"
@@ -2167,7 +2167,7 @@
     ntReport: "你的反馈已处理", ntSiteReport: "你关于网站的反馈已处理", ntReportDone: "已确认并处理，谢谢！",
     ntNow: "刚刚" });
 
-  /* 2026-12-10: refunds by the remaining balance (My page › Credits) + credits back for unanswered native requests (Native feedback) */
+  /* 2026-12-10: refunds by the remaining balance (My page › Account › Credits) + credits back for unanswered native requests (Native feedback) */
   extend(I18N.en, {
     rfTitle: "Refund", rfNow: "You can get back now", rfCredits: function (n) { return n === 1 ? "1 unused credit" : n + " unused credits"; },
     rfShort: "Unused paid credits from packs bought in the last 14 days, at the price you paid for them. Bonus, welcome and free credits are not refunded.",
@@ -2760,6 +2760,11 @@
     nativeEmptyText: "まだ質問はありません。文をチェックして、結果の下の「ネイティブに質問」を押してください。", nativeEmptyVoice: "まだ音声フィードバックはありません。Speak out loud で録音して「ネイティブに質問」を押してください。" });
   extend(I18N.zh, { nativeLead: "你的句子提问和录音，以及韩语母语者的回复。回复通常在 12 小时内（工作日）送达。", nativeTabText: "句子提问", nativeTabVoice: "语音反馈", nativeGoCheck: "前往 Sentence Check",
     nativeEmptyText: "还没有提问。先检查句子，再点结果下方的“问母语者”。", nativeEmptyVoice: "还没有语音反馈。先在 Speak out loud 录音，再点“问母语者”。" });
+
+  /* 2026-12-22 My page: four menus */
+  extend(I18N.en, { tabAccount: "Account", histSaved: "Saved", notesEmptySaved: "No saved sentences yet. Press “Save to notes” under a result to keep it here." });
+  extend(I18N.ja, { tabNative: "ネイティブの回答", tabAccount: "アカウント", histSaved: "保存済み", notesEmptySaved: "保存した文はまだありません。結果の下の「ノートに保存」を押すと、ここに残ります。" });
+  extend(I18N.zh, { tabAccount: "账户", histSaved: "已保存", notesEmptySaved: "还没有保存的句子。点结果下方的“保存到笔记”，就会保留在这里。" });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

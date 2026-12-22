@@ -76,7 +76,8 @@
   }
 
   /* -는데 drops the ㄹ of ㄹ-stems: 놀다 → 노는데. Map the dropped form back. */
-  var B_NIDA_L = { "기": "길", "머": "멀", "노": "놀", "만드": "만들", "아": "알", "여": "열", "우": "울", "파": "팔" };
+  var B_NIDA_L = { "기": "길", "머": "멀", "노": "놀", "만드": "만들", "아": "알", "여": "열", "우": "울", "파": "팔",
+    "드": "들", "힘드": "힘들", "줄어드": "줄어들", "흔드": "흔들", "잠드": "잠들", "푸": "풀" };
   var L_DROP = { "노": "놀", "만드": "만들", "아": "알", "여": "열", "우": "울", "파": "팔", "거": "걸", "부": "불" };
 
   /* Adjectives take -(으)ㄴ데, not -는데. Listed stems only, to stay safe. */
@@ -303,6 +304,8 @@
     return { kind: "sfx", sfx: sfx, past: false, stem: body };
   }
 
+  /* place + 에(서) + 산다/삽니다 = live, except at a shop (= buy) */
+  function livesAt(prev) { return /(에서|에)$/.test(prev || "") && !/(가게|마트|시장|백화점|편의점|슈퍼|서점|상점|쇼핑몰|인터넷|온라인|사이트)(에서|에)$/.test(prev); }
   function parsePredicate(word, q, prev) {
     var m, sf = parseSfx(word, q);
     if (sf) return sf;
@@ -323,6 +326,7 @@
     if ((m = word.match(/^(.+)습니[다까]$/))) return { kind: "pres", stem: m[1] };
     if ((m = word.match(/^(.+)니[다까]$/)) && isH(last(m[1])) && parts(last(m[1])).jong === JONG_B) {
       var bs0 = m[1].slice(0, -1) + withJong(last(m[1]), 0);
+      if (bs0 === "사" && livesAt(prev)) return { kind: "pres", stem: "살" }; /* 부산에서 삽니다 → 살아요 (not 사요) (2026-12-22) */
       return { kind: "pres", stem: B_NIDA_L[bs0] || bs0 }; /* 깁니다 → 길 (not 기), 압니다 → 알 */
     }
     if ((m = word.match(/^(.+)으세요$/))) return { kind: "hon", stem: m[1] };
@@ -335,7 +339,7 @@
         var s0 = b2.slice(0, -1) + withJong(lc, 0);
         /* ㄹ stems: 만든다 → 만들, 논다 → 놀, (…에서) 산다 → 살 (사다 = buy is also 산다) (2026-12-08 review: 사잖아 ✕ → 살잖아) */
         if (L_DROP[s0] && s0 !== "파") return { kind: "pres", stem: L_DROP[s0] };
-        if (s0 === "사" && /(에서|에)$/.test(prev || "")) return { kind: "pres", stem: "살" };
+        if (s0 === "사" && livesAt(prev)) return { kind: "pres", stem: "살" };
         return { kind: "pres", stem: s0 };
       }
       return isDescriptive(b2) ? { kind: "pres", stem: b2 } : null;

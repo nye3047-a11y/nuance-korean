@@ -63,6 +63,8 @@
     if (t.indexOf("-") >= 0) t = t.replace(/(^|[\s(“"'‘/·,])-(?=[가-힣ㄱ-ㅎ(])/g, "$1\u2011");
     /* and no break at the slash inside a form like -았/었는데 */
     if (t.indexOf("/") >= 0) t = t.replace(/([가-힣ㄱ-ㅎ)])\/(?=[\u2011-]?[가-힣ㄱ-ㅎ(])/g, "$1/\u2060");
+    /* 2026-12-22: Safari broke “You’ll” into “You’ / ll” */
+    if (t.indexOf("’") >= 0) t = t.replace(/([A-Za-z])’(?=[A-Za-z])/g, "$1\u2060’\u2060");
     return t;
   }
   /* Applied to every text node the page adds (results are drawn after Check, so a one-time pass is not enough).
@@ -541,11 +543,27 @@
     });
     return hit;
   }
+  /* 2026-12-22 (owner): a tone or nuance change is not a grammar mistake. These rules get a yellow "Tone / nuance"
+     badge and a yellow mark on the whole word (봤지 → 봤습니다); particles, endings and spelling stay red. */
+  var STYLE_RULES = { level: 1, jiNews: 1, nuance: 1, pronoun: 1 };
+  function isStyle(it) { return !!STYLE_RULES[it.rule]; }
+  function toneGroups(groups, issues, side) {
+    return groups.map(function (g) {
+      if (!g.some(function (x) { return x.c === side; })) return g;
+      var full = g.map(function (x) { return x.t; }).join(""), word = wordOf(g);
+      var hits = issues.filter(function (it) {
+        var w = side === "ok" ? it.right : it.wrong;
+        return w && (w === word || word.indexOf(w) >= 0 || w.indexOf(word) >= 0);
+      });
+      if (!word || !hits.length || !hits.every(isStyle)) return g;
+      return [{ t: word, c: side === "bad" ? "tone" : "ok" }, { t: full.slice(word.length) }];
+    });
+  }
   function segTip(seg, g, issues) {
     var S = s(), head, body = [], card = null, lvl = null, tip = h("span", "tip");
-    if (seg.c === "bad" || seg.c === "ok") {
-      head = seg.c === "bad" ? S.tipBad : S.tipOk;
-      var it = issueFor(issues, wordOf(g), seg.c);
+    if (seg.c === "bad" || seg.c === "ok" || seg.c === "tone") {
+      head = seg.c === "bad" ? S.tipBad : seg.c === "tone" ? S.tipTone : S.tipOk;
+      var it = issueFor(issues, wordOf(g), seg.c === "ok" ? "ok" : "bad");
       if (it) { body.push(issueText(S, it)); card = issueCard(it); }
     } else {
       head = seg.c === "part" ? S.particle : S.ending;
@@ -558,7 +576,7 @@
     }
     tip.setAttribute("role", "tooltip"); tip.setAttribute("lang", lang);
     tip.appendChild(h("b", null, head));
-    if (card && seg.c !== "bad" && seg.c !== "ok") tip.appendChild(ko(h("span", "tip-ko", card.title)));
+    if (card && seg.c !== "bad" && seg.c !== "ok" && seg.c !== "tone") tip.appendChild(ko(h("span", "tip-ko", card.title)));
     if (card && card.reviewed) tip.appendChild(h("span", "tip-ok", S.reviewedBadge));
     if (lvl) tip.appendChild(h("span", "tip-ko", lvl));
     body.forEach(function (t) { tip.appendChild(h("span", null, t)); });
@@ -828,6 +846,16 @@
     b.appendChild(tip);
     return b;
   }
+  /* 2026-12-22 (owner): the yellow badge explains itself on hover, tap or keyboard focus. */
+  function toneBadge(n) {
+    var S = s(), b = h("span", "tag status warn tone-badge", S.statusTone(n));
+    b.tabIndex = 0;
+    var q = h("span", "q", "?"); q.setAttribute("aria-hidden", "true"); b.appendChild(q);
+    var tip = h("span", "tip"); tip.id = "toneTip"; tip.setAttribute("role", "tooltip");
+    tip.appendChild(h("b", null, S.toneTipTitle)); tip.appendChild(h("span", null, S.toneTipBody));
+    b.setAttribute("aria-describedby", "toneTip"); b.appendChild(tip);
+    return b;
+  }
   /* "Same sentence, different feel" (2026-12-04 trial): the sentence run through each ending nuance
      in the chosen tone. Only endings that really change and suit the sentence are shown:
      questions get only -죠?, Ask only for requests or 같이·우리·함께 sentences.
@@ -925,6 +953,58 @@
     ask.appendChild(b);
     res.appendChild(ask);
   }
+  /* 2026-12-22 (owner): the same answer in the other tones, one line each under Try this.
+     base = what is converted: the learner's sentence, or the teacher's answer (strict: skip if the rules disagree with it). */
+  function levelOf(t) { return analyzer.speechLevel(normSentence(t).replace(/["'“”‘’)\]\s.,!?？。！~…]+$/, "").split(/\s+/).pop() || ""); }
+  /* Only sentences that clearly end in a plain statement, question or request. Left out: unfinished sentences (-는데,
+     -서, -고 …), endings with their own nuance (-거든요, -잖아요, -네요, -죠 …), misspelled 에요 and 산다 (buy or live?). */
+  function toneSafe(main) {
+    var t = normSentence(main), q = /[?？]\s*$/.test(t), w = t.replace(/["'“”‘’)\]\s.!?？。！~…]+$/, "").split(/\s+/).pop() || "", lv = analyzer.speechLevel(w);
+    if (/[,，、:;(]$/.test(t)) return false;
+    if (lv === "formal") return (/(니다|시오)$/.test(w) && (w !== "삽니다" || /[을를에서]\s/.test(t))) || (q && /니까$/.test(w));
+    if (lv === "plain") return w !== "산다" || /[을를에서]\s/.test(t);
+    if (lv === "polite") return !/(거든요|잖아요|네요|군요|죠|지요|더라고요|더라구요|데요|니까요|고요|구요|나요|까요|서요|면요|게요|래요|자요|[^이]에요|이예요)$/.test(w);
+    if (lv === "casual") return /(야|아|어|여|해|돼|와|워|줘|봐|가|져|려|쳐|켜|껴|써|커|꺼|떠|라|파|나빠|바빠|예뻐|기뻐|슬퍼|아파|고파|내|보내|지내|끝내|매|세)$/.test(w) && !/(아서|어서|해서|려고|거야\?|지|네|든|데)$/.test(w);
+    return false;
+  }
+  function maybeCommand(main) {
+    var w = normSentence(main).replace(/[.!~…]+$/, "").split(/\s+/).pop() || "";
+    if (/(다|시오|세요|예요|이에요|거야|이야|겠어|겠어요)$/.test(w) || /[ㅆ]/.test(w)) return false;
+    var past = w.split("").some(function (c) { var k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 && k % 28 === 20; }); /* ㅆ */
+    return !past && !/(^|\s)\S*[은는이가](\s|$)|(^|\s)(난|전)\s/.test(normSentence(main).split(/\s+/).slice(0, -1).join(" ") + " ");
+  }
+  function otherTones(base, main, askText, strict) {
+    var mainLevel = levelOf(main), seen = [normSentence(main)], out = [];
+    if (!mainLevel || !toneSafe(main)) return out;
+    ["formal", "polite", "casual"].forEach(function (lv) {
+      if (lv === mainLevel) return;
+      var a = analyzer.analyze(base, { preset: lv, text: "" }), t = teacherAnswer(askText, { preset: lv, text: "" });
+      if (strict && !a.issues.every(isStyle)) return;
+      /* "빨리 와." may be a command: 옵니다 would change it to a statement, so -습니다 needs a clear subject or a past ending */
+      if (lv === "formal" && maybeCommand(main)) return;
+      if (t && levelOf(t.answer) !== lv) t = null;
+      var sentence = t ? t.answer : a.correctedText, ns = normSentence(sentence);
+      if (levelOf(sentence) !== lv || seen.indexOf(ns) >= 0) return; /* could not be turned into that tone */
+      seen.push(ns);
+      out.push({ level: lv, sentence: sentence, teacher: t });
+    });
+    return out;
+  }
+  function tonesEl(res, base, main, askText, strict) {
+    var S = s(), list = otherTones(base, main, askText, strict);
+    if (!list.length) return;
+    res.appendChild(h("div", "h", S.tonesTitle));
+    var box = h("div", "tones");
+    list.forEach(function (o) {
+      var r = h("div", "tone-row"), chip = S.levelChips[o.level], l = h("div", "tone-lbl", chip[0] + " ");
+      l.appendChild(ko(h("span", "chip-form", "(" + chip[1] + ")")));
+      if (o.teacher) l.appendChild(nativeBadge());
+      r.appendChild(l);
+      var se = sentenceEl(wordDiff(main, o.sentence, "ok")); se.classList.add("small"); r.appendChild(se);
+      box.appendChild(r);
+    });
+    res.appendChild(box);
+  }
   function renderResult(res, text, sit, charge) {
     var S = s();
     res.textContent = "";
@@ -938,13 +1018,16 @@
     var head = h("div", "h", S.checked);
     if (teacher || nativeConfirmed(text, sit.preset)) head.appendChild(nativeBadge());
     res.appendChild(head);
-    res.appendChild(sentenceEl(a.orig, a.issues));
+    res.appendChild(sentenceEl(toneGroups(a.orig, a.issues, "bad"), a.issues));
 
     /* Result status: Correct (green) / Incorrect · n (red). Replaces the situation tag (user request 2026-11-25). */
     var assumed = h("div", "row"); assumed.style.marginTop = "8px";
     /* 2026-12-22: "✓ Correct" only when a native speaker confirmed it; otherwise "No issues found" (the rules can miss mistakes). */
     var sure = !!teacher || nativeConfirmed(text, sit.preset);
-    assumed.appendChild(h("span", "tag status " + (n ? "bad" : sure ? "ok" : "unsure"), n ? S.statusIncorrect(n) : sure ? S.statusCorrect : S.statusNoIssues));
+    var nStyle = a.issues.filter(isStyle).length, nBad = n - nStyle;
+    if (nBad) assumed.appendChild(h("span", "tag status bad", S.statusIncorrect(nBad)));
+    if (nStyle) assumed.appendChild(toneBadge(nStyle));
+    if (!n) assumed.appendChild(h("span", "tag status " + (sure ? "ok" : "unsure"), sure ? S.statusCorrect : S.statusNoIssues));
     /* "Assumed: already happened (past)" tag removed 2026-12-11 (user): WHY already explains a past-tense fix. */
     res.appendChild(assumed);
     if (!n && !sure) res.appendChild(h("p", "note", S.noIssuesNote));
@@ -961,16 +1044,17 @@
       res.appendChild(h("div", "h", S.tryThis));
       if (simple) {
         res.appendChild(h("div", "opt-lbl", "1 · " + S.optSimple));
-        var f1 = h("div", "fix"); f1.appendChild(sentenceEl(simple.fixed, simple.issues)); res.appendChild(f1);
+        var f1 = h("div", "fix"); f1.appendChild(sentenceEl(toneGroups(simple.fixed, simple.issues, "ok"), simple.issues)); res.appendChild(f1);
         res.appendChild(h("div", "opt-lbl", "2 · " + S.nuanceChips[ctx.nuance.key][0]));
       }
       var f = h("div", "fix");
-      f.appendChild(sentenceEl(a.fixed, a.issues));
+      f.appendChild(sentenceEl(toneGroups(a.fixed, a.issues, "ok"), a.issues));
       var known = KNOWN[a.correctedText];
       if (known) f.appendChild(h("p", "translation", known[lang]));
       res.appendChild(f);
       if (simple) res.appendChild(h("p", "note opt-note", S.optNote(S.nuanceChips[ctx.nuance.key][0])));
     }
+    tonesEl(res, text, a.correctedText, text, false);
     if (n || a.advice.length) {
       res.appendChild(h("div", "h", S.why));
       var ul = h("ul", "why");
@@ -1099,6 +1183,7 @@
       res.appendChild(h("div", "h", S.tryThis));
       var f = h("div", "fix"); f.appendChild(sentenceEl(wordDiff(text, teacher.answer, "ok"))); res.appendChild(f);
     }
+    tonesEl(res, teacher.answer, teacher.answer, text, true);
     res.appendChild(h("div", "h", S.why));
     var ul = h("ul", "why"); ul.appendChild(h("li", null, same ? S.teacherSaysCorrect : S.teacherFixed)); res.appendChild(ul);
     if (teacher.note) res.appendChild(teacherNoteEl(teacher));
@@ -2666,7 +2751,7 @@
     c.appendChild(meta);
 
     var orig = ko(h("p", "sentence"));
-    if (n.issues.length) { orig.appendChild(h("span", "x", "✕")); }
+    if (!n.issues.every(isStyle)) { orig.appendChild(h("span", "x", "✕")); } /* no ✕ when only the tone changed */
     orig.appendChild(document.createTextNode(n.text));
     c.appendChild(orig);
     if (n.issues.length) {

@@ -2675,6 +2675,14 @@
     "我们的广告或帖子里的链接带有简短的名称，例如“ph-insta”。如果你通过这种链接来到网站并创建账号，我们会把该名称和账号一起保存，用来统计每个链接带来的注册人数，以及使用过检查、再次访问和购买点数的人数。该名称最多在你的浏览器中保留 30 天。我们不会把它发送给广告公司。",
     "本网站不显示广告，也不使用追踪 Cookie 或外部统计工具。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。");
 
+  /* 2026-12-22: tone / nuance changes are not shown as "Incorrect"; the same answer in the other tones */
+  extend(I18N.en, { statusTone: function (n) { return "Tone / nuance · " + n; }, tipTone: "Tone / nuance", tonesTitle: "In other tones",
+    toneTipTitle: "Not a grammar mistake", toneTipBody: "The yellow word is real Korean, but its tone or feeling may not fit this situation. See “Try this” for a better match." });
+  extend(I18N.ja, { statusTone: function (n) { return "口調・ニュアンス · " + n; }, tipTone: "口調・ニュアンス", tonesTitle: "ほかの口調では",
+    toneTipTitle: "文法の間違いではありません", toneTipBody: "黄色の言葉は実際に使う韓国語ですが、口調やニュアンスがこの場面に合わないかもしれません。より合う言い方は「こう直してみましょう」にあります。" });
+  extend(I18N.zh, { statusTone: function (n) { return "语气 / 语感 · " + n; }, tipTone: "语气 / 语感", tonesTitle: "换成其他语气",
+    toneTipTitle: "这不是语法错误", toneTipBody: "黄色的词是正确的韩语，但语气或语感可能不适合这个场合。更合适的说法请看“试试这样改”。" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -663,6 +663,23 @@ a.gblock:hover, a.gblock:focus-visible { border-color: var(--primary); color: va
 /* Check result: Correct / Incorrect status */
 .tag.status { font-weight: 600; }
 .tag.status.unsure { background: var(--surface-soft); color: var(--ink); }
+/* 2026-12-22: tone / nuance change (not a mistake: yellow, no strike-through) and "In other tones" */
+.sentence .tone { background: var(--warn-bg); color: var(--warn-fg); padding: 1px 0; border-radius: 2px; }
+.tone-badge { position: relative; cursor: help; }
+.tone-badge .q { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 6px; border: 1px solid currentColor; border-radius: 50%; font-size: 10px; line-height: 1; }
+.tone-badge:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.tone-badge .tip { position: absolute; left: 0; top: calc(100% + 8px); z-index: 6; width: max-content; max-width: 280px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: var(--r-md);
+  background: var(--surface-dark); color: var(--on-dark); box-shadow: var(--shadow-soft); font-size: 13px; font-weight: 400; line-height: 1.5; text-align: left; white-space: normal;
+  opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.tone-badge .tip > * { display: block; }
+.tone-badge .tip b { font-weight: 600; }
+.tone-badge:hover .tip, .tone-badge:focus .tip { opacity: 1; visibility: visible; }
+@media (max-width: 640px) { .row:has(> .tone-badge) { position: relative; } .tone-badge { position: static; } .tone-badge .tip { max-width: 100%; } }
+.tones { border-top: 1px solid var(--hairline); }
+.tone-row { display: grid; grid-template-columns: 200px 1fr; gap: 2px var(--s-md); align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--hairline); }
+.tone-lbl { font-size: 13px; color: var(--muted); }
+.tone-row .sentence { font-size: 17px; line-height: 1.6; }
+@media (max-width: 640px) { .tone-row { grid-template-columns: 1fr; } }
 /* 2026-11-30: native-reviewed grammar card badges */
 .seg-tip .tip .tip-ok { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--ok-fg); }
 .btn .card-ok { margin-left: 8px; font-size: 11px; padding: 2px 6px; }

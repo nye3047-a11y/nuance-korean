@@ -284,7 +284,12 @@
       var note = n.note || (n.kind === "report" || n.kind === "siteReport" ? S.ntReportDone : n.kind === "refundPaid" ? S.rfPaidNote : "");
       if (note) a.appendChild(h("span", "bn", note));
       a.appendChild(h("span", "bd", fmtDate(n.at)));
-      a.onclick = function () { ST.markNotifRead(n.id); closeBells(); closeSheet(); };
+      a.onclick = function () {
+        /* a reply or returned credits: open the list (questions or voice) that holds this request */
+        if (/^(reply|refund)-/.test(n.id || "")) nativeWant = n.id.replace(/^(reply|refund)-/, "");
+        ST.markNotifRead(n.id); closeBells(); closeSheet();
+        if (nativeWant && location.hash === "#my-native") route();
+      };
       li.appendChild(a); ul.appendChild(li);
     });
     panel.appendChild(ul);
@@ -2593,17 +2598,38 @@
     if (fillNative) fillNative(nat);
     return box;
   }
+  /* 2026-12-22 (owner): two lists, sentence questions and voice feedback. Until the learner picks one, the list with a new
+     reply opens, else the one with the latest request. nativeWant: the request a bell notification points to. */
+  var nativeWant = null;
+  function nativeKind(q) { return q.kind === "custom" ? "custom" : "voice"; }
   function myNative(w) {
-    var S = s();
+    var S = s(), picked = null;
     w.appendChild(h("p", "lead flush", S.nativeLead));
+    var tabs = h("div", "chips"); tabs.style.marginTop = "24px"; w.appendChild(tabs);
     var list = h("div", "hist native-list"); list.style.marginTop = "24px"; w.appendChild(list);
     var status = h("p", "note"); w.insertBefore(status, list);
+    var want = (ST.get().requests || []).filter(function (q) { return q.id === nativeWant; })[0]; nativeWant = null;
+    if (want) picked = nativeKind(want);
+    function current() {
+      var all = ST.get().requests || [], q = all.filter(isNew)[0] || all.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); })[0];
+      return picked || (q ? nativeKind(q) : "custom");
+    }
+    function isNew(q) { return q.status === "done" && q.seen === false; }
     function draw() {
-      list.textContent = "";
-      var reqs = ST.get().requests || [];
+      list.textContent = ""; tabs.textContent = "";
+      var all = ST.get().requests || [], kind = current();
+      [["custom", S.nativeTabText], ["voice", S.nativeTabVoice]].forEach(function (x) {
+        var mine = all.filter(function (q) { return nativeKind(q) === x[0]; });
+        var b = h("button", "tab", x[1] + " · " + mine.length); b.type = "button";
+        b.setAttribute("aria-pressed", x[0] === kind ? "true" : "false");
+        if (x[0] !== kind && mine.some(isNew)) b.appendChild(h("span", "tag coral tab-new", S.nativeNew));
+        b.onclick = function () { picked = x[0]; draw(); ST.markRepliesSeen(picked); var on = tabs.querySelector('[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); };
+        tabs.appendChild(b);
+      });
+      var reqs = all.filter(function (q) { return nativeKind(q) === kind; });
       if (!reqs.length) {
-        list.appendChild(h("p", "empty", S.nativeEmpty));
-        list.appendChild(link("btn pri", S.nativeGoVoice, "#voice"));
+        list.appendChild(h("p", "empty", kind === "custom" ? S.nativeEmptyText : S.nativeEmptyVoice));
+        list.appendChild(link("btn pri", kind === "custom" ? S.nativeGoCheck : S.nativeGoVoice, kind === "custom" ? "#check" : "#voice"));
         return;
       }
       reqs.forEach(function (q) {
@@ -2613,7 +2639,6 @@
         var isQ = q.kind === "custom";
         var back = refundState(q) === "done" && q.status !== "done"; /* credits already returned: not "waiting" any more */
         if (!back) tags.appendChild(h("span", "tag " + (q.status === "done" ? "ok" : "warn"), q.status === "done" ? (isQ ? S.customAnswered : S.nativeDone) : S.reqWaiting));
-        tags.appendChild(h("span", "tag n", isQ ? S.customTag : S.voiceTag));
         if (q.status === "done" && q.seen === false) tags.appendChild(h("span", "tag coral", S.nativeNew));
         top.appendChild(tags); top.appendChild(h("span", "when", fmtDate(q.at)));
         c.appendChild(top);
@@ -2655,12 +2680,13 @@
       if (rows && ST.mergeRequests(rows) && document.body.contains(list)) draw();
       notifyCreditsBack();
       var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
-      if (!ids.length || !JE.sheet || !JE.sheet.fetchReplies) { status.textContent = ""; ST.markRepliesSeen(); return; }
+      if (!ids.length || !JE.sheet || !JE.sheet.fetchReplies) { status.textContent = ""; ST.markRepliesSeen(current()); return; }
       JE.sheet.fetchReplies(ids).then(function (rs) {
         var fresh = ST.applyReplies(rs);
         status.textContent = fresh ? S.nativeGotNew(fresh) : "";
-        if (document.body.contains(list)) draw();
-        ST.markRepliesSeen();
+        if (!document.body.contains(list)) return;
+        var k = picked = current(); draw();
+        ST.markRepliesSeen(k);
       });
     });
   }

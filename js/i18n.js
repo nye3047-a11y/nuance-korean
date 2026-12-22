@@ -2753,6 +2753,14 @@
   extend(I18N.ja, { cmpYou: "あなたの文", cmpSite: "サイトの答え", cmpNative: "ネイティブの答え", cmpRight: "✓ あなたの文で正解", cmpSame: "✓ サイトと同じ答え", cmpDiff: "サイトと違う答え" });
   extend(I18N.zh, { cmpYou: "你的句子", cmpSite: "网站的答案", cmpNative: "母语者的答案", cmpRight: "✓ 你的句子是对的", cmpSame: "✓ 与网站答案一致", cmpDiff: "与网站答案不同" });
 
+  /* 2026-12-22: Native feedback in two lists */
+  extend(I18N.en, { nativeLead: "Your sentence questions and voice recordings, with replies from a native Korean speaker. Replies usually arrive within 12 hours (weekdays).", nativeTabText: "Sentence questions", nativeTabVoice: "Voice feedback", nativeGoCheck: "Go to Sentence Check",
+    nativeEmptyText: "No questions yet. Check a sentence, then press “Ask a native” under the result.", nativeEmptyVoice: "No voice feedback yet. Record yourself in Speak out loud, then press “Ask a native”." });
+  extend(I18N.ja, { nativeLead: "文の質問と録音への、韓国語ネイティブからの返信です。返信はふつう12時間以内（平日）に届きます。", nativeTabText: "文の質問", nativeTabVoice: "音声フィードバック", nativeGoCheck: "Sentence Check へ",
+    nativeEmptyText: "まだ質問はありません。文をチェックして、結果の下の「ネイティブに質問」を押してください。", nativeEmptyVoice: "まだ音声フィードバックはありません。Speak out loud で録音して「ネイティブに質問」を押してください。" });
+  extend(I18N.zh, { nativeLead: "你的句子提问和录音，以及韩语母语者的回复。回复通常在 12 小时内（工作日）送达。", nativeTabText: "句子提问", nativeTabVoice: "语音反馈", nativeGoCheck: "前往 Sentence Check",
+    nativeEmptyText: "还没有提问。先检查句子，再点结果下方的“问母语者”。", nativeEmptyVoice: "还没有语音反馈。先在 Speak out loud 录音，再点“问母语者”。" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

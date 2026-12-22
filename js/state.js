@@ -332,9 +332,10 @@
       save();
       return fresh;
     },
-    markRepliesSeen: function () {
+    /* kind "custom" | "voice": only the list on screen (2026-12-22) */
+    markRepliesSeen: function (kind) {
       var any = false;
-      state.requests.forEach(function (q) { if (q.status === "done" && q.seen === false) { q.seen = true; any = true; } });
+      state.requests.forEach(function (q) { if (q.status === "done" && q.seen === false && (!kind || (q.kind === "custom" ? "custom" : "voice") === kind)) { q.seen = true; any = true; } });
       if (any) save();
     },
     /* ----- bell notifications (2026-12-10) -----

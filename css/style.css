@@ -969,3 +969,7 @@ p, li, dd, td, .note { text-wrap: pretty; }
 .cmp-step.native.empty { border: 1px dashed var(--muted-soft); background: transparent; }
 .cmp-memo { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--body-strong); font-size: 15px; line-height: 1.6; }
 @media (max-width: 900px) { .cmp { grid-template-columns: minmax(0, 1fr); } .cmp-step:not(:last-child)::after { content: "↓"; top: auto; bottom: -24px; right: auto; left: 50%; transform: translateX(-50%); } }
+
+/* Native feedback: two lists (2026-12-22) */
+.native-list > .btn { justify-self: start; }
+.tab-new { margin-left: 8px; }

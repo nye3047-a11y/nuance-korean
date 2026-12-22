@@ -18,7 +18,10 @@
   var CACHE_KEY = "nk_sheet_confirmed_v1";
 
   var TREND_KEY = "nk_sheet_trending_v1", TREND_TOP = 5;
+  var LEARNED_KEY = "nk_sheet_learned_v1"; /* word rules the teacher approved in the sheet popup (2026-12-22) */
   var items = [], listeners = [], trend = null;
+  function useLearned(list) { var A = root.JE && root.JE.analyzer; if (A && A.setLearned) A.setLearned(list); }
+  try { useLearned(JSON.parse(localStorage.getItem(LEARNED_KEY) || "[]")); } catch (e) { /* storage off */ }
   try { items = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]") || []; } catch (e) { items = []; }
   try { trend = JSON.parse(localStorage.getItem(TREND_KEY) || "null"); } catch (e) { trend = null; }
   /* The hand-picked list in data/trending.js, used when the sheet has no data yet. */
@@ -196,6 +199,10 @@
       if (d.trending && Array.isArray(d.trending.items)) {
         trend = d.trending; applyTrending();
         try { localStorage.setItem(TREND_KEY, JSON.stringify(trend)); } catch (e) { /* storage off */ }
+      }
+      if (Array.isArray(d.learned)) {
+        useLearned(d.learned);
+        try { localStorage.setItem(LEARNED_KEY, JSON.stringify(d.learned)); } catch (e) { /* storage off */ }
       }
       items = d.items.filter(function (x) { return x && x.text && (x.answer || x.hide); }); /* hide: a card the teacher hid (2026-12-04) */
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(items)); } catch (e) { /* storage off */ }

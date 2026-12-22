@@ -1142,6 +1142,25 @@
     return { word: m[1], p: m[2] };
   }
 
+  /* Rules the teacher approved in the sheet (2026-12-22): { wrong, right, next } — one whole word, and when next is set
+     only before a word that starts with it. They run after the built-in spelling rules. Bad entries are ignored. */
+  var learned = {};
+  function setLearned(list) {
+    var n = 0; learned = {};
+    (Array.isArray(list) ? list : []).slice(0, 2000).forEach(function (r) {
+      var w = r && String(r.wrong || ""), t = r && String(r.right || ""), x = r && String(r.next || "");
+      if (!r || !/^[가-힣]{2,20}$/.test(w) || !/^[가-힣]{1,20}$/.test(t) || w === t || (x && !/^[가-힣]{1,20}$/.test(x))) return;
+      (learned["$" + w] = learned["$" + w] || []).push({ right: t, next: x }); n++;
+    });
+    return n;
+  }
+  function learnedFix(core, next) {
+    var list = learned["$" + core];
+    if (!list) return null;
+    var hit = list.filter(function (r) { return r.next && String(next || "").indexOf(r.next) === 0; })[0] || list.filter(function (r) { return !r.next; })[0];
+    return hit ? { word: hit.right, conf: "high", rule: "learned" } : null;
+  }
+
   function analyze(text, situation) {
     var sit = readSituation(situation);
     /* 친구야, 어제 숙제 했어요? → 했어? (2026-12-16 blind test): calling someone with -야 / -아 is 반말, so the sentence follows it
@@ -1196,6 +1215,7 @@
       /* common misspelled words (2026-12-08): 됬 → 됐, 먹어러 → 먹으러, 곳이예요 → 곳이에요 … */
       var sw = spellWord(core, cores[wi + 1], cores[wi - 1]);
       if (!sw) sw = morphFix(core, { cores: cores, i: wi, text: text, q: /\?/.test(text) });
+      if (!sw) sw = learnedFix(core, cores[wi + 1]);
       var ff = fixForm(sw ? sw.word : core, wi === cores.length - 1, /[았었했였갔왔봤됐셨켰났섰줬웠]/.test(text.replace(core, "")), cores[wi - 1], PAST_WORDS_SURE.test(text));
       if (ff) {
         setIssue(w, [{ t: core, c: "bad" }], ff.word, null, { rule: ff.rule || "formFix", card: null, conf: ff.conf });
@@ -1886,7 +1906,7 @@
     };
   }
 
-  var api = { analyze: analyze, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  var api = { analyze: analyze, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.JE = root.JE || {}; root.JE.analyzer = api; }
 })(this);

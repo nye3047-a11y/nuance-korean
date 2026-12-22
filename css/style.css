@@ -343,8 +343,9 @@ ul.why .tag { margin-left: var(--s-xs); font-size: 12px; padding: 2px 10px; }
 .cta p { margin: var(--s-xs) 0 0; color: rgba(255, 255, 255, .88); max-width: 34em; }
 @media (max-width: 767px) { .cta { padding: var(--s-xl) var(--s-lg); } }
 footer.site { background: var(--surface-dark); color: var(--on-dark-soft); font-size: 14px; padding: 64px 0 var(--s-xxl); }
-main > section:last-child { padding-bottom: var(--s-section); }
-@media (max-width: 767px) { main > section:last-child { padding-bottom: 64px; } }
+/* the last section can be hidden (Check before the first answer): then the one above it keeps the gap to the footer */
+main > section:last-child, main > section:has(+ section[hidden]:last-child) { padding-bottom: var(--s-section); }
+@media (max-width: 767px) { main > section:last-child, main > section:has(+ section[hidden]:last-child) { padding-bottom: 64px; } }
 .foot { display: grid; gap: var(--s-xl); grid-template-columns: 1fr; }
 @media (min-width: 768px) { .foot { grid-template-columns: 2fr 1fr 1fr; } }
 .foot .logo { color: var(--on-dark); }

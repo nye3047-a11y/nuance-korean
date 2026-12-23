@@ -709,6 +709,22 @@
     if (ta.scrollHeight > ta.clientHeight + 1) ta.style.height = Math.min(ta.scrollHeight + ta.offsetHeight - ta.clientHeight, 360) + "px";
   }
   function growSoon(ta) { setTimeout(function () { grow(ta); }, 0); }
+  /* 2026-12-23: sentence boxes take up to 300 characters.
+     The counter shows only near the limit; at the limit it says so, because a longer paste is cut. */
+  var TEXT_MAX = 300;
+  function limitText(ta) {
+    ta.maxLength = TEXT_MAX;
+    if (ta.value.length > TEXT_MAX) ta.value = ta.value.slice(0, TEXT_MAX);
+    var c = h("div", "char-count"); c.setAttribute("aria-live", "polite");
+    c.paint = function () {
+      var n = ta.value.length, full = n >= TEXT_MAX;
+      c.hidden = n < TEXT_MAX - 60;
+      c.classList.toggle("full", full);
+      c.textContent = c.hidden ? "" : n + " / " + TEXT_MAX + (full ? " · " + s().textFull : "");
+    };
+    c.paint();
+    return c;
+  }
   function vCheck(view) {
     var heroIn = heroBlock(view, null, s().heroTitle, s().heroLead);
     /* 2026-12-09: the AI-then-native box (crossCheck) was removed; the ✅ meaning is one line in the notice */
@@ -745,15 +761,16 @@
     var ta = ko(h("textarea")); ta.id = "s"; ta.spellcheck = false; ta.rows = 3; ta.value = draft.text;
     var tw = h("div", "ta-wrap"), clr = h("button", "ta-clear", "×"); clr.type = "button";
     clr.setAttribute("aria-label", s().clearSentence); clr.title = s().clearSentence;
-    clr.onclick = function () { ta.value = ""; draft.text = ""; grow(ta); show(); ta.focus(); };
+    clr.onclick = function () { ta.value = ""; draft.text = ""; grow(ta); cnt.paint(); show(); ta.focus(); };
     tw.appendChild(ta); tw.appendChild(clr); f1.appendChild(tw);
+    var cnt = limitText(ta); draft.text = ta.value; f1.appendChild(cnt);
     var samples = h("div", "row sample");
     samples.appendChild(h("span", null, s().tryExample));
     SAMPLES.forEach(function (x, i) {
       var b = h("button", null, String(i + 1)); b.type = "button";
       b.onclick = function () {
         /* Start clean: new text, the sample's own situation, no leftover custom note or old result. */
-        ta.value = x.text; draft.text = x.text; grow(ta); setPreset(x.preset); draft.custom = "";
+        ta.value = x.text; draft.text = x.text; grow(ta); cnt.paint(); setPreset(x.preset); draft.custom = "";
         picker.sync(); show();
       };
       samples.appendChild(b);
@@ -783,7 +800,7 @@
 
     ta.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } };
     growSoon(ta);
-    ta.oninput = function () { draft.text = ta.value; grow(ta); clr.hidden = !ta.value; if (draft.checked) show(); };
+    ta.oninput = function () { draft.text = ta.value; grow(ta); cnt.paint(); clr.hidden = !ta.value; if (draft.checked) show(); };
 
     /* Grammar cards for the checked sentence (2026-11-30, replaces "Popular grammar cards"):
        the cards of its fixes first, then of every particle / ending marked in the sentence and in Try this. */
@@ -1578,7 +1595,7 @@
   /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (3 credits).
      The row goes to the "Custom questions" tab; the answer shows in My page → Native feedback. */
   var COST_CUSTOM = 8; /* 2026-12-02: was 3 */
-  var ASK_MAX = 200; /* custom question length (2026-12-02) */
+  var ASK_MAX = 500; /* custom question length (200 until 2026-12-23; server and sheet keep 500+) */
   /* 2026-12-23: a paid request waits in an outbox (js/sheet.js) until the sheet shows it, so a dropped connection cannot lose it. */
   function sentOrLater(ok) { if (!ok) toast(s().sendLater); return ok; }
   /* reports and Notify me: same outbox, nothing to pay (2026-12-23) */
@@ -1619,7 +1636,7 @@
     var tf = h("div", "field tutor-ask");
     var al = h("label", null, S.customAskQLbl); al.setAttribute("for", "askQ"); tf.appendChild(al);
     var q = h("textarea"); q.id = "askQ"; q.rows = 3; q.maxLength = ASK_MAX; q.placeholder = S.customAskQPh; tf.appendChild(q);
-    var qc = h("div", "char-count", "0 / " + ASK_MAX); tf.appendChild(qc); /* 200 characters (2026-12-02) */
+    var qc = h("div", "char-count", "0 / " + ASK_MAX); tf.appendChild(qc);
     q.oninput = function () { qc.textContent = q.value.length + " / " + ASK_MAX; grow(q); }; growSoon(q);
     d.appendChild(tf);
     var row = h("div", "row sp");
@@ -2142,8 +2159,9 @@
 
     var lab = h("label", "said-lbl", S.practiceLbl); lab.setAttribute("for", "vs"); pf.appendChild(lab);
     var ta = ko(h("textarea")); ta.id = "vs"; ta.rows = 2; ta.spellcheck = false; ta.placeholder = S.practicePh; ta.value = voiceDraft.text;
-    ta.oninput = function () { voiceDraft.text = ta.value; grow(ta); }; growSoon(ta);
-    pf.appendChild(ta);
+    var cnt = limitText(ta); voiceDraft.text = ta.value;
+    ta.oninput = function () { voiceDraft.text = ta.value; grow(ta); cnt.paint(); }; growSoon(ta);
+    pf.appendChild(ta); pf.appendChild(cnt);
 
     var go = btn("acc wide lg", S.runAiFree, function () { runAi(); });
     go.style.marginTop = "24px";

@@ -1129,3 +1129,6 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .hist-remove { display: flex; justify-content: flex-end; margin: 0 0 -12px; }
 .hist-remove .btn.link { font-size: 13px; padding: 0; min-height: 36px; color: var(--muted); }
 @media (max-width: 1099px) { select, .lang-select { font-size: 16px; } }
+
+/* 2026-12-23: sentence box length limit reached */
+.char-count.full { color: var(--link); }

@@ -1514,10 +1514,43 @@
       if (i === real.length - 2 && /^(거예요|거야|겁니다|거다|것입니다)$/.test(n.core) && !/\?/.test(n.punct || "")) {
         var ds = doStem(w.core), yi = -1;
         real.slice(0, i).forEach(function (x, q) { if (YESTER.test(x.core)) yi = q; });
-        if (ds && yi >= 0 && !/(오늘|내일|모레|이따|이제|지금|다음|나중)/.test(text) && real.slice(yi + 1, i).every(function (x) { return !x.punct && inClause(x); })) {
+        if (ds && yi >= 0 && !/(오늘|내일|모레|이따|이제|지금|다음|나중)/.test(text) && real.slice(yi + 1, i).every(function (x, q, arr) { return !x.punct && (inClause(x) || x.core === "나서" || (/고$/.test(x.core) && DO_STEM.test(x.core.slice(0, -1)) && (arr[q + 1] || {}).core === "나서")); })) {
           var dp = renderLevel({ kind: "past", P: pastStem(ds) }, n.core === "거야" ? "casual" : n.core === "거다" ? "plain" : /니다$/.test(n.core) ? "formal" : "polite", false);
           if (dp) return joinTwo(i, dp, { rule: "pastWord", card: null, conf: "low" }, true);
         }
+      }
+      /* 2026-12-23, fourth set of pairs. 화를 생겼어요 → 화를 냈어요 */
+      if (w.core === "화를" && (m = n.core.match(/^생(겼|겨|기|긴)(.*)$/))) {
+        var an = { "겼": "냈", "겨": "내", "기": "내", "긴": "낸" }[m[1]] + m[2];
+        setIssue(n, [{ t: n.core, c: "bad" }], an, [{ t: an, c: "ok" }], { rule: "angryAt", card: null, conf: "high" });
+        n.spell = true;
+        return;
+      }
+      /* 그 사람에게 마음이 들었어요 → 그 사람이 마음에 들었어요 */
+      if ((m = w.core.match(/^(.+)(에게|한테)$/)) && n.core === "마음이" && /^(들었|들어|듭)/.test((real[i + 2] || {}).core || "")) {
+        var ls = m[1] === "저" ? "제가" : m[1] === "나" ? "내가" : m[1] + (hasFinal(last(m[1])) ? "이" : "가");
+        setIssue(w, [{ t: w.core, c: "bad" }], ls, [{ t: ls, c: "ok" }], { rule: "likeMind", card: null, conf: "high" });
+        issues[issues.length - 1].wrong = w.core + " " + n.core; issues[issues.length - 1].right = ls + " 마음에";
+        n.segs = [{ t: "마음" }, { t: "이", c: "bad" }]; n.fix = { right: "마음에", segs: [{ t: "마음" }, { t: "에", c: "ok" }] };
+        return;
+      }
+      /* 배우기 시작하고 벌써 1년이 됐어요 → 시작한 지 */
+      if (w.core === "시작하고" && i > 0 && /기$/.test(real[i - 1].core) && /^(벌써|이제|지금|거의|약|[0-9]+.*|한|두|세|네|일|이|삼|사|오|육|칠|팔|구|십|여섯|다섯|일곱|여덟|아홉|열)$/.test(n.core) && /^(됐|되었|지났|돼요|됩)/.test(real[real.length - 1].core) && /(년|달|개월|주일|주|일|시간)(이|가)$/.test(real[real.length - 2].core)) {
+        setIssue(w, [{ t: "시작" }, { t: "하고", c: "bad" }], "시작한 지", [{ t: "시작" }, { t: "한 지", c: "ok" }], { rule: "jiSince", card: null, conf: "high" });
+        return;
+      }
+      /* 내일 비가 왔기 때문에 집에 있을 거예요 → 올 것이기 때문에 (내일 콘서트 표를 샀기 때문에 is right, so only N이/가 오다 / 가다) */
+      if (n.core === "때문에" && /^(왔|갔)기$/.test(w.core) && i >= 2 && /(이|가)$/.test(real[i - 1].core) && /^(내일|모레|내년)(은|는|에)?$/.test(real[i - 2].core) && /^(거예요|거야|겁니다|거다)$/.test(real[real.length - 1].core)) {
+        var fb = (w.core.charAt(0) === "왔" ? "올" : "갈") + " 것이기";
+        setIssue(w, [{ t: w.core, c: "bad" }], fb, [{ t: fb, c: "ok" }], { rule: "futureBecause", card: null, conf: "high" });
+        return;
+      }
+      /* 오늘은 … 나가지 않을 거였어요 → 거예요 (low; 원래 갈 거였어요 = was going to) */
+      if (i === real.length - 2 && (m = n.core.match(/^거였(어요|어|습니다|다)$/)) && parts(last(w.core)).jong === JONG_L && /^(오늘|내일)(은)?$/.test(real[0].core) && !/(원래|사실|처음|어제|아까)/.test(text)) {
+        var np = { "어요": "거예요", "어": "거야", "습니다": "겁니다", "다": "거다" }[m[1]];
+        setIssue(n, [{ t: n.core, c: "bad" }], np, [{ t: np, c: "ok" }], { rule: "notPastPlan", card: null, conf: "low" });
+        n.spell = true;
+        return;
       }
       /* 2026-12-23, third set of pairs. 공부한 지 2년 동안이에요 → 2년이 됐어요 */
       if (i === real.length - 2 && /^동안(이에요|입니다|이야|이다)$/.test(n.core) && /(년|달|개월|주|주일|일|시간|분)$/.test(w.core) && real.slice(Math.max(0, i - 3), i).some(function (x) { return /(^|[가-힣])지$/.test(x.core); })) {
@@ -1786,6 +1819,40 @@
       if ((p === "이" || p === "가") && /(님|할머니|할아버지|어머니|아버지)$/.test(st) && (real[i + 1] || {}).core === "말씀을" && /^(들으세요|들어요?|들으십시오|들었어요?|들었습니다|들어야)$/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, "", "wordsOf", null, "low");
       /* 친구를 전화해요 → 친구에게: 전화하다 takes 에게 */
       if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nextFar(i))) return swapPart(w, /(님|할머니|할아버지|어머니|아버지)$/.test(st) ? "께" : "에게", "callTo", null, "high");
+      /* 2026-12-23, fourth set of pairs. 한국어로 관심이 있어요 → 한국어에 */
+      var n1 = (real[i + 1] || {}).core || "", n2 = (real[i + 2] || {}).core || "", isLast = k === real.length - 1;
+      if ((p === "로" || p === "으로") && /^(관심이|흥미가)$/.test(n1) && /^(있|없|많|생)/.test(n2)) return swapPart(w, "에", "interestIn", null, "high");
+      /* 습관을 있어요 → 습관이 (문을 있는 힘껏 밀었어요 is right, so only as the last word) */
+      if ((p === "을" || p === "를") && isLast && /^(있|없)(어요|어|습니다|다|었어요|었어|었습니다|었다)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "haveSubj", "i-ga", "high");
+      /* 한국 생활을 익숙해졌어요 → 생활에 */
+      if ((p === "을" || p === "를") && /^익숙(하|해|한|합)/.test(nx)) return swapPart(w, "에", "usedTo", null, "high");
+      /* 의견을 동의했어요 → 의견에; 친구에게 제 의견을 동의했어요 → 친구의 의견에 */
+      if ((p === "을" || p === "를") && /^동의(하|해|했|합|한)/.test(nx)) {
+        swapPart(w, "에", "agreeTo", null, "high");
+        var b1 = real[i - 1], b2 = real[i - 2], bm9 = b2 && !b2.fix && b2.core.match(/^(.+)(에게|한테)$/);
+        if (bm9 && b1 && !b1.fix && /^(제|내|저의|나의)$/.test(b1.core) && real.slice(0, i - 2).some(function (x) { return /^(저는|나는|제가|내가)$/.test(x.core); })) {
+          setIssue(b2, [{ t: bm9[1] }, { t: bm9[2], c: "bad" }], bm9[1] + "의", [{ t: bm9[1] }, { t: "의", c: "ok" }], { rule: "agreeTo", card: null, conf: "high" });
+          issues[issues.length - 1].wrong = b2.core + " " + b1.core;
+          b1.segs = [{ t: b1.core, c: "bad" }]; b1.fix = { right: "", segs: [] }; words[words.indexOf(b1) + 1].dropped = true;
+        }
+        return;
+      }
+      /* 친구와 이메일을 보냈어요 → 친구에게 (low; 같이 / 함께 = sent it together) */
+      if ((p === "와" || p === "과" || p === "하고" || p === "랑" || p === "이랑") && PERSON.test(st) && i + 2 === real.length - 1 && /^(이메일|메일|편지|문자|메시지|엽서)(을|를)$/.test(n1) && /^(보냈|보내요|보냅니다|썼어요|썼습니다)/.test(n2)) return swapPart(w, "에게", "sendWith", null, "low");
+      /* 친구에게 만나러 갔어요 → 친구를 (친구에게 만나자고 했어요 is right) */
+      if ((p === "에게" || p === "한테") && /^(만나러|만나요|만났어요|만났어|만났습니다|만납니다)$/.test(nextFar(i))) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "meetObj", "eul-reul", "high");
+      /* 저에게 한국어를 배우도록 도와줬어요 → 제가 */
+      if ((p === "에게" || p === "한테") && (/^(저|나)$/.test(st) || PERSON.test(st)) && /(을|를)$/.test(n1) && /도록$/.test(n2) && /^(도와줬|도와줘|도와주|도와줍|도왔)/.test((real[i + 3] || {}).core || "")) {
+        var hs = st === "저" ? "제가" : st === "나" ? "내가" : st + (hasFinal(last(st)) ? "이" : "가");
+        setIssue(w, [{ t: w.core, c: "bad" }], hs, [{ t: hs, c: "ok" }], { rule: "helpSo", card: null, conf: "high" });
+        return;
+      }
+      /* 문법에 실수를 많이 해요 → 문법에서 (low) */
+      if (p === "에" && /(문법|발음|단어|말하기|쓰기|듣기|읽기|시험|숙제|회사|수업|일)$/.test(st) && n1 === "실수를" && /^(하|해|했|합|한)/.test(nextFar(i + 1))) return swapPart(w, "에서", "mistakeIn", "e-eseo", "low");
+      /* 저에게 약속을 지키지 않았어요 → 저와의 (low) */
+      if ((p === "에게" || p === "한테") && n1 === "약속을" && /^(안|못|지키|지켜|지켰|어기|어겨|어겼|깼)/.test(n2)) return swapPart(w, hasFinal(last(st)) ? "과의" : "와의", "promiseWith", null, "low");
+      /* 선생님에게 / 부모님한테 + 드리다 → 께: right, but 께 matches the respect in the verb. Shown as a tone hint, not a mistake; not in 반말 */
+      if ((p === "에게" || p === "한테") && /(선생님|부모님|교수님|사장님|부장님|과장님|할머니|할아버지)$/.test(st) && sit.level !== "casual" && real.slice(i + 1).some(function (x, q, arr) { return /^(드렸|드려|드리|드릴|여쭤|여쭈|여쭸)/.test(x.core) && arr.slice(0, q).every(function (y) { return inClause(y); }) || (q === 0 && /^감사(하|해|드)/.test(x.core)) || (q <= 1 && /^물어봤/.test(x.core) && /^질문을$/.test(arr[0].core)); })) return swapPart(w, "께", "honTo", null, "high");
       /* 2026-12-23, third set of pairs. 한국어가 매일 공부해요 → 한국어를 */
       if ((p === "이" || p === "가") && hasTopic && /(어|학|단어|문법|발음|한글|역사)$/.test(st) && /^(공부해요|공부해|공부합니다|공부했|배워요|배웠|배웁니다)/.test(nextFar(i))) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "high");
       /* 음악을 관심이 있어요 → 음악에 */

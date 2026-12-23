@@ -245,6 +245,7 @@
 
   /* Speech level of the last word: formal (습니다), polite (요), plain (다), casual (반말). */
   function speechLevel(word) {
+    if (word === "아니다") return "plain"; /* not -ㅂ니다 (2026-12-24) */
     if (/(니다|니까|시오)$/.test(word) || letsEnding(word)) return "formal"; /* 갑시다 is 하십시오체-level "let's", not the -다 style (2026-12-09) */
     if (/(요|죠)$/.test(word)) return "polite";
     if (/다$/.test(word)) return "plain";
@@ -511,6 +512,7 @@
       var ss = /으$/.test(m[1]) && m[1].length > 1 && hasFinal(m[1].charAt(m[1].length - 2)) ? m[1].slice(0, -1) : m[1];
       return { kind: "sio", stem: ss };
     }
+    if (/^(아니다|아니야|아니에요|아녜요|아닙니[다까])$/.test(word)) return { kind: "cop", noun: "아니" }; /* 아닙니다 → 아니에요 (아녀요 ✕) (2026-12-24) */
     if (/^겁니[다까]$/.test(word)) return { kind: "cop", noun: "거" }; /* 겁니다 = 것입니다, not 거 + -ㅂ니다 (2026-12-04 corpus) */
     if ((m = word.match(/^(.+?)(이에요|예요|입니다|입니까|이야|이다)$/)) && m[1]) {
       var noun = m[1];
@@ -573,6 +575,8 @@
     if (pr.kind === "nde") return target === "casual" ? pr.word : target === "polite" ? pr.word + "요" : null;
     if (pr.kind === "cop") {
       var f = hasFinal(last(pr.noun));
+      if (pr.noun === "아니" && target === "polite") return "아니에요";
+      if (pr.noun === "아니" && target === "formal") return q ? "아닙니까" : "아닙니다";
       if (target === "casual") return pr.noun + (f ? "이야" : "야");
       if (target === "polite") return pr.noun + (f ? "이에요" : "예요");
       if (target === "formal") return pr.noun === "거" ? (q ? "겁니까" : "겁니다") : pr.noun + (q ? "입니까" : "입니다");
@@ -898,7 +902,11 @@
     return null;
   }
   /* -하다 adjectives not in ADJECTIVES (필요하다, 중요하다 …): never turned into -한다 */
-  var HA_ADJ = /(만|듯|법|뻔|직|필요|중요|심심|위험|궁금|미안|죄송|부족|충분|가능|특별|이상|소중|대단|비슷|똑똑|간단|정확|확실|안전|당연|귀찮|착|상쾌|신기|곤란|불투명|필수|분명|솔직|화려|평범|편리|부지런|게으르|날씬|뚱뚱|훌륭|씩씩|유창|익숙|섭섭|서운|속상|우울|외롭|괴롭|답답|불안|만만|강|약|순수|성실|겸손|다양|독특|자유|중대|적당|유일|유용|무관|동일|친|급|흔|선|악|깨끗|따분|피곤|조용|행복|친절|복잡|건강|유명|편|불편|따뜻|시원|소박|활발|건전|엄격|억울|과감|용감|심각|비참|확고|진지|완벽|간절|미묘|무사|청결|불쌍|가난|부유|풍부|빈곤|고요|신선|화|든든|넉넉|싱싱|뻔뻔|당당|낯설|어색)하$/;
+  /* 2026-12-24: verbs that end like a short adjective (전화하다, 예약하다, 공급하다, 도착하다, 개선하다, 파악하다, 취직하다) are not adjectives */
+  var HA_VERB = /[가-힣](화|약|급|선|착|악|강|직)하$|(개편|재편|자만|기만)하$/;
+  var HA_REAL = /(온화|허약|쇠약|연약|빈약|미약|취약|나약|시급|위급|성급|긴급|조급|신선|침착|사악|열악|추악|험악|건강|완강|막강|바람직|솔직|정직|우직|강직|음직)하$/;
+  var HA_ADJ_RE = /(만|듯|법|뻔|직|필요|중요|심심|위험|궁금|미안|죄송|부족|충분|가능|특별|이상|소중|대단|비슷|똑똑|간단|정확|확실|안전|당연|귀찮|착|상쾌|신기|곤란|불투명|필수|분명|솔직|화려|평범|편리|부지런|게으르|날씬|뚱뚱|훌륭|씩씩|유창|익숙|섭섭|서운|속상|우울|외롭|괴롭|답답|불안|만만|강|약|순수|성실|겸손|다양|독특|자유|중대|적당|유일|유용|무관|동일|친|급|흔|선|악|깨끗|따분|피곤|조용|행복|친절|복잡|건강|유명|편|불편|따뜻|시원|소박|활발|건전|엄격|억울|과감|용감|심각|비참|확고|진지|완벽|간절|미묘|무사|청결|불쌍|가난|부유|풍부|빈곤|고요|신선|화|든든|넉넉|싱싱|뻔뻔|당당|낯설|어색)하$/;
+  var HA_ADJ = { test: function (x) { return HA_ADJ_RE.test(x) && (!HA_VERB.test(x) || HA_REAL.test(x)); } };
   /* Verbs that may stand alone as the whole stem (exact match: 의사다 = 의사 + 다 must not become 의산다) */
   var DICT_VERBS = /^(먹|마시|되|안되|주|믿|모르|보|가|오|자|살|만들|알|듣|읽|쓰|배우|가르치|만나|팔|입|타|놀|끝나|울|웃|기다리|찾|받|보내|나오|나가|들어가|들어오|돌아가|돌아오|씻|버리|잊|잃|잡|열|닫|걷|뛰|앉|일어나|떠나|바꾸|고르|부르|빌리|바라|느끼|지내|즐기|쉬|싸우|그리|견디|이기|지키|키우|믿|던지|마치|시키|걸리|바뀌|생기|남|늘|줄)$/;
   function dictVerb(core) {
@@ -2052,6 +2060,14 @@
       /* 습관을 있어요 → 습관이 (문을 있는 힘껏 밀었어요 is right, so only as the last word) */
       if ((p === "을" || p === "를") && isLast && /^(있|없)(어요|어|습니다|다|었어요|었어|었습니다|었다)$/.test(nx) || (p === "을" || p === "를") && /^(있|없)(어서|고|지만|는데|으면|으니까|었는데|었지만|었고|기)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "haveSubj", "i-ga", "high");
       /* 한국 생활을 익숙해졌어요 → 생활에 */
+      /* 새로운 것을 도전하다 → 것에 (2026-12-24) */
+      if ((p === "을" || p === "를") && /^도전(하|해|한|했|합|할)/.test(/^(다시|계속|처음|한번|또)$/.test(nx) ? n2 : nx)) return swapPart(w, "에", "challengeE", null, "high");
+      /* 어려움을 만났어요 → 겪었어요 (low) */
+      var hm;
+      if ((p === "을" || p === "를") && real[i + 1] && !real[i + 1].fix && /(어려움|고난|고통|불편|시련)$/.test(st) && (hm = nx.match(/^(만났|만나|만난|만날|만납)(.*)$/)) && !/^기/.test(hm[2])) {
+        var hr = hm[1] === "만났" ? "겪었" + hm[2] : hm[1] === "만난" ? "겪은" + hm[2] : hm[1] === "만날" ? "겪을" + hm[2] : hm[1] === "만납" ? "겪습" + hm[2] : /^(서|요|도|야)?$/.test(hm[2]) ? "겪어" + hm[2] : /^면/.test(hm[2]) ? "겪으" + hm[2] : "겪" + hm[2];
+        setIssue(real[i + 1], [{ t: nx, c: "bad" }], hr, [{ t: hr, c: "ok" }], { rule: "hardMeet", card: null, conf: "low" }); real[i + 1].spell = true; return;
+      }
       if ((p === "을" || p === "를") && /^익숙(하|해|한|합)/.test(nx)) return swapPart(w, "에", "usedTo", null, "high");
       /* 의견을 동의했어요 → 의견에; 친구에게 제 의견을 동의했어요 → 친구의 의견에 */
       if ((p === "을" || p === "를") && /^동의(하|해|했|합|한)/.test(nx)) {

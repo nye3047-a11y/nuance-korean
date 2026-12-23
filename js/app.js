@@ -2422,8 +2422,8 @@
   }
 
   /* ---------- my page ---------- */
-  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", learned: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style", futureGet: "past", goGet: "past", beoryeoSeo: "reason", irreg: "past", vowelJoin: "past", nativeNum: "style", motAdj: "style", qTopic: "topicSubj", quote: "style", nikkaFeel: "reason", giveMe: "style", placeAt: "place", reoRyeogo: "reason", nde: "past", callTo: "obj", timeTake: "topicSubj", carryObj: "obj", byMeans: "place", withPerson: "obj", transObj: "obj", pastWord: "past", likeAdj: "style", expAdn: "past", pastAdn: "past", adjAdn: "past", lDrop: "past", ryeomyeon: "reason", becauseN: "obj", endPart: "obj", yeotda: "style", missPerson: "topicSubj" };
-  var RULE_KIND = { endPart: "particle", topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending", futureGet: "ending", goGet: "ending", beoryeoSeo: "ending", irreg: "ending", vowelJoin: "ending", nativeNum: "particle", motAdj: "particle", qTopic: "particle", quote: "ending", nikkaFeel: "ending", giveMe: "ending", placeAt: "particle", reoRyeogo: "ending", nde: "ending", callTo: "particle", timeTake: "particle", carryObj: "particle", byMeans: "particle", withPerson: "particle", transObj: "particle", pastWord: "ending", likeAdj: "ending", expAdn: "ending", pastAdn: "ending", adjAdn: "ending", lDrop: "ending", ryeomyeon: "ending", becauseN: "particle", yeotda: "ending", missPerson: "particle" };
+  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", learned: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style", futureGet: "past", goGet: "past", beoryeoSeo: "reason", irreg: "past", vowelJoin: "past", nativeNum: "style", motAdj: "style", qTopic: "topicSubj", quote: "style", nikkaFeel: "reason", giveMe: "style", placeAt: "place", reoRyeogo: "reason", nde: "past", callTo: "obj", timeTake: "topicSubj", carryObj: "obj", byMeans: "place", withPerson: "obj", transObj: "obj", pastWord: "past", likeAdj: "style", expAdn: "past", pastAdn: "past", adjAdn: "past", lDrop: "past", ryeomyeon: "reason", becauseN: "obj", endPart: "obj", yeotda: "style", missPerson: "topicSubj", borrowOnce: "style", beAdj: "style", asSoonAs: "style", pastBecause: "reason", jiTime: "topicSubj", timeAt: "place", interestIn: "obj", adnNoun: "style", giveTo: "obj" };
+  var RULE_KIND = { endPart: "particle", topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending", futureGet: "ending", goGet: "ending", beoryeoSeo: "ending", irreg: "ending", vowelJoin: "ending", nativeNum: "particle", motAdj: "particle", qTopic: "particle", quote: "ending", nikkaFeel: "ending", giveMe: "ending", placeAt: "particle", reoRyeogo: "ending", nde: "ending", callTo: "particle", timeTake: "particle", carryObj: "particle", byMeans: "particle", withPerson: "particle", transObj: "particle", pastWord: "ending", likeAdj: "ending", expAdn: "ending", pastAdn: "ending", adjAdn: "ending", lDrop: "ending", ryeomyeon: "ending", becauseN: "particle", yeotda: "ending", missPerson: "particle", borrowOnce: "ending", beAdj: "ending", asSoonAs: "ending", pastBecause: "ending", jiTime: "particle", timeAt: "particle", interestIn: "particle", adnNoun: "ending", giveTo: "particle" };
   function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
   function noteTags(n) {
     var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });
@@ -2492,7 +2492,7 @@
     helpObj: "person", callTo: "person", withPerson: "person",
     feelGood: "like", likeAdj: "like",
     tense: "time", pastWord: "time", future: "time", futureGet: "time",
-    reason: "because", nikkaFeel: "because",
+    reason: "because", nikkaFeel: "because", pastBecause: "because",
     irreg: "change", vowelJoin: "change", lDrop: "change", spell: "change", pastSeo: "change",
     dictVerb: "finish", formFix: "finish", spellNida: "finish",
     adj: "nde", nde: "nde", quote: "quote", nativeNum: "number", motAdj: "motAn"
@@ -2910,6 +2910,14 @@
       else if (it.rule === "callTo") { key = "callTo"; label = "에게/한테"; }
       else if (it.rule === "pastWord") { key = "pastWord"; label = "-았/었-"; }
       else if (it.rule === "likeAdj") { key = "likeAdj"; label = "좋다/좋아하다"; }
+      else if (it.rule === "borrowOnce") { key = "borrowOnce"; label = "빌리다/빌려주다"; }
+      else if (it.rule === "beAdj") { key = "beAdj"; label = "재미있다"; }
+      else if (it.rule === "asSoonAs") { key = "asSoonAs"; label = "-자마자"; }
+      else if (it.rule === "jiTime") { key = "jiTime"; label = "-(으)ㄴ 지"; }
+      else if (it.rule === "timeAt") { key = "timeAt"; label = "에/부터"; }
+      else if (it.rule === "interestIn") { key = "interestIn"; label = "에 관심이 있다"; }
+      else if (it.rule === "adnNoun") { key = "adnNoun"; label = "-(으)ㄴ + 명사"; }
+      else if (it.rule === "giveTo") { key = "giveTo"; label = "에게/에게서"; }
       else if (it.rule === "expAdn") { key = "expAdn"; label = "-(으)ㄴ 적이 있다"; }
       else if (it.rule === "pastAdn") { key = "pastAdn"; label = "-(으)ㄴ + 명사"; }
       else if (it.rule === "adjAdn") { key = "adjAdn"; label = "-(으)ㄴ / -게"; }

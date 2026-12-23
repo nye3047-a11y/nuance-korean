@@ -1411,6 +1411,43 @@
 
     /* Pass 2: rules that look at the whole sentence. */
     var real = words.filter(function (w) { return w.core; });
+    /* two words that should be one (2026-12-23, 51 wrong / right pairs from the owner). The empty half keeps its red mark; the space goes. */
+    function joinTwo(i, right, info, onSecond) {
+      var w1 = real[i], w2 = real[i + 1], keep = onSecond ? w2 : w1, gone = onSecond ? w1 : w2, whole = w1.core + " " + w2.core;
+      setIssue(keep, [{ t: keep.core, c: "bad" }], right, [{ t: right, c: "ok" }], info);
+      issues[issues.length - 1].wrong = whole;
+      gone.segs = [{ t: gone.core, c: "bad" }]; gone.fix = { right: "", segs: [] };
+      if (onSecond) keep.spell = true;
+      words[words.indexOf(w1) + 1].dropped = true;
+    }
+    var BORROW = [[/^받(았|었)/, "빌렸"], [/^받아/, "빌려"], [/^받고/, "빌리고"], [/^받은/, "빌린"], [/^받을/, "빌릴"], [/^받는/, "빌리는"], [/^받습니다/, "빌립니다"], [/^받으/, "빌리"]];
+    function borrow(c) { for (var b = 0; b < BORROW.length; b++) if (BORROW[b][0].test(c)) return c.replace(BORROW[b][0], BORROW[b][1]); return null; }
+    real.forEach(function (w, i) {
+      var n = real[i + 1], m;
+      if (w.fix || !w.core) return;
+      if ((m = w.core.match(/^빌려(받.+)$/)) && borrow(m[1])) { setIssue(w, [{ t: w.core, c: "bad" }], borrow(m[1]), [{ t: borrow(m[1]), c: "ok" }], { rule: "borrowOnce", card: null, conf: "high" }); w.spell = true; return; }
+      if (!n || n.fix || w.punct) return;
+      /* 돈을 빌려 받았어요 → 빌렸어요 */
+      if (w.core === "빌려" && borrow(n.core)) return joinTwo(i, borrow(n.core), { rule: "borrowOnce", card: null, conf: "high" }, true);
+      /* 영화는 재미있게 있었어요 → 재미있었어요 (친구들과 재미있게 있었어요 = had a good time, so only with a thing as the subject) */
+      if ((m = w.core.match(/^((?:재미|맛|멋)[있없])게$/)) && /^있(었|어|습|는데|고|지만)/.test(n.core) &&
+        !real.slice(0, i).some(function (x) { return /[.!?。]/.test(x.punct || ""); }) && real.slice(0, i).some(function (x) { return /(영화|드라마|책|소설|음식|요리|노래|음악|게임|공연|콘서트|이야기|빵|밥|커피|옷|이것|그것|만화|경기|축제)(은|는|이|가|도)$/.test(x.core); }) &&
+        !real.slice(0, i).some(function (x) { return /(와|과|하고|랑|에서)$/.test(x.core); })) return joinTwo(i, m[1] + n.core.slice(1), { rule: "beAdj", card: null, conf: "high" }, true);
+      /* 일어나고 바로 샤워했어요 → 일어나자마자 (low; 먹고 바로, 끝나고 바로 are fine) */
+      if (w.core === "일어나고" && n.core === "바로" && i + 2 < real.length) return joinTwo(i, "일어나자마자", { rule: "asSoonAs", card: null, conf: "low" });
+      /* 어제 비가 오기 때문에 집에 있었어요 → 와서: the cause is over too. Lasting reasons (좋아하기 때문에) stay. */
+      if (n.core === "때문에" && (m = w.core.match(/^(.+)기$/)) && lastPast() && !real.slice(i + 2).some(function (x) { return /(다|라|자|냐)고$/.test(x.core); }) &&
+        real.slice(0, i).some(function (x) { return /^(어제|그저께|그제|아까|지난주|지난달|작년|어젯밤)(는|에|에는)?$/.test(x.core); }) &&
+        ((m[1] === "오" && /^(비가|눈이)$/.test((real[i - 1] || {}).core || "") || (m[1] === "오" && /^(많이|계속|갑자기)$/.test((real[i - 1] || {}).core || "") && /^(비가|눈이)$/.test((real[i - 2] || {}).core || ""))) ||
+          /^(아프|피곤하|바쁘|춥|덥|늦|졸리|배고프|힘들)$/.test(m[1]))) {
+        var bi = inf(m[1]);
+        if (bi) return joinTwo(i, bi + "서", { rule: "pastBecause", card: "aseo-nikka", conf: "high" });
+      }
+      /* 공부한 지 일 년 동안 됐어요 → 일 년이 */
+      if (n.core === "동안" && /^(.*)(년|달|개월|주|주일|일|시간|분)$/.test(w.core) && /^(됐|되었|돼|됩|지났|지나)/.test((real[i + 2] || {}).core || "") &&
+        real.slice(Math.max(0, i - 3), i).some(function (x) { return /(^|[가-힣])지$/.test(x.core); })) return joinTwo(i, w.core + (hasFinal(last(w.core)) ? "이" : "가"), { rule: "jiTime", card: null, conf: "high" });
+    });
+    function lastPast() { var c = (real[real.length - 1] || {}).core || "", pr = parsePredicate(c, false); return !!pr && pr.kind === "past" && !/(겠|있)$/.test(pr.P || ""); }
     var lastReal = real[real.length - 1];
     var lastWord = lastReal ? (lastReal.spell ? lastReal.fix.right : lastReal.core) : "";
 
@@ -1585,6 +1622,18 @@
       var p = w.particle.p, st = w.particle.stem, k = nextPred(i), nx = k >= 0 ? real[k].core : "";
       /* 친구를 보고 싶어서 → 친구가 (low): missing someone is N이/가 보고 싶다 (2026-12-18 re-review) */
       if ((p === "을" || p === "를") && PERSON.test(st) && (real[i + 1] || {}).core === "보고" && /^싶/.test((real[i + 2] || {}).core || "")) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "missPerson", "i-ga", "low");
+      /* 2026-12-23, 51 pairs. 저는 공부하는 것이 관심이 있어요 → 것에: what you are interested in takes 에 (친구가 관심이 있어요 = the friend is interested) */
+      if ((p === "이" || p === "가") && hasTopic && /^(관심이|흥미가|관심도)$/.test((real[i + 1] || {}).core || "") && /^(있|없|많|생)/.test((real[i + 2] || {}).core || "") &&
+        /(것|문화|음악|영화|역사|언어|한국어|영어|일본어|중국어|드라마|음식|요리|운동|축구|정치|경제|패션|미술|문학|과학|여행|전통)$/.test(st)) return swapPart(w, "에", "interestIn", null, "high");
+      /* 시장에 과일을 샀어요 → 시장에서: buying happens in the shop (시장에 과일을 사러 갔어요 keeps 에) */
+      if (p === "에" && /(시장|가게|마트|편의점|백화점|서점|문구점|슈퍼|슈퍼마켓|빵집|약국|매점|면세점|꽃집)$/.test(st)) {
+        for (var by = i + 1; by < real.length; by++) {
+          if (/^(샀|사요$|사고$|삽니다$)/.test(real[by].core)) return swapPart(w, "에서", "place", "e-eseo", "high");
+          if (!/(을|를|하고|랑|와|과|도)$/.test(real[by].core) && !ADVERBS.test(real[by].core) && !/^(한|두|세|네|다섯|많이)$|^(개|병|권|잔|봉지|마리)$/.test(real[by].core)) break;
+        }
+      }
+      /* 일곱 시부터 일어나요 → 일곱 시에: getting up, arriving and leaving happen at one moment (일곱 시부터 일어나 있었어요 is right) */
+      if (p === "부터" && /(^|[가-힣\d])(시|분|반)$/.test(st) && /^(일어나|일어났|일어납|도착|출발)/.test(nx) && !/^있/.test((real[k + 1] || {}).core || "")) return swapPart(w, "에", "timeAt", null, "high");
       /* 친구를 전화해요 → 친구에게: 전화하다 takes 에게 */
       if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nx)) return swapPart(w, "에게", "callTo", null, "high");
       /* 삼십 분을 걸려요 → 삼십 분이: time 걸리다 takes 이/가 */
@@ -1608,6 +1657,26 @@
       if ((p === "이" || p === "가") && hasTopic && !/^(제|내|네|저|나|너|우리|저희)$/.test(st) && !/들$/.test(st) && /^(공부하|공부해|공부했|배우|배워|배웠|만나|만났|읽|가르치|가르쳐)/.test(nx) && !/(는|던|한|난|운|친)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "low");
       /* 공부를 하다가 친구가 만났어요 → 친구를 (low): 만나다 with no other partner in the sentence */
       if ((p === "이" || p === "가") && PERSON.test(st) && !/들$/.test(st) && /다가$/.test((real[i - 1] || {}).core || "") && /^(만났|만나요|만나)/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "low");
+    });
+
+    /* 친구에게서 책을 빌려 줬어요 → 친구에게 (low): 에게서 = from, 주다 = give to. Which half is wrong depends on the meaning,
+       so the smaller change is shown and the note gives the other reading (빌렸어요) (2026-12-23) */
+    real.forEach(function (w, i) {
+      var m = !w.fix && w.core.match(/^(.+)(에게서|한테서)$/), GIVE = "(빌려|가르쳐|알려|보여|설명해|소개해|보내|선물해)", GAVE = "(줬|주었|줘|줍|주고|드렸|드려)";
+      if (!m) return;
+      var g = i + 1;
+      while (g < real.length && (/(을|를)$/.test(real[g].core) || ADVERBS.test(real[g].core))) g++;
+      var gc = (real[g] || {}).core || "";
+      if (!(new RegExp("^" + GIVE + "$").test(gc) && new RegExp("^" + GAVE).test((real[g + 1] || {}).core || "")) && !new RegExp("^" + GIVE + GAVE).test(gc)) return;
+      var to = m[2].slice(0, -1);
+      setIssue(w, [{ t: m[1] }, { t: m[2], c: "bad" }], m[1] + to, [{ t: m[1] }, { t: to, c: "ok" }], { rule: "giveTo", card: null, conf: "low" });
+    });
+
+    /* 맛있게 냄새가 나요 → 맛있는 냄새가: before a noun the adjective takes -는 / -(으)ㄴ (2026-12-23) */
+    var SMELL = { "맛있게": "맛있는", "맛없게": "맛없는", "좋게": "좋은", "나쁘게": "나쁜", "고소하게": "고소한", "달콤하게": "달콤한", "향긋하게": "향긋한", "향기롭게": "향기로운", "시끄럽게": "시끄러운" };
+    real.forEach(function (w, i) {
+      if (w.fix || w.punct || !SMELL.hasOwnProperty(w.core)) return;
+      if (/^(냄새가|향기가|향이|맛이|소리가)$/.test((real[i + 1] || {}).core || "") && /^(나|났|납|난)/.test((real[i + 2] || {}).core || "")) setIssue(w, [{ t: w.core, c: "bad" }], SMELL[w.core], null, { rule: "adnNoun", card: null, conf: "high" });
     });
 
     /* 좋아하는 것을 '칼나발'입니다 → 것은: 것을 right before a final noun + 이다 is the topic (2026-12-08 review) */

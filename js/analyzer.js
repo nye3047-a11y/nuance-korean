@@ -1515,15 +1515,50 @@
           if (dp) return joinTwo(i, dp, { rule: "pastWord", card: null, conf: "low" }, true);
         }
       }
+      /* 2026-12-23, third set of pairs. 공부한 지 2년 동안이에요 → 2년이 됐어요 */
+      if (i === real.length - 2 && /^동안(이에요|입니다|이야|이다)$/.test(n.core) && /(년|달|개월|주|주일|일|시간|분)$/.test(w.core) && real.slice(Math.max(0, i - 3), i).some(function (x) { return /(^|[가-힣])지$/.test(x.core); })) {
+        var ji = w.core + (hasFinal(last(w.core)) ? "이" : "가"), jd = { "동안이에요": "됐어요", "동안입니다": "됐습니다", "동안이야": "됐어", "동안이다": "됐다" }[n.core], jw = w.core + " " + n.core;
+        w.segs = [{ t: w.core, c: "bad" }]; w.fix = { right: ji, segs: [{ t: ji, c: "ok" }] };
+        setIssue(n, [{ t: n.core, c: "bad" }], jd, [{ t: jd, c: "ok" }], { rule: "jiTime", card: null, conf: "high" });
+        issues[issues.length - 1].wrong = jw; issues[issues.length - 1].right = ji + " " + jd;
+        n.spell = true;
+        return;
+      }
+      /* 저에게 친절을 해요 → 친절해요 */
+      if ((m = w.core.match(/^(친절|피곤|조용|건강|깨끗|편리|불편)을$/)) && /^(해요?|했[가-힣]*|합니다|하다|하고|해서|한다|하지만|하면|하네요)$/.test(n.core)) return joinTwo(i, m[1] + n.core, { rule: "adjHada", card: null, conf: "high" }, true);
+      /* 친구에게 선물을 주고 받았어요 → 친구와 선물을 주고받았어요 (에게 → 와 is below) */
+      if (w.core === "주고" && /^받/.test(n.core) && i >= 2 && /(을|를)$/.test(real[i - 1].core) && /(에게|한테)$/.test(real[i - 2].core)) return joinTwo(i, "주고" + n.core, { rule: "spellWord", card: null, conf: "high" }, true);
+      /* 오늘 아침에 일어나면 바로 샤워했어요 → 일어나자마자: one finished morning, not a condition */
+      if (w.core === "일어나면" && n.core === "바로" && i + 2 < real.length && lastPast() && real.slice(0, i).some(function (x) { return /^(오늘|어제|그저께)(은|는)?$/.test(x.core); })) return joinTwo(i, "일어나자마자", { rule: "asSoonAs", card: null, conf: "high" });
+      /* 집에 오고 같이 저녁을 먹었어요 → 와서: coming is what makes the next action possible (only right before 같이 / 함께) */
+      if (/^(오고|가고)$/.test(w.core) && /^(같이|함께)$/.test(n.core) && i > 0 && /에$/.test(real[i - 1].core) && lastPast()) {
+        var gs9 = w.core === "오고" ? "와서" : "가서";
+        setIssue(w, [{ t: w.core, c: "bad" }], gs9, [{ t: gs9, c: "ok" }], { rule: "goSeo", card: null, conf: "high" });
+        return;
+      }
+      /* 감기에 걸리고 있어요 → 걸려 있어요 */
+      if (w.core === "걸리고" && /^있/.test(n.core) && /^(감기|독감|병|코로나|몸살)에$/.test((real[i - 1] || {}).core || "")) { setIssue(w, [{ t: w.core, c: "bad" }], "걸려", [{ t: "걸려", c: "ok" }], { rule: "sickState", card: null, conf: "high" }); return; }
       /* 공부한 지 일 년 동안 됐어요 → 일 년이 */
       if (n.core === "동안" && /^(.*)(년|달|개월|주|주일|일|시간|분)$/.test(w.core) && /^(됐|되었|돼|됩|지났|지나)/.test((real[i + 2] || {}).core || "") &&
         real.slice(Math.max(0, i - 3), i).some(function (x) { return /(^|[가-힣])지$/.test(x.core); })) return joinTwo(i, w.core + (hasFinal(last(w.core)) ? "이" : "가"), { rule: "jiTime", card: null, conf: "high" });
     });
+    /* the last word: 어제부터 … 배우기 시작해요 → 시작했어요 (starting is one moment); 어제 만나기로 했지만 만나지 못해요 → 못했어요 */
+    (function () {
+      var e = real[real.length - 1], b4 = real[real.length - 2], r9 = null, m9;
+      if (!e || !b4 || e.fix || /\?/.test(e.punct || "")) return;
+      var ys = real.some(function (x) { return YESTER.test(x.core) || /^(어제|그저께|작년|지난주|지난달)부터$/.test(x.core); });
+      if (!ys || /(오늘|내일|지금|요즘|이제|매일)/.test(text)) return;
+      if ((m9 = e.core.match(/^시작(해요|해|합니다|한다)$/)) && real.slice(0, -1).every(function (x) { return /기$/.test(x.core) || inClause(x) || /부터$/.test(x.core) || YESTER.test(x.core); })) r9 = "시작" + { "해요": "했어요", "해": "했어", "합니다": "했습니다", "한다": "했다" }[m9[1]];
+      if ((m9 = e.core.match(/^(못|않)(해요|해|합니다|한다|아요|아|습니다|는다)$/)) && /지$/.test(b4.core) && real.some(function (x, q) { return x.core === "했지만" && /기로$/.test((real[q - 1] || {}).core || ""); })) r9 = m9[1] === "못" ? { "해요": "못했어요", "해": "못했어", "합니다": "못했습니다", "한다": "못했다" }[m9[2]] : { "아요": "않았어요", "아": "않았어", "습니다": "않았습니다", "는다": "않았다" }[m9[2]];
+      if (!r9) return;
+      setIssue(e, [{ t: e.core, c: "bad" }], r9, [{ t: r9, c: "ok" }], { rule: "pastWord", card: null, conf: "low" });
+      e.spell = true;
+    })();
     /* one word: 어제 비가 오지만 밖에 나갔어요 → 왔지만; 내일 시간이 있었으면 같이 갈 거예요 → 있으면 (2026-12-23) */
     real.forEach(function (w, i) {
       var m;
       if (w.fix || !w.core || i >= real.length - 1) return;
-      if ((m = w.core.match(/^(.+)지만$/)) && DO_STEM.test(m[1]) && w.core !== "하지만" && lastPast()) {
+      if ((m = w.core.match(/^(.+)지만$/)) && (DO_STEM.test(m[1]) || /^(피곤하|바쁘|아프|춥|덥|졸리|배고프|힘들)$/.test(m[1])) && w.core !== "하지만" && lastPast()) {
         var yj = -1;
         real.slice(0, i).forEach(function (x, q) { if (YESTER.test(x.core)) yj = q; });
         if (yj < 0 || !real.slice(yj + 1, i).every(function (x) { return !x.punct && inClause(x); })) return;
@@ -1706,6 +1741,8 @@
     });
 
     /* 블라인드 시험 3회차 (2026-12-18, 원어민 답) */
+    var OFTEN = /^(매일|자주|항상|보통|가끔|열심히|주말마다|매주|요즘|종종|늘)$/;
+    function nextFar(i) { var k = i + 1; while (k < real.length && (ADVERBS.test(real[k].core) || OFTEN.test(real[k].core))) k++; return k < real.length ? real[k].core : ""; }
     function nextPred(i) { var k = i + 1; while (k < real.length && ADVERBS.test(real[k].core)) k++; return k < real.length ? k : -1; }
     function swapPart(w, to, rule, card, conf) {
       var st = w.particle.stem;
@@ -1744,7 +1781,26 @@
       /* 선생님이 말씀을 잘 들으세요 → 선생님 말씀을 (low) */
       if ((p === "이" || p === "가") && /(님|할머니|할아버지|어머니|아버지)$/.test(st) && (real[i + 1] || {}).core === "말씀을" && /^(들으세요|들어요?|들으십시오|들었어요?|들었습니다|들어야)$/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, "", "wordsOf", null, "low");
       /* 친구를 전화해요 → 친구에게: 전화하다 takes 에게 */
-      if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nx)) return swapPart(w, "에게", "callTo", null, "high");
+      if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nextFar(i))) return swapPart(w, /(님|할머니|할아버지|어머니|아버지)$/.test(st) ? "께" : "에게", "callTo", null, "high");
+      /* 2026-12-23, third set of pairs. 한국어가 매일 공부해요 → 한국어를 */
+      if ((p === "이" || p === "가") && hasTopic && /(어|학|단어|문법|발음|한글|역사)$/.test(st) && /^(공부해요|공부해|공부합니다|공부했|배워요|배웠|배웁니다)/.test(nextFar(i))) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "high");
+      /* 음악을 관심이 있어요 → 음악에 */
+      if ((p === "을" || p === "를") && /^(관심이|흥미가)$/.test((real[i + 1] || {}).core || "") && /^(있|없|많|생)/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, "에", "interestIn", null, "high");
+      /* 이 문제를 대해서 → 문제에 대해서 (손님을 대해 보면 = treat someone, so people are left out) */
+      if ((p === "을" || p === "를") && /^(대해서|대해|대한|대해서는|대해서도)$/.test((real[i + 1] || {}).core || "") && !PERSON.test(st) && !/(님|분|들|손님|남)$/.test(st) && !/^(보|봐|봤|주|줘|줬)/.test((real[i + 2] || {}).core || "")) return swapPart(w, "에", "aboutE", null, "high");
+      /* 동생은 저에게 나이가 많아요 → 저보다 */
+      if ((p === "에게" || p === "한테") && i > 0 && /(은|는)$/.test(real[i - 1].core) && /^(키가|나이가|힘이|몸무게가)$/.test((real[i + 1] || {}).core || "") && /^(커요|커|큽니다|작아요|작습니다|많아요|많아|많습니다|적어요|적습니다|어려요|어립니다|세요|셉니다)$/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, "보다", "thanCmp", null, "high");
+      /* 친구에게 영화를 같이 봤어요 → 친구와 */
+      if ((p === "에게" || p === "한테") && PERSON.test(st) && i + 3 === real.length - 1 && /(을|를)$/.test(real[i + 1].core) && /^(같이|함께)$/.test(real[i + 2].core) && /^(봤|먹었|마셨|했|공부했|놀았)(어|어요|습니다|다)$/.test(real[i + 3].core)) return swapPart(w, hasFinal(last(st)) ? "과" : "와", "withPerson", "hago-rang", "high");
+      /* 친구에게 선물을 주고 받았어요 → 친구와 */
+      if ((p === "에게" || p === "한테") && /(을|를)$/.test((real[i + 1] || {}).core || "") && (/^주고받/.test((real[i + 2] || {}).core || "") || ((real[i + 2] || {}).core === "주고" && /^받/.test((real[i + 3] || {}).core || "")))) return swapPart(w, hasFinal(last(st)) ? "과" : "와", "giveTake", "hago-rang", "high");
+      /* (저에게) 질문을 대답했어요 → (제) 질문에 */
+      if ((p === "을" || p === "를") && /^(질문|문제|물음|전화|편지|이메일)$/.test(st) && /^대답/.test(nx)) {
+        swapPart(w, "에", "answerTo", null, "high");
+        var bf = real[i - 1], mine = bf && !bf.fix ? { "저에게": "제", "저한테": "제", "나에게": "내", "나한테": "내" }[bf.core] : null;
+        if (mine) { setIssue(bf, [{ t: bf.core, c: "bad" }], mine, [{ t: mine, c: "ok" }], { rule: "answerTo", card: null, conf: "high" }); }
+        return;
+      }
       /* 삼십 분을 걸려요 → 삼십 분이: time 걸리다 takes 이/가 */
       if ((p === "을" || p === "를") && /(분|시간|초|일|주|주일|달|개월|년)$/.test(st) && /^걸(려|리|렸|립|린)/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "timeTake", "i-ga", "high");
       /* 우산이 가지고 → 우산을: things you carry are objects (친구가 가지고 왔어요 = the friend brought it, so people are left alone) */
@@ -1779,6 +1835,12 @@
       if (new RegExp("^" + GAVE).test(gc) && g > i + 1) {
         var tn = m[2].slice(0, -1);
         setIssue(w, [{ t: m[1] }, { t: m[2], c: "bad" }], m[1] + tn, [{ t: m[1] }, { t: tn, c: "ok" }], { rule: "giveToN", card: null, conf: "low" });
+        return;
+      }
+      /* 저에게서 전화를 했어요 → 저에게 (저에게서 전화를 받았어요 is right) */
+      if (/^(전화를|연락을|인사를|이야기를|질문을)$/.test((real[i + 1] || {}).core || "") && /^(했|해요$|합니다$|해$)/.test((real[i + 2] || {}).core || "")) {
+        var tp = m[2].slice(0, -1);
+        setIssue(w, [{ t: m[1] }, { t: m[2], c: "bad" }], m[1] + tp, [{ t: m[1] }, { t: tp, c: "ok" }], { rule: "toPerson", card: null, conf: "high" });
         return;
       }
       if (!(new RegExp("^" + GIVE + "$").test(gc) && new RegExp("^" + GAVE).test((real[g + 1] || {}).core || "")) && !new RegExp("^" + GIVE + GAVE).test(gc)) return;
@@ -1918,9 +1980,15 @@
       /* 다음 주에 / 다음 달에 written apart (2026-12-16) */
       if (!FUTURE_WORDS.test(w.core) && !(w.core === "다음" && real[i + 1] && /^(주|달)(에|에는|부터|까지)?$/.test(real[i + 1].core) && !(i > 0 && /^(그|그러고|그리고)$/.test(real[i - 1].core)))) return;
       /* -면 / -ㄹ 때 clauses share the future time, so they do not break it */
-      futureClause = !real.slice(i + 1, -1).some(function (x, k, arr) { return (/(서|니까|는데|은데|지만|고|도록)$/.test(x.core) && !/에서$/.test(x.core)) || (/러$/.test(x.core) && !MOTION_NEXT.test((arr[k + 1] || real[real.length - 1]).core || "")) || /,/.test(x.punct || ""); });
+      /* 내일 친구를 만나서 영화를 봤어요 (2026-12-23): 만나서 … is one plan. Only for things done together, since 내일 … 만나서 옷을 샀어요 can be a reason */
+      var onePlan = /^(봤|먹었|마셨|놀았)(어|어요|습니다|다)$/.test((real[real.length - 1] || {}).core || "") && !/(오늘|어제|미리|벌써|이미|아까)/.test(text) && real.slice(i + 1, -1).every(inClause);
+      futureClause = !real.slice(i + 1, -1).some(function (x, k, arr) { if (onePlan) return false; return (/(서|니까|는데|은데|지만|고|도록)$/.test(x.core) && !/에서$/.test(x.core)) || (/러$/.test(x.core) && !MOTION_NEXT.test((arr[k + 1] || real[real.length - 1]).core || "")) || /,/.test(x.punct || ""); });
     });
-    if (lw && !lw.fix && futureClause && FUTURE_WORDS.test(text) && !PAST_WORDS.test(pastText)) {
+    /* 오늘은 날씨가 좋으면 산책했어요 → 산책할 거예요 (low): today's condition is still open (2026-12-23) */
+    var todayIf = !!lw && /^오늘(은)?$/.test((real[0] || {}).core || "") && /^(산책했|봤|먹었|갔|만났|운동했|쇼핑했|공부했|쉬었|놀았|마셨)(어|어요|습니다|다)$/.test(lw.core) &&
+      real.slice(1, -1).filter(function (x) { return /^(좋으면|있으면|없으면|오면|추우면|더우면|괜찮으면)$/.test(x.core) && !x.fix; }).length === 1 &&
+      real.slice(1, -1).every(function (x) { return inClause(x) || /(으면|우면|오면)$/.test(x.core) || x.core === "안"; });
+    if (lw && !lw.fix && (todayIf || (futureClause && FUTURE_WORDS.test(text) && !PAST_WORDS.test(pastText)))) {
       var pf = parsePredicate(lw.core, /\?/.test(lw.punct || ""));
       var fs = pf && pf.kind === "past" ? stemFromPast(pf.P) : null;
       /* 블라인드 시험 2026-12-16: 오겠어요 is already future (the ㅆ of 겠 is not past: 오겔 거예요 ✕),
@@ -1955,7 +2023,7 @@
         else if (/^(도왔|고왔)$/.test(pf.P)) fsL = pf.P.charAt(0) + "울";
         else if (pfs.jong === 7 && pf.P.length >= 2 && parts(pf.P.charAt(pf.P.length - 2)).jong === JONG_L) fsL = fs.slice(0, -1) + withJong(lfs, JONG_L) + "을";
         var fw = fsL + (fl === "casual" ? " 거야" : fl === "formal" ? " 겁니다" : fl === "plain" ? " 것이다" : " 거예요");
-        setIssue(lw, [{ t: lw.core, c: "bad" }], fw, [{ t: fw, c: "ok" }], { rule: "future", card: null, conf: "high" });
+        setIssue(lw, [{ t: lw.core, c: "bad" }], fw, [{ t: fw, c: "ok" }], { rule: todayIf ? "ifFuture" : "future", card: null, conf: todayIf ? "low" : "high" });
         issues[issues.length - 1].from = level; issues[issues.length - 1].to = fl;
         if (fl !== level) { applied = fl; mapPronouns(fl, level); }
         target = null; lw = null;

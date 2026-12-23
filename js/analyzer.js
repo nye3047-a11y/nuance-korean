@@ -1089,6 +1089,13 @@
   };
   function morphFix(core, ctx) {
     var m, out, next = ctx.cores[ctx.i + 1] || "", prev = ctx.cores[ctx.i - 1] || "";
+    /* 저녁까지에 일했어요 → 저녁까지 (it became 까지에서 ✕), 2026-12-23 second set of pairs */
+    if ((m = core.match(/^(.+까지)에$/))) return { word: m[1], rule: "untilPart", conf: "high" };
+    /* 저에게 한국어를 배워 줬어요 → 가르쳐 줬어요: you teach someone, you do not learn for them */
+    if (ctx.cores.slice(0, ctx.i).some(function (c) { return /(에게|한테|께)$/.test(c); })) {
+      if (core === "배워" && /^(줬|주었|주셨|줘|줍|주세|드렸|드려)/.test(next)) return { word: "가르쳐", rule: "teachLearn", conf: "high" };
+      if ((m = core.match(/^배워((?:줬|주었|주셨|줘|줍|드렸|드려).*)$/))) return { word: "가르쳐" + m[1], rule: "teachLearn", conf: "high" };
+    }
     /* irregular verbs and adjectives written as regular: 맵어서 → 매워서, 듣어요 → 들어요, 파랗아요 → 파래요, 낫았어요 → 나았어요, 모르아요 → 몰라요 */
     var stem = (m = core.match(IRR_B)) || (m = core.match(IRR_D)) || (m = core.match(IRR_S)) ? m[1] : null;
     if (stem) {
@@ -1421,6 +1428,18 @@
       words[words.indexOf(w1) + 1].dropped = true;
     }
     var BORROW = [[/^받(았|었)/, "빌렸"], [/^받아/, "빌려"], [/^받고/, "빌리고"], [/^받은/, "빌린"], [/^받을/, "빌릴"], [/^받는/, "빌리는"], [/^받습니다/, "빌립니다"], [/^받으/, "빌리"]];
+    var LEARN = [[/^받(았|었)/, "배웠"], [/^받아/, "배워"], [/^받고/, "배우고"], [/^받은/, "배운"], [/^받을/, "배울"], [/^받는/, "배우는"], [/^받습니다/, "배웁니다"], [/^받으/, "배우"]];
+    function learnt(c) { for (var b = 0; b < LEARN.length; b++) if (LEARN[b][0].test(c)) return c.replace(LEARN[b][0], LEARN[b][1]); return null; }
+    /* everyday actions only, so states and nouns (예쁘지만, 단어지만, 좋아하지만) are never touched */
+    var DO_STEM = /^(오|가|먹|마시|보|읽|자|만나|타|내리|사|입|듣|쓰|놀|만들|걷|뛰|나가|나오|들어가|돌아가|돌아오|일어나|넘어지|도착하|출발하|기다리|배우|가르치|공부하|일하|운동하|연습하|노력하|요리하|청소하|전화하|쇼핑하|산책하|이야기하|여행하|준비하|하)$/;
+    var YESTER = /^(어제|그저께|그제|어젯밤에|지난주에|지난달에|작년에)(는)?$/;
+    function doStem(c) {
+      if (c === "들을") return "듣"; if (c === "걸을") return "걷";
+      var l = last(c), st = l === "을" ? c.slice(0, -1) : parts(l).jong === JONG_L ? c.slice(0, -1) + withJong(l, 0) : "";
+      return DO_STEM.test(c) && /^(놀|만들)$/.test(c) ? c : DO_STEM.test(st) ? st : null;
+    }
+    /* a word that can only belong to the same clause: noun + particle, adverb, 만나서 / 가서 */
+    function inClause(x) { return (!!x.particle && !/^(의|은|는)$/.test(x.particle.p)) || /^(저는|나는|저도|나도|제가|내가|우리는)$/.test(x.core) || ADVERBS.test(x.core) || /^(같이|함께|혼자|갑자기|계속|일찍|늦게|만나서|가서|와서)$/.test(x.core); }
     function borrow(c) { for (var b = 0; b < BORROW.length; b++) if (BORROW[b][0].test(c)) return c.replace(BORROW[b][0], BORROW[b][1]); return null; }
     real.forEach(function (w, i) {
       var n = real[i + 1], m;
@@ -1443,9 +1462,48 @@
         var bi = inf(m[1]);
         if (bi) return joinTwo(i, bi + "서", { rule: "pastBecause", card: "aseo-nikka", conf: "high" });
       }
+      /* 동생에게 한국어를 가르쳐 받았어요 → 배웠어요 */
+      if (w.core === "가르쳐" && learnt(n.core)) return joinTwo(i, learnt(n.core), { rule: "teachLearn", card: null, conf: "high" }, true);
+      /* 도와주기 때문에 고마웠어요 → 도와줘서: thanks and apologies give the reason with -아/어서 */
+      if (n.core === "때문에" && (m = w.core.match(/^(.+)기$/)) && !/이$/.test(m[1]) && /^(고마|고맙|감사|미안|죄송|반가|반갑)/.test((real[i + 2] || {}).core || "") && !/(지만|는데|은데|ㄴ데|한데)$/.test(real[i + 2].core)) {
+        var ts = m[1], tl = parts(last(ts)).jong === JONG_SS && !/[있겠]$/.test(ts) ? ts.slice(0, -1) + withJong(last(ts), 0) : inf(ts);
+        if (tl) return joinTwo(i, tl + "서", { rule: "thanksBecause", card: "aseo-nikka", conf: "high" });
+      }
+      /* 어제 친구를 만나서 같이 밥을 먹을 거예요 → 먹었어요 (low). Only when every word after 어제 belongs to this clause */
+      if (i === real.length - 2 && /^(거예요|거야|겁니다|거다|것입니다)$/.test(n.core) && !/\?/.test(n.punct || "")) {
+        var ds = doStem(w.core), yi = -1;
+        real.slice(0, i).forEach(function (x, q) { if (YESTER.test(x.core)) yi = q; });
+        if (ds && yi >= 0 && !/(오늘|내일|모레|이따|이제|지금|다음|나중)/.test(text) && real.slice(yi + 1, i).every(function (x) { return !x.punct && inClause(x); })) {
+          var dp = renderLevel({ kind: "past", P: pastStem(ds) }, n.core === "거야" ? "casual" : n.core === "거다" ? "plain" : /니다$/.test(n.core) ? "formal" : "polite", false);
+          if (dp) return joinTwo(i, dp, { rule: "pastWord", card: null, conf: "low" }, true);
+        }
+      }
       /* 공부한 지 일 년 동안 됐어요 → 일 년이 */
       if (n.core === "동안" && /^(.*)(년|달|개월|주|주일|일|시간|분)$/.test(w.core) && /^(됐|되었|돼|됩|지났|지나)/.test((real[i + 2] || {}).core || "") &&
         real.slice(Math.max(0, i - 3), i).some(function (x) { return /(^|[가-힣])지$/.test(x.core); })) return joinTwo(i, w.core + (hasFinal(last(w.core)) ? "이" : "가"), { rule: "jiTime", card: null, conf: "high" });
+    });
+    /* one word: 어제 비가 오지만 밖에 나갔어요 → 왔지만; 내일 시간이 있었으면 같이 갈 거예요 → 있으면 (2026-12-23) */
+    real.forEach(function (w, i) {
+      var m;
+      if (w.fix || !w.core || i >= real.length - 1) return;
+      if ((m = w.core.match(/^(.+)지만$/)) && DO_STEM.test(m[1]) && w.core !== "하지만" && lastPast()) {
+        var yj = -1;
+        real.slice(0, i).forEach(function (x, q) { if (YESTER.test(x.core)) yj = q; });
+        if (yj < 0 || !real.slice(yj + 1, i).every(function (x) { return !x.punct && inClause(x); })) return;
+        var pj2 = pastStem(m[1]);
+        if (pj2) setIssue(w, [{ t: w.core, c: "bad" }], pj2 + "지만", null, { rule: "pastBut", card: null, conf: "high" });
+        return;
+      }
+      if ((m = w.core.match(/^(.*[가-힣])으면$/)) && parts(last(m[1])).jong === JONG_SS && !/[있겠]$/.test(m[1]) || (m && /[었았]$/.test(m[1]))) {
+        var end = real[real.length - 1].core, fw = real.slice(0, i).some(function (x) { return /^(내일|모레|내년|나중에)(은|는|에|에는)?$/.test(x.core); });
+        if (!fw || /^(좋|하는|싶|바라)/.test(real[i + 1].core) || !(/^(거예요|거야|겁니다|거다)$/.test(end) || /(게요|게|겠어요|겠습니다|겠어)$/.test(end)) || /(다|벌써|이미)$/.test((real[i - 1] || {}).core || "")) return;
+        var fst = stemFromPast(m[1]);
+        if (!fst || /[어아여]$/.test(fst) || /(이었|였)$/.test(m[1])) return; /* 학생이었으면: noun + 이다 is left alone */
+        var fj = parts(last(fst)).jong;
+        if (/[ㄷ]$/.test(fst) || (fj && fj !== JONG_L && inf(fst) && inf(fst).slice(0, fst.length) !== fst)) return; /* irregular stems: leave */
+        var fr = fst + (fj === 0 || fj === JONG_L ? "면" : "으면");
+        setIssue(w, [{ t: w.core, c: "bad" }], fr, null, { rule: "futureIf", card: null, conf: "high" });
+      }
     });
     function lastPast() { var c = (real[real.length - 1] || {}).core || "", pr = parsePredicate(c, false); return !!pr && pr.kind === "past" && !/(겠|있)$/.test(pr.P || ""); }
     var lastReal = real[real.length - 1];
@@ -1634,6 +1692,20 @@
       }
       /* 일곱 시부터 일어나요 → 일곱 시에: getting up, arriving and leaving happen at one moment (일곱 시부터 일어나 있었어요 is right) */
       if (p === "부터" && /(^|[가-힣\d])(시|분|반)$/.test(st) && /^(일어나|일어났|일어납|도착|출발)/.test(nx) && !/^있/.test((real[k + 1] || {}).core || "")) return swapPart(w, "에", "timeAt", null, "high");
+      /* 2026-12-23, second set of pairs. 선생님을 질문했어요 → 선생님께 */
+      if ((p === "을" || p === "를") && /^질문(하|해|했|합|드)/.test(nx) && (PERSON.test(st) || /님$/.test(st))) return swapPart(w, /(님|할머니|할아버지|어머니|아버지)$/.test(st) ? "께" : "에게", "askTo", null, "high");
+      /* 배우는 것에 좋아해요 → 것을 (학교에 좋아하는 사람이 있어요 is right, so only as the last word) */
+      if (p === "에" && k === real.length - 1 && /^(좋아|싫어)(해|해요|합니다|했어|했어요|했습니다|한다)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "likeObj", "eul-reul", "high");
+      /* 동생은 저를 키가 커요 → 저보다 */
+      if ((p === "을" || p === "를") && (/^(저|나|너)$/.test(st) || PERSON.test(st)) && /^(키가|나이가|힘이|몸무게가|머리가)$/.test((real[i + 1] || {}).core || "") && real[real.length - 1] === (real[i + 2] && ADVERBS.test(real[i + 2].core) ? real[i + 3] : real[i + 2]) && /^(더|훨씬)?(커|크|큽|컸|작|많|적|어려|어립|어렸|세|셉|셌|길|짧)/.test((real[i + 2] && ADVERBS.test(real[i + 2].core) ? real[i + 3] || {} : real[i + 2] || {}).core || "")) return swapPart(w, "보다", "thanCmp", null, "high");
+      /* 커피가 마시는 것을 좋아해요 → 커피를 (생선이 먹는 것 = what the fish eats, so animals are left out) */
+      if ((p === "이" || p === "가") && EAT_THING.test(st) && !/^(생선|고기)$/.test(st) && /^(마시는|먹는)$/.test((real[i + 1] || {}).core || "") && /^(것|거|게|걸)/.test((real[i + 2] || {}).core || "")) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "eatObj", "eul-reul", "high");
+      /* 친구에게 영화를 봤어요 → 친구와 (친구에게 영화를 보자고 했어요 is right) */
+      if ((p === "에게" || p === "한테") && PERSON.test(st) && i + 2 === real.length - 1 && /^(영화|드라마|공연|콘서트|경기|축구|야구|전시회)를?을?$/.test((real[i + 1] || {}).core || "") && /^(봤어|봤어요|봤습니다|봤다|봐요|봅니다)$/.test(real[i + 2].core)) return swapPart(w, hasFinal(last(st)) ? "과" : "와", "withPerson", "hago-rang", "high");
+      /* 저는 친구가 편지를 썼어요 → 친구에게 (low) */
+      if ((p === "이" || p === "가") && PERSON.test(st) && i > 0 && /^(저는|나는)$/.test(real[i - 1].core) && i + 2 === real.length - 1 && /^(편지|이메일|메일|문자|메시지|엽서|카드)를?을?$/.test(real[i + 1].core) && /^(썼|써요|씁니다|보냈|보내요|보냅니다)/.test(real[i + 2].core)) return swapPart(w, "에게", "sendTo", null, "low");
+      /* 선생님이 말씀을 잘 들으세요 → 선생님 말씀을 (low) */
+      if ((p === "이" || p === "가") && /(님|할머니|할아버지|어머니|아버지)$/.test(st) && (real[i + 1] || {}).core === "말씀을" && /^(들으세요|들어요?|들으십시오|들었어요?|들었습니다|들어야)$/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, "", "wordsOf", null, "low");
       /* 친구를 전화해요 → 친구에게: 전화하다 takes 에게 */
       if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nx)) return swapPart(w, "에게", "callTo", null, "high");
       /* 삼십 분을 걸려요 → 삼십 분이: time 걸리다 takes 이/가 */
@@ -1665,8 +1737,13 @@
       var m = !w.fix && w.core.match(/^(.+)(에게서|한테서)$/), GIVE = "(빌려|가르쳐|알려|보여|설명해|소개해|보내|선물해)", GAVE = "(줬|주었|줘|줍|주고|드렸|드려)";
       if (!m) return;
       var g = i + 1;
-      while (g < real.length && (/(을|를)$/.test(real[g].core) || ADVERBS.test(real[g].core))) g++;
+      while (g < real.length && (/(을|를)$/.test(real[g].core) || /^(생일|졸업|결혼|입학)$/.test(real[g].core) || ADVERBS.test(real[g].core))) g++;
       var gc = (real[g] || {}).core || "";
+      if (new RegExp("^" + GAVE).test(gc) && g > i + 1) {
+        var tn = m[2].slice(0, -1);
+        setIssue(w, [{ t: m[1] }, { t: m[2], c: "bad" }], m[1] + tn, [{ t: m[1] }, { t: tn, c: "ok" }], { rule: "giveToN", card: null, conf: "low" });
+        return;
+      }
       if (!(new RegExp("^" + GIVE + "$").test(gc) && new RegExp("^" + GAVE).test((real[g + 1] || {}).core || "")) && !new RegExp("^" + GIVE + GAVE).test(gc)) return;
       var to = m[2].slice(0, -1);
       setIssue(w, [{ t: m[1] }, { t: m[2], c: "bad" }], m[1] + to, [{ t: m[1] }, { t: to, c: "ok" }], { rule: "giveTo", card: null, conf: "low" });

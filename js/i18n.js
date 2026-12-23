@@ -2849,6 +2849,10 @@
     voiceSoonTag: "即将开放", voiceSoonNotify: "开放时发邮件通知我", voiceWriteBtn: "用文字提问",
     voiceSoonBody: "母语者语音反馈将在积分开始销售后开放。在此之前，你可以用文字提问，母语者会在 12 小时内（工作日）回答。",
     authInApp: "通过邮箱获取一次性登录码，不需要密码。在这个应用里无法使用 Google 登录；如需使用，请在 Safari 或 Chrome 中打开 nuancekorean.com。" });
+  /* 2026-12-23: shorter choices, the long ones were cut off in the phone's select box */
+  extend(I18N.en, { reportKinds: { wrongFix: "Wrong or unnatural fix", missed: "It missed a mistake", explain: "Unclear or wrong reason", other: "Something else" } });
+  extend(I18N.ja, { reportKinds: { wrongFix: "直した文が不自然・間違い", missed: "間違いを見逃した", explain: "説明が間違い・不明確", other: "その他" } });
+  extend(I18N.zh, { reportKinds: { wrongFix: "修改后的句子不对或不自然", missed: "漏掉了错误", explain: "说明有误或看不懂", other: "其他" } });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

@@ -695,6 +695,12 @@
     return f;
   }
 
+  /* 2026-12-23: a text box grows with its text (or placeholder) instead of hiding lines; max 360px, then it scrolls. */
+  function grow(ta) {
+    ta.style.height = "";
+    if (ta.scrollHeight > ta.clientHeight + 1) ta.style.height = Math.min(ta.scrollHeight + ta.offsetHeight - ta.clientHeight, 360) + "px";
+  }
+  function growSoon(ta) { setTimeout(function () { grow(ta); }, 0); }
   function vCheck(view) {
     var heroIn = heroBlock(view, null, s().heroTitle, s().heroLead);
     /* 2026-12-09: the AI-then-native box (crossCheck) was removed; the ✅ meaning is one line in the notice */
@@ -706,6 +712,7 @@
     if (lead0) {
       var parts = String(s().heroLead).replace(/([.!?])\s+/g, "$1\n").split("\n"); /* no look-behind: older iPhone Safari cannot parse it */
       if (parts.length > 1) { lead0.textContent = ""; parts.forEach(function (t, i) { lead0.appendChild(h("span", "ln", (i ? " " : "") + t)); }); }
+      else if (lang !== "en") { lead0.textContent = ""; phrased(lead0, s().heroLead); }
       heroMain.appendChild(lead0);
     }
     function noticeBox(cls) {
@@ -730,7 +737,7 @@
     var ta = ko(h("textarea")); ta.id = "s"; ta.spellcheck = false; ta.rows = 3; ta.value = draft.text;
     var tw = h("div", "ta-wrap"), clr = h("button", "ta-clear", "×"); clr.type = "button";
     clr.setAttribute("aria-label", s().clearSentence); clr.title = s().clearSentence;
-    clr.onclick = function () { ta.value = ""; draft.text = ""; show(); ta.focus(); };
+    clr.onclick = function () { ta.value = ""; draft.text = ""; grow(ta); show(); ta.focus(); };
     tw.appendChild(ta); tw.appendChild(clr); f1.appendChild(tw);
     var samples = h("div", "row sample");
     samples.appendChild(h("span", null, s().tryExample));
@@ -738,7 +745,7 @@
       var b = h("button", null, String(i + 1)); b.type = "button";
       b.onclick = function () {
         /* Start clean: new text, the sample's own situation, no leftover custom note or old result. */
-        ta.value = x.text; draft.text = x.text; setPreset(x.preset); draft.custom = "";
+        ta.value = x.text; draft.text = x.text; grow(ta); setPreset(x.preset); draft.custom = "";
         picker.sync(); show();
       };
       samples.appendChild(b);
@@ -767,7 +774,8 @@
     g.appendChild(c); g.appendChild(res); tool.inner.appendChild(g); tool.inner.appendChild(noticeBox("below")); view.appendChild(tool.el);
 
     ta.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } };
-    ta.oninput = function () { draft.text = ta.value; clr.hidden = !ta.value; if (draft.checked) show(); };
+    growSoon(ta);
+    ta.oninput = function () { draft.text = ta.value; grow(ta); clr.hidden = !ta.value; if (draft.checked) show(); };
 
     /* Grammar cards for the checked sentence (2026-11-30, replaces "Popular grammar cards"):
        the cards of its fixes first, then of every particle / ending marked in the sentence and in Try this. */
@@ -1408,9 +1416,8 @@
     sg.appendChild(intro);
     sg.className = "tutor-book";
     sg.appendChild(bookingCard()); /* 2026-12-15: Cal.com calendar right of the tutor intro */
+    sg.appendChild(lessonPlans()); /* 2026-12-23: left column under the intro on a computer, below the calendar on a phone */
     sample.inner.appendChild(sg); view.appendChild(sample.el);
-
-    view.appendChild(lessonPlans());
 
     /* Bottom "Book a lesson" band removed 2026-12-14: the price cards right above already have the Book buttons. */
   }
@@ -1499,7 +1506,7 @@
   }
   /* Lesson lengths + prices, open hours (Korea time and the learner's own time), cancellation rules. */
   function lessonPlans() {
-    var S = s(), sec = section(); sec.el.id = "lesson-plans";
+    var S = s(), box = h("div", "plans-col"), sec = { el: box, inner: box }; box.id = "lesson-plans";
     sec.inner.appendChild(h("h2", null, S.lpTitle));
     sec.inner.appendChild(h("p", "lead flush", S.lpLead));
     var g = h("div", "grid two lesson-plans"); g.style.marginTop = "24px";
@@ -1519,7 +1526,7 @@
     });
     sec.inner.appendChild(g);
 
-    var g2 = h("div", "grid two"); g2.style.marginTop = "24px";
+    var g2 = h("div", "plans-more"); g2.style.marginTop = "24px";
     var hrs = h("div", "card lesson-hours");
     hrs.appendChild(h("h3", null, S.lpHoursTitle));
     var here = (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), seoul = here === "Asia/Seoul";
@@ -1584,7 +1591,7 @@
     var al = h("label", null, S.customAskQLbl); al.setAttribute("for", "askQ"); tf.appendChild(al);
     var q = h("textarea"); q.id = "askQ"; q.rows = 3; q.maxLength = ASK_MAX; q.placeholder = S.customAskQPh; tf.appendChild(q);
     var qc = h("div", "char-count", "0 / " + ASK_MAX); tf.appendChild(qc); /* 200 characters (2026-12-02) */
-    q.oninput = function () { qc.textContent = q.value.length + " / " + ASK_MAX; };
+    q.oninput = function () { qc.textContent = q.value.length + " / " + ASK_MAX; grow(q); }; growSoon(q);
     d.appendChild(tf);
     var row = h("div", "row sp");
     row.appendChild(btn("pri", S.customAskBtn(COST_CUSTOM), function () {
@@ -2110,7 +2117,7 @@
 
     var lab = h("label", "said-lbl", S.practiceLbl); lab.setAttribute("for", "vs"); pf.appendChild(lab);
     var ta = ko(h("textarea")); ta.id = "vs"; ta.rows = 2; ta.spellcheck = false; ta.placeholder = S.practicePh; ta.value = voiceDraft.text;
-    ta.oninput = function () { voiceDraft.text = ta.value; };
+    ta.oninput = function () { voiceDraft.text = ta.value; grow(ta); }; growSoon(ta);
     pf.appendChild(ta);
 
     var go = btn("acc wide lg", S.runAiFree, function () { runAi(); });
@@ -2175,7 +2182,7 @@
       res.appendChild(h("div", "h", S.youSaid));
       res.appendChild(sentenceEl(a.orig));
       var tags = h("div", "row sp");
-      tags.appendChild(h("span", "tag " + (n ? "bad" : "ok"), n ? S.issues(n) : S.noIssue));
+      tags.appendChild(h("span", "tag status " + (n ? "bad" : "unsure"), n ? S.issues(n) : S.statusNoIssues));
       res.appendChild(tags);
       var say = n ? a.correctedText : text;
       if (n) {
@@ -2949,9 +2956,11 @@
     var top = h("div", "row between");
     var tags = h("div", "row");
     tags.appendChild(h("span", "tag " + (i.kind === "voice" ? "end" : "part"), i.kind === "voice" ? S.histVoice : S.histCheck));
-    if (i.mode) tags.appendChild(h("span", "tag n", i.mode === "tutor" ? S.histTutor : S.histAi));
+    if (i.mode === "tutor") tags.appendChild(h("span", "tag n", S.histTutor));
     if (i.preset) tags.appendChild(h("span", "tag n", presetLabel(i.preset)));
-    if (typeof i.issues === "number") tags.appendChild(h("span", "tag " + (i.issues ? "bad" : "ok"), i.issues ? S.issues(i.issues) : S.noIssue));
+    /* 2026-12-23: green "Correct" only for a sentence a native speaker confirmed, same as the Check result */
+    var histSure = i.kind === "check" && (nativeConfirmed(i.text, i.preset) || !!teacherAnswer(i.text, { preset: i.preset || null, text: i.custom || "" }));
+    if (typeof i.issues === "number") tags.appendChild(h("span", "tag status " + (i.issues ? "bad" : histSure ? "ok" : "unsure"), i.issues ? S.issues(i.issues) : histSure ? S.statusCorrect : S.statusNoIssues));
     top.appendChild(tags);
     top.appendChild(h("span", "note", fmtDate(i.at)));
     c.appendChild(top);
@@ -2961,8 +2970,8 @@
     if (tn && tn.answer && a && nrm(tn.answer) !== nrm(a.correctedText)) {
       var same = nrm(tn.answer) === nrm(i.text);
       c.appendChild(compareEl(i.text, i.preset, tn.answer, null, function (nat) { if (tn.note) nat.appendChild(h("p", "cmp-memo", tn.note)); }));
-      var old = tags.querySelector(".tag.bad, .tag.ok"); /* the native speaker's answer decides */
-      var tf = h("span", "tag " + (same ? "ok" : "bad"), same ? S.noIssue : S.issues(1));
+      var old = tags.querySelector(".tag.status"); /* the native speaker's answer decides */
+      var tf = h("span", "tag status " + (same ? "ok" : "bad"), same ? S.statusCorrect : S.issues(1));
       if (old) old.replaceWith(tf); else tags.appendChild(tf);
       if (same) tags.appendChild(nativeBadge());
       return c;
@@ -3158,7 +3167,7 @@
     var b = h("div", "card settings");
     b.appendChild(h("h3", "title", S.setAccountTitle));
     var rows = h("div", "rows");
-    var r1 = h("div"); r1.appendChild(h("span", null, S.setEmail)); r1.appendChild(h("span", null, st.user.email)); rows.appendChild(r1);
+    var r1 = h("div"); r1.appendChild(h("span", null, S.setEmail)); r1.appendChild(h("span", "long-word", st.user.email)); rows.appendChild(r1);
     var r2 = h("div"); r2.appendChild(h("span", null, S.balanceLbl)); r2.appendChild(h("span", null, st.credits.balance + " " + S.creditsUnit(st.credits.balance))); rows.appendChild(r2);
     b.appendChild(rows);
     var act = h("div", "row sp");

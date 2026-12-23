@@ -1078,3 +1078,36 @@ h2.h { font-family: inherit; }
 @media (max-width: 420px) { .logo:has(+ .guide-check) small { display: none; } }
 .guide-foot a { color: #e39478; text-decoration: underline; }
 .guide-foot .wrap, .guide-foot .fine { margin-top: 0; padding-top: 0; border-top: 0; }
+
+/* ---------- 2026-12-23: cut-off text and uneven spots ---------- */
+/* long email addresses wrap in every language */
+.hero .lead, .long-word { overflow-wrap: anywhere; min-width: 0; }
+html[lang="ja"] .lead, html[lang="ja"] .note { word-break: auto-phrase; }
+/* the bell opened inside the phone menu: list, credits, then the two buttons side by side */
+.sheet .auth:has(.bell.open) .credit { grid-column: 1 / -1; justify-self: start; }
+.sheet .auth .bell-head .btn { width: auto; height: auto; min-height: 36px; border-color: transparent; }
+/* four My page tabs on one row on the narrowest phones */
+@media (max-width: 374px) { .my-tabs .tab { font-size: 13px; padding-left: 5px; padding-right: 5px; } }
+/* popups on a phone: more room for the text, so the buttons come into view sooner */
+@media (max-width: 640px) {
+  dialog.tutor-dlg { padding: 20px; }
+  dialog.tutor-dlg textarea { font-size: 17px; line-height: 1.5; }
+}
+/* site report popup: same title font as the others, space before Area */
+dialog.site-report .sr-top h2 { font-family: var(--font-display); font-size: 26px; font-weight: 500; }
+dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
+/* Lessons: intro and prices share the left column, the tall calendar has the right one */
+.plans-more { display: grid; gap: var(--s-md); }
+@media (min-width: 1024px) {
+  .tutor-book { grid-template-rows: auto 1fr; }
+  .tutor-book > .about-tutor, .tutor-book > .plans-col { grid-column: 1; }
+  .tutor-book > .book-card { grid-column: 2; grid-row: 1 / span 2; }
+}
+/* check mark stays beside the text when a line wraps */
+.free-strip li { position: relative; padding-left: 22px; }
+.free-strip li::before { position: absolute; left: 0; margin: 0; }
+.plans-col > .lead { margin-top: var(--s-sm); }
+.plans-col .lesson-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-md); align-items: stretch; }
+.plans-col .lesson-plan .btn { align-self: stretch; white-space: normal; height: auto; min-height: 44px; text-align: center; padding-left: 8px; padding-right: 8px; }
+.plans-col .lesson-plan { padding: 20px; }
+@media (max-width: 479px) { .plans-col .lesson-plans { grid-template-columns: 1fr; } }

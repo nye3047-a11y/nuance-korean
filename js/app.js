@@ -329,6 +329,7 @@
     var mine = JE.auth && JE.auth.myRequests ? JE.auth.myRequests() : Promise.resolve(null);
     mine.then(function (rows) {
       if (rows) ST.mergeRequests(rows);
+      if (user() && ST.isServer() && JE.sheet.flushQueue) JE.sheet.flushQueue(user().email, rows ? rows.map(function (q) { return q.id; }) : null);
       notifyCreditsBack();
       var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
       if (ids.length && JE.sheet.fetchReplies) JE.sheet.fetchReplies(ids).then(function (rs) { if (rs.length) ST.applyReplies(rs); });
@@ -346,6 +347,7 @@
     });
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) checkNotifs(false); });
+  window.addEventListener("online", function () { checkNotifs(true); });
 
   function renderChrome() {
     var top = $("#navTop"), act = $("#actionsTop"), sheet = $("#sheet");
@@ -1571,6 +1573,17 @@
      The row goes to the "Custom questions" tab; the answer shows in My page → Native feedback. */
   var COST_CUSTOM = 8; /* 2026-12-02: was 3 */
   var ASK_MAX = 200; /* custom question length (2026-12-02) */
+  /* 2026-12-23: a paid request waits in an outbox (js/sheet.js) until the sheet shows it, so a dropped connection cannot lose it. */
+  function deliver(type, req, audioUrl) {
+    if (!ST.isServer() || !JE.sheet || !JE.sheet.queue) return; /* demo wallet: nothing real is sent */
+    JE.sheet.queue(type, req);
+    ST.paid().then(function (r) {
+      if (!r || !r.ok) return; /* not sure it was paid: checkNotifs sends it only if the server lists the request */
+      JE.sheet.queuePaid(req.id);
+      JE.sheet.sendQueued(req.id, audioUrl);
+      setTimeout(function () { if (user()) JE.sheet.flushQueue(user().email, null); }, 75000);
+    });
+  }
   function openCustomAsk() {
     var S = s(), d = $("#askDlg"), ta = $("#s") || $("#vs"); /* #vs = Speak out loud (2026-12-23) */
     if (!d) { d = document.createElement("dialog"); d.id = "askDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
@@ -1606,11 +1619,7 @@
         toast(S.customAskSent);
         var level = draft.level ? S.levelChips[draft.level][0] + " (" + S.levelChips[draft.level][1] + ")" : "", who = user() ? user().email : "";
         /* Sent only after the server took the credits (the sheet checks the request id with the server). */
-        ST.paid().then(function (r) {
-          if (r && r.ok && JE.sheet && JE.sheet.sendCustom) JE.sheet.sendCustom({
-            id: req.id, text: text, ask: ask, learner: who, level: level, answer: a.correctedText, lang: lang
-          });
-        });
+        deliver("customQuestion", { id: req.id, text: text, ask: ask, learner: who, level: level, answer: a.correctedText, lang: lang }, "");
       }, { ask: ask, preset: sit0.preset || "" });
     }));
     row.appendChild(btn("", S.upLater, function () { d.close(); }));
@@ -2271,9 +2280,9 @@
           toast(S.tutorSent);
           /* Real delivery: recording → teacher's Drive folder, one "To do" row → request sheet. */
           var sendReq = { id: reqId, text: text, ask: note, learner: user() ? user().email : "",
-            preset: situation().preset || "", lang: lang, audioUrl: voiceDraft.url || "", filename: voiceDraft.name || "" };
+            preset: situation().preset || "", lang: lang, filename: voiceDraft.name || "" };
           /* Sent only after the server took the credits (the sheet checks the request id with the server). */
-          ST.paid().then(function (r) { if (r && r.ok && JE.sheet && JE.sheet.sendRequest) JE.sheet.sendRequest(sendReq); });
+          deliver("voiceRequest", sendReq, voiceDraft.url || "");
         }, { ask: note0, preset: situation().preset || "" });
       }));
       row.appendChild(btn("", S.upLater, function () { d.close(); }));
@@ -3195,11 +3204,12 @@
       if (!window.confirm(S.deleteConfirm)) return;
       AUTH.deleteMe().then(function (r) {
         if (r && r.error) { toast(S.chargeFailed); return; }
+        if (JE.sheet && JE.sheet.clearQueue) JE.sheet.clearQueue();
         ST.resetDemo(); setPreset(null); applyStatic(); location.hash = "#check"; toast(S.deletedReal);
       });
     }));
     b.appendChild(del);
-    b.appendChild(h("p", "note sp", real ? S.authNoteReal : S.authNote));
+    if (!real) b.appendChild(h("p", "note sp", S.authNote)); /* "New here?" is for the login window only (2026-12-23) */
     g.appendChild(b);
     w.appendChild(g);
   }
@@ -3246,7 +3256,9 @@
     return t ? t + " · " + site : site + " · " + S.homeTitle;
   }
 
-  window.addEventListener("hashchange", function () { closeSheet(); route(); window.scrollTo(0, 0); });
+  /* phone Back button: a popup belongs to the page it was opened on (2026-12-23) */
+  function closePopups() { document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); }); }
+  window.addEventListener("hashchange", function () { closeSheet(); closePopups(); route(); window.scrollTo(0, 0); });
   applyStatic();
   route();
   checkNotifs(true);

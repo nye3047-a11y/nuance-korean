@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Nuance Korean</title>
+<meta name="robots" content="noindex">
+<script>
+/* GitHub Pages shows this file for any wrong address (2026-12-23).
+   nuancekorean.com/lessons → nuancekorean.com/#lessons for the pages people are likely to type. */
+(function () {
+  var known = { check: "check", "sentence-check": "check", voice: "voice", "speak-out-loud": "voice", lessons: "lessons", lesson: "lessons",
+    pricing: "pricing", price: "pricing", trending: "trending", cards: "cards", privacy: "privacy", terms: "terms", refund: "refund",
+    my: "my-history", mypage: "my-history", "my-page": "my-history" };
+  var p = location.pathname.toLowerCase().replace(/^\/+|\/+$/g, "").replace(/\.html?$/, "");
+  if (Object.prototype.hasOwnProperty.call(known, p)) location.replace("/" + location.search + "#" + known[p]);
+})();
+</script>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#faf9f5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/"><b>Nuance Korean</b><small lang="ko">조사·어미</small></a>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="wrap not-found">
+      <h1>This page doesn’t exist.</h1>
+      <p>The address may be mistyped, or the page has moved.</p>
+      <p lang="ja">このページは見つかりませんでした。</p>
+      <p lang="zh">找不到这个页面。</p>
+      <div class="row">
+        <a class="btn pri" href="/">Sentence Check</a>
+        <a class="btn" href="/grammar/">Grammar cards</a>
+        <a class="btn" href="/#lessons">Lessons</a>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

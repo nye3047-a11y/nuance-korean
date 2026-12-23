@@ -128,6 +128,58 @@
       .then(function () { return true; }, function () { return false; });
   }
 
+  /* ---------- outbox for paid native requests (2026-12-23) ----------
+     The sheet's answer to a POST can't be read (no-cors), so a request stays in localStorage until ?replies=<id> lists it.
+     Sending twice is safe: the sheet skips an id it already has and refuses an id that was not paid.
+     paid: true = the server took the credits. After 47 hours it is dropped (the sheet takes requests up to 2 days old;
+     a request without an answer gets its credits back after 72 hours anyway). Recordings are read from js/audiostore.js. */
+  var OUT_KEY = "nk_outbox_v1", OUT_MAX_AGE = 47 * 3600000, OUT_WAIT = 60000, flushing = false;
+  function outbox() { try { return JSON.parse(localStorage.getItem(OUT_KEY) || "[]") || []; } catch (e) { return []; } }
+  function saveOutbox(l) { try { if (l.length) localStorage.setItem(OUT_KEY, JSON.stringify(l)); else localStorage.removeItem(OUT_KEY); } catch (e) { /* storage off */ } }
+  var memory = {}; /* this visit's requests, when storage is off */
+  function queue(type, req) {
+    var it = { id: req.id, type: type, req: req, learner: req.learner || "", at: Date.now(), last: 0, paid: false };
+    memory[it.id] = it;
+    saveOutbox(outbox().filter(function (x) { return x.id !== it.id; }).concat([it]).slice(-20));
+  }
+  function markOut(id, k, v) { if (memory[id]) memory[id][k] = v; var l = outbox(); l.forEach(function (x) { if (x.id === id) x[k] = v; }); saveOutbox(l); }
+  function queuePaid(id) { markOut(id, "paid", true); }
+  function sendQueued(id, audioUrl) {
+    var it = outbox().filter(function (x) { return x.id === id; })[0] || memory[id];
+    if (!it) return Promise.resolve(false);
+    markOut(id, "last", Date.now());
+    var req = JSON.parse(JSON.stringify(it.req));
+    if (it.type === "customQuestion") return sendCustom(req);
+    if (audioUrl) { req.audioUrl = audioUrl; return sendRequest(req); }
+    return (root.JE.audio ? root.JE.audio.get(id) : Promise.resolve(null)).then(function (blob) {
+      if (!blob) return false; /* no recording in this browser: don't send an empty request */
+      var u = URL.createObjectURL(blob); req.audioUrl = u;
+      return sendRequest(req).then(function (ok) { URL.revokeObjectURL(u); return ok; });
+    });
+  }
+  /* Looks up this learner's waiting requests in the sheet: there → done; clearly missing → send again.
+     paidIds: request ids the account server lists (made together with the charge), or null when unknown. */
+  function flushQueue(learner, paidIds) {
+    if (flushing || !SHEET_URL || !root.fetch) return Promise.resolve(0);
+    var now = Date.now(), all = outbox(), fresh = all.filter(function (x) { return now - x.at < OUT_MAX_AGE; });
+    if (fresh.length !== all.length) saveOutbox(fresh);
+    (paidIds || []).forEach(function (id) { if (fresh.some(function (x) { return x.id === id && !x.paid; })) queuePaid(id); });
+    var mine = outbox().filter(function (x) { return x.paid && x.learner === learner && now - x.last > OUT_WAIT; });
+    if (!mine.length) return Promise.resolve(0);
+    flushing = true;
+    return fetch(SHEET_URL + "?replies=" + encodeURIComponent(mine.map(function (x) { return x.id; }).join(",")) + "&t=" + now)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !Array.isArray(d.replies)) return 0; /* no clear answer: try later */
+        var there = {}; d.replies.forEach(function (x) { there[x.id] = true; });
+        saveOutbox(outbox().filter(function (x) { return !there[x.id]; }));
+        var missing = mine.filter(function (x) { return !there[x.id]; });
+        return missing.reduce(function (p, x) { return p.then(function () { return sendQueued(x.id, ""); }); }, Promise.resolve()).then(function () { return missing.length; });
+      })
+      .then(function (n) { flushing = false; return n; }, function () { flushing = false; return 0; });
+  }
+  function clearQueue() { memory = {}; saveOutbox([]); }
+
   /* Report a problem (2026-11-30): one "To do" row in the "Reports" tab. No name or email. */
   function sendReport(rep) {
     if (!SHEET_URL || !root.fetch) return Promise.resolve(false);
@@ -236,6 +288,7 @@
     find: find,
     sendRequest: sendRequest,
     sendCustom: sendCustom,
+    queue: queue, queuePaid: queuePaid, sendQueued: sendQueued, flushQueue: flushQueue, clearQueue: clearQueue,
     sendReport: sendReport,
     sendSiteReport: sendSiteReport,
     sendWaitlist: sendWaitlist,

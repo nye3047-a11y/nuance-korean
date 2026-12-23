@@ -1047,8 +1047,8 @@ a, .item .more, .feature .num, .item .num, .mk-gap { color: var(--link); }
 .result-card .nuance-fold > summary { margin: 0; padding: 14px 4px 14px 0; justify-content: space-between; }
 .result-card .nuance-fold[open] { padding-bottom: var(--s-md); }
 .result-card .variants-fold { border-bottom: 1px solid var(--hairline); }
-.res-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-xs); }
-.res-actions .btn { width: 100%; margin: 0; }
+.res-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-xs); }
+.res-actions .btn { width: 100%; margin: 0; height: auto; min-height: 44px; padding-left: 8px; padding-right: 8px; white-space: normal; text-align: center; }
 .res-actions .res-card { grid-column: 1 / -1; height: auto; min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
 
 /* My page */
@@ -1111,3 +1111,15 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .plans-col .lesson-plan .btn { align-self: stretch; white-space: normal; height: auto; min-height: 44px; text-align: center; padding-left: 8px; padding-right: 8px; }
 .plans-col .lesson-plan { padding: 20px; }
 @media (max-width: 479px) { .plans-col .lesson-plans { grid-template-columns: 1fr; } }
+
+/* 404.html (2026-12-23) */
+.not-found { padding: 48px 0 96px; }
+.wrap.not-found { padding-left: var(--s-lg); padding-right: var(--s-lg); }
+.not-found p { margin: 8px 0 0; color: var(--muted); }
+.not-found .row { margin-top: 32px; }
+
+/* very small phones (320px): the header and the Ask a native button fit (2026-12-23) */
+@media (max-width: 340px) {
+  header .logo small { display: none; }
+  .ask-more .btn { height: auto; min-height: 44px; white-space: normal; }
+}

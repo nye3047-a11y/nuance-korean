@@ -270,12 +270,24 @@
   function irregularStem(body) {
     var st = null, l = last(body), h = body.charAt(body.length - 2);
     for (var k in INF_STEM) if (body === k || (k.length === 2 && /^(도와|모아|따라|잠가|담가|들러)$/.test(k) && body.slice(-2) === k)) st = body.slice(0, -k.length) + INF_STEM[k];
-    if (!st && /[라러]/.test(l) && h && isH(h) && parts(h).jong === JONG_L) st = body.slice(0, -2) + withJong(h, 0) + "르";
+    if (!st && !/놀라$/.test(body) && /[라러]/.test(l) && h && isH(h) && parts(h).jong === JONG_L) st = body.slice(0, -2) + withJong(h, 0) + "르";
     if (!st && l === "워" && h && isH(h) && !hasFinal(h)) { var b = body.slice(0, -2) + withJong(h, JONG_B); if (B_IRREGULAR.test(b)) st = b; }
     return st && inf(st) === body ? st : null;
   }
+  /* 2026-12-23: a last word that is a noun, not a verb. 한국어 → 한국습니다, 의사 → 의삽니다, 영화 → 영홉니다, 학교에서 → 학교에섭니다 ✕.
+     A verb whose 아/어 form looks like its stem (가, 만나, 보내) must be on this list; everything else ending in that vowel is left alone. */
+  var SAME_INF = /^(가|사|자|서|타|나|싸|차|짜|파|까|따|깨|내|세|새|빼|매|메|베|떼|재|대|패|캐|개|배|건너|삼가|자라|모자라|바라|놀라|맞서|나서|앞서|비싸|값싸|잠자|주무셔)$|(만나|떠나|일어나|끝나|태어나|나타나|지나|생겨나|깨어나|늘어나|벗어나|어긋나|살아나|혼나|화나|빛나|신나|보내|지내|끝내|꺼내|해내|이겨내|만들어내|알아내|찾아내|나가|들어가|올라가|내려가|돌아가|걸어가|뛰어가|따라가|가져가|데려가|지나가|다녀가|찾아가|넘어가|날아가|건너가|살아가|이어가|놀러가|다가가|빠져나가|일어서|들어서|돌아서|올라서|앞장서|물러서|늘어서|갈아타|올라타|기대|헤매|포개|건네|없애|달래|보태|지새|[가-힣]?내내|화내|짜증내|힘내|겁내|소리내|[못안잘]가|[못안잘]자|[못안]사|[못안]내|잘나가)$/;
+  var NOT_INF = /(한국어|중국어|외국어|모국어|국어|일본어|독일어|영어|스페인어|러시아어|프랑스어|베트남어|태국어|아랍어|몽골어|단어|언어|용어|숙어|속어|은어|외래어|고유어|원어|문어|연어|붕어|장어|상어|인어|악어|고등어|잉어)$|(과|화|좌)$|(샤워|타워|파워)$|(소녀|손녀|자녀|남녀|선녀|효녀|해녀|하녀)$|(배려|고려|격려|우려|염려)$|^(올해|새해|지난해|이해|오해|손해|피해|방해|동해|서해|남해)$|^노래$/;
+  /* 갈까, 갈래, 했나, 있나, 하지 마: endings that take 요 as they are */
+  function endingLike(b) {
+    var l = b.slice(-1), h = b.charAt(b.length - 2);
+    if (b === "마") return true;
+    if (!h || !isH(h)) return false;
+    var j = parts(h).jong;
+    return (/[까래]/.test(l) && j === JONG_L) || (l === "가" && j === JONG_N) || (l === "나" && (j === JONG_SS || /[는있없]/.test(h)));
+  }
   function stemFromInf(body) {
-    if (!body) return null;
+    if (!body || NOT_INF.test(body)) return null;
     var irr = irregularStem(body);
     if (irr) return irr;
     if (/해$/.test(body)) return body.slice(0, -1) + "하";
@@ -289,6 +301,8 @@
       var e = SEO_EXCEPTIONS[body];
       return e && !/우$/.test(e) ? e : null;
     }
+    var cmp = body.match(/^(.+)(고파|아파|바빠|슬퍼|기뻐|예뻐)$/); /* 배고파 → 배고프 (배고팝니다 ✕) (2026-12-23) */
+    if (cmp) return cmp[1] + SEO_EXCEPTIONS[cmp[2]];
     if ((l === "아" || l === "어") && head && isH(last(head)) && hasFinal(last(head))) {
       if (/(들어|걸어|물어)$/.test(body)) return null; /* 듣/들, 걷/걸, 묻/물 can't be told apart */
       return head;
@@ -298,7 +312,7 @@
     /* 쉬어 → 쉬, 뛰어 → 뛰, 띄어 → 띄 (쉬업니다, 쉬어잖아요 ✕) (2026-12-22) */
     if (l === "어" && head && isH(last(head)) && /^(11|16|19)$/.test(String(parts(last(head)).jung))) return head;
     switch (p.jung) {
-      case 0: case 1: case 4: case 5: return body;               /* 가 서 내 세 */
+      case 0: case 1: case 4: case 5: return SAME_INF.test(body) || endingLike(body) ? body : null;               /* 가 서 내 세 */
       case 9: return head + mk(p.cho, 8, 0);                     /* 봐 → 보 */
       case 14: return head + mk(p.cho, 13, 0);                   /* 줘 → 주 */
       case 6: return head + mk(p.cho, 20, 0);                    /* 마셔 → 마시 */
@@ -311,9 +325,10 @@
   /* Reads the final predicate: { kind: "past", P } | { kind: "pres", stem } | { kind: "cop", noun } | { kind: "hon", stem } */
   /* Sentence-final 반말 endings that carry a nuance and must be kept: 재미있지 → 재미있죠, 맛있네 → 맛있네요. */
   var SFX = /^(.+?)(지요|죠|지|네요|네|거든요|거든|잖아요|잖아)$/;
+  var PET_JI = /^(강아|아버|할아버|바|청바|돼|편|휴|먼|반|거|이미|메시|소시|페이|패키|간|단|토|묘|낙|상|시|수|중)지$/; /* nouns in -지 (강아죠 ✕) */
   function parseSfx(word, q) {
     var m = word.match(SFX);
-    if (!m || !isH(last(m[1]))) return null;
+    if (!m || !isH(last(m[1])) || PET_JI.test(word)) return null;
     var body = m[1], sfx = m[2].replace(/요$/, "").replace(/^죠$/, "지");
     if (parts(last(body)).jong === JONG_SS) return { kind: "sfx", sfx: sfx, past: true, P: body };
     /* 지·네 also end many nouns (바지, 가지): only trust a known predicate stem, or 지 in a question (가지?). */
@@ -447,9 +462,26 @@
     var st = stemFromInf(w);
     return st && !isDescriptive(st) ? st : null;
   }
+  var soloWords = 0; /* number of words in the text being checked */
+  /* Greetings and yes / no change as a whole word (2026-12-23). 안녕하세요 is fine in formal speech too. */
+  var GREET = {
+    "안녕하세요": { casual: "안녕" }, "안녕하십니까": { casual: "안녕", polite: "안녕하세요" },
+    "안녕": { polite: "안녕하세요", formal: "안녕하십니까" },
+    "응": { polite: "네", formal: "네" }, "아니": { polite: "아니요", formal: "아니요" },
+    "아니요": { casual: "아니" }, "아뇨": { casual: "아니" }
+  };
+  var BYE = { "가세요": "가", "가십시오": "가", "계세요": "있어", "계십시오": "있어", "주무세요": "자", "주무십시오": "자" };
   function parsePredicate(word, q, prev) {
     var m, sf = parseSfx(word, q);
     if (sf) return sf;
+    /* 2026-12-23: short everyday words that have no verb to change (네요, 넵니다 ✕); greetings are handled in GREET */
+    if (/^(네|예|넵|응|아니|아니요|아뇨|안녕|안녕하세요|안녕하십니까|여보세요|저기요|실례합니다|그래서요?)$/.test(word) || /^뵙겠/.test(word)) return null;
+    if (soloWords === 1 && /^(배|차|파|새|개|매|내|대|패|깨)$/.test(word)) return null;
+    if (/^안녕히$/.test(prev || "")) return null;
+    if (q && (m = word.match(/^(.+)나요?$/)) && (HON_L[m[1]] || DICT_VERBS.test(m[1]) || m[1] === "사")) return { kind: "nde", word: word.replace(/요$/, "") }; /* 문을 여나요? → 여나? */
+    if (/^자요?$/.test(word) && prev === "잘" && soloWords === 2) return { kind: "nde", word: "자" }; /* 잘 자(요) = good night: 잘 잡니다 ✕ */
+    if (/(에서|한테서|에게서)요?$/.test(word)) return null; /* 학교에서요 */
+    if (/[아어해와워려져여나가라러]서요?$/.test(word) && word.replace(/요$/, "").length > 1 && !/(일어|들어|돌아|올라|물러|늘어)서요?$|^(나|맞|앞)서요?$/.test(word)) return { kind: "nde", word: word.replace(/요$/, "") }; /* 피곤해서 → 피곤해서요 */
     if (/(는|은|던|텐|인|한|운|쁜|싼|큰|픈)데요?$/.test(word)) return { kind: "nde", word: word.replace(/요$/, "") }; /* 좋았을 텐데요: no 합니다체 form (텐뎁니다 ✕) (2026-12-23) */
     /* 마음에 들어요, 잠이 들어요, 힘이 들어요 = 들다 (듭니다); 들어요 alone could also be 듣다 (2026-12-22) */
     if (/^들어요?$/.test(word) && /^(마음에|맘에|눈에|잠이|힘이|힘도|나이가|정이|철이|돈이|시간이|비용이|감기가|감기에|생각이|기분이|느낌이|햇빛이|물이|단풍이)$/.test(prev || "")) return { kind: "pres", stem: "들" };
@@ -668,6 +700,7 @@
 
   /* 피곤해서 → 피곤하니까, 먹어서 → 먹으니까, 가서 → 가니까. null when unsure. */
   function toNikka(core) {
+    if (core === "어서") return null; /* 어서 오세요 = "come in", not a reason (2026-12-23) */
     if (!/서$/.test(core) || /(에서|께서|에게서|한테서|로서|부터서)$/.test(core) || core.length < 2 || NOT_SEO.test(core)) return null; /* 어머니께서 = particle (2026-12-04 corpus) */
     /* 블라인드 시험 2026-12-16: 열어버려서 / 열어 놓아서 = 열어서 + helper verb: same "then" meaning as 열어서 */
     var auxM = core.match(/^(.+?[아어])(버려|놓아|놔|둬|두어)서$/);
@@ -894,6 +927,9 @@
   function clauseTail(t) { return " " + String(t || "").trim().replace(/[.!~…]+$/, "").split(/(?:지만|는데|은데|니까|아서|어서|해서|[.!?,])\s+/).pop(); }
   var SUGGEST_END = { "어때": "어때", "어때요": "어때", "어떻습니까": "어때", "그래": "그래", "그래요": "그래" };
   function renderNuance(pr, nu, T, q, text, base) {
+    /* greetings, yes / no, bare nouns, question words without ? (안녕히 가실래요, 강아죠, 얼마잖아요 ✕) (2026-12-23) */
+    if (/^(네|예|응|아니|오랜만.*|뵙겠.*)$/.test(base || "") || PET_JI.test(base || "") || /^\s*(안녕|어서 오|실례합|처음 뵙|여보세요)/.test(text || "") && String(text).trim().split(/\s+/).length <= 2 ||
+        /^(얼마|뭐|무엇|어디|누구|언제)(예요|이에요|야|입니까|입니다|인가요|인가)$/.test(base || "")) return { fail: "nuanceNoPredicate" };
     /* A sentence that stops on a connecting ending (공부해서, 하는데, 입학하고 나서, 옆에서) has no final predicate to reshape (2026-12-08 review: all hidden) */
     if (/(서|는데|은데|던데|지만|면서|니까)$/.test(base || "")) return { fail: "nuanceNoPredicate" };
     /* 있나요? / 무슨 뜻인가요? are soft questions already: 있나죠, 뜻인가죠 ✕ (2026-12-23). Not 만나요?, 일어나요?, 가요? */
@@ -1273,6 +1309,7 @@
     /* Pass 1: split words and mark particles / endings. */
     var pieces = text.split(/(\s+)/);
     var words = [];
+    soloWords = pieces.filter(function (x) { return x.trim(); }).length;
     pieces.forEach(function (tok) {
       if (!tok) return;
       if (!tok.trim()) { words.push({ space: tok }); return; }
@@ -2005,6 +2042,14 @@
       var pr = jiPast ? { kind: "past", P: jiPast.P } : markHon(markCmd(parsePredicate(base, q, prevLast), base, real.length - 1, q), real.length - 1);
       var lvRule = jiPast ? "jiNews" : "level";
       var nw = toLevel(pr, base, real.length - 1, q, target);
+      if (GREET.hasOwnProperty(base) && (/^안녕/.test(base) || real.length === 1)) nw = GREET[base][target] || null;
+      /* 안녕히 가세요 → 잘 가, 안녕히 계세요 → 잘 있어 */
+      if (target === "casual" && prevLast === "안녕히" && BYE[base] && !real[real.length - 2].fix) {
+        nw = BYE[base];
+        setIssue(real[real.length - 2], [{ t: "안녕히", c: "bad" }], "잘", null, { rule: "level", card: null, conf: "high" });
+        issues[issues.length - 1].from = level; issues[issues.length - 1].to = target;
+      }
+      if (!nw && target === "casual" && /(에서|에게|한테|서|에|글쎄|진짜|정말)요$/.test(base)) nw = base.slice(0, -1);
       /* 힘들어요 → 힘들어: going down to 반말 only drops 요, no stem needed (듣/들 can't be told apart). */
       if (!nw && target === "casual" && !jiPast && /[아어워해와봐줘셔켜려혀]요$/.test(base)) nw = base.slice(0, -1);
       if (nw && nw !== base) {

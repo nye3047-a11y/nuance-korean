@@ -803,7 +803,7 @@
     aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。前 5 次免费。",
     aiSteps: ["录音或上传你的声音", "写下你说的句子", "马上听到 AI 的语音回答"],
     listenModel: "听", recordBtn: "录音", stopBtn: "停止", recording: "录音中…", recorded: "录音完成", playMine: "听我的录音",
-    runAiBtn: function (n) { return "运行 AI 检查 · " + n + " 积分"; },
+    runAiBtn: function (n) { return "运行 AI 检查 · " + n + " 点数"; },
     aiDemoResult: "演示结果：助词和词尾清楚，句尾语调自然。真正的语音评分尚未接入。",
     aiNeedRecord: "请先录音或上传音频文件。",
     tutorVoiceTitle: "Native Korean Voice Feedback",
@@ -811,12 +811,12 @@
     tutorTurnaround: "12 小时内（工作日）回复，可在 My page 查看。",
     tutorAskLbl: "希望老师重点听什么？（选填）",
     tutorAskPh: "例如：我的发音听起来自然吗？",
-    runTutorBtn: function (n) { return "请老师点评 · " + n + " 积分"; },
+    runTutorBtn: function (n) { return "请老师点评 · " + n + " 点数"; },
     tutorSent: "已发送请求。老师会在 12 小时内回复（演示）。",
-    costLbl: function (n) { return n + " 积分"; },
+    costLbl: function (n) { return n + " 点数"; },
     perUse: "每次", demoTag: "演示",
-    loginToUse: "登录后才能使用积分。",
-    notEnough: function (n) { return "需要 " + n + " 积分，请先充值。"; },
+    loginToUse: "登录后才能使用点数。",
+    notEnough: function (n) { return "需要 " + n + " 点数，请先充值。"; },
     requestsTitle: "你的老师点评请求", reqWaiting: "等待老师回复",
     usageAi: "AI Voice Check", usageTutor: "Native Korean Voice Feedback",
     micBlocked: "这里无法使用麦克风，所以是模拟录音。",
@@ -833,10 +833,10 @@
     sample2Note: "语法没错，但 있어 是非敬语。对上司要加尊敬的 -(으)세요：있으세요?",
 
     filterParticle: "조사 · 助词", filterEnding: "어미 · 词尾",
-    costsTitle: "积分用途",
+    costsTitle: "点数用途",
     costRows: [["句子检查", 1], ["AI Voice Check", "免费 · 5 次"], ["Native Korean Voice Feedback", 5]],
     sampleRowsNote: "示例数据：你的真实付款会显示在这里。",
-    samplePayments: [["入门包 · 50 积分", "$5.00"], ["超值包 · 120 积分", "$10.00"]],
+    samplePayments: [["入门包 · 50 点数", "$5.00"], ["超值包 · 120 点数", "$10.00"]],
     setPassword: "修改密码", setPasswordDemo: "演示版暂不可用。",
     setDelete: "删除账户", setDeleteNote: "演示版中会清除这个浏览器里保存的所有数据。"
   });
@@ -889,10 +889,10 @@
     upPricing: "料金を見る", upLater: "あとで"
   });
   extend(I18N.zh, {
-    aiFreeDone: "5 次免费 AI 检查已用完。充值积分即可继续练习。",
+    aiFreeDone: "5 次免费 AI 检查已用完。充值点数即可继续练习。",
     runAiOut: "获取更多检查次数",
     upTitle: "5 次免费检查已用完",
-    upBody: "练得不错！想继续检查发音，需要充值积分。可以在 Pricing 页面查看套餐和积分包。",
+    upBody: "练得不错！想继续检查发音，需要充值点数。可以在 Pricing 页面查看套餐和点数包。",
     upPricing: "查看价格", upLater: "以后再说"
   });
   /* 저/나/너 + 가 → 제가/내가/네가: the word itself changes, so explain that instead. */
@@ -926,12 +926,12 @@
   /* ---------- AI answer + native cross-check note on Check (2026-11-25) ---------- */
   extend(I18N.en, { crossCheck: "AI answers first, then a native Korean speaker cross-checks the answer, so you get help that is both fast and accurate. Sentences already checked show ✅ Native Confirmed." });
   extend(I18N.ja, { crossCheck: "まず AI が答え、その答えを韓国語ネイティブがもう一度クロスチェックするので、速くて正確な答えが得られます。確認済みの文には ✅ Native Confirmed が付きます。" });
-  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사), endings (어미) and spelling. AI can make mistakes, so if an answer looks wrong, ask a native speaker." });
-  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "助詞（조사）・語尾（어미）とつづりをチェックします。AI は間違えることがあります。答えがおかしいと思ったら、ネイティブに質問してください。" });
+  extend(I18N.en, { noticeTitle: "Notice", noticeBody: "We check particles (조사), endings (어미) and spelling. The checker can make mistakes, so if an answer looks wrong, ask a native speaker." });
+  extend(I18N.ja, { noticeTitle: "ご注意", noticeBody: "助詞（조사）・語尾（어미）とつづりをチェックします。チェッカーは間違えることがあります。答えがおかしいと思ったら、ネイティブに質問してください。" });
   extend(I18N.en, { noticeOk: "✅ = checked by a native speaker." });
   extend(I18N.ja, { noticeOk: "✅ = ネイティブが確認した答えです。" });
   extend(I18N.zh, { noticeOk: "✅ = 已由母语者确认的答案。" });
-  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）、词尾（어미）和拼写。AI 也可能出错，如果觉得答案不对，请向母语者提问。" });
+  extend(I18N.zh, { noticeTitle: "提示", noticeBody: "这里检查助词（조사）、词尾（어미）和拼写。检查结果也可能出错，如果觉得答案不对，请向母语者提问。" });
   extend(I18N.zh, { crossCheck: "先由 AI 回答，再由韩语母语者交叉核对，让你得到又快又准确的答案。已核对的句子会显示 ✅ Native Confirmed。" });
 
 
@@ -1048,15 +1048,15 @@
   });
   extend(I18N.zh, {
     checkFreeLeft: function (n, max) { return "今天的免费检查还剩 " + n + " / " + max + " 次 · 韩国时间午夜恢复"; },
-    checkFreeDone: function (max) { return "今天的 " + max + " 次免费检查已用完，韩国时间午夜会恢复。注册后可以用积分继续检查。"; },
-    checkFreeDoneUser: function (max) { return "今天的 " + max + " 次免费检查已用完。到韩国时间午夜前，每次检查使用 1 积分。"; },
+    checkFreeDone: function (max) { return "今天的 " + max + " 次免费检查已用完，韩国时间午夜会恢复。注册后可以用点数继续检查。"; },
+    checkFreeDoneUser: function (max) { return "今天的 " + max + " 次免费检查已用完。到韩国时间午夜前，每次检查使用 1 点数。"; },
     aiFreeSub: "每天 3 次",
     aiFreeLeft: function (n) { return "今天的免费检查还剩 " + n + " / 3 次 · 韩国时间午夜恢复"; },
-    aiFreeDone: "今天的 3 次免费 AI 检查已用完，韩国时间午夜会恢复。想现在继续，可以充值积分。",
+    aiFreeDone: "今天的 3 次免费 AI 检查已用完，韩国时间午夜会恢复。想现在继续，可以充值点数。",
     aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。每天前 3 次免费。",
     upTitle: "今天的 3 次免费检查已用完",
-    upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续，需要充值积分。可以在 Pricing 页面查看套餐和积分包。",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5]]
+    upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续，需要充值点数。可以在 Pricing 页面查看套餐和点数包。",
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点数"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5]]
   });
 
   /* Native Korean Voice Feedback request uses the recording on the left (2026-11-27) */
@@ -1071,7 +1071,7 @@
     tutorNeedLeft: "まず声を録音するか、ファイルをアップロードしてください。"
   });
   extend(I18N.zh, {
-    tutorUseThis: function (n) { return "请母语者听这段录音 · " + n + " 积分"; },
+    tutorUseThis: function (n) { return "请母语者听这段录音 · " + n + " 点数"; },
     tutorUsesLeft: "会使用你在本页录的音和写的句子。",
     tutorNeedLeft: "请先录音或上传音频。"
   });
@@ -1092,7 +1092,7 @@
   extend(I18N.zh, {
     nativePromptTitle: "想听听母语者的更多反馈吗？",
     nativePromptBody: "韩语母语者会听这段录音，并用语音给你点评。",
-    nativePromptBtn: function (n) { return "请母语者听 · " + n + " 积分"; },
+    nativePromptBtn: function (n) { return "请母语者听 · " + n + " 点数"; },
     tutorSendingLbl: "将要发送"
   });
 
@@ -1470,7 +1470,7 @@
     customAskNeedSentence: "请先输入句子，再提问。",
     customAskQLbl: "你的情境或问题",
     customAskQPh: "例如：我在跟上司聊周末的事。这样说会不会太随便？",
-    customAskBtn: function (n) { return "提问 · " + n + " 积分"; },
+    customAskBtn: function (n) { return "提问 · " + n + " 点数"; },
     customAskNeedQ: "请先写下情境或问题。",
     customAskSent: "已发送！回答会出现在 My page → Native feedback。",
     customAskWhere: "可以在 My page → Native feedback 查看回答。",
@@ -1481,7 +1481,7 @@
     customWaitingNote: "韩语母语老师会阅读你的问题，并在这里回答。",
     nativeLead: "你发给韩语母语者的录音和自定义问题，以及他们的回复。回复通常在 12 小时内（工作日）送达。",
     nativeEmpty: "还没有母语者反馈。可以在 Voice Feedback 里请人听录音，或在 Check 点 Custom 提问。",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5], ["自定义问题（母语者回答）", 3]]
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点数"], ["AI Voice Check", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 5], ["自定义问题（母语者回答）", 3]]
   });
   I18N.en.nuanceChips.custom = ["Custom · Ask a native", ""];
   I18N.ja.nuanceChips.custom = ["Custom · ネイティブに質問", ""];
@@ -1502,7 +1502,7 @@
           li: ["Why: a native Korean teacher reviews the answers and fixes the checker.", "Sentences that many people check may appear in Trending Question, without who wrote them.", "Please don't type names, phone numbers, addresses or other personal information into a sentence."] },
         { h: "2. Reports", p: ["You need to log in to send a report. “Report a problem” on a Check result sends the sentence, our answer, your comment and your account email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width), any screenshots or videos you attach and your account email.", "When we answer a report, a question for a native speaker or a refund, we email the answer to your account email from support@nuancekorean.com. These emails are only about what you sent us.", "“Notify me” on the Pricing page sends the email you type and the pack you chose. We use it only to email you once when buying credits opens."] },
         { h: "3. Questions for a native speaker", p: ["When you ask a native speaker (voice feedback or a custom question), we save your recording or question, the sentence, your note, the tone you chose, your language and your email. The tutor uses them only to answer you."] },
-        { h: "4. Your account", p: ["If you log in (with Google or an email link), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). With Google we receive only your email address, not your Google password or contacts.", "Your history and saved notes are kept on the same account server, so you can see them on any device where you log in. Your settings, notifications and your own recordings stay only in this browser on this device. Clearing your browser's site data deletes them."] },
+        { h: "4. Your account", p: ["If you log in (with Google or an email code), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). If you log in with Google, Google also sends your basic profile (name and profile picture), and it is stored with your account; we don't show it or use it. We never receive your Google password or contacts.", "Your history and saved notes are kept on the same account server, so you can see them on any device where you log in. Your settings, notifications and your own recordings stay only in this browser on this device. Clearing your browser's site data deletes them."] },
         { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else."],
           li: ["The site is hosted on GitHub Pages, and fonts come from Google Fonts. Like any website, these services may see your IP address when your browser loads the page.", "There are no ads, no analytics and no tracking cookies. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences."] },
         { h: "6. How long we keep it", p: ["We keep checked sentences, reports and requests while the service runs, to improve the checker. You can ask us to delete them at any time."] },
@@ -1525,7 +1525,7 @@
           li: ["理由：韓国語ネイティブの講師が答えを確認し、判定を改善するためです。", "多くの人がチェックした文は、書いた人がわからない形で Trending Question に表示されることがあります。", "文の中に名前、電話番号、住所などの個人情報を書かないでください。"] },
         { h: "2. 報告", p: ["報告を送るにはログインが必要です。Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメント、アカウントのメールアドレスを送ります。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画、アカウントのメールアドレスを送ります。", "報告、ネイティブへの質問、返金に答えたときは、support@nuancekorean.com からアカウントのメールアドレスに答えをお送りします。送ってくださった内容についてのメールだけです。", "Pricing ページの「Notify me」は、入力したメールアドレスと選んだパックを送ります。クレジットの購入が始まったときに一度お知らせするためだけに使います。"] },
         { h: "3. ネイティブへの質問", p: ["ネイティブに質問すると（音声フィードバック・カスタム質問）、録音または質問、文、メモ、選んだ口調、言語、メールアドレスを保存します。講師はあなたへの返信にだけ使います。"] },
-        { h: "4. アカウント", p: ["ログインすると（Google またはメールのリンク）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google からはメールアドレスだけを受け取り、Google のパスワードや連絡先は受け取りません。", "履歴と保存したノートも同じアカウント用サーバーに保存されるので、ログインすればどの端末でも見られます。設定、通知、自分の録音はこの端末のブラウザにだけ保存され、ブラウザのサイトデータを消すと削除されます。"] },
+        { h: "4. アカウント", p: ["ログインすると（Google またはメールのコード）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google でログインした場合は、基本プロフィール（名前とプロフィール写真）も Google から送られ、アカウントと一緒に保存されますが、表示や利用はしません。Google のパスワードや連絡先は受け取りません。", "履歴と保存したノートも同じアカウント用サーバーに保存されるので、ログインすればどの端末でも見られます。設定、通知、自分の録音はこの端末のブラウザにだけ保存され、ブラウザのサイトデータを消すと削除されます。"] },
         { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
           li: ["サイトは GitHub Pages で公開し、フォントは Google Fonts から読み込みます。一般的なウェブサイトと同じく、ページを読み込むときにこれらのサービスが IP アドレスを見ることがあります。", "広告、アクセス解析、追跡クッキーはありません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。"] },
         { h: "6. 保存期間", p: ["チェックした文、報告、依頼は、判定を改善するためにサービスの運営中は保存します。いつでも削除を依頼できます。"] },
@@ -1546,9 +1546,9 @@
       sections: [
         { h: "1. 句子检查", p: ["按下 Check 时，我们会保存句子、你选择的语气和语感、网站的答案、说明语言和时间。不保存你的姓名或邮箱。"],
           li: ["原因：韩语母语老师会审核答案并改进检查规则。", "很多人检查过的句子可能会出现在 Trending Question 中，但不会显示是谁写的。", "请不要在句子里写姓名、电话、地址等个人信息。"] },
-        { h: "2. 反馈问题", p: ["发送反馈需要先登录。检查结果中的“Report a problem”会发送句子、网站的答案、你的说明和账号邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）、你附上的截图或视频以及账号邮箱。", "我们回复你的反馈、母语者问题或退款时，会从 support@nuancekorean.com 把回复发送到你的账号邮箱。这些邮件只和你发给我们的内容有关。", "Pricing 页面的“Notify me”会发送你填写的邮箱和选择的积分包，只用于在开放购买时通知你一次。"] },
+        { h: "2. 反馈问题", p: ["发送反馈需要先登录。检查结果中的“Report a problem”会发送句子、网站的答案、你的说明和账号邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）、你附上的截图或视频以及账号邮箱。", "我们回复你的反馈、母语者问题或退款时，会从 support@nuancekorean.com 把回复发送到你的账号邮箱。这些邮件只和你发给我们的内容有关。", "Pricing 页面的“Notify me”会发送你填写的邮箱和选择的点数包，只用于在开放购买时通知你一次。"] },
         { h: "3. 向母语者提问", p: ["向母语者提问（语音反馈或自定义问题）时，我们会保存你的录音或问题、句子、备注、所选语气、语言和邮箱。老师只用它们来回复你。"] },
-        { h: "4. 你的账号", p: ["登录后（Google 或邮箱链接），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。通过 Google 我们只获取你的邮箱地址，不会获取 Google 密码或联系人。", "记录和保存的笔记也保存在同一个账号服务器上，登录后在任何设备上都能看到。设置、通知和你自己的录音只保存在这台设备的浏览器中，清除浏览器的网站数据就会删除。"] },
+        { h: "4. 你的账号", p: ["登录后（Google 或邮箱登录码），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。使用 Google 登录时，Google 还会发送你的基本资料（姓名和头像），并与账号一起保存，但我们不会显示或使用。我们不会获取你的 Google 密码或联系人。", "记录和保存的笔记也保存在同一个账号服务器上，登录后在任何设备上都能看到。设置、通知和你自己的录音只保存在这台设备的浏览器中，清除浏览器的网站数据就会删除。"] },
         { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。"],
           li: ["网站托管在 GitHub Pages，字体来自 Google Fonts。和所有网站一样，浏览器加载页面时，这些服务可能会看到你的 IP 地址。", "没有广告、没有访问统计，也没有追踪 Cookie。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。"] },
         { h: "6. 保存多久", p: ["为了改进检查规则，检查过的句子、反馈和请求会在服务运营期间保存。你可以随时要求删除。"] },
@@ -1563,7 +1563,7 @@
     authLoginTitle: "Log in", authSignupTitle: "Create your account",
     authLead: "Use Google, or get a one-time login link by email. No password needed.",
     authGoogle: "Continue with Google", authOr: "or with your email", authEmailBtn: "Email me a login link",
-    authNoteReal: "New here? Your account is made the first time you log in, with 20 free credits. We only receive your email address.",
+    authNoteReal: "New here? Your account is made the first time you log in, with 20 free credits. We never see your Google password.",
     authUnavailable: "Login isn't available right now. Please reload the page and try again.",
     authGoing: "Opening Google…", authFailed: "Login didn't work. Please try again.",
     authTooMany: "Too many login emails were sent just now. Please wait a few minutes, or use Google.",
@@ -1578,7 +1578,7 @@
     authLoginTitle: "ログイン", authSignupTitle: "アカウント作成",
     authLead: "Google で続けるか、メールで1回限りのログインリンクを受け取ってください。パスワードは不要です。",
     authGoogle: "Google で続ける", authOr: "またはメールで", authEmailBtn: "ログインリンクをメールで受け取る",
-    authNoteReal: "初めての方は、最初のログイン時にアカウントが作られ、無料クレジット20がもらえます。受け取るのはメールアドレスだけです。",
+    authNoteReal: "初めての方は、最初のログイン時にアカウントが作られ、無料クレジット20がもらえます。Google のパスワードがこちらに伝わることはありません。",
     authUnavailable: "今はログインできません。ページを再読み込みしてもう一度お試しください。",
     authGoing: "Google を開いています…", authFailed: "ログインできませんでした。もう一度お試しください。",
     authTooMany: "ログインメールの送信が多すぎます。数分待つか、Google をお使いください。",
@@ -1593,7 +1593,7 @@
     authLoginTitle: "登录", authSignupTitle: "创建账号",
     authLead: "使用 Google，或通过邮箱获取一次性登录链接。不需要密码。",
     authGoogle: "使用 Google 继续", authOr: "或使用邮箱", authEmailBtn: "把登录链接发到我的邮箱",
-    authNoteReal: "第一次登录时会自动创建账号，并赠送 20 点免费点数。我们只获取你的邮箱地址。",
+    authNoteReal: "第一次登录时会自动创建账号，并赠送 20 点免费点数。我们不会获取你的 Google 密码。",
     authUnavailable: "现在无法登录。请刷新页面后再试。",
     authGoing: "正在打开 Google…", authFailed: "登录失败，请再试一次。",
     authTooMany: "刚才发送的登录邮件太多。请等几分钟，或使用 Google 登录。",
@@ -1635,12 +1635,12 @@
       eyebrow: "Terms",
       title: "Terms of service",
       lead: "These terms explain how Nuance Korean works and what we both agree to when you use it. We tried to keep them short and plain.",
-      updated: "Last updated: December 22, 2026",
+      updated: "Last updated: December 23, 2026",
       sections: [
         { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is run by one Korean tutor as an individual operator (“we”). By using the site you agree to these terms and to our Privacy policy."] },
         { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사) and endings (어미), explains the nuance, and lets you ask a native Korean speaker for feedback."],
           li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours on weekdays, but this is a goal, not a promise."] },
-        { h: "3. Your account", p: ["You can log in with Google or with a one-time email link. Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Account › Settings."] },
+        { h: "3. Your account", p: ["You can log in with Google or with a one-time code we email you (the same email also has a login link). Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Account › Settings."] },
         { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free Speak out loud practices. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. After the 3 free Speak out loud practices, each one costs 1 credit. A native voice feedback request costs 30 credits, and a custom question to a native speaker costs 8 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
         { h: "5. Buying credits", p: ["Credit packs will be sold through a payment provider, which handles your card details. We never see your full card number. Buying credits is not available yet; this section will be updated before it opens. There are no subscriptions."] },
         { h: "6. Fair use", p: ["Please don't:"], li: ["send other people's personal information, or anything illegal, hateful or harmful,", "flood the site with automatic or repeated requests, or try to get around the daily limits,", "copy the grammar cards or the site's content in bulk, or try to break or attack the site."] },
@@ -1679,12 +1679,12 @@
       title: "利用規約",
       lead: "Nuance Korean の仕組みと、ご利用にあたってお互いに約束することをまとめました。できるだけ短く、わかりやすく書いています。",
       note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
-      updated: "最終更新：2026年12月22日",
+      updated: "最終更新：2026年12月23日",
       sections: [
         { h: "1. 運営者", p: ["Nuance Korean（nuancekorean.com）は韓国語講師1人が個人で運営しています（以下「私たち」）。サイトを利用すると、この規約とプライバシーポリシーに同意したことになります。"] },
         { h: "2. サービス内容", p: ["Nuance Korean は韓国語の助詞（조사）と語尾（어미）をチェックし、ニュアンスを説明し、韓国語ネイティブにフィードバックを頼めるサービスです。"],
           li: ["文のチェックはルールにもとづく判定です。間違えたり、ミスを見落としたりすることがあるので、最終的な答えではなく学習の手助けとして使ってください。", "✅ Native Confirmed・✅ Native reviewed の表示がある答えはネイティブが確認したものです。それ以外は確認されていません。", "ネイティブの回答は人が書きます。平日は12時間以内の回答を目指していますが、目標であり保証ではありません。"] },
-        { h: "3. アカウント", p: ["Google、またはメールで届く1回限りのログインリンクでログインできます。メールアカウントは安全に管理してください。メールを開ける人は誰でもログインできます。アカウントはマイページ › 設定からいつでも削除できます。"] },
+        { h: "3. アカウント", p: ["Google、またはメールで届く1回限りのコード（同じメールのリンクも使えます）でログインできます。メールアカウントは安全に管理してください。メールを開ける人は誰でもログインできます。アカウントはMy page › Account › 設定からいつでも削除できます。"] },
         { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回と Speak out loud（音読練習）3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントには20ウェルカムクレジットが付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット、Speak out loud は無料3回のあと1回 = 1クレジット。ネイティブ音声フィードバックは30クレジット、ネイティブへのカスタム質問は8クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
         { h: "5. クレジットの購入", p: ["クレジットパックは決済会社を通して販売し、カード情報は決済会社が扱います。私たちがカード番号全体を見ることはありません。購入はまだできません。開始前にこの項目を更新します。サブスクリプション（定期購読）はありません。"] },
         { h: "6. 公正な利用", p: ["次のことはしないでください："], li: ["他人の個人情報、違法・差別的・有害な内容を送ること", "自動・繰り返しのリクエストでサイトに負荷をかけること、1日の上限を回避しようとすること", "文法カードやサイトの内容を大量にコピーすること、サイトを壊したり攻撃したりすること"] },
@@ -1724,12 +1724,12 @@
       title: "服务条款",
       lead: "这些条款说明 Nuance Korean 如何运作，以及你使用时我们双方的约定。我们尽量写得简短易懂。",
       note: "本中文版仅供参考。如内容有出入，以英文版为准。",
-      updated: "最后更新：2026年12月22日",
+      updated: "最后更新：2026年12月23日",
       sections: [
         { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由一位韩语老师以个人身份运营（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
         { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）和词尾（어미），说明语气差别，并让你向韩语母语者请求反馈。"],
           li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在工作日 12 小时内回答，但这是目标而不是保证。"] },
-        { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录链接登录。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › Account › 设置 中删除账号。"] },
+        { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录码登录（也可以使用同一封邮件中的链接）。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › Account › 设置 中删除账号。"] },
         { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、Speak out loud（朗读练习）3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 欢迎点数。", "免费次数用完后，句子检查每次 1 点，Speak out loud 免费 3 次之后每次 1 点。母语者语音反馈 30 点，向母语者提自定义问题 8 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
         { h: "5. 购买点数", p: ["点数包将通过支付服务商销售，卡片信息由支付服务商处理，我们看不到完整卡号。目前还不能购买，开放前会更新本节。没有订阅。"] },
         { h: "6. 合理使用", p: ["请不要："], li: ["发送他人的个人信息，或违法、仇恨、有害的内容；", "用自动或重复请求冲击网站，或试图绕过每日限制；", "大量复制语法卡片或网站内容，或试图破坏、攻击网站。"] },
@@ -1782,14 +1782,14 @@
     samplePayments: [["スターターパック · 100 クレジット", "$10.00"], ["お得パック · 220 クレジット", "$20.00"]]
   });
   extend(I18N.zh, {
-    aiFreeDone: "今天的 3 次免费 AI 检查已用完。之后每次 2 积分，或等到韩国时间午夜恢复。",
-    aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。每天前 3 次免费，之后每次 2 积分。",
-    aiFreeSub: "每天 3 次，之后 2 积分",
-    checkFreeSub: "每天 5 次，之后 1 积分",
-    upTitle: "积分不足，无法继续检查",
-    upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续（每次 2 积分），请在 Pricing 页面充值积分。",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["AI Voice Check", "免费 · 每天 3 次，之后 2"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]],
-    samplePayments: [["入门包 · 100 积分", "$10.00"], ["超值包 · 220 积分", "$20.00"]]
+    aiFreeDone: "今天的 3 次免费 AI 检查已用完。之后每次 2 点数，或等到韩国时间午夜恢复。",
+    aiVoiceBody: "录音或上传你的声音，快速检查助词和词尾听起来是否自然。每天前 3 次免费，之后每次 2 点数。",
+    aiFreeSub: "每天 3 次，之后 2 点数",
+    checkFreeSub: "每天 5 次，之后 1 点数",
+    upTitle: "点数不足，无法继续检查",
+    upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续（每次 2 点数），请在 Pricing 页面充值点数。",
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点数"], ["AI Voice Check", "免费 · 每天 3 次，之后 2"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]],
+    samplePayments: [["入门包 · 100 点数", "$10.00"], ["超值包 · 220 点数", "$20.00"]]
   });
 
   /* 2026-12-02 Pricing page = credit packs, no subscription (user chose "A") */
@@ -1848,25 +1848,25 @@
   extend(I18N.zh, {
     pricingEyebrow: "价格",
     pricingTitle: "用多少付多少",
-    pricingLead: "没有订阅。每天免费练习，需要更多时再购买积分。",
-    priceBadges: ["没有订阅", "积分永不过期", "未使用的付费积分 14 天内可退款"],
+    pricingLead: "没有订阅。每天免费练习，需要更多时再购买点数。",
+    priceBadges: ["没有订阅", "点数永不过期", "未使用的付费点数 14 天内可退款"],
     freeTitle: "每天免费",
-    freeItems: function (c, a) { return ["句子检查 " + c + " 次", "AI 语音检查 " + a + " 次", "全部语法卡", "注册即送 20 欢迎积分"]; },
-    freeNote: "免费次数在韩国时间（KST）午夜恢复，并且总是先于积分使用。",
+    freeItems: function (c, a) { return ["句子检查 " + c + " 次", "AI 语音检查 " + a + " 次", "全部语法卡", "注册即送 20 欢迎点数"]; },
+    freeNote: "免费次数在韩国时间（KST）午夜恢复，并且总是先于点数使用。",
     freeCta: "免费注册",
     packNames: ["入门", "超值", "专业"],
     packBonus: function (n) { return "+" + n + "% 赠送"; },
-    perCredit: function (x) { return "每积分 " + x; },
+    perCredit: function (x) { return "每点数 " + x; },
     packUsesLbl: "足够用于以下任意一项：",
     packUses: function (n) { return ["句子检查 " + n.check + " 次", "AI 语音检查 " + n.ai + " 次", "母语者语音反馈 " + n.voice + " 次", "向母语者提问 " + n.custom + " 次"]; },
-    buySoonNote: "积分购买即将开放。付款由支付服务商处理，我们看不到你的卡号。",
+    buySoonNote: "点数购买即将开放。付款由支付服务商处理，我们看不到你的卡号。",
     perCheck: "先使用免费次数。语法卡永远免费。",
     faqTitle: "常见问题",
     faq: [
-      ["这是订阅吗？", "不是。每个积分包只付一次，不会自动续费，也不会自动再次扣款。"],
-      ["积分会过期吗？", "不会。积分会一直留在账号里，直到你使用。"],
-      ["免费次数和积分，哪个先用？", "先用免费次数。当天的免费次数用完后才会使用积分。"],
-      ["可以退款吗？", "可以。购买后 14 天内，未使用的付费积分可在 My page › Account › Credits 一键退款。赠送积分不予退款。母语者 72 小时内没有回答时，该请求的积分会自动退回。详见退款政策。"]
+      ["这是订阅吗？", "不是。每个点数包只付一次，不会自动续费，也不会自动再次扣款。"],
+      ["点数会过期吗？", "不会。点数会一直留在账号里，直到你使用。"],
+      ["免费次数和点数，哪个先用？", "先用免费次数。当天的免费次数用完后才会使用点数。"],
+      ["可以退款吗？", "可以。购买后 14 天内，未使用的付费点数可在 My page › Account › Credits 一键退款。赠送点数不予退款。母语者 72 小时内没有回答时，该请求的点数会自动退回。详见退款政策。"]
     ],
     classLine: "想在课堂上使用，或者想上一对一课程？",
     classLessons: "查看 Lessons", classContact: "联系我们"
@@ -1895,13 +1895,13 @@
   });
   extend(I18N.zh, {
     notifyBtn: "开放时通知我", notifyDone: "我们会发邮件通知你",
-    notifyTitle: "积分开售时通知我",
-    notifyBody: "积分购买还没有开放。留下邮箱，开放时我们会发一封邮件通知你。",
-    notifyPackLbl: "感兴趣的积分包", notifySend: "通知我",
+    notifyTitle: "点数开售时通知我",
+    notifyBody: "点数购买还没有开放。留下邮箱，开放时我们会发一封邮件通知你。",
+    notifyPackLbl: "感兴趣的点数包", notifySend: "通知我",
     notifyBadEmail: "请输入有效的邮箱地址。",
     notifyThanks: "谢谢！开放购买时我们会发邮件通知你。",
     notifyPrivacy: "这个邮箱只用于这一封通知，不会发送新闻邮件。",
-    buySoonNote: "积分购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。付款由支付服务商处理，我们看不到你的卡号。"
+    buySoonNote: "点数购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。付款由支付服务商处理，我们看不到你的卡号。"
   });
 
   /* 2026-12-02 (Reddit 40-sentence test): WHY texts for the new rules */
@@ -1953,8 +1953,8 @@
     topUses: { check: function (n) { return "= チェック" + n + "回分"; }, ai: function (n) { return "= 音声チェック" + n + "回分"; }, voice: function (n) { return "= ネイティブ音声" + n + "回分"; }, custom: function (n) { return "= ネイティブ回答" + n + "回分"; } }
   });
   extend(I18N.zh, {
-    topTitle: { check: "句子检查的积分用完了", ai: "AI Voice Check 的积分用完了", voice: "积分不足，无法申请母语者语音反馈", custom: "积分不足，无法向母语者提问" },
-    topLead: function (free, need, bal) { return (free ? "今天的 " + free + " 次免费检查已用完。" : "") + "需要 " + need + " 积分，你现在有 " + bal + " 积分。充值后可以继续。"; },
+    topTitle: { check: "句子检查的点数用完了", ai: "AI Voice Check 的点数用完了", voice: "点数不足，无法申请母语者语音反馈", custom: "点数不足，无法向母语者提问" },
+    topLead: function (free, need, bal) { return (free ? "今天的 " + free + " 次免费检查已用完。" : "") + "需要 " + need + " 点数，你现在有 " + bal + " 点数。充值后可以继续。"; },
     topReset: function (h, m) { return "或者等待：免费次数将在 " + (h ? h + " 小时 " : "") + m + " 分钟后（韩国时间午夜）恢复。"; },
     topUses: { check: function (n) { return "= 再检查 " + n + " 次"; }, ai: function (n) { return "= 再做 " + n + " 次语音检查"; }, voice: function (n) { return "= 母语者语音反馈 " + n + " 次"; }, custom: function (n) { return "= 母语者回答 " + n + " 次"; } }
   });
@@ -2214,17 +2214,17 @@
   extend(I18N.zh, { askMoreTitleUnsure: "助词和词尾看起来没问题。要检查整句话吗？", askMoreBodyUnsure: "这个检查器只看助词（조사）、词尾（어미）和常见拼写。用词或语序可能还需要修改，韩语母语者可以帮你检查整句话。12小时内（工作日）回复会发到我的页面。" });
 
   /* 2026-12-10: bell notifications (native corrections, replies, reports) */
-  extend(I18N.en, { bellLabel: "Notifications", bellTitle: "Notifications", bellEmpty: "No notifications yet. When a native speaker corrects one of your checked sentences, answers your question or handles your report, it shows up here.",
+  extend(I18N.en, { bellLabel: "Notifications", bellTitle: "Notifications", bellEmpty: "No notifications yet. When a native speaker answers your question, or we answer your report, it shows up here.",
     bellAllRead: "Mark all as read", bellUnread: function (n) { return n + " unread"; },
     ntFix: "A native speaker corrected a sentence you checked", ntCustom: "A native speaker answered your question", ntVoice: "A native speaker replied to your recording",
     ntReport: "Your report was handled", ntSiteReport: "Your report about the site was handled", ntReportDone: "Checked and closed. Thank you!",
     ntNow: "just now" });
-  extend(I18N.ja, { bellLabel: "お知らせ", bellTitle: "お知らせ", bellEmpty: "お知らせはまだありません。チェックした文をネイティブが直したとき、質問に答えたとき、報告を確認したときにここに表示されます。",
+  extend(I18N.ja, { bellLabel: "お知らせ", bellTitle: "お知らせ", bellEmpty: "お知らせはまだありません。ネイティブが質問に答えたとき、報告に返事があったときにここに表示されます。",
     bellAllRead: "すべて既読にする", bellUnread: function (n) { return "未読 " + n + " 件"; },
     ntFix: "チェックした文をネイティブが直しました", ntCustom: "ネイティブが質問に答えました", ntVoice: "ネイティブが録音に返信しました",
     ntReport: "報告を確認しました", ntSiteReport: "サイトについての報告を確認しました", ntReportDone: "確認して対応しました。ありがとうございます！",
     ntNow: "たった今" });
-  extend(I18N.zh, { bellLabel: "通知", bellTitle: "通知", bellEmpty: "还没有通知。母语者修改你检查过的句子、回答你的问题或处理你的反馈时，会显示在这里。",
+  extend(I18N.zh, { bellLabel: "通知", bellTitle: "通知", bellEmpty: "还没有通知。母语者回答你的问题，或我们回复你的反馈时，会显示在这里。",
     bellAllRead: "全部标为已读", bellUnread: function (n) { return n + " 条未读"; },
     ntFix: "母语者修改了你检查过的句子", ntCustom: "母语者回答了你的问题", ntVoice: "母语者回复了你的录音",
     ntReport: "你的反馈已处理", ntSiteReport: "你关于网站的反馈已处理", ntReportDone: "已确认并处理，谢谢！",
@@ -2319,7 +2319,7 @@
     trendSampleNote: "目前是示例句子。",
     packUsesLbl: "例如：",
     packUses: function (n) { return ["句子检查 " + n.check + " 次", "或母语者语音反馈 " + n.voice + " 次"]; },
-    buySoonNote: "积分购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。",
+    buySoonNote: "点数购买即将开放。点击“通知我”，开放时我们会发一封邮件通知你。",
     historyLead: "登录后检查过的所有句子，按时间从新到旧排列。",
     notesLead: "你的错误，以及改了什么、为什么。会自动保存。"
   });
@@ -2413,8 +2413,8 @@
     playModel: "示范语音（语音合成）",
     playMineNow: "我的录音",
     sayTip: "先听示范，再听自己的录音，注意助词和句尾。这里不会给发音打分。",
-    freeItems: function (c, a) { return ["句子检查 " + c + " 次", "Speak out loud " + a + " 次", "全部语法卡", "注册即送 20 欢迎积分"]; },
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["Speak out loud", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
+    freeItems: function (c, a) { return ["句子检查 " + c + " 次", "Speak out loud " + a + " 次", "全部语法卡", "注册即送 20 欢迎点数"]; },
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点数"], ["Speak out loud", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
   });
 
   /* 2026-12-11 menu and page renamed "Voice Feedback" → "Speak out loud" (user decision). "Voice feedback"
@@ -2459,16 +2459,16 @@
     costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["Speak out loud", "無料 · 1日3回、その後1クレジット"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]]
   });
   extend(I18N.zh, {
-    aiFreeSub: "每天 3 次，之后 1 积分",
-    aiFreeDone: "今天的 3 次免费练习已用完。之后每次 1 积分，或等到韩国时间（KST）午夜恢复。",
-    aiVoiceBody: "录下你的声音，检查你说的句子，并和示范语音对比。每天前 3 次免费，之后每次 1 积分。",
-    runAiBtn: function (n) { return "检查并收听 · " + n + " 积分"; },
-    runAiOut: "获取更多积分",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 积分"], ["Speak out loud", "免费 · 每天 3 次，之后 1 积分"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
+    aiFreeSub: "每天 3 次，之后 1 点数",
+    aiFreeDone: "今天的 3 次免费练习已用完。之后每次 1 点数，或等到韩国时间（KST）午夜恢复。",
+    aiVoiceBody: "录下你的声音，检查你说的句子，并和示范语音对比。每天前 3 次免费，之后每次 1 点数。",
+    runAiBtn: function (n) { return "检查并收听 · " + n + " 点数"; },
+    runAiOut: "获取更多点数",
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点数"], ["Speak out loud", "免费 · 每天 3 次，之后 1 点数"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
   });
   ["en", "ja", "zh"].forEach(function (l) {
     var t = {}; for (var k in I18N[l].topTitle) t[k] = I18N[l].topTitle[k];
-    t.ai = { en: "You’re out of credits for Speak out loud", ja: "Speak out loud に使うクレジットがありません", zh: "Speak out loud 的积分用完了" }[l];
+    t.ai = { en: "You’re out of credits for Speak out loud", ja: "Speak out loud に使うクレジットがありません", zh: "Speak out loud 的点数用完了" }[l];
     I18N[l].topTitle = t;
   });
 
@@ -2731,13 +2731,13 @@
     var P = I18N[L].privacy;
     P.updated = updated; P.sections[3].p.push(account); P.sections[4].li[1] = tracking;
   }
-  sourceNote("en", "Last updated: December 22, 2026",
+  sourceNote("en", "Last updated: December 23, 2026",
     "If you open the site from one of our ads or posts, the link has a short name such as “ph-insta”. When you create an account, we save that name with it, so we can count how many people each link brought, used the checker, came back or bought credits. The name waits in your browser for up to 30 days. We don't send it to any ad company.",
     "The site shows no ads and has no tracking cookies or outside analytics tools. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences.");
-  sourceNote("ja", "最終更新：2026年12月22日",
+  sourceNote("ja", "最終更新：2026年12月23日",
     "当サイトの広告や投稿のリンクには「ph-insta」のような短い名前が付いています。そのリンクから来てアカウントを作ると、その名前をアカウントと一緒に保存し、リンクごとに登録した人、チェックを使った人、また来た人、クレジットを買った人の数を数えます。名前はブラウザに最長30日間残ります。広告会社には送りません。",
     "サイトに広告は表示せず、追跡クッキーや外部のアクセス解析ツールも使いません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。");
-  sourceNote("zh", "最后更新：2026年12月22日",
+  sourceNote("zh", "最后更新：2026年12月23日",
     "我们的广告或帖子里的链接带有简短的名称，例如“ph-insta”。如果你通过这种链接来到网站并创建账号，我们会把该名称和账号一起保存，用来统计每个链接带来的注册人数，以及使用过检查、再次访问和购买点数的人数。该名称最多在你的浏览器中保留 30 天。我们不会把它发送给广告公司。",
     "本网站不显示广告，也不使用追踪 Cookie 或外部统计工具。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。");
 
@@ -2848,7 +2848,7 @@
     checkLoginFirst: function (max) { return "例句 1–6 无需登录即可免费查看。登录后可检查自己的句子 · 每天免费 " + max + " 次"; },
     pressCheckSample: "按 Check 查看答案。例句免费。", pressCheckFree: "再按一次 Check 即可查看这种语气。这个句子今天已检查过，所以免费。",
     recheckFree: "这个句子今天已经检查过，这次免费。",
-    guestTryTitle: "现在试试你自己的句子", guestTryBody: function (max) { return "免费登录：每天 " + max + " 次检查，另送 20 积分。无需密码。"; }, guestTryBtn: "检查我的句子",
+    guestTryTitle: "现在试试你自己的句子", guestTryBody: function (max) { return "免费登录：每天 " + max + " 次检查，另送 20 点数。无需密码。"; }, guestTryBtn: "检查我的句子",
     cardQuizTitle: "试一试：哪个合适？", cardNavLbl: "其他语法卡片", cardPrev: "← 上一张", cardNext: "下一张 →", cardTry: "检查自己的句子",
     askNativeBody: "我们不会自动分析你的发音。韩语母语者会听你的录音，并在 12 小时内（工作日）用语音回复。" });
 
@@ -2877,7 +2877,7 @@
     micBlocked: "麦克风被阻止，没有录到声音。请在浏览器或手机设置中允许 nuancekorean.com 使用麦克风，再按一次“录音”，或上传音频文件。",
     micNone: "找不到麦克风，没有录到声音。请换一个浏览器或设备，或上传音频文件。",
     voiceSoonTag: "即将开放", voiceSoonNotify: "开放时发邮件通知我", voiceWriteBtn: "用文字提问",
-    voiceSoonBody: "母语者语音反馈将在积分开始销售后开放。在此之前，你可以用文字提问，母语者会在 12 小时内（工作日）回答。",
+    voiceSoonBody: "母语者语音反馈将在点数开始销售后开放。在此之前，你可以用文字提问，母语者会在 12 小时内（工作日）回答。",
     authInApp: "通过邮箱获取一次性登录码，不需要密码。在这个应用里无法使用 Google 登录；如需使用，请在 Safari 或 Chrome 中打开 nuancekorean.com。" });
   /* 2026-12-23: shorter choices, the long ones were cut off in the phone's select box */
   extend(I18N.en, { reportKinds: { wrongFix: "Wrong or unnatural fix", missed: "It missed a mistake", explain: "Unclear or wrong reason", other: "Something else" } });

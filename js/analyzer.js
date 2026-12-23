@@ -785,6 +785,7 @@
      Built from the native speaker's sheet review (1,342 sentences) and common learner slips.
      Only forms that are never correct Korean, so a hit is a sure fix. */
   var SPELL_WORDS = [
+    [/핼(?=(까|게|래)요?$|거예요$|거야$|수$|때$)/, "할"], [/^핼$/, "할"], [/^(숴|쉬어)었/, "쉬었"], [/^쉈(?=[다어습는지])/, "쉬었"], [/^숴(요|서)?$/, "쉬어$1"], /* 여행핼까요 → 할까요, 숴었다 → 쉬었다 (2026-12-23) */
     [/^않되요$/, "안 돼요"], [/^끝[아어](?=자마자|서|요$)/, "끝나"], [/^피(군|건)(?=[하해했한합])/, "피곤"], /* 끝아자마자 → 끝나자마자, 피군해서 → 피곤해서 (2026-12-23) */
     [/됬/g, "됐"], [/되요$/, "돼요"], [/되서$/, "돼서"],
     [/^열심[에이]$/, "열심히"], [/(데문에|떼문에|때무네|떄문에|때문애)/, "때문에"],
@@ -1139,10 +1140,23 @@
     "읽": /^(책|소설|기사|만화)(이|가|은|는|도)$/,
     "사": /^(옷|신발|가방|책|빵|사과|과일|커피|선물|모자|바지|치마|우산|케이크)(이|가|은|는|도)$/
   };
+  /* things that are given, held or had: they cannot be the one who does it */
+  var THING_NOUN = /(시계|책|선물|돈|꽃|옷|가방|편지|사진|인형|반지|목걸이|카드|과자|사탕|초콜릿|지갑|신발|모자|우산|열쇠|표|장난감|물건|휴대폰|핸드폰|노트북|자전거)$/;
   function morphFix(core, ctx) {
     var m, out, next = ctx.cores[ctx.i + 1] || "", prev = ctx.cores[ctx.i - 1] || "";
     /* 2026-12-23. 나는도 → 나도: 도 takes the place of 은/는, 이/가, 을/를 */
     if ((m = core.match(/^(.+)이도$/)) && hasFinal(last(m[1])) && (NEUN_NOUNS.test(m[1]) || /^(방|집|옷|책|시설|가격|음식|물건|건물|공원|식당|호텔|직원|교통|사람들|친구들|학생들|선생님|동생|형|한국말|발음|문법)$/.test(m[1]))) return { word: m[1] + "도", rule: "doPart", conf: "high" };
+    /* 밥을 먹은 습관 → 먹는 습관, 걱정한 마음 → 걱정하는 마음 (low): a habit or a feeling you have, not one finished action */
+    if (/^(습관|버릇|취미)(이|을|은|도|과|와)?$|^(버릇|취미)(가|를|는)$/.test(next) && (m = core.match(/^(껴안은|먹은|읽은|씹은|뜯은|물어뜯은|마신|잔|본|쓴|공부한|운동한|산책한|청소한|연습한|일어난)$/))) {
+      var hb = m[1], hs = /은$/.test(hb) ? hb.slice(0, -1) : hb.slice(0, -1) + withJong(last(hb), 0);
+      return { word: hs + "는", rule: "adnPres", conf: "high" };
+    }
+    if (/^마음(이|을|은|도|과|으로|에)?$/.test(next) && (m = core.match(/^(걱정|응원|존경|배려)한$/))) return { word: m[1] + "하는", rule: "adnPres", conf: "low" };
+    /* 나빠지게 틀림없다 → 나빠질 게 (low) */
+    if (/^틀림/.test(next) && (m = core.match(/^(.+)지게$/))) {
+      var mb = /[아어해여와워려]$/.test(m[1]) ? m[1] : isAdjective(m[1]) ? inf(m[1]) : null;
+      if (mb) return { word: mb + "질 게", rule: "mustBe", conf: "low" };
+    }
     /* 날씨가 좋은 때문에 → 좋기 때문에 (past: 좋았기 때문에), 비가 오는 때문에 → 오기 때문에 */
     if (next === "때문에") {
       var gs = null, gl = last(core), gh = core.slice(0, -1);
@@ -1579,6 +1593,10 @@
           if (dp) return joinTwo(i, dp, { rule: "pastWord", card: null, conf: "low" }, true);
         }
       }
+      /* 가격을 도 중요하다 → 가격도: 도 is written without a space and takes the place of 을/를 */
+      if (n.core === "도" && w.particle && /^(은|는|이|가|을|를)$/.test(w.particle.p) && w.particle.stem) return joinTwo(i, w.particle.stem + "도", { rule: "doPart", card: null, conf: "high" });
+      /* 틀림 없다 → 틀림없다: one word */
+      if (w.core === "틀림" && /^없(다|어요|어|습니다)$/.test(n.core)) return joinTwo(i, "틀림" + n.core, { rule: "spellWord", card: null, conf: "high" }, true);
       /* 2026-12-23, fifth set of pairs. 약속을 만났어요 → 약속을 했어요 */
       if (w.core === "약속을" && (m = n.core.match(/^만(났|나|납)(어요|어|습니다|다|요|니다)$/))) {
         var pd = { "났": "했", "나": "해", "납": "합" }[m[1]] + m[2];
@@ -1692,6 +1710,17 @@
       if (n.core === "동안" && /^(.*)(년|달|개월|주|주일|일|시간|분)$/.test(w.core) && /^(됐|되었|돼|됩|지났|지나)/.test((real[i + 2] || {}).core || "") &&
         real.slice(Math.max(0, i - 3), i).some(function (x) { return /(^|[가-힣])지$/.test(x.core); })) return joinTwo(i, w.core + (hasFinal(last(w.core)) ? "이" : "가"), { rule: "jiTime", card: null, conf: "high" });
     });
+    /* 할머니께서 저에게 선물을 줬어요 → 주셨어요: 께서 asks for -(으)시-. Only when every word in between belongs to that subject */
+    (function () {
+      var e = real[real.length - 1], q = -1, mh;
+      if (!e || e.fix) return;
+      real.forEach(function (x, j) { if (/[가-힣]께서$/.test(x.core)) q = j; });
+      if (q < 0 || !(mh = e.core.match(/^(줬|했|갔|왔|봤|샀|만들었|가르쳤|말했)(어요|어|습니다|다)$/))) return;
+      if (!real.slice(q + 1, -1).every(function (x) { return !x.punct && (/^(그|이|제|내|우리)$/.test(x.core) || YESTER.test(x.core) || (inClause(x) && !/^(저는|나는|저도|나도|제가|내가|우리는|만나서|가서|와서)$/.test(x.core) && !(x.particle && /^(이|가)$/.test(x.particle.p) && !THING_NOUN.test(x.particle.stem)))); })) return;
+      var hv = { "줬": "주셨", "했": "하셨", "갔": "가셨", "왔": "오셨", "봤": "보셨", "샀": "사셨", "만들었": "만드셨", "가르쳤": "가르치셨", "말했": "말씀하셨" }[mh[1]] + mh[2];
+      setIssue(e, [{ t: e.core, c: "bad" }], hv, [{ t: hv, c: "ok" }], { rule: "honSi", card: null, conf: "high" });
+      e.spell = true;
+    })();
     /* the last word: 어제부터 … 배우기 시작해요 → 시작했어요 (starting is one moment); 어제 만나기로 했지만 만나지 못해요 → 못했어요 */
     (function () {
       var e = real[real.length - 1], b4 = real[real.length - 2], r9 = null, m9;
@@ -1934,6 +1963,13 @@
       if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nextFar(i))) return swapPart(w, /(님|할머니|할아버지|어머니|아버지)$/.test(st) ? "께" : "에게", "callTo", null, "high");
       /* 2026-12-23, fourth set of pairs. 한국어로 관심이 있어요 → 한국어에 */
       var n1 = (real[i + 1] || {}).core || "", n2 = (real[i + 2] || {}).core || "", isLast = k === real.length - 1;
+      /* 엄마가 시계가 나에게 줬어요 → 시계를, 인형이 껴안고 → 인형을, 꿈이 가지고 있어요 → 꿈을 (이 책이 나에게 용기를 줬다 is right) */
+      if (p === "이" || p === "가") {
+        var tn1 = n1, tn2 = n2, gave = /^(줬|주었|주셨|줘요$|줍니다$|드렸)/;
+        if (THING_NOUN.test(st) && /^(껴안|끌어안)/.test(tn1)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "thingObj", "eul-reul", "high");
+        if (THING_NOUN.test(st) && (gave.test(tn1) || (/(에게|한테|께)$/.test(tn1) && gave.test(tn2))) && real.slice(0, i).some(function (x) { return /(이|가|은|는)$/.test(x.core) && (!!x.particle || PERSON.test(x.core.slice(0, -1))) || /께서$/.test(x.core); })) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "thingObj", "eul-reul", "high");
+        if (/^(습관|취미|버릇|꿈|목표|계획|관심|자신감|희망|고민|직업)$/.test(st) && /^(가지고|갖고)$/.test(tn1) && /^있(다|어요|어|습니다|었다|었어요|었어|었습니다|어서|지만|는데|고)$/.test(tn2)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "thingObj", "eul-reul", "high");
+      }
       /* 전화를 왔어요 → 전화가, 여행을 기대돼요 → 여행이, 수업을 끝나고 → 수업이: these verbs take no object (수업을 끝날 때까지 들었어요 is right) */
       if ((p === "을" || p === "를") && st !== "화" && !/(때|때까지|때마다)$/.test((real[k + 1] || {}).core || "") &&
         (/^(기대|걱정|이해|시작|해결|완성|결정)(되|돼|됐|된|됩)/.test(nx) || /^(끝나|끝났|끝난|끝납|끝아|생각나|생각났|생각난|기억나|기억났|생기|생겨|생겼|생긴|사라졌|사라져|필요하|필요해|필요했|필요합)/.test(nx) ||

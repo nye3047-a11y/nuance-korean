@@ -386,7 +386,7 @@
     mode = m;
     var S = s();
     $("#dlgTitle").textContent = m === "signup" ? S.authSignupTitle : S.authLoginTitle;
-    $("#dlgLead").textContent = S.authLead;
+    $("#dlgLead").textContent = IN_APP ? S.authInApp : S.authLead;
     $("#gTxt").textContent = S.authGoogle;
     $("#orTxt").textContent = S.authOr;
     $("#dlgGo").textContent = S.authEmailBtn;
@@ -397,9 +397,11 @@
   }
   /* 2026-12-12 login code: step 1 = email form, step 2 = type the code from the email */
   var codeEmail = "";
+  /* 2026-12-23: Google refuses its login inside other apps' built-in browsers, so offer the email code only. */
+  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|Barcelona|\bLine\/|KAKAOTALK|musical_ly|Bytedance|TikTok|Twitter|Snapchat|LinkedInApp|MicroMessenger|Reddit\/|; wv\)/i.test(navigator.userAgent || "");
   function showCodeStep(on) {
     $("#authForm").hidden = on; $("#codeForm").hidden = !on;
-    $("#gBtn").hidden = on; document.querySelector("#dlg .auth-or").hidden = on;
+    $("#gBtn").hidden = on || IN_APP; document.querySelector("#dlg .auth-or").hidden = on || IN_APP;
     if (on) { $("#otp").value = ""; setTimeout(function () { $("#otp").focus(); }, 50); }
   }
   function dlgMsg(txt, bad) { var m = $("#dlgMsg"); m.textContent = txt || ""; m.hidden = !txt; m.className = "note sp auth-msg" + (bad ? " bad" : ""); }
@@ -1563,7 +1565,7 @@
   var COST_CUSTOM = 8; /* 2026-12-02: was 3 */
   var ASK_MAX = 200; /* custom question length (2026-12-02) */
   function openCustomAsk() {
-    var S = s(), d = $("#askDlg"), ta = $("#s");
+    var S = s(), d = $("#askDlg"), ta = $("#s") || $("#vs"); /* #vs = Speak out loud (2026-12-23) */
     if (!d) { d = document.createElement("dialog"); d.id = "askDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
     d.textContent = "";
     d.setAttribute("aria-labelledby", "askDlgTitle");
@@ -1978,42 +1980,62 @@
     return p;
   }
   /* Voice input shared by both blocks: a recording made here or an uploaded file. */
-  var voiceDraft = { text: "", url: null, name: null, simulated: false };
+  var voiceDraft = { text: "", url: null, name: null };
   /* Voice limits (2026-12-02): 60 s recordings; uploads up to 10 MB and 60 s.
      60 s of compressed audio (m4a, mp3, webm) is about 0.5-1 MB; 60 s of stereo WAV is about 10 MB. Apps Script accepts up to 15 MB. */
   var REC_MAX_SEC = 60, UP_MAX_BYTES = 10 * 1024 * 1024;
   function recorder(onState) {
     var r = { rec: null, on: false };
     r.start = function () {
-      r.on = true; onState("rec");
+      /* 2026-12-23: no pretend recordings. Without a microphone the learner gets help text and nothing is saved. */
       var md = navigator.mediaDevices;
-      if (!md || !md.getUserMedia || !window.MediaRecorder) { onState("sim"); return; }
+      if (!md || !md.getUserMedia || !window.MediaRecorder) { onState("nomic"); return; }
+      r.on = true; onState("ask");
       md.getUserMedia({ audio: true }).then(function (stream) {
         if (!r.on) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         var chunks = [];
-        r.rec = new MediaRecorder(stream);
+        try { r.rec = new MediaRecorder(stream); }
+        catch (e) { stream.getTracks().forEach(function (t) { t.stop(); }); throw e; }
         r.rec.ondataavailable = function (e) { chunks.push(e.data); };
         r.rec.onstop = function () {
           stream.getTracks().forEach(function (t) { t.stop(); });
           onState("done", new Blob(chunks, { type: r.rec.mimeType || "audio/webm" }));
         };
-        r.rec.start();
+        r.rec.start(); onState("rec");
         /* 60-second cap with a running timer (2026-12-02) */
         var t0 = Date.now();
         r.tick = setInterval(function () { onState("tick", null, Math.floor((Date.now() - t0) / 1000)); }, 500);
         r.cap = setTimeout(function () { if (r.on) { toast(s().recMaxHit); r.stop(); } }, REC_MAX_SEC * 1000);
-      }).catch(function () { onState("sim"); toast(s().micBlocked); });
+      }).catch(function (e) {
+        if (!r.on) return; /* already cancelled */
+        r.on = false; onState(e && /NotAllowed|Security/.test(e.name) ? "blocked" : "nomic");
+      });
     };
     r.stop = function () {
       r.on = false;
       clearInterval(r.tick); clearTimeout(r.cap);
       if (r.rec && r.rec.state === "recording") r.rec.stop();
-      else onState("simdone");
+      else onState("idle");
     };
     return r;
   }
 
-  /* Record-or-upload block bound to one state object {url, name, simulated}. Returns {el, has()}. */
+  /* Native voice feedback costs more than the welcome credits. While credits are not on sale (2026-12-23),
+     only a learner who already has enough can ask; everyone else is offered the written question instead. */
+  function voiceOpen() {
+    return (typeof buyOpen === "function" && buyOpen()) || !!(user() && ((ST.get().credits || {}).balance || 0) >= COST_TUTOR);
+  }
+  function voiceSoonButtons() {
+    var S = s(), row = h("div", "row voice-soon");
+    var b = btn("pri", S.voiceWriteBtn, function () { openCustomAsk(); });
+    b.setAttribute("aria-haspopup", "dialog"); b.appendChild(h("span", "chip-cost", S.costLbl(COST_CUSTOM)));
+    row.appendChild(b);
+    var done = waitlisted().length > 0;
+    var n = btn("", done ? "✓ " + S.notifyDone : S.voiceSoonNotify, function () { openNotify(0); });
+    n.disabled = done; row.appendChild(n);
+    return row;
+  }
+  /* Record-or-upload block bound to one state object {url, name}. Returns {el, has()}. */
   function voiceInput(st) {
     var S = s(), wrap = h("div", "voice-box");
     wrap.appendChild(h("div", "h first", S.voiceInLbl));
@@ -2025,27 +2047,29 @@
     ctr.appendChild(recBtn); ctr.appendChild(h("span", "or", S.orLbl)); ctr.appendChild(up); ctr.appendChild(status);
     wrap.appendChild(ctr);
     wrap.appendChild(h("p", "note voice-limits", S.voiceLimits));
+    var help = h("p", "mic-help"); help.setAttribute("role", "alert"); help.hidden = true; wrap.appendChild(help);
     var player = h("audio"); player.controls = true; player.hidden = true; wrap.appendChild(player);
-    function has() { return !!(st.url || st.simulated); }
+    function has() { return !!st.url; }
     function paint() {
       player.hidden = !st.url;
       if (st.url) player.src = st.url;
-      status.textContent = !has() ? "" : st.name ? S.audioFromFile(st.name) : st.url ? S.audioFromRec : S.recorded;
+      status.textContent = !has() ? "" : st.name ? S.audioFromFile(st.name) : S.audioFromRec;
     }
     function setAudio(blob, name) {
       if (st.url) URL.revokeObjectURL(st.url);
       st.url = blob ? URL.createObjectURL(blob) : null;
-      st.name = name || null; st.simulated = !blob;
+      st.name = name || null; help.hidden = true;
       paint();
     }
     var rec = recorder(function (state, blob, secs) {
       if (state === "tick") { var m = Math.min(secs, REC_MAX_SEC); status.textContent = S.recTimer(Math.floor(m / 60) + ":" + ("0" + (m % 60)).slice(-2)); return; }
-      var on = state === "rec" || state === "sim";
+      var on = state === "rec" || state === "ask";
       recBtn.textContent = on ? S.stopBtn : S.recordBtn;
       recBtn.classList.toggle("recording", on);
-      if (on) status.textContent = S.recording;
-      if (state === "done") setAudio(blob, null);
-      if (state === "simdone") setAudio(null, null);
+      if (on) { status.textContent = state === "ask" ? S.micAsk : S.recording; help.hidden = true; }
+      if (state === "done" && blob && blob.size) setAudio(blob, null);
+      else if (!on) paint(); /* keeps an earlier recording, if there is one */
+      if (state === "blocked" || state === "nomic") { help.textContent = state === "blocked" ? S.micBlocked : S.micNone; help.hidden = false; }
     });
     recBtn.onclick = function () { if (rec.on) rec.stop(); else rec.start(); };
     file.onchange = function () {
@@ -2065,7 +2089,7 @@
     paint();
     return { el: wrap, has: has };
   }
-  var tutorDraft = { text: "", url: null, name: null, simulated: false };
+  var tutorDraft = { text: "", url: null, name: null };
 
   function issueText(S, it) {
     return it.rule === "level" ? S.msgLevel(it.wrong, it.right, it.to)
@@ -2099,12 +2123,16 @@
     an.appendChild(h("span", "ask-icon", "?"));
     var anTxt = h("div", "ask-text");
     anTxt.appendChild(h("h3", null, S.askNativeTitle));
-    anTxt.appendChild(h("p", null, S.askNativeBody));
+    var anOpen = voiceOpen();
+    if (!anOpen) anTxt.appendChild(h("span", "tag n", S.voiceSoonTag));
+    anTxt.appendChild(h("p", null, anOpen ? S.askNativeBody : S.voiceSoonBody));
     an.appendChild(anTxt);
-    var anBtn = btn("pri", S.askMoreBtn, openTutor); /* login is asked when they press the request button (payFor) */
-    anBtn.setAttribute("aria-haspopup", "dialog");
-    anBtn.appendChild(h("span", "chip-cost", S.costLbl(COST_TUTOR)));
-    an.appendChild(anBtn);
+    if (anOpen) {
+      var anBtn = btn("pri", S.askMoreBtn, openTutor); /* login is asked when they press the request button (payFor) */
+      anBtn.setAttribute("aria-haspopup", "dialog");
+      anBtn.appendChild(h("span", "chip-cost", S.costLbl(COST_TUTOR)));
+      an.appendChild(anBtn);
+    } else an.appendChild(voiceSoonButtons());
     pf.appendChild(an);
 
     var res = h("div", "card result-card voice-result"); res.setAttribute("aria-live", "polite");
@@ -2196,6 +2224,7 @@
     function nativePrompt() {
       var box = h("div", "native-prompt");
       box.appendChild(h("b", null, S.nativePromptTitle));
+      if (!voiceOpen()) { box.appendChild(h("p", null, S.voiceSoonBody)); box.appendChild(voiceSoonButtons()); return box; }
       box.appendChild(h("p", null, S.nativePromptBody));
       box.appendChild(btn("pri", S.nativePromptBtn(COST_TUTOR), openTutor));
       return box;
@@ -2294,7 +2323,9 @@
         var fx = h("div", "trend-fix"); fx.appendChild(h("span", "arrow", "→"));
         var right = sentenceEl(a.fixed); right.classList.add("small"); fx.appendChild(right);
         c.appendChild(fx);
-        var nu = h("div", "nuance"); var p = h("p"); p.appendChild(h("b", null, S.trendWhy + " · ")); p.appendChild(document.createTextNode(issueText(S, it))); nu.appendChild(p);
+        /* every fix gets its reason, not only the first (2026-12-23) */
+        var nu = h("div", "nuance");
+        a.issues.forEach(function (x, n) { var p = h("p"); if (!n) p.appendChild(h("b", null, S.trendWhy + " · ")); p.appendChild(document.createTextNode(issueText(S, x))); nu.appendChild(p); });
         c.appendChild(nu);
       }
       }
@@ -3179,6 +3210,14 @@
     else if (r === "terms" || r === "refund") vLegal(view, r);
     else if (r === "my" || r.indexOf("my-") === 0) vMy(view, r.slice(3) || "history");
     else vCheck(view);
+    document.title = pageTitle(r, view);
+  }
+  /* 2026-12-23: each page has its own browser-tab name (history, bookmarks). */
+  function pageTitle(r, view) {
+    var S = s(), site = "Nuance Korean", h1 = view.querySelector("h1");
+    var t = r === "lessons" ? S.navLessons : r === "pricing" ? S.navPricing : r.indexOf("my") === 0 ? S.navMy
+      : /^(cards|card-.+|voice|trending|privacy|terms|refund)$/.test(r) && h1 ? h1.textContent.replace(/[\u2060|]/g, "") : "";
+    return t ? t + " · " + site : site + " · " + S.homeTitle;
   }
 
   window.addEventListener("hashchange", function () { closeSheet(); route(); window.scrollTo(0, 0); });

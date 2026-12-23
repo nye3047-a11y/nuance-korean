@@ -91,8 +91,11 @@
       seen[k] = { text: x.text, preset: x.preset || null, count: x.count || 0 }; list.push(seen[k]);
     });
     list = list.sort(function (a, b) { return b.count - a.count; }).slice(0, TREND_TOP);
+    /* a sample that repeats a listed sentence's word (커피을 …) adds nothing new (2026-12-23) */
+    function words(t) { return normText(t).split(" ").filter(function (w) { return w.length > 2; }); }
+    function repeats(t) { return words(t).some(function (w) { return list.some(function (y) { return words(y.text).indexOf(w) >= 0; }); }); }
     SAMPLE.items.forEach(function (x) {
-      if (list.length < TREND_TOP && !seen[normText(x.text)]) list.push({ text: x.text, preset: x.preset || null, count: null, sample: true });
+      if (list.length < TREND_TOP && !seen[normText(x.text)] && !repeats(x.text)) list.push({ text: x.text, preset: x.preset || null, count: null, sample: true });
     });
     root.JE.TRENDING = { source: "traffic", windowDays: trend.windowDays || 90, updatedAt: trend.updatedAt || null, items: list };
   }

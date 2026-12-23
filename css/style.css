@@ -1060,3 +1060,21 @@ a, .item .more, .feature .num, .item .num, .mk-gap { color: var(--link); }
   .cr-grid > .pay-col { display: contents; }
   .balance { order: 0; } .cr-up { order: 1; } .cr-costs { order: 2; } .cr-use { order: 3; } .cr-pay { order: 4; } .cr-rf { order: 5; }
 }
+
+/* ---------- 2026-12-23: microphone help, voice feedback "opening soon" ---------- */
+.mic-help { margin: 12px 0 0; padding: 12px 14px; border-left: 3px solid var(--link); background: var(--surface-white); border-radius: 8px; font-size: 14px; line-height: 1.55; }
+.voice-soon { grid-column: 2; gap: 10px; }
+.native-prompt .voice-soon { margin-top: 12px; }
+.ask-more .ask-text .tag { margin: 4px 0 6px; }
+@media (max-width: 640px) { .voice-soon { grid-column: 1 / -1; } .voice-soon .btn { width: 100%; } }
+/* static grammar guide pages (/grammar/, tools/build-grammar-pages.py) */
+.guide-check { margin-left: auto; }
+.guide-card { margin-top: 40px; }
+.guide-act { margin-top: 24px; gap: 10px; }
+.guide-list h2 { margin: 40px 0 16px; }
+a.guide-item { display: block; color: inherit; text-decoration: none; }
+a.guide-item b { font-size: 20px; }
+h2.h { font-family: inherit; }
+@media (max-width: 420px) { .logo:has(+ .guide-check) small { display: none; } }
+.guide-foot a { color: #e39478; text-decoration: underline; }
+.guide-foot .wrap, .guide-foot .fine { margin-top: 0; padding-top: 0; border-top: 0; }

@@ -322,9 +322,9 @@
 
     lessonsEyebrow: "Lessons",
     lessonsTitle: "Learn with a native Korean teacher.",
-    lessonsLead: "One-to-one lessons for the parts an app can’t fully teach: tone, nuance, and how Koreans actually talk to friends, family and coworkers. Practise speaking, bring your own writing, and fix the particles and endings you keep mixing up.",
+    lessonsLead: "One-to-one lessons for the parts an app can’t fully teach: tone, nuance, and how Koreans actually talk to friends, family and coworkers. Practice speaking, bring your own writing, and fix the particles and endings you keep mixing up.",
     lessonFeatures: [
-      ["Conversation coaching", "Practise real situations, from chatting with friends to talking to your boss, and get corrected on the spot."],
+      ["Conversation coaching", "Practice real situations, from chatting with friends to talking to your boss, and get corrected on the spot."],
       ["Writing feedback", "Send diaries, messages or emails. Get line-by-line corrections with the reason for each change."],
       ["Particle & ending clinic", "Focused sessions on 은/는 vs 이/가, 에 vs 에서, -는데 and the endings you keep mixing up."]
     ],
@@ -1062,18 +1062,18 @@
   /* Native Korean Voice Feedback request uses the recording on the left (2026-11-27) */
   extend(I18N.en, {
     tutorUseThis: function (n) { return "Ask a native speaker about this recording · " + n + " credits"; },
-    tutorUsesLeft: "Uses the recording and sentence you entered on the left.",
-    tutorNeedLeft: "Record or upload your voice on the left first."
+    tutorUsesLeft: "Uses the recording and sentence you entered on this page.",
+    tutorNeedLeft: "Record or upload your voice first."
   });
   extend(I18N.ja, {
     tutorUseThis: function (n) { return "この録音をネイティブに聞いてもらう · " + n + " クレジット"; },
-    tutorUsesLeft: "左側で入力した録音と文を使います。",
-    tutorNeedLeft: "まず左側で声を録音するか、ファイルをアップロードしてください。"
+    tutorUsesLeft: "このページで入力した録音と文を使います。",
+    tutorNeedLeft: "まず声を録音するか、ファイルをアップロードしてください。"
   });
   extend(I18N.zh, {
     tutorUseThis: function (n) { return "请母语者听这段录音 · " + n + " 积分"; },
-    tutorUsesLeft: "会使用你在左侧录的音和写的句子。",
-    tutorNeedLeft: "请先在左侧录音或上传音频。"
+    tutorUsesLeft: "会使用你在本页录的音和写的句子。",
+    tutorNeedLeft: "请先录音或上传音频。"
   });
 
   /* Native feedback prompt after the AI answer + popup (2026-11-27) */
@@ -1099,17 +1099,17 @@
   /* Used-up popup also offers native feedback (2026-11-27) */
   extend(I18N.en, {
     nativeUpBody: "Your AI checks are back at midnight Korea time (KST). Want feedback now? A native Korean speaker can listen to your recording.",
-    tutorNeedSentence: "Write the sentence you spoke on the left first.",
+    tutorNeedSentence: "Write the sentence you spoke first.",
     upBody: "Nice practice! Your free checks come back at midnight Korea time (KST)."
   });
   extend(I18N.ja, {
     nativeUpBody: "AI チェックは韓国時間の0時に戻ります。今すぐフィードバックが欲しいなら、韓国語ネイティブが録音を聞いてくれます。",
-    tutorNeedSentence: "まず左側に、話した文を書いてください。",
+    tutorNeedSentence: "まず話した文を書いてください。",
     upBody: "よく練習しましたね。無料チェックは韓国時間の0時に戻ります。"
   });
   extend(I18N.zh, {
     nativeUpBody: "AI 检查会在韩国时间午夜恢复。想现在就得到反馈？韩语母语者可以听你的录音。",
-    tutorNeedSentence: "请先在左侧写下你说的句子。",
+    tutorNeedSentence: "请先写下你说的句子。",
     upBody: "练得不错！免费检查会在韩国时间午夜恢复。"
   });
 
@@ -1429,7 +1429,7 @@
   extend(I18N.en, {
     customAskTitle: "Ask a native speaker",
     customAskBody: "Describe your situation or what you want to know about this sentence. A native Korean teacher (Korean national, 30+ years in Korea) reads it and writes back, with a corrected sentence if needed.",
-    customAskNeedSentence: "Type your sentence on the left first, then open Custom again.",
+    customAskNeedSentence: "Type your sentence first, then ask again.",
     customAskQLbl: "Your situation or question",
     customAskQPh: "e.g. I'm telling my boss about my weekend. Does this sound too casual?",
     customAskBtn: function (n) { return "Ask · " + n + " credits"; },
@@ -1448,7 +1448,7 @@
   extend(I18N.ja, {
     customAskTitle: "ネイティブに質問する",
     customAskBody: "場面や、この文について知りたいことを書いてください。韓国語ネイティブの講師（韓国籍・韓国在住30年以上）が読んで、必要なら直した文と一緒に答えます。",
-    customAskNeedSentence: "先に左側に文を入力してから、もう一度 Custom を押してください。",
+    customAskNeedSentence: "先に文を入力してから、もう一度質問してください。",
     customAskQLbl: "場面・質問",
     customAskQPh: "例：上司に週末の話をしています。くだけすぎていませんか？",
     customAskBtn: function (n) { return "質問する · " + n + " クレジット"; },
@@ -1467,7 +1467,7 @@
   extend(I18N.zh, {
     customAskTitle: "向母语者提问",
     customAskBody: "写下你的情境，或你想了解这个句子的哪一点。韩语母语老师（韩国国籍，在韩国生活 30 年以上）会阅读并回复，必要时附上修改后的句子。",
-    customAskNeedSentence: "请先在左边输入句子，再点一次 Custom。",
+    customAskNeedSentence: "请先输入句子，再提问。",
     customAskQLbl: "你的情境或问题",
     customAskQPh: "例如：我在跟上司聊周末的事。这样说会不会太随便？",
     customAskBtn: function (n) { return "提问 · " + n + " 积分"; },
@@ -2303,9 +2303,9 @@
     aiFreeDone: "You’ve used today’s 3 free practices. They come back at midnight Korea time (KST). Want feedback now? Ask a native speaker.",
     aiVoiceBody: "Record your voice, check the sentence you said, and compare it with an example voice. 3 a day, free.",
     runAiFree: "Check and listen (free)", runAiOut: "Back at midnight (KST)",
-    aiLoginFirst: "Log in to practise 3 times a day for free. (Logging in reloads the page, so record after you log in.)",
+    aiLoginFirst: "Log in to practice 3 times a day for free. (Logging in reloads the page, so record after you log in.)",
     nativeUpBody: "Your free practices are back at midnight Korea time (KST). Want feedback now? A native Korean speaker can listen to your recording.",
-    askNativeBody: "We don’t analyse your pronunciation automatically. A native Korean speaker listens to your recording and replies with a voice comment within 12 hours.",
+    askNativeBody: "We don’t analyze your pronunciation automatically. A native Korean speaker listens to your recording and replies with a voice comment within 12 hours.",
     notesEmptyVoice: "No voice notes yet. Mistakes from Speak out loud will show up here.",
     playAi: "Example voice",
     sayListenLbl: "Listen and compare",
@@ -2439,7 +2439,7 @@
   });
 
   extend(I18N.en, { loginToCheck: "Please log in to check. It's free: 5 sentence checks and 3 Speak out loud practices every day.",
-    aiLoginFirst: "Log in to practise 3 times a day for free. (Logging in with Google reloads the page, so record after you log in.)" });
+    aiLoginFirst: "Log in to practice 3 times a day for free. (Logging in with Google reloads the page, so record after you log in.)" });
   extend(I18N.ja, { loginToCheck: "チェックするにはログインしてください。無料で、毎日 文のチェック5回・Speak out loud 3回が使えます。",
     aiLoginFirst: "ログインすると毎日3回まで無料で練習できます。（Google でログインするとページが再読み込みされるので、録音はログイン後にしてください）" });
   extend(I18N.zh, { loginToCheck: "请先登录再检查。免费：每天可检查句子 5 次、Speak out loud 3 次。",
@@ -2779,7 +2779,7 @@
     recheckFree: "You already checked this sentence today, so this one is free.",
     guestTryTitle: "Now try your own sentence", guestTryBody: function (max) { return "Log in for free: " + max + " checks every day and 20 welcome credits. No password needed."; }, guestTryBtn: "Check my own sentence",
     cardQuizTitle: "Try it: which one fits?", mkMore: "Next sentence", cardNavLbl: "Other grammar cards", cardPrev: "← Previous card", cardNext: "Next card →", cardTry: "Check your own sentence",
-    askNativeBody: "We don’t analyse your pronunciation automatically. A native Korean speaker listens to your recording and replies with a voice comment within 12 hours (weekdays)." });
+    askNativeBody: "We don’t analyze your pronunciation automatically. A native Korean speaker listens to your recording and replies with a voice comment within 12 hours (weekdays)." });
   extend(I18N.ja, { needKorean: "韓国語の文を入力してください。回数は減っていません。", clearSentence: "文を消す",
     checkLoginFirst: function (max) { return "例文1〜6はログインなしで無料です。自分の文はログインしてチェック · 毎日 " + max + " 回無料"; },
     pressCheckSample: "Check を押すと答えが出ます。例文は無料です。", pressCheckFree: "もう一度 Check を押すと、この話し方の答えが出ます。今日チェックした文なので無料です。",
@@ -2802,6 +2802,26 @@
     guestTryTitle: "次は自分の文を|試してみましょう", lessonsTitle: "ネイティブ講師と|学ぶ韓国語。" });
   extend(I18N.zh, { footPolicy: "条款与政策", tutorTitle: "关于老师",
     lessonsTitle: "跟韩语母语老师|一起学。" });
+
+  /* 2026-12-23: microphone help, voice feedback "opening soon", login inside other apps, tab names */
+  extend(I18N.en, { homeTitle: "Korean particle and ending checker", micAsk: "Allow the microphone to start…",
+    micBlocked: "The microphone is blocked, so nothing was recorded. Allow it for nuancekorean.com in your browser or phone settings and press Record again, or upload an audio file.",
+    micNone: "We couldn’t find a microphone, so nothing was recorded. Try another browser or device, or upload an audio file.",
+    voiceSoonTag: "Opening soon", voiceSoonNotify: "Email me when it opens", voiceWriteBtn: "Ask in writing",
+    voiceSoonBody: "Voice feedback from a native speaker opens when credits go on sale. Until then, ask about your sentence in writing: a native speaker answers within 12 hours (weekdays).",
+    authInApp: "Get a one-time login code by email. No password needed. Google login doesn’t work inside this app; to use it, open nuancekorean.com in Safari or Chrome." });
+  extend(I18N.ja, { homeTitle: "韓国語の助詞・語尾チェック", micAsk: "マイクの使用を許可してください…",
+    micBlocked: "マイクがブロックされているため、録音されていません。ブラウザまたは端末の設定で nuancekorean.com のマイクを許可して、もう一度「録音」を押すか、音声ファイルをアップロードしてください。",
+    micNone: "マイクが見つからないため、録音されていません。別のブラウザや端末を使うか、音声ファイルをアップロードしてください。",
+    voiceSoonTag: "近日開始", voiceSoonNotify: "開始をメールで受け取る", voiceWriteBtn: "文章で質問する",
+    voiceSoonBody: "ネイティブの音声フィードバックは、クレジットの販売開始後に利用できます。それまでは文章で質問できます。ネイティブが12時間以内（平日）に答えます。",
+    authInApp: "メールで1回限りのログインコードを受け取ってください。パスワードは不要です。このアプリの中では Google ログインが使えません。使う場合は Safari や Chrome で nuancekorean.com を開いてください。" });
+  extend(I18N.zh, { homeTitle: "韩语助词和词尾检查", micAsk: "请允许使用麦克风…",
+    micBlocked: "麦克风被阻止，没有录到声音。请在浏览器或手机设置中允许 nuancekorean.com 使用麦克风，再按一次“录音”，或上传音频文件。",
+    micNone: "找不到麦克风，没有录到声音。请换一个浏览器或设备，或上传音频文件。",
+    voiceSoonTag: "即将开放", voiceSoonNotify: "开放时发邮件通知我", voiceWriteBtn: "用文字提问",
+    voiceSoonBody: "母语者语音反馈将在积分开始销售后开放。在此之前，你可以用文字提问，母语者会在 12 小时内（工作日）回答。",
+    authInApp: "通过邮箱获取一次性登录码，不需要密码。在这个应用里无法使用 Google 登录；如需使用，请在 Safari 或 Chrome 中打开 nuancekorean.com。" });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

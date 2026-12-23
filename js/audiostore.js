@@ -56,6 +56,7 @@
       return fetch(url).then(function (r) { return r.blob(); }).then(function (b) { return put(key, b).then(function () { return true; }); })
         .catch(function () { return false; });
     },
+    remove: function (key) { return key ? tx("readwrite", function (st) { return st.delete(key); }).catch(function () {}) : Promise.resolve(); },
     putBlob: function (key, blob) { return key && blob ? put(key, blob) : Promise.resolve(); },
     get: function (key) {
       if (!key) return Promise.resolve(null);

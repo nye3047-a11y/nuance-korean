@@ -413,6 +413,14 @@
       save();
       return entry;
     },
+    /* 2026-12-23: remove one record. Real accounts: the server row goes first, so it cannot come back on the next visit. */
+    removeHistory: function (id) {
+      var gone = server && A() && A().removeHistory ? A().removeHistory(id) : Promise.resolve(true);
+      return gone.then(function (ok) {
+        if (ok) { state.history = (state.history || []).filter(function (e) { return e.id !== id; }); save(); }
+        return ok;
+      });
+    },
     topUp: function (pack) {
       if (server) return false; /* real accounts: no demo top-up (payments come later) */
       state.credits.balance += pack.credits;

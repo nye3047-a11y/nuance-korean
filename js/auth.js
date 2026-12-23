@@ -150,6 +150,10 @@
       return sb.from("notes").upsert({ id: note.id, source: note.source || "check", text: note.text, data: data, bookmarked: !!note.bookmarked, saved_at: new Date(note.savedAt || Date.now()).toISOString() }, { onConflict: "user_id,source,text" })
         .then(function (r) { return !r.error; }, function () { return false; });
     },
+    removeHistory: function (id) {
+      if (!sb || !current) return Promise.resolve(false);
+      return sb.from("history").delete().eq("id", id).then(function (r) { return !r.error; }, function () { return false; });
+    },
     removeNote: function (id) {
       if (!sb || !current) return Promise.resolve(false);
       return sb.from("notes").delete().eq("id", id).then(function (r) { return !r.error; }, function () { return false; });

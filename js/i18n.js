@@ -2908,6 +2908,25 @@
   extend(I18N.ja, { reportKinds: { wrongFix: "直した文が不自然・間違い", missed: "間違いを見逃した", explain: "説明が間違い・不明確", other: "その他" } });
   extend(I18N.zh, { reportKinds: { wrongFix: "修改后的句子不对或不自然", missed: "漏掉了错误", explain: "说明有误或看不懂", other: "其他" } });
 
+  /* 2026-12-23 (second site check): saved for later, History pages + remove, current names, privacy: Resend and jsDelivr */
+  extend(I18N.en, { sendLater: "We couldn’t send it: no connection. It’s saved here, and we’ll send it when you’re back online.",
+    showMore: function (n) { return "Show " + n + " more"; }, histRemoved: "Removed from your history.", histRemoveFail: "We couldn’t remove it. Check your connection and try again.",
+    histRemoveAsk: "Remove this from your history? This can’t be undone. (To also delete the sentence we saved for review, email support@nuancekorean.com.)",
+    packUses: function (n) { return [n.check + " sentence checks", "or " + n.voice + " voice replies from a native speaker"]; } });
+  I18N.en.topUses.ai = function (n) { return "= " + n + " more Speak out loud practices"; };
+  I18N.en.topUses.voice = function (n) { return "= " + n + (n === 1 ? " voice reply" : " voice replies") + " from a native speaker"; };
+  extend(I18N.ja, { sendLater: "接続がないため送信できませんでした。ここに保存したので、オンラインに戻ったら送信します。",
+    showMore: function (n) { return "あと " + n + " 件を表示"; }, histRemoved: "履歴から削除しました。", histRemoveFail: "削除できませんでした。接続を確認して、もう一度お試しください。",
+    histRemoveAsk: "この記録を履歴から削除しますか？元に戻せません。（確認用に保存された文も削除したい場合は support@nuancekorean.com へご連絡ください。）" });
+  I18N.ja.topUses.ai = function (n) { return "= Speak out loud " + n + "回分"; };
+  extend(I18N.zh, { sendLater: "没有网络，未能发送。内容已保存在这里，恢复联网后会自动发送。",
+    showMore: function (n) { return "再显示 " + n + " 条"; }, histRemoved: "已从记录中删除。", histRemoveFail: "删除失败。请检查网络后重试。",
+    histRemoveAsk: "要从记录中删除这一条吗？删除后无法恢复。（如果还想删除我们为审核保存的句子，请发邮件至 support@nuancekorean.com。）" });
+  I18N.zh.topUses.ai = function (n) { return "= Speak out loud " + n + " 次"; };
+  I18N.en.privacy.sections[4].li.push("Emails from the site (login codes) are sent through Resend, which receives your email address to deliver them. The login program is loaded from jsDelivr, which may see your IP address. If you are offline when you send something, it waits in this browser until it is sent.");
+  I18N.ja.privacy.sections[4].li.push("サイトからのメール（ログインコード）は Resend を通じて送信され、配信のためにメールアドレスが Resend に渡ります。ログイン用のプログラムは jsDelivr から読み込むため、jsDelivr に IP アドレスが見えることがあります。オフラインのときに送信した内容は、送信されるまでこのブラウザに保存されます。");
+  I18N.zh.privacy.sections[4].li.push("网站发出的邮件（登录码）通过 Resend 发送，Resend 会收到你的邮箱地址用于投递。登录程序从 jsDelivr 加载，jsDelivr 可能会看到你的 IP 地址。如果你在离线时发送内容，内容会保存在此浏览器中，直到发送完成。");
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

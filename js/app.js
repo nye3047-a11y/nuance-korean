@@ -130,10 +130,15 @@
     return svg;
   }
   function toast(m) {
-    var t = $("#toast");
+    /* 2026-12-23: a popup (dialog) covers the whole page, so the message moves into the open popup and back when it closes */
+    var t = toast.el || (toast.el = $("#toast")), open = document.querySelectorAll("dialog[open]"), host = open.length ? open[open.length - 1] : document.body;
+    if (t.parentNode !== host) {
+      host.appendChild(t);
+      if (host !== document.body) host.addEventListener("close", function () { if (t.parentNode === host) document.body.appendChild(t); }, { once: true });
+    }
     t.textContent = m; t.hidden = false;
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { t.hidden = true; }, 2600);
+    toast.timer = setTimeout(function () { t.hidden = true; }, Math.max(2600, String(m).length * 60)); /* long messages stay longer */
   }
   function speak(text) {
     if (!("speechSynthesis" in window)) { toast(s().noVoice); return; }
@@ -321,6 +326,7 @@
     });
   }
   function checkNotifs(force) {
+    if (!user() && JE.sheet && JE.sheet.flushQueue) JE.sheet.flushQueue("", null); /* a guest's Notify me that could not be sent */
     if (!user() || !JE.sheet) return;
     if (!force && Date.now() - lastNotifCheck < 120000) return;
     lastNotifCheck = Date.now();
@@ -329,7 +335,7 @@
     var mine = JE.auth && JE.auth.myRequests ? JE.auth.myRequests() : Promise.resolve(null);
     mine.then(function (rows) {
       if (rows) ST.mergeRequests(rows);
-      if (user() && ST.isServer() && JE.sheet.flushQueue) JE.sheet.flushQueue(user().email, rows ? rows.map(function (q) { return q.id; }) : null);
+      if (user() && JE.sheet.flushQueue) JE.sheet.flushQueue(user().email, rows ? rows.map(function (q) { return q.id; }) : null);
       notifyCreditsBack();
       var ids = (ST.get().requests || []).filter(function (q) { return q.status !== "done" || !q.reply; }).map(function (q) { return q.id; });
       if (ids.length && JE.sheet.fetchReplies) JE.sheet.fetchReplies(ids).then(function (rs) { if (rs.length) ST.applyReplies(rs); });
@@ -1574,13 +1580,23 @@
   var COST_CUSTOM = 8; /* 2026-12-02: was 3 */
   var ASK_MAX = 200; /* custom question length (2026-12-02) */
   /* 2026-12-23: a paid request waits in an outbox (js/sheet.js) until the sheet shows it, so a dropped connection cannot lose it. */
+  function sentOrLater(ok) { if (!ok) toast(s().sendLater); return ok; }
+  /* reports and Notify me: same outbox, nothing to pay (2026-12-23) */
+  function deliverFree(type, req, files) {
+    if (!JE.sheet || !JE.sheet.queue) return Promise.resolve(false);
+    JE.sheet.queue(type, req, files);
+    return JE.sheet.sendQueued(req.id, "").then(sentOrLater).then(function (ok) {
+      setTimeout(function () { JE.sheet.flushQueue(user() ? user().email : "", null); }, 75000);
+      return ok;
+    });
+  }
   function deliver(type, req, audioUrl) {
     if (!ST.isServer() || !JE.sheet || !JE.sheet.queue) return; /* demo wallet: nothing real is sent */
     JE.sheet.queue(type, req);
     ST.paid().then(function (r) {
       if (!r || !r.ok) return; /* not sure it was paid: checkNotifs sends it only if the server lists the request */
       JE.sheet.queuePaid(req.id);
-      JE.sheet.sendQueued(req.id, audioUrl);
+      JE.sheet.sendQueued(req.id, audioUrl).then(sentOrLater);
       setTimeout(function () { if (user()) JE.sheet.flushQueue(user().email, null); }, 75000);
     });
   }
@@ -1667,7 +1683,7 @@
       var nIss = a.issues.length;
       var repId = ST.longId();
       if (user()) ST.addReport({ id: repId, kind: "check", text: text });
-      if (JE.sheet && JE.sheet.sendReport) JE.sheet.sendReport({
+      deliverFree("report", {
         id: repId, text: text, preset: sit.preset || "", answer: a.correctedText,
         result: nIss ? "Incorrect · " + nIss : "Correct",
         rules: unique(a.issues.map(function (i) { return i.rule; })).join(", "),
@@ -1715,7 +1731,7 @@
       var v = em.value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast(S.notifyBadEmail); em.focus(); return; }
       d.close();
-      if (JE.sheet && JE.sheet.sendWaitlist) JE.sheet.sendWaitlist({
+      deliverFree("waitlist", {
         id: ST.longId(), email: v, pack: ["starter", "value", "pro"][i] || "", price: "$" + p.price, credits: p.credits,
         lang: lang, loggedIn: !!user()
       });
@@ -1838,9 +1854,9 @@
         if (user()) ST.addReport({ id: srId, kind: "site", text: text.slice(0, 120) });
         var payload = { id: srId, text: text, area: sel.value, page: location.hash || "#check", lang: lang,
           learner: user() ? user().email : "", device: srDevice(), files: enc.filter(Boolean) };
-        var p = JE.sheet && JE.sheet.sendSiteReport ? JE.sheet.sendSiteReport(payload) : Promise.resolve(false);
-        return p;
-      }).then(function () { d.close(); toast(S.srSent); });
+        var fl = payload.files; delete payload.files; /* attachments are too big for localStorage: kept in IndexedDB until sent */
+        return deliverFree("siteReport", payload, fl);
+      }).then(function (ok) { d.close(); toast(ok ? S.srSent : S.sendLater); });
     });
     d.appendChild(send);
     d.appendChild(privNote(S.srPrivacy));
@@ -1920,7 +1936,7 @@
       AUTH.rpc("request_refund").then(function (r) {
         if (!r || !r.ok) { go.disabled = false; go.textContent = S.rfConfirm; toast(S.rfErr[r && r.error] || S.rfErr.failed); return; }
         ST.addReport({ id: r.id, kind: "refund", text: "$" + Number(r.amount).toFixed(2) + " · " + S.rfCredits(r.credits) });
-        JE.sheet.moneyRefund(r.id);
+        deliverFree("moneyRefund", { id: r.id, learner: user() ? user().email : "" });
         d.close();
         toast(S.rfSent);
         if (AUTH.refresh) AUTH.refresh();
@@ -2856,32 +2872,56 @@
 
   /* History: every Check and Voice Feedback the user ran, split by category. */
   var historyFilter = "all";
+  var HIST_PAGE = 20;
   function myHistory(w) {
     var S = s(), items = (ST.get().history || []).filter(function (i) { return i.kind !== "report"; });
     var lead = h("p", "lead flush"); w.appendChild(lead);
     var chips = h("div", "chips"); chips.style.marginTop = "24px";
     var list = h("div", "hist"); list.style.marginTop = "24px";
-    w.appendChild(chips); w.appendChild(list);
+    var more = h("div", "row hist-more"), limit = HIST_PAGE;
+    w.appendChild(chips); w.appendChild(list); w.appendChild(more);
+    /* 20 cards at a time (2026-12-23): 500 cards made a very long, slow page */
+    function page(all, card) { all.slice(0, limit).forEach(function (x) { list.appendChild(card(x)); }); moreBtn(all, card); }
+    function moreBtn(all, card) {
+      more.textContent = "";
+      if (all.length <= limit) return;
+      more.appendChild(btn("", S.showMore(Math.min(HIST_PAGE, all.length - limit)), function () {
+        var from = limit; limit += HIST_PAGE;
+        all.slice(from, limit).forEach(function (x) { list.appendChild(card(x)); });
+        moreBtn(all, card);
+        var first = list.children[from]; if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
+      }));
+    }
     function draw() {
       var notes = ST.get().notes || [], saved = historyFilter === "saved";
-      chips.textContent = ""; list.textContent = "";
+      chips.textContent = ""; list.textContent = ""; more.textContent = "";
       [["all", S.histAll], ["check", S.histCheck], ["voice", S.histVoice], ["saved", S.histSaved]].forEach(function (x) {
         var n = x[0] === "saved" ? notes.length : x[0] === "all" ? items.length : items.filter(function (i) { return i.kind === x[0]; }).length;
         var b = h("button", "tab", x[1] + " · " + n); b.type = "button";
         b.setAttribute("aria-pressed", x[0] === historyFilter ? "true" : "false");
-        b.onclick = function () { historyFilter = x[0]; draw(); };
+        b.onclick = function () { historyFilter = x[0]; limit = HIST_PAGE; draw(); };
         chips.appendChild(b);
       });
       lead.textContent = saved ? S.notesLead : S.historyLead;
       list.className = saved ? "notes" : "hist";
       if (saved) {
         if (!notes.length) { list.appendChild(h("p", "empty", S.notesEmptySaved)); return; }
-        notes.forEach(function (n) { list.appendChild(noteCard(n, draw)); });
+        page(notes, function (n) { return noteCard(n, draw); });
         return;
       }
       var shown = items.filter(function (i) { return historyFilter === "all" || i.kind === historyFilter; });
       if (!shown.length) { list.appendChild(h("p", "empty", items.length ? S.histEmptyFilter : S.histEmpty)); return; }
-      shown.forEach(function (i) { list.appendChild(historyCard(i)); });
+      page(shown, function (i) {
+        return historyCard(i, function () {
+          if (!window.confirm(S.histRemoveAsk)) return;
+          ST.removeHistory(i.id).then(function (ok) {
+            if (!ok) { toast(S.histRemoveFail); return; }
+            if (i.kind === "voice" && i.mode !== "tutor" && JE.audio && JE.audio.remove) JE.audio.remove(i.audioKey || i.id);
+            items = items.filter(function (x) { return x.id !== i.id; });
+            draw(); toast(S.histRemoved);
+          });
+        });
+      });
     }
     draw();
   }
@@ -2977,7 +3017,12 @@
     });
     return wrap.children.length ? wrap : null;
   }
-  function historyCard(i) {
+  function historyCard(i, remove) {
+    var c = historyBody(i);
+    if (remove) { var rr = h("div", "hist-remove"); rr.appendChild(btn("link", s().remove, remove)); c.appendChild(rr); }
+    return c;
+  }
+  function historyBody(i) {
     var S = s(), c = h("div", "card hist-item" + (i.kind === "voice" ? " voice" : ""));
     var top = h("div", "row between");
     var tags = h("div", "row");

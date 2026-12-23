@@ -136,9 +136,30 @@
   var OUT_KEY = "nk_outbox_v1", OUT_MAX_AGE = 47 * 3600000, OUT_WAIT = 60000, flushing = false;
   function outbox() { try { return JSON.parse(localStorage.getItem(OUT_KEY) || "[]") || []; } catch (e) { return []; } }
   function saveOutbox(l) { try { if (l.length) localStorage.setItem(OUT_KEY, JSON.stringify(l)); else localStorage.removeItem(OUT_KEY); } catch (e) { /* storage off */ } }
+  var filesOf = {}; /* attachments of this visit */
+  function done(id) {
+    if (memory[id] && memory[id].files && root.JE.audio && root.JE.audio.remove) root.JE.audio.remove("files-" + id);
+    delete memory[id]; delete filesOf[id];
+    saveOutbox(outbox().filter(function (x) {
+      if (x.id === id && x.files && root.JE.audio && root.JE.audio.remove) root.JE.audio.remove("files-" + id);
+      return x.id !== id;
+    }));
+  }
+  function filesFor(it) {
+    if (!it.files) return Promise.resolve([]);
+    if (filesOf[it.id]) return Promise.resolve(filesOf[it.id]);
+    return (root.JE.audio ? root.JE.audio.get("files-" + it.id) : Promise.resolve(null)).then(function (b) { return b ? b.text().then(JSON.parse) : []; }).catch(function () { return []; });
+  }
   var memory = {}; /* this visit's requests, when storage is off */
-  function queue(type, req) {
-    var it = { id: req.id, type: type, req: req, learner: req.learner || "", at: Date.now(), last: 0, paid: false };
+  /* 2026-12-23 also for reports ("report", "siteReport": looked up with ?reports=) and "waitlist" (no lookup; the sheet skips
+     the same email + pack). Those need no payment, so they are ready at once and wait up to 7 days. Attachments stay in IndexedDB. */
+  function isFree(type) { return /^(report|siteReport|waitlist|moneyRefund)$/.test(type); }
+  function queue(type, req, files) {
+    var it = { id: req.id, type: type, req: req, learner: req.learner || "", at: Date.now(), last: 0, tries: 0, paid: isFree(type) };
+    if (files && files.length) {
+      it.files = true; filesOf[it.id] = files;
+      if (root.JE.audio) root.JE.audio.putBlob("files-" + it.id, new Blob([JSON.stringify(files)], { type: "application/json" }));
+    }
     memory[it.id] = it;
     saveOutbox(outbox().filter(function (x) { return x.id !== it.id; }).concat([it]).slice(-20));
   }
@@ -147,9 +168,13 @@
   function sendQueued(id, audioUrl) {
     var it = outbox().filter(function (x) { return x.id === id; })[0] || memory[id];
     if (!it) return Promise.resolve(false);
-    markOut(id, "last", Date.now());
+    markOut(id, "last", Date.now()); markOut(id, "tries", (it.tries || 0) + 1);
     var req = JSON.parse(JSON.stringify(it.req));
     if (it.type === "customQuestion") return sendCustom(req);
+    if (it.type === "report") return sendReport(req);
+    if (it.type === "waitlist") return sendWaitlist(req).then(function (ok) { if (ok) done(id); return ok; });
+    if (it.type === "moneyRefund") return moneyRefund(id).then(function (d) { if (d && d.ok) done(id); return !!(d && d.ok); });
+    if (it.type === "siteReport") return filesFor(it).then(function (fl) { req.files = fl; return sendSiteReport(req); });
     if (audioUrl) { req.audioUrl = audioUrl; return sendRequest(req); }
     return (root.JE.audio ? root.JE.audio.get(id) : Promise.resolve(null)).then(function (blob) {
       if (!blob) return false; /* no recording in this browser: don't send an empty request */
@@ -161,24 +186,33 @@
      paidIds: request ids the account server lists (made together with the charge), or null when unknown. */
   function flushQueue(learner, paidIds) {
     if (flushing || !SHEET_URL || !root.fetch) return Promise.resolve(0);
-    var now = Date.now(), all = outbox(), fresh = all.filter(function (x) { return now - x.at < OUT_MAX_AGE; });
+    var now = Date.now(), all = outbox(), fresh = all.filter(function (x) { return now - x.at < (isFree(x.type) ? 7 * 86400000 : OUT_MAX_AGE) && (x.tries || 0) < 15; });
     if (fresh.length !== all.length) saveOutbox(fresh);
     (paidIds || []).forEach(function (id) { if (fresh.some(function (x) { return x.id === id && !x.paid; })) queuePaid(id); });
-    var mine = outbox().filter(function (x) { return x.paid && x.learner === learner && now - x.last > OUT_WAIT; });
+    /* a report with attachments may still be uploading: wait 5 minutes before asking about it (the sheet can't skip a double report) */
+    var mine = outbox().filter(function (x) { return x.paid && (x.type === "waitlist" || x.learner === learner) && now - x.last > (x.type === "siteReport" ? 5 : 1) * OUT_WAIT; });
     if (!mine.length) return Promise.resolve(0);
     flushing = true;
-    return fetch(SHEET_URL + "?replies=" + encodeURIComponent(mine.map(function (x) { return x.id; }).join(",")) + "&t=" + now)
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (!d || !Array.isArray(d.replies)) return 0; /* no clear answer: try later */
-        var there = {}; d.replies.forEach(function (x) { there[x.id] = true; });
-        saveOutbox(outbox().filter(function (x) { return !there[x.id]; }));
-        var missing = mine.filter(function (x) { return !there[x.id]; });
+    function lookup(param, key, list) { /* → the ones the sheet clearly does not have */
+      if (!list.length) return Promise.resolve([]);
+      return fetch(SHEET_URL + "?" + param + "=" + encodeURIComponent(list.map(function (x) { return x.id; }).join(",")) + "&t=" + now)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !Array.isArray(d[key])) return []; /* no clear answer: try later */
+          var there = {}; d[key].forEach(function (x) { there[x.id] = true; });
+          list.forEach(function (x) { if (there[x.id]) done(x.id); });
+          return list.filter(function (x) { return !there[x.id]; });
+        }, function () { return []; });
+    }
+    function kind(re) { return mine.filter(function (x) { return re.test(x.type); }); }
+    return Promise.all([lookup("replies", "replies", kind(/^(voiceRequest|customQuestion)$/)), lookup("reports", "reports", kind(/^(report|siteReport)$/))])
+      .then(function (r) {
+        var missing = r[0].concat(r[1], kind(/^(waitlist|moneyRefund)$/));
         return missing.reduce(function (p, x) { return p.then(function () { return sendQueued(x.id, ""); }); }, Promise.resolve()).then(function () { return missing.length; });
       })
       .then(function (n) { flushing = false; return n; }, function () { flushing = false; return 0; });
   }
-  function clearQueue() { memory = {}; saveOutbox([]); }
+  function clearQueue() { outbox().forEach(function (x) { done(x.id); }); memory = {}; filesOf = {}; saveOutbox([]); }
 
   /* Report a problem (2026-11-30): one "To do" row in the "Reports" tab. No name or email. */
   function sendReport(rep) {

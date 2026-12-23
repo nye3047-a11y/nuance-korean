@@ -277,6 +277,8 @@
   /* 2026-12-23: a last word that is a noun, not a verb. 한국어 → 한국습니다, 의사 → 의삽니다, 영화 → 영홉니다, 학교에서 → 학교에섭니다 ✕.
      A verb whose 아/어 form looks like its stem (가, 만나, 보내) must be on this list; everything else ending in that vowel is left alone. */
   var SAME_INF = /^(가|사|자|서|타|나|싸|차|짜|파|까|따|깨|내|세|새|빼|매|메|베|떼|재|대|패|캐|개|배|건너|삼가|자라|모자라|바라|놀라|맞서|나서|앞서|비싸|값싸|잠자|주무셔)$|(만나|떠나|일어나|끝나|태어나|나타나|지나|생겨나|깨어나|늘어나|벗어나|어긋나|살아나|혼나|화나|빛나|신나|보내|지내|끝내|꺼내|해내|이겨내|만들어내|알아내|찾아내|나가|들어가|올라가|내려가|돌아가|걸어가|뛰어가|따라가|가져가|데려가|지나가|다녀가|찾아가|넘어가|날아가|건너가|살아가|이어가|놀러가|다가가|빠져나가|일어서|들어서|돌아서|올라서|앞장서|물러서|늘어서|갈아타|올라타|기대|헤매|포개|건네|없애|달래|보태|지새|[가-힣]?내내|화내|짜증내|힘내|겁내|소리내|[못안잘]가|[못안잘]자|[못안]사|[못안]내|잘나가)$/;
+  /* compounds of 나 / 가 / 내 / 타 / 서 / 차, listed one by one because 누나, 바나나, 영어가, 언니가 end the same way (2026-12-23) */
+  var SAME_INF2 = /^((짜증|기억|생각|화|땀|열|겁|소문|고장|냄새|티|불|혼|탈|들통|윤|빛|바닥|야단|끝장|달아|피어|자라|거듭|되살아|튀어|새어|솟아)나|(유학|이사|여행|출장|구경|이민|소풍|산책|휴가|옮겨|쫓아|흘러|끌려|밀려|몰려|떠내려|뛰쳐나|튀어나|새어나|기어|달려|실려|잡혀|앞서|뒤따라|타고|[가-힣]+러)가|(빼|밀어|골라|쫓아|잡아|뽑아|퍼|견뎌|밝혀|얻어|이뤄|지어|드러|털어|덜어|받아|살려|불러|오려|그려|막아|참아|버텨|생각해|기억해|떠나보)내|(옮겨|불|애|속)타|(멈춰|줄|갈라|다가|비켜|둘러)서|(꽉|가득|벅|힘|알|걷어)차|얽매)$/;
   var NOT_INF = /(한국어|중국어|외국어|모국어|국어|일본어|독일어|영어|스페인어|러시아어|프랑스어|베트남어|태국어|아랍어|몽골어|단어|언어|용어|숙어|속어|은어|외래어|고유어|원어|문어|연어|붕어|장어|상어|인어|악어|고등어|잉어)$|(과|화|좌)$|(샤워|타워|파워)$|(소녀|손녀|자녀|남녀|선녀|효녀|해녀|하녀)$|(배려|고려|격려|우려|염려)$|^(올해|새해|지난해|이해|오해|손해|피해|방해|동해|서해|남해)$|^노래$/;
   /* 갈까, 갈래, 했나, 있나, 하지 마: endings that take 요 as they are */
   function endingLike(b) {
@@ -312,7 +314,7 @@
     /* 쉬어 → 쉬, 뛰어 → 뛰, 띄어 → 띄 (쉬업니다, 쉬어잖아요 ✕) (2026-12-22) */
     if (l === "어" && head && isH(last(head)) && /^(11|16|19)$/.test(String(parts(last(head)).jung))) return head;
     switch (p.jung) {
-      case 0: case 1: case 4: case 5: return SAME_INF.test(body) || endingLike(body) ? body : null;               /* 가 서 내 세 */
+      case 0: case 1: case 4: case 5: return SAME_INF.test(body) || SAME_INF2.test(body) || endingLike(body) ? body : null;               /* 가 서 내 세 */
       case 9: return head + mk(p.cho, 8, 0);                     /* 봐 → 보 */
       case 14: return head + mk(p.cho, 13, 0);                   /* 줘 → 주 */
       case 6: return head + mk(p.cho, 20, 0);                    /* 마셔 → 마시 */
@@ -397,6 +399,7 @@
     if (will && /^(감사하|고맙)$/.test(st)) return polite ? st + "겠어요" : elder ? null : "고맙겠어";
     if (!polite && !elder && /^(수고|고생)하셨(습니다|어요)$/.test(base)) return base.slice(0, 2) + "했어";
     if (!polite && !elder && /^많으셨(습니다|어요)$/.test(base) && /^(수고|고생)/.test(cs[i - 1] || "")) return "많았어";
+    if (polite && will && /^(먹|마시)$/.test(st) && cs[i - 1] === "잘" && i === 1) return base; /* 잘 먹겠습니다: a set phrase, said like this in 해요체 too (2026-12-23) */
     if (polite) elder = true; /* 해요체 keeps -드리다, 감사드려요, 죄송해요 */
     if (!elder && pr.kind === "pres") {
       if (/^(감사드리|감사하)$/.test(st)) return "고마워";
@@ -458,6 +461,7 @@
       (/^(연락해|전화해|말해|얘기해|이야기해)$/.test(word) && cs.slice(0, i).some(function (x) { return /면$/.test(x); })); /* 시간 되면 연락해 */
     /* 너무 늦기 전에 집에 돌아가, 시간이 있으니까 천천히 준비해 (2026-12-23) */
     if (!/요$/.test(word) && (/늦기 전에( |$)/.test(cs.slice(0, i).join(" ")) || (/니까$/.test(cs[cl - 1] || "") && tail.some(function (x) { return /^(천천히|얼른|어서|푹)$/.test(x); })))) cue = true;
+    if (w === "해" && !/요$/.test(word) && prev === "조용히") cue = true; /* 조용히 해 → 조용히 하세요 / 하십시오 (합니다 ✕) (2026-12-23) */
     if (!aux && !cue) return null;
     var st = stemFromInf(w);
     return st && !isDescriptive(st) ? st : null;

@@ -1727,7 +1727,7 @@
     var b = btn(cls, S.notifyBtn, function () { openNotify(i, b); });
     return b;
   }
-  function openNotify(i, srcBtn) {
+  function openNotify(i, srcBtn, country) {
     var S = s(), p = S.packs[i], d = $("#notifyDlg");
     if (!d) { d = document.createElement("dialog"); d.id = "notifyDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
     d.textContent = "";
@@ -1749,7 +1749,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { toast(S.notifyBadEmail); em.focus(); return; }
       d.close();
       deliverFree("waitlist", {
-        id: ST.longId(), email: v, pack: ["starter", "value", "pro"][i] || "", price: "$" + p.price, credits: p.credits,
+        id: ST.longId(), email: v, pack: (["starter", "value", "pro"][i] || "") + (country ? " · " + country : ""), price: "$" + p.price, credits: p.credits,
         lang: lang, loggedIn: !!user()
       });
       var w = waitlisted(); if (w.indexOf(p.credits) < 0) w.push(p.credits);
@@ -1762,6 +1762,111 @@
     d.appendChild(privNote(S.notifyPrivacy));
     d.showModal();
     (em.value ? d.querySelector(".btn.pri") : em).focus();
+  }
+
+  /* ---------- Buying credits with PayPal (2026-12-23) ----------
+     BUY_LIVE true: sales are open (2026-12-24). false brings back "Notify me" on nuancekorean.com.
+     Countries are closed unless the server lists them (pay_open_countries); the server checks the PayPal account's
+     country again just before it takes the money. */
+  var BUY_LIVE = true;
+  function buyOpen() { return BUY_LIVE || !/(^|\.)nuancekorean\.com$/.test(location.hostname); }
+  function buyBtn(i, cls) {
+    if (!buyOpen()) return notifyBtn(i, cls);
+    var p = s().packs[i];
+    return btn(cls, s().buyBtn(p.price), function () { openBuy(i); });
+  }
+  function openBuy(i) {
+    var S = s(), p = S.packs[i], d = $("#buyDlg");
+    if (!user() || !ST.isServer()) { toast(S.buyLoginFirst); openDlg("login", function () { openBuy(i); }); return; }
+    if (!d) { d = document.createElement("dialog"); d.id = "buyDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
+    d.textContent = "";
+    d.setAttribute("aria-labelledby", "buyTitle");
+    var t2 = h("div", "row between"); var t = h("h2", null, S.buyTitle); t.id = "buyTitle"; t2.appendChild(t);
+    if (!BUY_LIVE) t2.appendChild(h("span", "tag", S.buyTest));
+    d.appendChild(t2);
+    var box = h("div", "tutor-sending");
+    box.appendChild(h("div", "h", S.buyPackLbl));
+    box.appendChild(h("p", null, S.packNames[i] + " · " + S.packLabel(p) + " · $" + p.price));
+    d.appendChild(box);
+    d.appendChild(h("p", null, S.buyPaypal));
+    var f = h("div", "field tutor-ask"), l = h("label", null, S.buyCountry); l.setAttribute("for", "buyCountry"); f.appendChild(l);
+    var sel = h("select"); sel.id = "buyCountry"; sel.appendChild(new Option(S.buyPick, ""));
+    countryNames().forEach(function (c) { sel.appendChild(new Option(c.name, c.code)); });
+    try { sel.value = localStorage.getItem(COUNTRY_KEY) || ""; } catch (e) {}
+    if (sel.selectedIndex < 0) sel.value = "";
+    f.appendChild(sel); d.appendChild(f);
+    var why = h("div", "buy-closed"); why.setAttribute("aria-live", "polite"); d.appendChild(why);
+    var ul = h("ul", "buy-points");
+    S.buyPoints.forEach(function (x) { ul.appendChild(h("li", null, x)); });
+    d.appendChild(ul);
+    var row = h("div", "row sp"), open = null;
+    var go = btn("pri", S.buyGo, function () {
+      go.disabled = true; go.textContent = S.buyWorking;
+      AUTH.pay({ do: "create", pack: p.credits, country: sel.value }).then(function (r) {
+        if (r && r.ok && r.url) { location.href = r.url; return; }
+        go.textContent = S.buyGo;
+        if (r && r.error === "country") { open = (open || []).filter(function (x) { return x !== sel.value; }); paint(); return; }
+        go.disabled = false;
+        toast(S.payErr[r && r.error] || S.payErr.network);
+      });
+    });
+    function paint() {
+      why.textContent = "";
+      go.disabled = !(open && sel.value && open.indexOf(sel.value) >= 0);
+      if (!sel.value || !open || !go.disabled) return;
+      why.appendChild(h("p", null, S.buyClosed(sel.options[sel.selectedIndex].text)));
+      why.appendChild(btn("", S.notifyBtn, function () { d.close(); openNotify(i, null, sel.value); }));
+    }
+    sel.addEventListener("change", function () { try { localStorage.setItem(COUNTRY_KEY, sel.value); } catch (e) {} paint(); });
+    paint();
+    AUTH.rpc("pay_open_countries").then(function (r) { if (Array.isArray(r)) { open = r; paint(); } else toast(S.payErr.network); });
+    row.appendChild(go);
+    row.appendChild(btn("", S.upLater, function () { d.close(); }));
+    d.appendChild(row);
+    d.appendChild(legalLinks());
+    d.showModal();
+    (sel.value ? go : sel).focus();
+  }
+  /* Country names in the page's language, from the browser (codes PayPal knows; closed ones are listed too). */
+  var COUNTRY_KEY = "nk_country_v1", PAY_KEY = "nk_paypal_v1";
+  var COUNTRY_CODES = ("AL DZ AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI KH CM CA CV KY TD CL CN CO KM CG CD CR CI HR CY CZ DK DJ DM DO EC EG SV ER EE SZ ET FO FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GT GN GW GY HN HK HU IS IN ID IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LI LT LU MO MK MG MW MY MV ML MT MH MQ MR MU MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG NO OM PK PW PA PG PY PE PH PL PT QA RE RO RU RW WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR ES LK KN LC VC SR SE CH TW TJ TZ TH TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VE VN VG YE ZM ZW").split(" ");
+  function countryNames() {
+    var dn = null;
+    try { dn = new Intl.DisplayNames([lang === "zh" ? "zh-Hans" : lang], { type: "region" }); } catch (e) {}
+    return COUNTRY_CODES.map(function (c) { return { code: c, name: (dn && dn.of(c)) || c }; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, lang); });
+  }
+  /* Back from PayPal: ?paypal=done&token=<order> → the server takes the money and adds the credits. The order is kept in
+     this browser until the server gives a clear answer, so a lost connection is tried again on the next visit. */
+  function paidReturn() {
+    var q, S = s(), w = null; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var back = q.get("paypal"), id = q.get("token") || "";
+    if (back) {
+      history.replaceState(null, "", location.origin + location.pathname + "#my-credits");
+      if (back !== "done") { toast(S.payCancel); return; }
+      if (/^[A-Z0-9]{10,30}$/.test(id)) try { localStorage.setItem(PAY_KEY, JSON.stringify({ id: id, at: Date.now() })); } catch (e) {}
+    }
+    try { w = JSON.parse(localStorage.getItem(PAY_KEY) || "null"); } catch (e) {}
+    if (!w && back) w = { id: id, at: Date.now() };
+    if (!w || !w.id) return;
+    function done() { try { localStorage.removeItem(PAY_KEY); } catch (e) {} }
+    if (Date.now() - w.at > 3 * 3600e3) { done(); return; } /* PayPal approvals run out after about 3 hours */
+    if (back) toast(S.paidWait);
+    var tries = 0;
+    (function step() {
+      tries++;
+      if (!ST.isServer()) { if (tries < 20) setTimeout(step, 1000); return; } /* the login is still loading */
+      AUTH.pay({ do: "capture", id: w.id }).then(function (r) {
+        var e = r && r.error;
+        if (r && r.ok) {
+          done(); toast(S.paidDone(r.pack));
+          AUTH.refresh().then(function () { route(); }); return;
+        }
+        if ((e === "network" || e === "server" || e === "paypal") && tries < 24) { tries = Math.max(tries, 21); setTimeout(step, 4000); return; }
+        if (e !== "network" && e !== "server" && e !== "paypal") done();
+        toast(e === "country" ? S.payCountry : S.payErr[e] || S.payErr.unsure);
+      });
+    })();
   }
 
   /* ---------- Site report (More › Report, 2026-12-01) ----------
@@ -1926,7 +2031,9 @@
       amt.appendChild(h("span", "rf-lbl", S.rfNow));
       amt.appendChild(h("b", null, "$" + money.toFixed(2)));
       amt.appendChild(h("span", "note", S.rfCredits(n)));
+      if (n > 0 && S.rfTax) amt.appendChild(h("span", "note", S.rfTax));
       if (r && r.bonus > 0) amt.appendChild(h("span", "note rf-bonus", S.rfBonus(r.bonus)));
+      if (r && r.blocked) amt.appendChild(h("span", "note rf-bonus", S.rfBlocked));
       go.disabled = !(n > 0);
       go.className = "btn" + (n > 0 ? " pri" : "");
       go.onclick = function () { openRefund(n, money, r && r.bonus); };
@@ -1945,6 +2052,7 @@
     sum.appendChild(h("b", null, "$" + money.toFixed(2)));
     sum.appendChild(h("span", null, S.rfCredits(n)));
     d.appendChild(sum);
+    if (S.rfTax) d.appendChild(h("p", "note", S.rfTax));
     if (bonus > 0) d.appendChild(h("p", "note", S.rfBonus(bonus)));
     var ul = h("ul", "rf-points"); S.rfPoints.forEach(function (x) { ul.appendChild(h("li", null, x)); }); d.appendChild(ul);
     var row = h("div", "row sp");
@@ -1953,10 +2061,16 @@
       AUTH.rpc("request_refund").then(function (r) {
         if (!r || !r.ok) { go.disabled = false; go.textContent = S.rfConfirm; toast(S.rfErr[r && r.error] || S.rfErr.failed); return; }
         ST.addReport({ id: r.id, kind: "refund", text: "$" + Number(r.amount).toFixed(2) + " · " + S.rfCredits(r.credits) });
-        deliverFree("moneyRefund", { id: r.id, learner: user() ? user().email : "" });
-        d.close();
-        toast(S.rfSent);
-        if (AUTH.refresh) AUTH.refresh();
+        /* PayPal sends the unused share back right away (paypal-pay "refund"); the sheet row is written after,
+           so it shows Done for those and To do for anything that failed. */
+        var sent = Promise.race([AUTH.pay({ do: "refund", id: r.id }),
+          new Promise(function (res) { setTimeout(function () { res(null); }, 25000); })]); /* never leave the dialog stuck */
+        sent.then(function (c) {
+          deliverFree("moneyRefund", { id: r.id, learner: user() ? user().email : "" });
+          d.close();
+          toast(c && c.ok && c.auto && !c.manual ? S.rfSentAuto : S.rfSent);
+          if (AUTH.refresh) AUTH.refresh();
+        });
       });
     });
     row.appendChild(go);
@@ -1988,14 +2102,15 @@
       if (bonus > 0) cr.appendChild(h("span", "bonus", S.packBonus(bonus)));
       c.appendChild(cr);
       c.appendChild(h("p", "topup-uses", S.topUses[kind](Math.floor((p.credits + bal) / need))));
-      var done = waitlisted().indexOf(p.credits) >= 0;
-      var b = btn(i === 1 ? "pri wide" : "wide", done ? "✓ " + S.notifyDone : S.notifyBtn, function () { d.close(); openNotify(i); });
+      var done = !buyOpen() && waitlisted().indexOf(p.credits) >= 0;
+      var b = buyOpen() ? btn(i === 1 ? "pri wide" : "wide", S.buyBtn(p.price), function () { d.close(); openBuy(i); })
+        : btn(i === 1 ? "pri wide" : "wide", done ? "✓ " + S.notifyDone : S.notifyBtn, function () { d.close(); openNotify(i); });
       if (done) b.disabled = true;
       c.appendChild(b);
       g.appendChild(c);
     });
     d.appendChild(g);
-    d.appendChild(h("p", "note", S.buySoonNote));
+    if (!buyOpen()) d.appendChild(h("p", "note", S.buySoonNote));
     var row = h("div", "row sp");
     row.appendChild(btn("", S.upPricing, function () { d.close(); location.hash = "#pricing"; }));
     row.appendChild(btn("link", S.upLater, function () { d.close(); }));
@@ -2437,11 +2552,11 @@
       S.packUses({ check: p.credits, ai: Math.floor(p.credits / ST.COST_AI), voice: Math.floor(p.credits / COST_TUTOR), custom: Math.floor(p.credits / COST_CUSTOM) })
         .forEach(function (x) { u.appendChild(h("li", null, x)); });
       c.appendChild(u);
-      c.appendChild(notifyBtn(i, (featured ? "pri" : "") + " wide"));
+      c.appendChild(buyBtn(i, (featured ? "pri" : "") + " wide"));
       g.appendChild(c);
     });
     sec.inner.appendChild(g);
-    sec.inner.appendChild(h("p", "note sp", S.buySoonNote));
+    if (!buyOpen()) sec.inner.appendChild(h("p", "note sp", S.buySoonNote));
 
     /* what credits buy + FAQ */
     var g2 = h("div", "grid two pricing-more");
@@ -2458,6 +2573,7 @@
     });
     g2.appendChild(faq);
     sec.inner.appendChild(g2);
+    sec.inner.appendChild(h("p", "note sp", S.priceTaxNote)); /* PayPal, USD */
 
     /* classes / lessons */
     var cls = h("p", "note sp class-line");
@@ -3232,7 +3348,7 @@
       var row = h("div", "pack" + (i === 1 ? " best" : ""));
       var t = h("div"); t.appendChild(h("b", null, S.packLabel(p))); t.appendChild(h("span", null, "$" + p.price));
       row.appendChild(t);
-      if (ST.isServer()) row.appendChild(notifyBtn(i, i === 1 ? "pri" : ""));
+      if (ST.isServer()) row.appendChild(buyBtn(i, i === 1 ? "pri" : ""));
       else row.appendChild(btn(i === 1 ? "pri" : "", S.buyDemo, function () { ST.topUp(p); toast(S.boughtToast(p.credits)); renderChrome(); route(); }));
       packs.appendChild(row);
     });
@@ -3373,6 +3489,7 @@
   function closePopups() { document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); }); }
   window.addEventListener("hashchange", function () { closeSheet(); closePopups(); route(); window.scrollTo(0, 0); });
   applyStatic();
+  paidReturn();
   route();
   checkNotifs(true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".bell.open")) closeBells(); });

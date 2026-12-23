@@ -183,7 +183,7 @@
         return { id: "s" + x.id, kind: x.kind === "voice" ? "tutor" : x.kind === "check" ? "" : x.kind, text: x.note || "", credits: x.delta, at: Date.parse(x.created_at) };
       });
       state.credits.purchases = (info.ledger || []).filter(function (x) { return x.delta > 0; }).map(function (x) {
-        return { id: "s" + x.id, kind: x.kind === "welcome" ? "welcome" : x.kind === "purchase" ? "topup" : x.kind === "refund" ? "refund" : "admin", credits: x.delta, amount: 0, at: Date.parse(x.created_at) };
+        return { id: "s" + x.id, kind: x.kind === "welcome" ? "welcome" : x.kind === "purchase" ? "topup" : x.kind === "refund" ? "refund" : "admin", credits: x.delta, amount: x.kind === "purchase" ? ({ 100: 10, 220: 20, 480: 40 }[x.delta] || 0) : 0, at: Date.parse(x.created_at) };
       });
       mergeServer(info);
       save(); changed();

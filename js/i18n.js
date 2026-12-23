@@ -1395,7 +1395,6 @@
     reportNeedComment: "Please write a few words about the problem.",
     reportSend: "Send report", reportDone: "Reported",
     reportPrivacy: "We send your sentence, our answer, your note and your account email, so we can email you our answer. Please don’t include other personal information.",
-    loginToReport: "Please log in to send a report, so we can email you our answer.",
     toastReport: "Thanks! A native Korean teacher will check your report."
   });
   extend(I18N.ja, {
@@ -1408,7 +1407,6 @@
     reportNeedComment: "問題について少し書いてください。",
     reportSend: "報告を送る", reportDone: "報告済み",
     reportPrivacy: "文・サイトの答え・メモと、返信をメールで送るためにアカウントのメールアドレスを送ります。それ以外の個人情報は書かないでください。",
-    loginToReport: "報告を送るにはログインしてください。答えをメールでお送りします。",
     toastReport: "ありがとうございます！韓国語ネイティブの講師が報告を確認します。"
   });
   extend(I18N.zh, {
@@ -1421,7 +1419,6 @@
     reportNeedComment: "请简单写一下问题。",
     reportSend: "发送反馈", reportDone: "已反馈",
     reportPrivacy: "我们会发送你的句子、网站的答案、你的说明和账号邮箱，以便用邮件回复你。请不要填写其他个人信息。",
-    loginToReport: "请先登录再发送反馈，我们会用邮件回复你。",
     toastReport: "谢谢！韩语母语老师会查看你的反馈。"
   });
 
@@ -1495,17 +1492,17 @@
     privacy: {
       eyebrow: "Privacy",
       title: "What we keep, and why",
-      lead: "Nuance Korean is run by one Korean tutor. We keep only what we need to check your Korean and answer you. We don't show ads, sell data or use tracking cookies.",
-      updated: "Last updated: December 14, 2026",
+      lead: "Nuance Korean is run by one Korean tutor and operated by 나메요가, a sole proprietorship in the Republic of Korea. We keep only what we need to check your Korean and answer you. We don't show ads, sell data or use tracking cookies.",
+      updated: "Last updated: December 24, 2026",
       sections: [
         { h: "1. Sentence Check", p: ["When you press Check, we save the sentence, the tone and nuance you chose, our answer, your explanation language and the time. We don't save your name or email."],
           li: ["Why: a native Korean teacher reviews the answers and fixes the checker.", "Sentences that many people check may appear in Trending Question, without who wrote them.", "Please don't type names, phone numbers, addresses or other personal information into a sentence."] },
         { h: "2. Reports", p: ["You need to log in to send a report. “Report a problem” on a Check result sends the sentence, our answer, your comment and your account email.", "More › Report sends your message, the page you were on, your device type (system, browser, screen width), any screenshots or videos you attach and your account email.", "When we answer a report, a question for a native speaker or a refund, we email the answer to your account email from support@nuancekorean.com. These emails are only about what you sent us.", "“Notify me” on the Pricing page sends the email you type and the pack you chose. We use it only to email you once when buying credits opens."] },
         { h: "3. Questions for a native speaker", p: ["When you ask a native speaker (voice feedback or a custom question), we save your recording or question, the sentence, your note, the tone you chose, your language and your email. The tutor uses them only to answer you."] },
         { h: "4. Your account", p: ["If you log in (with Google or an email code), we keep your email address, your credits and their history, today's free uses, and your native-speaker requests on our account server (Supabase). If you log in with Google, Google also sends your basic profile (name and profile picture), and it is stored with your account; we don't show it or use it. We never receive your Google password or contacts.", "Your history and saved notes are kept on the same account server, so you can see them on any device where you log in. Your settings, notifications and your own recordings stay only in this browser on this device. Clearing your browser's site data deletes them."] },
-        { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else."],
+        { h: "5. Where it is stored and who sees it", p: ["Sentences, reports and recordings we receive are stored in the site owner's Google account (Google Sheets and Google Drive). Account data is stored in Supabase (server in Seoul). Only the site owner can open them. We don't share them with anyone else.", "Payments for credits are handled by PayPal. PayPal collects your name, email, billing details and card or bank details under its own privacy statement. As the seller we can see your name, PayPal email, country, the amount and an order number in PayPal; on our server we save only the country, the pack, the amount, the fee and the order number with your account. We use the country to check whether we can sell there. We never see your card number."],
           li: ["The site is hosted on GitHub Pages, and fonts come from Google Fonts. Like any website, these services may see your IP address when your browser loads the page.", "There are no ads, no analytics and no tracking cookies. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences."] },
-        { h: "6. How long we keep it", p: ["We keep checked sentences, reports and requests while the service runs, to improve the checker. You can ask us to delete them at any time."] },
+        { h: "6. How long we keep it", p: ["We keep checked sentences, reports and requests while the service runs, to improve the checker. You can ask us to delete them at any time.", "Purchase and refund records are kept for up to 7 years, because tax law requires it, even if you delete your account."] },
         { h: "7. Your choices", li: ["Ask us to see or delete what you sent: email support@nuancekorean.com (or use More › Report) and tell us the sentence or request and the email you used.", "Delete your account: My page › Account › Settings › Delete account. Delete what is kept in your browser: clear this site's data.", "If you are under 14, please use the site with a parent or guardian."] },
         { h: "8. Changes", p: ["If we change how we use your information, we will update this page and the date above."] }
       ]
@@ -1518,17 +1515,17 @@
     privacy: {
       eyebrow: "プライバシー",
       title: "保存する情報とその理由",
-      lead: "Nuance Korean は韓国語講師1人が運営しています。韓国語のチェックと返信に必要なものだけを保存します。広告、データの販売、追跡クッキーはありません。",
-      updated: "最終更新：2026年12月14日",
+      lead: "Nuance Korean は韓国語講師1人が運営しています（運営者：大韓民国の個人事業者「나메요가」）。韓国語のチェックと返信に必要なものだけを保存します。広告、データの販売、追跡クッキーはありません。",
+      updated: "最終更新：2026年12月24日",
       sections: [
         { h: "1. 文のチェック", p: ["Check を押すと、文、選んだ口調とニュアンス、サイトの答え、説明の言語、時刻を保存します。名前やメールアドレスは保存しません。"],
           li: ["理由：韓国語ネイティブの講師が答えを確認し、判定を改善するためです。", "多くの人がチェックした文は、書いた人がわからない形で Trending Question に表示されることがあります。", "文の中に名前、電話番号、住所などの個人情報を書かないでください。"] },
         { h: "2. 報告", p: ["報告を送るにはログインが必要です。Check 結果の「Report a problem」は、文、サイトの答え、あなたのコメント、アカウントのメールアドレスを送ります。", "More › Report は、メッセージ、開いていたページ、端末の種類（OS・ブラウザ・画面幅）、添付したスクリーンショットや動画、アカウントのメールアドレスを送ります。", "報告、ネイティブへの質問、返金に答えたときは、support@nuancekorean.com からアカウントのメールアドレスに答えをお送りします。送ってくださった内容についてのメールだけです。", "Pricing ページの「Notify me」は、入力したメールアドレスと選んだパックを送ります。クレジットの購入が始まったときに一度お知らせするためだけに使います。"] },
         { h: "3. ネイティブへの質問", p: ["ネイティブに質問すると（音声フィードバック・カスタム質問）、録音または質問、文、メモ、選んだ口調、言語、メールアドレスを保存します。講師はあなたへの返信にだけ使います。"] },
         { h: "4. アカウント", p: ["ログインすると（Google またはメールのコード）、メールアドレス、クレジットとその履歴、今日の無料回数、ネイティブへの依頼をアカウント用サーバー（Supabase）に保存します。Google でログインした場合は、基本プロフィール（名前とプロフィール写真）も Google から送られ、アカウントと一緒に保存されますが、表示や利用はしません。Google のパスワードや連絡先は受け取りません。", "履歴と保存したノートも同じアカウント用サーバーに保存されるので、ログインすればどの端末でも見られます。設定、通知、自分の録音はこの端末のブラウザにだけ保存され、ブラウザのサイトデータを消すと削除されます。"] },
-        { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。"],
+        { h: "5. 保存場所と見られる人", p: ["受け取った文、報告、録音はサイト運営者の Google アカウント（Google スプレッドシート・Google ドライブ）に、アカウント情報は Supabase（ソウルのサーバー）に保存されます。開けるのはサイト運営者だけで、ほかの人とは共有しません。", "クレジットのお支払いは PayPal が処理します。名前・メール・請求先・カードや銀行の情報は、PayPal が自社のプライバシーステートメントにもとづいて収集します。販売者として、私たちは PayPal の画面で名前・PayPal のメール・国・金額・注文番号を見ることができます。私たちのサーバーに保存するのは、アカウントに紐づく国・パック・金額・手数料・注文番号だけです。国は、その国で販売できるかを確認するために使います。カード番号を見ることはありません。"],
           li: ["サイトは GitHub Pages で公開し、フォントは Google Fonts から読み込みます。一般的なウェブサイトと同じく、ページを読み込むときにこれらのサービスが IP アドレスを見ることがあります。", "広告、アクセス解析、追跡クッキーはありません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。"] },
-        { h: "6. 保存期間", p: ["チェックした文、報告、依頼は、判定を改善するためにサービスの運営中は保存します。いつでも削除を依頼できます。"] },
+        { h: "6. 保存期間", p: ["チェックした文、報告、依頼は、判定を改善するためにサービスの運営中は保存します。いつでも削除を依頼できます。", "購入と返金の記録は、税法上必要なため、アカウントを削除しても最長7年間保存します。"] },
         { h: "7. あなたができること", li: ["送った内容の確認・削除：support@nuancekorean.com にメールするか More › Report から、文や依頼の内容と使ったメールアドレスを書いて送ってください。", "アカウントの削除：My page › Account › Settings › アカウント削除。ブラウザに保存された内容の削除：このサイトのデータを消去。", "14歳未満の方は、保護者と一緒に利用してください。"] },
         { h: "8. 変更", p: ["情報の使い方を変えるときは、このページと上の日付を更新します。"] }
       ]
@@ -1541,17 +1538,17 @@
     privacy: {
       eyebrow: "隐私",
       title: "我们保存什么，以及原因",
-      lead: "Nuance Korean 由一位韩语老师运营。我们只保存检查你的韩语和回复你所需要的内容。没有广告，不出售数据，也不使用追踪 Cookie。",
-      updated: "最后更新：2026年12月14日",
+      lead: "Nuance Korean 由一位韩语老师运营（运营者：大韩民国个体经营者“나메요가”）。我们只保存检查你的韩语和回复你所需要的内容。没有广告，不出售数据，也不使用追踪 Cookie。",
+      updated: "最后更新：2026年12月24日",
       sections: [
         { h: "1. 句子检查", p: ["按下 Check 时，我们会保存句子、你选择的语气和语感、网站的答案、说明语言和时间。不保存你的姓名或邮箱。"],
           li: ["原因：韩语母语老师会审核答案并改进检查规则。", "很多人检查过的句子可能会出现在 Trending Question 中，但不会显示是谁写的。", "请不要在句子里写姓名、电话、地址等个人信息。"] },
         { h: "2. 反馈问题", p: ["发送反馈需要先登录。检查结果中的“Report a problem”会发送句子、网站的答案、你的说明和账号邮箱。", "More › Report 会发送你的说明、当时所在的页面、设备类型（系统、浏览器、屏幕宽度）、你附上的截图或视频以及账号邮箱。", "我们回复你的反馈、母语者问题或退款时，会从 support@nuancekorean.com 把回复发送到你的账号邮箱。这些邮件只和你发给我们的内容有关。", "Pricing 页面的“Notify me”会发送你填写的邮箱和选择的点数包，只用于在开放购买时通知你一次。"] },
         { h: "3. 向母语者提问", p: ["向母语者提问（语音反馈或自定义问题）时，我们会保存你的录音或问题、句子、备注、所选语气、语言和邮箱。老师只用它们来回复你。"] },
         { h: "4. 你的账号", p: ["登录后（Google 或邮箱登录码），我们会在账号服务器（Supabase）上保存你的邮箱、点数及其记录、当天的免费次数和向母语者的请求。使用 Google 登录时，Google 还会发送你的基本资料（姓名和头像），并与账号一起保存，但我们不会显示或使用。我们不会获取你的 Google 密码或联系人。", "记录和保存的笔记也保存在同一个账号服务器上，登录后在任何设备上都能看到。设置、通知和你自己的录音只保存在这台设备的浏览器中，清除浏览器的网站数据就会删除。"] },
-        { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。"],
+        { h: "5. 保存位置和可查看的人", p: ["收到的句子、反馈和录音保存在网站运营者的 Google 账户（Google 表格和 Google 云端硬盘）中，账号信息保存在 Supabase（首尔的服务器）。只有网站运营者可以打开，不会分享给其他人。", "点数付款由 PayPal 处理。你的姓名、邮箱、账单信息以及银行卡或银行账户信息由 PayPal 按其隐私声明收集。作为卖家，我们可以在 PayPal 中看到你的姓名、PayPal 邮箱、国家或地区、金额和订单号；我们的服务器只随你的账号保存国家或地区、点数包、金额、手续费和订单号。国家或地区用于确认我们能否在当地销售。我们看不到你的卡号。"],
           li: ["网站托管在 GitHub Pages，字体来自 Google Fonts。和所有网站一样，浏览器加载页面时，这些服务可能会看到你的 IP 地址。", "没有广告、没有访问统计，也没有追踪 Cookie。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。"] },
-        { h: "6. 保存多久", p: ["为了改进检查规则，检查过的句子、反馈和请求会在服务运营期间保存。你可以随时要求删除。"] },
+        { h: "6. 保存多久", p: ["为了改进检查规则，检查过的句子、反馈和请求会在服务运营期间保存。你可以随时要求删除。", "购买和退款记录因税法要求最多保存 7 年，即使你删除账号也是如此。"] },
         { h: "7. 你可以做的事", li: ["查看或删除你发送的内容：发邮件到 support@nuancekorean.com（或使用 More › Report），告诉我们句子或请求内容以及使用的邮箱。", "删除账号：My page › Account › Settings › 删除账户。删除浏览器里保存的内容：清除本网站的数据。", "未满 14 岁的用户请在家长或监护人陪同下使用。"] },
         { h: "8. 变更", p: ["如果我们改变信息的使用方式，会更新本页面和上面的日期。"] }
       ]
@@ -1635,14 +1632,14 @@
       eyebrow: "Terms",
       title: "Terms of service",
       lead: "These terms explain how Nuance Korean works and what we both agree to when you use it. We tried to keep them short and plain.",
-      updated: "Last updated: December 23, 2026",
+      updated: "Last updated: December 24, 2026",
       sections: [
-        { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is run by one Korean tutor as an individual operator (“we”). By using the site you agree to these terms and to our Privacy policy."] },
+        { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is operated by 나메요가, a sole proprietorship in the Republic of Korea run by one Korean tutor (“we”). By using the site you agree to these terms and to our Privacy policy."] },
         { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사), endings (어미) and common spelling mistakes, explains the nuance, and lets you ask a native Korean speaker for feedback."],
           li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours on weekdays, but this is a goal, not a promise."] },
         { h: "3. Your account", p: ["You can log in with Google or with a one-time code we email you (the same email also has a login link). Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Account › Settings."] },
         { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free Speak out loud practices. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. After the 3 free Speak out loud practices, each one costs 1 credit. A native voice feedback request costs 30 credits, and a custom question to a native speaker costs 8 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
-        { h: "5. Buying credits", p: ["Credit packs will be sold through a payment provider, which handles your card details. We never see your full card number. Buying credits is not available yet; this section will be updated before it opens. There are no subscriptions."] },
+        { h: "5. Buying credits", p: ["Credit packs are sold by us, Nuance Korean, and paid through PayPal. PayPal handles the payment under its own terms. We never see your card number."], li: ["Prices are in US dollars, and we don't add anything at checkout. PayPal or your bank may charge its own currency conversion fee.", "We can sell credits only in some countries. The list is shown when you buy, and we go by the country of your PayPal account. If we can't sell there, the payment is not taken. The list can change, but credits you already bought stay yours.", "You must be an adult where you live to buy credits. If you are younger, a parent or guardian must buy them for you.", "Each pack is a one-time purchase. There are no subscriptions, and nothing renews.", "Credits are added to your account right after payment."] },
         { h: "6. Fair use", p: ["Please don't:"], li: ["send other people's personal information, or anything illegal, hateful or harmful,", "flood the site with automatic or repeated requests, or try to get around the daily limits,", "copy the grammar cards or the site's content in bulk, or try to break or attack the site."] },
         { h: "", p: ["We may limit, pause or close an account that breaks these rules. If we close an account for no fault of yours, we will refund unused paid credits."] },
         { h: "7. What you send us", p: ["You keep the rights to your sentences and recordings. You allow us to store and use them to answer you and to run the service. Sentences may also be used, without your name or email, to improve the checker and to show common mistakes in Trending Question. Please don't put personal details in the sentences you check."] },
@@ -1656,13 +1653,13 @@
       eyebrow: "Refunds",
       title: "Refund policy",
       lead: "Nuance Korean sells credit packs only. There are no subscriptions, so nothing renews or charges you again.",
-      updated: "Last updated: December 10, 2026",
+      updated: "Last updated: December 24, 2026",
       sections: [
-        { h: "1. Unused credits within 14 days", p: ["Within 14 days of buying a credit pack, you can get a refund for the paid credits from that pack you haven't used. Each paid credit is refunded at the price you paid for it (for example $10 for 100 credits, so $0.10 each).", "Bonus credits that come with a bigger pack are not refunded. Inside a pack, the bonus is counted as used last, and when you refund a pack its leftover bonus credits are removed too.", "Welcome credits and free daily checks are used first, so they don't reduce your refund."] },
+        { h: "1. Unused credits within 14 days", p: ["Within 14 days of buying a credit pack, you can get a refund for the paid credits from that pack you haven't used. Each unused paid credit is refunded at the price you paid for it (for example, $0.10 each for 100 credits at $10).", "Bonus credits that come with a bigger pack are not refunded. Inside a pack, the bonus is counted as used last, and when you refund a pack its leftover bonus credits are removed too.", "Welcome credits and free daily checks are used first, so they don't reduce your refund."] },
         { h: "2. After 14 days", p: ["After 14 days, bought credits are not refunded, except in the cases in section 3. Credits never expire, so you can keep using them."] },
         { h: "3. When we always fix it", li: ["You were charged twice, or charged but didn't get the credits: we refund the extra payment or add the credits.", "Credits were taken because of a site error: we return the credits.", "A native speaker didn't answer your voice request or custom question within 72 hours: the credits for that request come back to your balance automatically, and we tell you on the site and by email."] },
         { h: "4. Not refundable", li: ["Bonus credits that came with a pack.", "Welcome credits and free daily checks (they were free).", "Credits already used for checks or for native answers that were delivered."] },
-        { h: "5. How to ask", p: ["Go to My page › Account › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away, and we send the money back to your original payment method within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on your bank.", "For anything else (for example a double charge), email support@nuancekorean.com or use More › Report."] },
+        { h: "5. How to ask", p: ["Go to My page › Account › Credits. The Refund box shows how much you can get back now. Press Request refund and confirm; you don't need to write anything. Those credits leave your balance right away. The money goes back through PayPal to the way you paid, usually right away, also for a partly used pack. If the automatic refund doesn't go through, we send it by hand within about 3 business days. You'll get a notification when it's sent; the time it takes to appear depends on PayPal and your bank.", "If you get a refund some other way (for example after emailing us), the credits from that pack that are still in your balance are removed.", "For anything else (for example a double charge), email support@nuancekorean.com or use More › Report.", "Please ask us before opening a dispute with PayPal or your bank. If you open a dispute or chargeback, the credits from that pack are removed, and buying and refunds are paused on your account until it is closed."] },
         { h: "6. Deleting your account", p: ["Deleting your account also deletes your remaining credits. If you want a refund, please ask for it before you delete the account."] },
         { h: "7. Your rights", p: ["This policy doesn't take away any refund rights you have under the consumer law of the country where you live."] }
       ]
@@ -1679,14 +1676,14 @@
       title: "利用規約",
       lead: "Nuance Korean の仕組みと、ご利用にあたってお互いに約束することをまとめました。できるだけ短く、わかりやすく書いています。",
       note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
-      updated: "最終更新：2026年12月23日",
+      updated: "最終更新：2026年12月24日",
       sections: [
-        { h: "1. 運営者", p: ["Nuance Korean（nuancekorean.com）は韓国語講師1人が個人で運営しています（以下「私たち」）。サイトを利用すると、この規約とプライバシーポリシーに同意したことになります。"] },
+        { h: "1. 運営者", p: ["Nuance Korean（nuancekorean.com）は、韓国語講師1人が運営する大韓民国の個人事業者「나메요가」が運営しています（以下「私たち」）。サイトを利用すると、この規約とプライバシーポリシーに同意したことになります。"] },
         { h: "2. サービス内容", p: ["Nuance Korean は韓国語の助詞（조사）、語尾（어미）、よくあるつづりの間違いをチェックし、ニュアンスを説明し、韓国語ネイティブにフィードバックを頼めるサービスです。"],
           li: ["文のチェックはルールにもとづく判定です。間違えたり、ミスを見落としたりすることがあるので、最終的な答えではなく学習の手助けとして使ってください。", "✅ Native Confirmed・✅ Native reviewed の表示がある答えはネイティブが確認したものです。それ以外は確認されていません。", "ネイティブの回答は人が書きます。平日は12時間以内の回答を目指していますが、目標であり保証ではありません。"] },
         { h: "3. アカウント", p: ["Google、またはメールで届く1回限りのコード（同じメールのリンクも使えます）でログインできます。メールアカウントは安全に管理してください。メールを開ける人は誰でもログインできます。アカウントはMy page › Account › 設定からいつでも削除できます。"] },
         { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回と Speak out loud（音読練習）3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントには20ウェルカムクレジットが付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット、Speak out loud は無料3回のあと1回 = 1クレジット。ネイティブ音声フィードバックは30クレジット、ネイティブへのカスタム質問は8クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
-        { h: "5. クレジットの購入", p: ["クレジットパックは決済会社を通して販売し、カード情報は決済会社が扱います。私たちがカード番号全体を見ることはありません。購入はまだできません。開始前にこの項目を更新します。サブスクリプション（定期購読）はありません。"] },
+        { h: "5. クレジットの購入", p: ["クレジットパックは私たち Nuance Korean が販売し、お支払いは PayPal で行います。決済には PayPal の規約が適用されます。私たちがカード番号を見ることはありません。"], li: ["価格は米ドルで、決済時に私たちが追加で請求するものはありません。PayPal や銀行の通貨換算手数料がかかることがあります。", "クレジットを販売できるのは一部の国だけです。対象の国は購入時に表示され、PayPal アカウントの国で判断します。販売できない国の場合、代金は請求されません。対象の国は変わることがありますが、すでに購入したクレジットはそのまま使えます。", "クレジットを購入できるのは、お住まいの国で成年の方です。未成年の方は保護者が購入してください。", "各パックは1回限りの購入です。サブスクリプションはなく、自動更新もありません。", "クレジットは支払い後すぐにアカウントに追加されます。"] },
         { h: "6. 公正な利用", p: ["次のことはしないでください："], li: ["他人の個人情報、違法・差別的・有害な内容を送ること", "自動・繰り返しのリクエストでサイトに負荷をかけること、1日の上限を回避しようとすること", "文法カードやサイトの内容を大量にコピーすること、サイトを壊したり攻撃したりすること"] },
         { h: "", p: ["ルールに反するアカウントは制限・一時停止・閉鎖することがあります。あなたに落ち度がないのにアカウントを閉じる場合は、未使用の有料クレジットを返金します。"] },
         { h: "7. 送っていただく内容", p: ["あなたの文や録音の権利はあなたのものです。回答とサービス運営のために保存・利用することを許可していただきます。文は名前やメールなしで、チェッカーの改善や Trending Question のよくある間違いの表示に使うことがあります。チェックする文に個人情報を入れないでください。"] },
@@ -1701,13 +1698,13 @@
       title: "返金ポリシー",
       lead: "Nuance Korean が販売するのはクレジットパックだけです。サブスクリプションはないので、自動更新や再請求はありません。",
       note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
-      updated: "最終更新：2026年12月10日",
+      updated: "最終更新：2026年12月24日",
       sections: [
-        { h: "1. 14日以内の未使用クレジット", p: ["クレジットパックの購入から14日以内なら、そのパックのうち使っていない有料クレジットを返金できます。有料クレジットは支払った単価で返金します（例：100クレジットで$10なら1クレジット$0.10）。", "大きいパックに付くボーナスクレジットは返金されません。パックの中ではボーナスが最後に使われるものとして計算し、パックを返金すると残っているボーナスも消えます。", "ウェルカムクレジットと毎日の無料回数が先に使われるので、返金額は減りません。"] },
+        { h: "1. 14日以内の未使用クレジット", p: ["クレジットパックの購入から14日以内なら、そのパックのうち使っていない有料クレジットを返金できます。未使用の有料クレジットは、購入時の単価で返金します（例：100クレジットを$10で購入した場合、1つにつき$0.10）。", "大きいパックに付くボーナスクレジットは返金されません。パックの中ではボーナスが最後に使われるものとして計算し、パックを返金すると残っているボーナスも消えます。", "ウェルカムクレジットと毎日の無料回数が先に使われるので、返金額は減りません。"] },
         { h: "2. 14日を過ぎたら", p: ["14日を過ぎた購入クレジットは、3の場合を除き返金されません。クレジットに有効期限はないので、そのまま使い続けられます。"] },
         { h: "3. 必ず対応する場合", li: ["二重に請求された、または支払ったのにクレジットが届かない：余分な支払いを返金するか、クレジットを追加します。", "サイトのエラーでクレジットが引かれた：クレジットを戻します。", "音声リクエストやカスタム質問に72時間以内にネイティブが答えなかった：そのクレジットは自動で残高に戻り、サイトの通知とメールでお知らせします。"] },
         { h: "4. 返金できないもの", li: ["パックに付いたボーナスクレジット", "ウェルカムクレジットと毎日の無料回数（無料のため）", "チェックや、回答が届いたネイティブ回答にすでに使ったクレジット"] },
-        { h: "5. 申し込み方法", p: ["マイページ › アカウント › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれ、約3営業日以内に元の支払い方法に返金します。送金したら通知でお知らせします。反映までの時間は銀行によって異なります。", "それ以外（二重請求など）は support@nuancekorean.com へのメールか More › Report でお知らせください。"] },
+        { h: "5. 申し込み方法", p: ["マイページ › アカウント › Credits の「返金」ボックスに、今返金できる金額が表示されます。「返金を申し込む」を押して確認するだけで、何も書く必要はありません。そのクレジットはすぐに残高から差し引かれます。返金は PayPal を通して元の支払い方法に、通常はすぐに送られます。一部使ったパックも同じです。自動で返金できなかった場合は、約3営業日以内に手作業で返金します。送金したら通知でお知らせします。反映までの時間は PayPal や銀行によって異なります。", "ほかの方法で返金を受けた場合（例：メールでご連絡いただいた場合）、そのパックのクレジットのうち残高に残っている分は差し引かれます。", "それ以外（二重請求など）は support@nuancekorean.com へのメールか More › Report でお知らせください。", "PayPal やカード会社に異議を申し立てる前に、まず私たちにご相談ください。異議申し立て（チャージバック）をした場合、そのパックのクレジットは差し引かれ、解決するまでアカウントでの購入と返金を停止します。"] },
         { h: "6. アカウント削除", p: ["アカウントを削除すると、残りのクレジットも消えます。返金を希望する場合は、削除する前に申し込んでください。"] },
         { h: "7. あなたの権利", p: ["このポリシーは、お住まいの国の消費者法による返金の権利を奪うものではありません。"] }
       ]
@@ -1724,14 +1721,14 @@
       title: "服务条款",
       lead: "这些条款说明 Nuance Korean 如何运作，以及你使用时我们双方的约定。我们尽量写得简短易懂。",
       note: "本中文版仅供参考。如内容有出入，以英文版为准。",
-      updated: "最后更新：2026年12月23日",
+      updated: "最后更新：2026年12月24日",
       sections: [
-        { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由一位韩语老师以个人身份运营（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
+        { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由大韩民国个体经营者“나메요가”运营，经营者是一位韩语老师（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
         { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）、词尾（어미）和常见拼写错误，说明语气差别，并让你向韩语母语者请求反馈。"],
           li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在工作日 12 小时内回答，但这是目标而不是保证。"] },
         { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录码登录（也可以使用同一封邮件中的链接）。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › Account › 设置 中删除账号。"] },
         { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、Speak out loud（朗读练习）3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 欢迎点数。", "免费次数用完后，句子检查每次 1 点，Speak out loud 免费 3 次之后每次 1 点。母语者语音反馈 30 点，向母语者提自定义问题 8 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
-        { h: "5. 购买点数", p: ["点数包将通过支付服务商销售，卡片信息由支付服务商处理，我们看不到完整卡号。目前还不能购买，开放前会更新本节。没有订阅。"] },
+        { h: "5. 购买点数", p: ["点数包由我们 Nuance Korean 销售，通过 PayPal 付款。付款适用 PayPal 的条款。我们看不到你的卡号。"], li: ["价格以美元计，结账时我们不会另外加收费用。PayPal 或你的银行可能会收取货币兑换费。", "我们只能在部分国家和地区销售点数。购买时会显示可购买的国家和地区，并以你的 PayPal 账户所在国家或地区为准。如果当地不能销售，我们不会收取款项。名单可能会变化，但已购买的点数仍归你使用。", "购买点数须在你所在国家已成年。未成年人请由父母或监护人购买。", "每个点数包都是一次性购买，没有订阅，不会自动续费。", "付款后点数会立即加入你的账号。"] },
         { h: "6. 合理使用", p: ["请不要："], li: ["发送他人的个人信息，或违法、仇恨、有害的内容；", "用自动或重复请求冲击网站，或试图绕过每日限制；", "大量复制语法卡片或网站内容，或试图破坏、攻击网站。"] },
         { h: "", p: ["违反这些规则的账号可能被限制、暂停或关闭。如果在你没有过错的情况下关闭账号，我们会退还未使用的付费点数。"] },
         { h: "7. 你发送的内容", p: ["你的句子和录音的权利归你所有。你允许我们为了回答你和运营服务而保存、使用它们。句子也可能在不带姓名和邮箱的情况下，用于改进检查器和在 Trending Question 中展示常见错误。请不要在检查的句子中写入个人信息。"] },
@@ -1746,13 +1743,13 @@
       title: "退款政策",
       lead: "Nuance Korean 只销售点数包。没有订阅，所以不会自动续费或再次扣款。",
       note: "本中文版仅供参考。如内容有出入，以英文版为准。",
-      updated: "最后更新：2026年12月10日",
+      updated: "最后更新：2026年12月24日",
       sections: [
-        { h: "1. 14 天内未使用的点数", p: ["购买点数包后 14 天内，该点数包中未使用的付费点数可以退款。付费点数按你支付的单价退款（例如 100 点 $10，即每点 $0.10）。", "较大点数包附带的赠送点数不予退款。在一个点数包内，赠送点数视为最后使用；退款时该点数包剩余的赠送点数也会一并扣除。", "欢迎点数和每日免费次数会先被使用，所以不会减少你的退款。"] },
+        { h: "1. 14 天内未使用的点数", p: ["购买点数包后 14 天内，该点数包中未使用的付费点数可以退款。未使用的付费点数按购买时的单价退款（例如 100 点 $10，每点退 $0.10）。", "较大点数包附带的赠送点数不予退款。在一个点数包内，赠送点数视为最后使用；退款时该点数包剩余的赠送点数也会一并扣除。", "欢迎点数和每日免费次数会先被使用，所以不会减少你的退款。"] },
         { h: "2. 14 天之后", p: ["超过 14 天后，购买的点数不予退款，第 3 节的情况除外。点数没有有效期，可以继续使用。"] },
         { h: "3. 我们一定会处理的情况", li: ["重复扣款，或付款后没有收到点数：退还多付的款项或补上点数。", "因网站错误扣除了点数：退还点数。", "母语者没有在 72 小时内回答你的语音请求或自定义问题：该请求的点数会自动退回余额，并通过网站通知和邮件告诉你。"] },
         { h: "4. 不予退款", li: ["点数包附带的赠送点数。", "欢迎点数和每日免费次数（本来就是免费的）。", "已用于检查或已收到回答的母语者服务的点数。"] },
-        { h: "5. 如何申请", p: ["打开 My page › Account › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除，我们会在约 3 个工作日内退回原付款方式。退款完成后会通知你，到账时间取决于你的银行。", "其他情况（例如重复扣款）请发邮件到 support@nuancekorean.com 或使用 More › Report。"] },
+        { h: "5. 如何申请", p: ["打开 My page › Account › Credits，退款框会显示你现在可以退回的金额。点击“申请退款”并确认即可，不需要填写任何内容。这些点数会立即从余额中扣除。退款通过 PayPal 退回原付款方式，通常会立即退还，用过一部分的点数包也一样。如果自动退款没有成功，我们会在约 3 个工作日内手动退款。退款完成后会通知你，到账时间取决于 PayPal 和你的银行。", "如果你通过其他方式获得退款（例如发邮件联系我们），该点数包仍在余额中的点数会被扣除。", "其他情况（例如重复扣款）请发邮件到 support@nuancekorean.com 或使用 More › Report。", "向 PayPal 或银行提出争议之前，请先联系我们。如果你发起争议（拒付），该点数包的点数会被扣除，并且在争议结束前暂停此账号的购买和退款。"] },
         { h: "6. 删除账号", p: ["删除账号也会删除剩余点数。如需退款，请在删除账号前申请。"] },
         { h: "7. 你的权利", p: ["本政策不会剥夺你所在国家消费者法赋予你的退款权利。"] }
       ]
@@ -1807,7 +1804,7 @@
     perCredit: function (x) { return x + " per credit"; },
     packUsesLbl: "Enough for any one of:",
     packUses: function (n) { return [n.check + " sentence checks", n.ai + " AI voice checks", n.voice + " native voice feedbacks", n.custom + " native answers to your questions"]; },
-    buySoonNote: "Buying credits opens soon. Payments will be handled by a payment provider; we never see your card number.",
+    buySoonNote: "Buying credits opens soon. Payments will be handled by PayPal; we never see your card number.",
     perCheck: "Free checks are used first. Grammar cards are always free.",
     faqTitle: "Questions",
     faq: [
@@ -1881,7 +1878,7 @@
     notifyBadEmail: "Please enter a valid email address.",
     notifyThanks: "Thanks! We’ll email you when buying credits opens.",
     notifyPrivacy: "We use this email only for that one message. No newsletter.",
-    buySoonNote: "Buying credits opens soon. Press “Notify me” and we’ll email you once when it does. Payments will be handled by a payment provider; we never see your card number."
+    buySoonNote: "Buying credits opens soon. Press “Notify me” and we’ll email you once when it does. Payments will be handled by PayPal; we never see your card number."
   });
   extend(I18N.ja, {
     notifyBtn: "開始したら知らせて", notifyDone: "お知らせします",
@@ -2507,7 +2504,7 @@
     notesLead: "你的错误，以及改了什么、为什么。会自动保存。"
   });
 
-  /* 2026-12-11 support email (Creem review needs a visible, branded support address on the site and in My page). */
+  /* 2026-12-11 support email (visible, branded support address on the site and in My page). */
   extend(I18N.en, {
     footContact: "Contact",
     bookBody: "Email us to book a lesson. We reply within 3 business days with times that work.",
@@ -2655,6 +2652,12 @@
     I18N[l].topTitle = t;
   });
 
+  /* 2026-12-23 PayPal wording (preview, not live until credit sales open): Pricing price line */
+  extend(I18N.en, { sampleTitle: "Example feedback" }); /* 2026-12-12: make clear these are examples, not reviews */
+  extend(I18N.en, { priceTaxNote: "Prices in US dollars. Payments are handled by PayPal. Credits can be bought in some countries only; you'll see yours before you pay." });
+  extend(I18N.ja, { priceTaxNote: "価格は米ドルです。お支払いは PayPal が処理します。購入できるのは一部の国だけで、お支払いの前に確認できます。" });
+  extend(I18N.zh, { priceTaxNote: "价格以美元计，付款由 PayPal 处理。目前仅部分国家和地区可以购买，付款前可以查看。" });
+
   /* 2026-12-12 login code: the login email has a link AND a one-time code */
   extend(I18N.en, {
     authLead: "Use Google, or get a one-time login code by email. No password needed.",
@@ -2685,6 +2688,99 @@
   extend(I18N.zh, { loginToCheck: "请先登录再检查。免费：每天可检查句子 5 次、Speak out loud 3 次。",
     aiLoginFirst: "登录后每天可免费练习 3 次。（用 Google 登录会刷新页面，请登录后再录音）" });
 
+  /* 2026-12-23 buying with PayPal (works in previews / sandbox; the real site keeps Notify me until BUY_LIVE) */
+  extend(I18N.en, {
+    buyBtn: function (price) { return "Buy · $" + price; },
+    buyTitle: "Buy credits", buyPackLbl: "Your pack", buyTest: "Test mode · no real money",
+    buyPaypal: "You'll pay on PayPal's own page. We never see your card or bank details.",
+    buyCountry: "Country of your PayPal account", buyPick: "Choose a country",
+    buyClosed: function (c) { return "We can't sell credits in this country yet: " + c + ". You can keep using everything that's free, and we can email you once when it opens."; },
+    buyPoints: ["One-time purchase. No subscription.", "The price is in US dollars. PayPal may add a currency conversion fee.", "Credits are added right after payment and never expire."],
+    buyGo: "Continue to PayPal", buyWorking: "Opening PayPal…",
+    buyLoginFirst: "Please log in first, so the credits go to your account.",
+    payCancel: "Payment cancelled. You weren't charged.",
+    paidWait: "Finishing your payment…",
+    paidDone: function (n) { return n + " credits added. Thank you!"; },
+    payCountry: "We can't sell credits in your PayPal account's country yet. You weren't charged.",
+    payErr: { network: "We couldn't reach PayPal. Please try again in a moment.", not_open: "Buying isn't open yet.", login: "Please log in first, so the credits go to your account.",
+      declined: "PayPal declined this payment. You weren't charged. Please try another card or payment method.",
+      not_approved: "The payment wasn't approved on PayPal. You weren't charged.",
+      pending: "PayPal is still processing your payment. The credits will be added when it clears.",
+      unsure: "We couldn't confirm your payment. We'll try again when you reload this page. If your credits don't appear, email support@nuancekorean.com.",
+      blocked: "Buying is paused on this account because of a payment dispute. Please email support@nuancekorean.com." }
+  });
+  extend(I18N.ja, {
+    buyBtn: function (price) { return "購入 · $" + price; },
+    buyTitle: "クレジットを購入", buyPackLbl: "購入するパック", buyTest: "テストモード · 実際の請求なし",
+    buyPaypal: "お支払いは PayPal のページで行います。カードや口座の情報を当サイトが見ることはありません。",
+    buyCountry: "PayPal アカウントの国", buyPick: "国を選んでください",
+    buyClosed: function (c) { return "この国ではまだクレジットを販売していません：" + c + "。無料の機能はそのまま使えます。販売を始めるときに1回だけメールでお知らせできます。"; },
+    buyPoints: ["1回だけの購入です。定期購読ではありません。", "価格は米ドルです。PayPal の通貨換算手数料がかかることがあります。", "クレジットはお支払い後すぐに追加され、期限はありません。"],
+    buyGo: "PayPal へ進む", buyWorking: "PayPal を開いています…",
+    buyLoginFirst: "クレジットをアカウントに追加するため、先にログインしてください。",
+    payCancel: "お支払いをキャンセルしました。請求はありません。",
+    paidWait: "お支払いを完了しています…",
+    paidDone: function (n) { return n + "クレジットを追加しました。ありがとうございます！"; },
+    payCountry: "お使いの PayPal アカウントの国では、まだクレジットを販売していません。請求はありません。",
+    payErr: { network: "PayPal に接続できませんでした。少し待ってからもう一度お試しください。", not_open: "購入はまだ始まっていません。", login: "クレジットをアカウントに追加するため、先にログインしてください。",
+      declined: "PayPal でお支払いが承認されませんでした。請求はありません。別のカードや支払い方法をお試しください。",
+      not_approved: "PayPal でお支払いが承認されていません。請求はありません。",
+      pending: "PayPal がお支払いを処理しています。完了したらクレジットを追加します。",
+      unsure: "お支払いを確認できませんでした。このページを再読み込みすると、もう一度確認します。クレジットが増えない場合は support@nuancekorean.com までご連絡ください。",
+      blocked: "お支払いに関する異議申し立てがあったため、このアカウントでの購入を停止しています。support@nuancekorean.com までご連絡ください。" }
+  });
+  extend(I18N.zh, {
+    buyBtn: function (price) { return "购买 · $" + price; },
+    buyTitle: "购买点数", buyPackLbl: "你选择的点数包", buyTest: "测试模式 · 不会真实扣款",
+    buyPaypal: "你将在 PayPal 的页面付款。我们看不到你的银行卡或账户信息。",
+    buyCountry: "你的 PayPal 账户所在国家或地区", buyPick: "请选择",
+    buyClosed: function (c) { return "我们暂时不能在这里销售点数：" + c + "。免费功能可以照常使用，开放时我们可以发一封邮件通知你。"; },
+    buyPoints: ["一次性购买，不是订阅。", "价格以美元计。PayPal 可能会收取货币兑换费。", "付款后点数会立即添加，永不过期。"],
+    buyGo: "前往 PayPal", buyWorking: "正在打开 PayPal…",
+    buyLoginFirst: "请先登录，这样点数才会加到你的账户。",
+    payCancel: "付款已取消，没有扣款。",
+    paidWait: "正在完成付款…",
+    paidDone: function (n) { return "已添加 " + n + " 点。谢谢！"; },
+    payCountry: "你的 PayPal 账户所在国家或地区暂时不能购买点数。没有扣款。",
+    payErr: { network: "无法连接 PayPal。请稍后再试。", not_open: "购买功能尚未开放。", login: "请先登录，这样点数才会加到你的账户。",
+      declined: "PayPal 拒绝了这笔付款，没有扣款。请换一张卡或其他付款方式。",
+      not_approved: "这笔付款没有在 PayPal 上确认，没有扣款。",
+      pending: "PayPal 仍在处理你的付款，完成后会添加点数。",
+      unsure: "我们无法确认你的付款。重新加载此页面时会再次确认。如果点数没有增加，请发邮件至 support@nuancekorean.com。",
+      blocked: "由于付款争议，此账号已暂停购买。请发邮件至 support@nuancekorean.com。" }
+  });
+
+  /* 2026-12-23 refunds through PayPal: the unused share goes back at once */
+  extend(I18N.en, {
+    rfPoints: ["These credits (and that pack's leftover bonus) are taken off your balance right away.",
+      "PayPal sends the money for your unused paid credits right away.",
+      "It goes back to the way you paid. A card refund can take 5–10 days to show."],
+    rfSentAuto: "Refund sent through PayPal. The credits were taken off your balance.",
+    rfTax: "",
+    loginToReport: "Please log in to send a report, so we can email you our answer.",
+    buyBlocked: "Buying is paused on this account because of a card dispute. Please email support@nuancekorean.com.",
+    rfBlocked: "Refunds are paused on this account because of a card dispute. Please email support@nuancekorean.com."
+  });
+  extend(I18N.ja, {
+    rfPoints: ["このクレジット（そのパックの残りのボーナスも）はすぐに残高から差し引かれます。",
+      "使っていない有料クレジットの分を、PayPal ですぐに返金します。",
+      "お金は元の支払い方法に戻ります。カードへの返金は反映に5〜10日かかることがあります。"],
+    rfSentAuto: "PayPal で返金しました。クレジットを残高から差し引きました。",
+    rfTax: "",
+    loginToReport: "報告を送るにはログインしてください。答えをメールでお送りします。",
+    buyBlocked: "カードの異議申し立て（チャージバック）があったため、このアカウントでの購入を停止しています。support@nuancekorean.com までメールでご連絡ください。",
+    rfBlocked: "カードの異議申し立て（チャージバック）があったため、このアカウントの返金を停止しています。support@nuancekorean.com までメールでご連絡ください。"
+  });
+  extend(I18N.zh, {
+    rfPoints: ["这些点数（以及该套餐剩余的赠送点数）会立即从余额中扣除。",
+      "未使用的付费点数会立即通过 PayPal 退款。",
+      "款项退回原付款方式，退到银行卡可能需要5–10天才会显示。"],
+    rfSentAuto: "已通过 PayPal 退款，点数已从余额扣除。",
+    rfTax: "",
+    loginToReport: "请先登录再发送反馈，我们会用邮件回复你。",
+    buyBlocked: "由于银行卡争议（拒付），此账号已暂停购买。请发邮件至 support@nuancekorean.com。",
+    rfBlocked: "由于银行卡争议（拒付），此账号已暂停退款。请发邮件至 support@nuancekorean.com。"
+  });
 
   /* ---- 2026-12-14: 1:1 lessons booked and paid on this site (Cal.com + PayPal + Google Meet) ---- */
   extend(I18N.en, {
@@ -2914,13 +3010,13 @@
     var P = I18N[L].privacy;
     P.updated = updated; P.sections[3].p.push(account); P.sections[4].li[1] = tracking;
   }
-  sourceNote("en", "Last updated: December 23, 2026",
+  sourceNote("en", "Last updated: December 24, 2026",
     "If you open the site from one of our ads or posts, the link has a short name such as “ph-insta”. When you create an account, we save that name with it, so we can count how many people each link brought, used the checker, came back or bought credits. The name waits in your browser for up to 30 days. We don't send it to any ad company.",
     "The site shows no ads and has no tracking cookies or outside analytics tools. Your browser keeps a random number for this site that is used only to stop spam (too many sends in a short time); it is not saved with your sentences.");
-  sourceNote("ja", "最終更新：2026年12月23日",
+  sourceNote("ja", "最終更新：2026年12月24日",
     "当サイトの広告や投稿のリンクには「ph-insta」のような短い名前が付いています。そのリンクから来てアカウントを作ると、その名前をアカウントと一緒に保存し、リンクごとに登録した人、チェックを使った人、また来た人、クレジットを買った人の数を数えます。名前はブラウザに最長30日間残ります。広告会社には送りません。",
     "サイトに広告は表示せず、追跡クッキーや外部のアクセス解析ツールも使いません。スパム（短時間に大量の送信）を防ぐためだけに、ブラウザにこのサイト用のランダムな番号を保存します。この番号は文と一緒には保存しません。");
-  sourceNote("zh", "最后更新：2026年12月23日",
+  sourceNote("zh", "最后更新：2026年12月24日",
     "我们的广告或帖子里的链接带有简短的名称，例如“ph-insta”。如果你通过这种链接来到网站并创建账号，我们会把该名称和账号一起保存，用来统计每个链接带来的注册人数，以及使用过检查、再次访问和购买点数的人数。该名称最多在你的浏览器中保留 30 天。我们不会把它发送给广告公司。",
     "本网站不显示广告，也不使用追踪 Cookie 或外部统计工具。浏览器会为本网站保存一个随机编号，只用于防止垃圾请求（短时间内大量发送），不会和你的句子一起保存。");
 

@@ -171,6 +171,18 @@
       return sb.rpc(name, args || {}).then(function (r) { return r.error ? { ok: false, error: r.error.message } : r.data; },
                                            function () { return { ok: false, error: "network" }; });
     },
+    /* PayPal credit packs (2026-12-23): the paypal-pay Edge Function. pay({do:"create"|"capture"|"refund", …}) */
+    pay: function (body) {
+      if (!sb || !current) return Promise.resolve({ ok: false, error: "login" });
+      body.back = backUrl();
+      return sb.functions.invoke("paypal-pay", { body: body }).then(function (r) {
+        var ctx = r.error && r.error.context;
+        if (ctx && typeof ctx.json === "function") /* 4xx/5xx: the function's own error code */
+          return ctx.json().then(function (b) { return b && b.error ? b : { ok: false, error: "network" }; },
+            function () { return { ok: false, error: "network" }; });
+        return r.error ? { ok: false, error: "network" } : (r.data || { ok: false, error: "network" });
+      }, function () { return { ok: false, error: "network" }; });
+    },
     refresh: function () { return current ? load(current, "loaded") : Promise.resolve(); },
     /* Only the paid native requests, without redrawing the page: a request sent from another device shows up here
        while this page stays open (2026-12-15 owner test). null = could not read. */

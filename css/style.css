@@ -912,6 +912,9 @@ p, li, dd, td, .note { text-wrap: pretty; }
 .btn:has(.card-ok) { flex-wrap: wrap; row-gap: 4px; }
 .btn .card-ok { white-space: nowrap; }
 
+/* 2026-12-12 Creem buy dialog */
+.buy-points { margin: 4px 0 12px; padding-left: 20px; color: var(--muted, #6c6a64); font-size: 14px; line-height: 1.55; }
+
 /* 2026-12-14 Lessons: prices, open hours, cancellation rules */
 .lesson-plan { display: flex; flex-direction: column; gap: var(--s-sm); }
 .lesson-plan .lp-price { font-family: var(--font-display, serif); font-size: 44px; line-height: 1; }
@@ -1132,3 +1135,8 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 
 /* 2026-12-23: sentence box length limit reached */
 .char-count.full { color: var(--link); }
+/* 2026-12-23 PayPal buying window: country closed */
+.buy-closed:empty { display: none; }
+.buy-closed { padding: var(--s-md); border-left: 3px solid var(--primary); background: var(--surface-white); border-radius: var(--r-md); margin: var(--s-sm) 0; }
+.buy-closed p { margin: 0 0 var(--s-sm); }
+#buyCountry { width: 100%; font-size: 16px; }

@@ -81,6 +81,7 @@
   var f = document.getElementById("kcForm"), t = document.getElementById("kcText"), m = document.getElementById("kcMsg");
   /* keep the name of the ad link (?from=...) on the way to the site */
   var from = (/[?&]from=([A-Za-z0-9_-]{1,32})(?:&|$)/.exec(location.search) || [])[1], q = from ? "?from=" + from : "";
+  if (from) { try { localStorage.setItem("nk_from_v1", JSON.stringify({ s: from.toLowerCase(), at: Date.now() })); } catch (e) {} } /* same as js/auth.js */
   if (q) document.querySelectorAll('a[href^="/#"]').forEach(function (a) { a.setAttribute("href", "/" + q + a.getAttribute("href").slice(1)); });
   f.addEventListener("submit", function (ev) {
     ev.preventDefault();

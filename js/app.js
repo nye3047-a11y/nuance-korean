@@ -67,14 +67,25 @@
     if (t.indexOf("-") >= 0) t = t.replace(/(^|[\s(“"'‘/·,])-(?=[가-힣ㄱ-ㅎ(])/g, "$1\u2011");
     /* and no break at the slash inside a form like -았/었는데 */
     if (t.indexOf("/") >= 0) t = t.replace(/([가-힣ㄱ-ㅎ)])\/(?=[\u2011-]?[가-힣ㄱ-ㅎ(])/g, "$1/\u2060");
-    /* 2026-12-22: Safari broke “You’ll” into “You’ / ll” */
-    if (t.indexOf("’") >= 0) t = t.replace(/([A-Za-z])’(?=[A-Za-z])/g, "$1\u2060’\u2060");
     return t;
+  }
+  /* iPhone Safari broke “You’ll” into “You’ / ll” even with word joiners (owner's screenshot, 2026-12-28): the word goes into <nobr>.
+     Inside a flex or grid box each piece would become its own item, so the text is left alone there. */
+  function keepShort(node) {
+    var m, p = node.parentNode;
+    if (node.data.indexOf("’") < 0 || !p || p.nodeName === "NOBR" || p.nodeName === "TITLE" || p.nodeName === "OPTION") return;
+    if (/flex|grid/.test(getComputedStyle(p).display)) return;
+    while ((m = /[A-Za-z]+’[A-Za-z]+/.exec(node.data))) {
+      var word = node.splitText(m.index), box = document.createElement("nobr");
+      node = word.splitText(m[0].length);
+      p.replaceChild(box, word);
+      box.appendChild(word);
+    }
   }
   /* Applied to every text node the page adds (results are drawn after Check, so a one-time pass is not enough).
      Text inputs are untouched: their value is not a text node. */
   function fixHyphens(root) {
-    if (root.nodeType === 3) { var t = nbHyphen(root.data); if (t !== root.data) root.data = t; return; }
+    if (root.nodeType === 3) { var t = nbHyphen(root.data); if (t !== root.data) root.data = t; keepShort(root); return; }
     if (root.nodeType !== 1 || /^(TEXTAREA|INPUT|SCRIPT|STYLE)$/.test(root.tagName)) return;
     var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
     while ((n = tw.nextNode())) list.push(n);

@@ -1480,6 +1480,289 @@
   /* wrong for sure, right word unsure (산고 있어요: 사고 or 살고?) → js/spell.js points it out */
   function oddForm(core, next) { var r = mixLook(core, next); return !!(r && !r.word); }
 
+  /* ---------- Which particle each verb takes (2026-12-28, owner: "만들어") ----------
+     One table instead of one rule per sentence. Every verb below is conjugated once, so any tense or tone of it is recognised;
+     the noun next to it is then compared with the particle that verb takes. Runs after all older particle rules and only on
+     nouns they left alone. To teach a new verb: add its stem to the right line. */
+  var FR = {
+    /* needs an object, and only a person or an animal can do it: 책이 읽었어요 → 책을 */
+    obj: "먹 마시 읽 배우 공부하 입 신 벗 사 빌리 씻 닦 외우 잃 잊 잃어버리 잊어버리 요리하 기다리 듣 보 찾 쓰 타 부르 이해하 준비하 사용하 연습하 구경하 사랑하 싫어하 믿 그리 버리 던지 고르 끓이 굽 켜 끄 만들 하 청소하 운전하 예약하 주문하 설명하 결정하 포기하 선택하 잡 모으 확인하 복습하 예습하 검색하 번역하 챙기 자르 섞 넣 꺼내 치 연주하 그만두 키우 기르 심 부치 보내 받 볶 썰 만지 정리하 기억하 생각하 걱정하 갖 고치 열 닫 놓치 구하 정하 바꾸 팔 즐기 원하 신청하 시키 가르치 자랑하 구입하 구매하 소개하 다운로드하 촬영하 녹음하 암기하 지키 못하 잘하 맞추 찾아보 취소하 끝내 시작하 먹어보 틀",
+    /* the person is the object: 친구에게 만났어요 → 친구를 */
+    meet: "만나 기다리 사랑하 좋아하 싫어하 존경하 미워하 그리워하 돌보 껴안 때리 데려오 데려가 모시 깨우 방문하 초대하 도와주 돕 칭찬하 위로하 격려하 응원하 찾 믿 무시하 안",
+    /* speaks, writes or gives to a person: 선생님을 연락했어요 → 선생님에게 */
+    to: "연락하 전화하 인사하 말하 말씀드리 답장하 사과하 고백하 거짓말하 조언하 충고하 물어보 부탁하 소리치 질문하 대답하 문자하 메일하 전하",
+    give: "주 드리 보내 빌려주 알려주 보여주 가르쳐주 전해주 선물하 전하 사주 가르치 추천하 소개하 부탁하 설명하 물어보 말하",
+    /* done together with someone: 친구를 싸웠어요 → 친구와 */
+    along: "결혼하 이혼하 헤어지 싸우 다투 화해하 대화하 통화하 놀 친하 이야기하 얘기하 수다떨 연애하 데이트하",
+    /* takes 에: 공항을 도착했어요 → 공항에 */
+    at: "도착하 참석하 참가하 참여하 입학하 합격하 취직하 입사하 집중하 적응하 앉 눕 탑승하 가입하 출석하 속하 지각하",
+    atLow: "성공하 실패하 들어가 만족하",
+    /* no object at all: 문을 열렸어요 → 문이 */
+    self: "끝나 생기 나타나 태어나 열리 닫히 들리 보이 변하 시작되 켜지 꺼지 깨지 없어지 사라지 망가지 계속되 막히 필요하 부족하 고장나 나 되 팔리 풀리 많아지 적어지 좋아지 나빠지 비슷하 아프 배고프 늘어나 줄어들 유행하 존재하 발생하 쌓이 바뀌 달라지 떨리 마르 식 녹",
+    adj: "크 작 많 예쁘 바쁘 아프 맛있 재미있 맛없 재미없 멋있 춥 덥 어렵 쉽 맵 가깝 무겁 가볍 귀엽 즐겁 어둡 외롭 고맙 아름답 행복하 피곤하 조용하 따뜻하 시원하 친절하 깨끗하 복잡하 유명하 편하 불편하 건강하 중요하 필요하 비싸 길 멀 짧 높 넓 좋 싫 슬프 기쁘 나쁘 빠르 느리 힘들 시끄럽 더럽 부럽 무섭 그립 밝 좁 낮 두껍 얇 새롭 특별하 간단하 심하 똑똑하 착하 젊 부드럽 뜨겁 차갑 익숙하",
+    /* what you do in a place: 도서관을 공부해요 → 도서관에서 */
+    act: "공부하 일하 놀 운동하 쇼핑하 자 쉬 먹 마시 요리하 연습하 아르바이트하 알바하 수영하 노래하 춤추 이야기하 근무하 수업하 대화하 식사하 만나 기다리 사 읽 보 빌리 생활하 가르치 배우 구매하 구입하",
+    /* going: 버스를 갔어요 → 버스로 */
+    go: "가 오 다니 출근하 퇴근하 등교하 이동하 돌아가 돌아오 여행하 들어가 나가 올라가",
+    live: "살",
+    late: "늦",
+    from: "받 배우 빌리 얻",
+    /* a person or an animal does it without an object: 고양이를 자고 있어요 → 고양이가 */
+    self1: "자 오 웃 울 일하 살 쉬 일어나 태어나 도착하 졸업하 넘어지 떠들",
+    /* with an object already there, the person is the one who does it: 동생을 요리를 잘해요 → 동생이 */
+    doer: "먹 마시 읽 하 잘하 못하 잊 잃 잊어버리 잃어버리 취소하 사 입 타 배우 공부하 보 듣 쓰 만들 청소하 요리하",
+    not: "아니"
+  };
+  var FR_ANIMATE = /(친구|동생|언니|오빠|형|누나|엄마|아빠|어머니|아버지|부모님?|가족|선생님|사람|동료|룸메이트|남편|아내|아이|아기|선배|후배|씨|님|남자|여자|학생|유학생|직원|손님|의사|간호사|경찰|기사|이웃|교수|사장|부장|할머니|할아버지|이모|삼촌|고모|조카|아들|딸|형제|자매|남매|친척|애인|연인|커플|외국인|한국인|주인|가수|배우|작가|점원|남친|여친|여동생|남동생|아저씨|아줌마|아주머니|회원|팬|관광객|환자)$/;
+  var FR_PRON = /^(저|나|너|우리|저희|그|그녀|누구|여러분|당신|얘|걔|쟤|이분|그분|저분|모두|서로)$/;
+  var FR_ANIMAL = /^(강아지|고양이|개|새|동물|돼지|닭|곰|호랑이|토끼|물고기|벌레|모기|쥐|우리강아지)$/;
+  /* things that never do the action themselves; machines, companies, films and body parts are left out on purpose */
+  var FR_THING = {};
+  ("밥 빵 고기 과일 사과 바나나 딸기 포도 수박 귤 오렌지 라면 김치 국 찌개 떡볶이 떡 김밥 비빔밥 불고기 삼겹살 갈비 냉면 국수 생선 계란 달걀 음식 피자 치킨 햄버거 샌드위치 케이크 아이스크림 과자 초콜릿 사탕 채소 야채 아침 점심 저녁 간식 도시락 반찬 커피 차 물 우유 주스 술 맥주 소주 와인 녹차 콜라 약 " +
+   "책 소설 만화 만화책 잡지 신문 편지 이메일 메일 문자 메시지 글 일기 문장 단어 문법 한국어 영어 일본어 중국어 한국말 언어 외국어 수학 역사 과학 발음 한글 숙제 과제 공부 시험 수업 질문 대답 " +
+   "음악 노래 드라마 라디오 뉴스 사진 그림 옷 바지 치마 셔츠 티셔츠 원피스 코트 양말 신발 구두 운동화 모자 장갑 안경 가방 지갑 우산 시계 반지 목걸이 선물 꽃 돈 표 티켓 카드 여권 열쇠 휴대폰 핸드폰 전화번호 번호 이름 주소 비밀번호 물건 짐 컵 접시 그릇 칼 연필 볼펜 펜 공책 의자 책상 침대 창문 문 불 방 집 설거지 빨래 청소 요리 운동 축구 농구 야구 테니스 수영 게임 피아노 기타 바이올린 춤 여행 산책 쇼핑 아르바이트 알바 일 이야기 말 약속 계획 준비 연습 인사 부탁 전화 자전거 택시 지하철 버스 기차 비행기 " +
+   "것 거 자동차 텔레비전 티비 텀블러 화장품 샴푸 비누 수건 이불 베개 쓰레기 표현 내용 뜻 길 기회 알람 창문 에어컨 드레스 유니폼 교복 한복 돈가스 우동 파스타 아메리카노 라떼 영화 유튜브 공연 콘서트 글씨 한자 자막 번호표 티비 컴퓨터 노트북 추억 습관 취미 꿈").split(" ").forEach(function (x) { FR_THING[x] = 1; });
+  /* 버스가 기다리고 있어요, 말이 보고 있어요: these can do these */
+  var FR_CAN = { "버스": /./, "기차": /./, "비행기": /./, "택시": /./, "지하철": /./, "말": /^(먹|마시|보|기다리|듣)$/, "약": /^(듣|쓰)$/, "문": /^(하)$/, "길": /./, "것": /^(하|시키|보|잡)$/, "거": /./, "꿈": /^(하|부르|기다리)$/, "방": /^(하|받|기다리)$/, "집": /^(하|받|기다리|키우|보|팔|열|닫)$/, "전화": /^(받)$/, "자동차": /./, "기회": /^(기다리|하)$/, "시험": /^(기다리|시작하)$/, "비": /./, "자전거": /^(하)$/, "불": /^(하|잡)$/, "영화": /^(하|시작하|끝내|받|찾)$/, "공연": /^(하|시작하|받)$/, "콘서트": /^(하|시작하)$/, "컴퓨터": /^(?!사$|고치$|켜$|끄$|쓰$)/, "에어컨": /^(?!사$|고치$|켜$|끄$|틀$)/, "유튜브": /^(?!보$)/, "여행": /^(시작하)$/, "게임": /^(시작하)$/, "뉴스": /^(시작하|하|보내)$/, "드라마": /^(시작하|하|보내|받)$/, "노래": /^(시작하|받)$/, "축구": /^(시작하)$/, "야구": /^(시작하)$/, "농구": /^(시작하)$/, "역사": /^(시작하)$/, "이야기": /^(시작하)$/, "일": /^(시작하|기다리|보|잡|받|키우|찾)$/, "컵": /^(?!사$|씻$|닦$|찾$|버리$|잃어버리$)/, "수업": /^(기다리|시작하)$/, "선물": /^(기다리)$/, "음식": /^(기다리)$/ };
+  /* look-alike verbs only with nouns that settle them: 돈이 들어요, 커피가 써요, 고기가 탔어요 are right */
+  var FR_ONLY = { "듣": /^(음악|노래|라디오|뉴스|수업|이야기|발음|말|소리)$/, "쓰": /^(글|편지|일기|이메일|메일|문자|문장|단어|이름|주소|한글|숙제|표현|모자|안경|우산|돈|카드)$/, "타": /^(버스|지하철|택시|기차|비행기|자전거)$/ };
+  /* 숙제가 했어요 → 숙제를: nouns that go with a plain 하다 */
+  var FR_DO = /^(숙제|과제|공부|청소|빨래|설거지|요리|운동|축구|농구|야구|테니스|수영|게임|산책|쇼핑|여행|아르바이트|알바|일|이야기|말|약속|준비|연습|인사|부탁|질문|대답|전화|음식|춤|노래|피아노|화장|샤워|세수|목욕|생각|시험)$/;
+  var FR_PLACE = /^(학교|집|회사|도서관|카페|커피숍|식당|공원|시장|교실|헬스장|체육관|백화점|은행|병원|학원|편의점|마트|영화관|극장|회의실|사무실|부엌|주방|기숙사|한국|서울|부산|제주도|일본|중국|미국|베트남|태국|바다|호텔|공항|거실|안방|방|대학교|대학|서점|미술관|박물관|수영장|운동장|놀이터|노래방|피시방|술집|빵집|약국|우체국|시골|고향|외국|해외|도시|[가-힣]{2,}역|[가-힣]{2,}대학교)$/;
+  var FR_VEHICLE = /^(버스|지하철|택시|기차|비행기|자전거|배|자동차|오토바이|케이티엑스|전철|고속버스|시내버스|마을버스)$/;
+  var FR_WHEN = /(요일|주말|지난주|지난달|작년|내년|평일|방학|새벽|오전|오후|[한두세네섯곱덟홉열]시|\d시|\d월|[일이삼사오육륙칠팔구십유시]월)$/;
+  var FR_LONG = /(시간|분|초|일|주일|주|달|개월|년|동안|내내|종일|하루|이틀|사흘|나흘|며칠|밤|평생|번|시|날|때|만|정도|쯤)$/;
+  var FR_SKIP = /^(때문|마|가|노|고|오늘|내일|어제|지금|이번|다음|처음|있|없|같|싶|먹|읽|좋|많|적|작|입|닫|받|앉|찾|믿|잊|잃|남|늦|씻|닦|벗|신|걸|들|살|만들|놀|울|웃|죽)$/;
+  /* 영화에 봤어요 → 영화를: 에 only gives way when noun and verb clearly belong together (공책에 썼어요, 커피에 넣었어요 are right) */
+  var FR_PAIR = [[/^(밥|빵|고기|과일|사과|바나나|딸기|포도|수박|라면|김치|떡볶이|김밥|비빔밥|불고기|삼겹살|냉면|국수|피자|치킨|햄버거|케이크|아이스크림|과자|음식|커피|물|우유|주스|술|맥주|소주|와인|녹차|콜라)$/, /^(먹|마시|주문하|만들|요리하)$/],
+    [/^(한국어|영어|일본어|중국어|한국말|언어|외국어|수학|역사|과학|발음|한글|문법|단어)$/, /^(공부하|배우|하|잘하|못하|외우|가르치|연습하)$/],
+    [/^(영화|드라마|뉴스|유튜브|텔레비전|티비|만화|공연)$/, /^(보)$/], [/^(음악|노래|라디오)$/, /^(듣|부르)$/], [/^(책|소설|신문|잡지|편지|만화책)$/, /^(읽)$/],
+    [/^(옷|바지|치마|셔츠|티셔츠|원피스|코트|한복|교복)$/, /^(입|벗|사)$/], [/^(신발|구두|운동화|양말)$/, /^(신|벗|사)$/],
+    [/^(숙제|공부|청소|빨래|설거지|요리|운동|축구|농구|야구|게임|쇼핑|아르바이트|알바)$/, /^(하)$/]];
+  /* words between a noun and its verb that change nothing */
+  var FR_BARE = /^(제|내|네|우리|이|그|저|한|두|세|새|좋은|큰|작은|생일|생일축하|축하|한국|한국어|영어|맛있는|재미있는|예쁜|비싼|많은|다른|같은|여러)$/;
+  var frWords = null;
+  /* every finished form of a stem (먹어요, 먹었습니다, 먹는다 …), linking forms (먹고, 먹어서 …) and forms that lead to a helper (먹지, 먹을 …) */
+  function frForms() {
+    var W = {};
+    Object.keys(FR).forEach(function (g) {
+      FR[g].split(" ").forEach(function (st) {
+        var i = inf(st), ps = pastStem(st), n = adnForm(st), adj = g === "adj" || /^(비슷하|친하|필요하|부족하|아프|배고프|아니)$/.test(st);
+        if (st === "아니") { i = "아니에"; ps = "아니었"; }
+        if (!i || !ps || !n) return;
+        var L = parts(last(st)).jong === JONG_L, open = !hasFinal(last(st));
+        var drop = L ? withJongAt(st, 0) : st, u = L ? st : /은$/.test(n) && n !== withJongAt(st, JONG_N) ? n.slice(0, -1) + "으" : /[있없]$/.test(st) ? st + "으" : withJongAt(n, 0);
+        var ud = L ? drop : u, ul = L ? st : withJongAt(u, JONG_L), nida = open || L ? withJongAt(drop, JONG_B) + "니" : st + "습니";
+        function add(w, k) { var o = Object.prototype.hasOwnProperty.call(W, w) ? W[w] : (W[w] = []); if (!o.some(function (x) { return x.st === st && x.k === k; })) o.push({ st: st, k: k, i: i }); }
+        var pre = adj ? st + "다" : open || L ? withJongAt(drop, JONG_N) + "다" : st + "는다";
+        [i + "요", i + "", nida + "다", nida + "까", pre, drop + "네요", drop + "네", st + "거든요", st + "거든", st + "잖아요", st + "잖아", st + "지요", st + "죠", st + "겠어요", st + "겠습니다", st + "겠어", ud + "세요", ud + "십니다", ud + "셨어요", ud + "셨습니다",
+          ps + "어요", ps + "어", ps + "다", ps + "습니다", ps + "습니까", ps + "네요", ps + "거든요", ps + "거든", ps + "잖아요", ps + "지요", ps + "죠", ps + "더라고요"].forEach(function (w) { add(w, "fin"); });
+        if (!adj) [st + "자", (open || L ? withJongAt(drop, JONG_B) + "시다" : st + "읍시다"), ul + "게요", ul + "게", ul + "까요", ul + "까", ul + "래요", ul + "래"].forEach(function (w) { add(w, "fin"); });
+        [st + "고", i + "서", ud + "니까", u + "면", st + "지만", ps + "지만", ps + "고", ps + "는데", ps + "으니까", ps + "으면", st + "다가", u + "면서", st + "자마자", st + "거나", (adj ? n + "데" : drop + "는데")].forEach(function (w) { add(w, "con"); });
+        add(st + "고", "go"); add(st + "지", "ji"); add(i, "i"); add(i + "야", "ya"); add(i + "도", "ya"); add(ul, "ul"); add(n, "n"); if (!adj) { add(st + "기", "gi"); add(n, "after"); add(ul, "when"); } add(u + "려고", "ryeo"); add(u + "면", "if"); add(st + "게", "ge");
+        if (!adj) add(drop + "는", "n");
+      });
+    });
+    return W;
+  }
+  var FR_AUX = { go: /^(있|계시|계세|계셨|싶)/, ji: /^(않|못하|못해|못했|못합|마$|마요|마세|말|마십)/, i: /^(보|봤|봐|봅|본|볼|주|줘|줬|준|줄|줍|드리|드려|드렸|드릴|드립|버리|버렸|버려|놓|놨|두|뒀|있|졌|져)/, ya: /^(하|해|했|합|한|할|돼|되|된|됐|됩)/, ul: /^(거|것|겁|수|생각|예정|계획)/, n: /^(것|거|적|편)/, ryeo: /^(하|해|했|합|한)/, gi: /^(전|때문|위해|위한|시작)/, after: /^(후|다음|뒤)/, when: /^(때|때는|때도|때마다)$/, "if": /^(안|돼|되|됩|좋겠)/, ge: /^(되|됐|돼|됩|된)/ };
+  var FR_TAIL = /^(거|것|게|겁니다|수|수가|수도|적이|적도|생각|예정|계획|편|안|못|잘|좀|한번|꼭|거[예에야].*|거야|것이.*|것.*|있.*|없.*|같.*|싶.*|않.*|못[하해했합].*|보.*|봤.*|봐.*|봅.*|볼.*|본|주.*|줘.*|줬.*|준|줄|줍.*|드[리려렸릴립].*|버[리렸려].*|하.*|해.*|했.*|합.*|할|한|돼.*|되.*|됐.*|됩.*|된|좋겠.*|마.*|말.*|이에요|입니다|놓.*|놨.*|두.*|뒀.*|졌.*|져.*|계.*)$/;
+  /* What the word at k does: its stem, whether its phrase closes the sentence, and which helper follows. null when unknown. */
+  function frVerb(real, k) {
+    var x = real[k], core = x && ((x.fix && x.fix.right) || x.core) || "", m;
+    if (!frWords) frWords = frForms();
+    if (!x || / /.test(core)) return null;
+    core = core.replace(/^(안|못)(?=.{2,})/, function (a) { return Object.prototype.hasOwnProperty.call(frWords, core) ? a : ""; });
+    if (!Object.prototype.hasOwnProperty.call(frWords, core)) {
+      /* any other verb + 주다 (찍어 줬어요, 골라 주세요): something is done for a person */
+      var hx = real[k + 1];
+      if (hx && !x.punct && /[아어와워해여려러라겨켜쳐춰져꿔]$/.test(core) && /^(주|줘|줬|준다|줍|드려|드렸|드립)/.test(hx.core) && (k + 2 === real.length || /[.!?…]/.test(hx.punct || ""))) return { stems: ["-"], fin: true, con: false, pre: false, want: false, ben: true, end: k + 1 };
+      return null;
+    }
+    var list = frWords[core], stop = /[.!?…]/, end = k;
+    while (end < real.length - 1 && !stop.test(real[end].punct || "")) end++;
+    var out = { stems: [], fin: false, con: false, pre: false, want: false, ben: false, end: end };
+    var nx = k < end && !x.punct ? real[k + 1].core : "";
+    list.forEach(function (e) {
+      var ok = false;
+      if (e.k === "fin") { if (k === end) { out.fin = true; ok = true; } }
+      else if (e.k === "con") { if (nx && !(e.st + "고" === core && FR_AUX.go.test(nx))) { out.con = true; ok = true; } }
+      else if (/^(gi|after|when)$/.test(e.k)) { if (nx && FR_AUX[e.k].test(nx)) { out.pre = true; ok = true; } }
+      else if (nx && FR_AUX[e.k].test(nx) && !(e.k === "n" && !/^(적|편)/.test(nx) && !/^같/.test((real[k + 2] || {}).core || ""))) {
+        var t = k + 1; while (t <= end && FR_TAIL.test(real[t].core) && !/[다라자냐]고$/.test(real[t].core)) t++;
+        if (t > end && end - k <= 4 && /(요|다|까|어|아|야|지|죠|네|래|해|돼|줘|봐|마|자)$/.test(real[end].core) && !/다가$/.test(real[end].core)) {
+          out.fin = true; ok = true;
+          if (e.k === "go" && /^싶/.test(nx)) out.want = true;
+          if (e.k === "i" && /^(주|줘|줬|준|줄|줍|드)/.test(nx)) out.ben = true;
+          if (e.k === "ji" && /^싶/.test(nx)) out.want = true;
+        }
+      }
+      if (ok && out.stems.indexOf(e.st) < 0) out.stems.push(e.st);
+    });
+    return out.stems.length ? out : null;
+  }
+  var frSets = null;
+  function frIn(v, g) {
+    if (!frSets) { frSets = {}; Object.keys(FR).forEach(function (x) { var o = frSets[x] = {}; FR[x].split(" ").forEach(function (s) { o[s] = 1; }); }); }
+    return v.stems.every(function (s) { return frSets[g][s] === 1; });
+  }
+
+  function frCheck(real, setIssue) {
+    function T(i) { var st = real[i].particle.stem.replace(/^.*(?=(한국어|영어)$)/, ""); return st.length > 2 ? st.replace(/들$/, "") : st; }
+    function person(st) { return FR_ANIMATE.test(st) || FR_PRON.test(st); }
+    function pick(i, a, b) { return hasFinal(last(real[i].particle.stem)) ? a : b; }
+    function put(i, to, rule, conf, card) {
+      var w = real[i], st = w.particle.stem;
+      if (st === "저" && to === "가") return;
+      if (/^(제|내|네)$/.test(st)) st = { "제": "저", "내": "나", "네": "너" }[st];
+      setIssue(w, [{ t: w.particle.stem }, { t: w.particle.p, c: "bad" }], st + to, [{ t: st }, { t: to, c: "ok" }], { rule: rule, card: card || null, conf: conf });
+    }
+    var FILL = /^(어제|오늘|내일|지금|이미|벌써|아직|다시|또|같이|함께|혼자|빨리|천천히|일찍|늦게|안|못|다|정말로|진짜로|별로|매일|자주|항상|보통|가끔|열심히|주말마다|매주|요즘|종종|늘|거의|먼저|아마|꼭|맛있게|재미있게|그냥|바로|직접|처음|한번)$/;
+    /* the verb this noun belongs to: over adverbs, and (far) over other phrases such as 도서관에서 / 친구와 */
+    function find(i, far) {
+      var obj = -1;
+      for (var k = i + 1; k < real.length; k++) {
+        var x = real[k], b = real[k - 1];
+        if (/[.!?…,]/.test(b.punct || "")) return null;
+        if (ADVERBS.test(x.core) || FILL.test(x.core)) continue;
+        var v = frVerb(real, k);
+        if (v) { v.at = k; v.obj = obj; return v; }
+        if (far && FR_BARE.test(x.core) && k + 1 < real.length && !x.punct) continue;
+        if (far && x.particle) {
+          if (/^(을|를)$/.test(x.particle.p)) { if (obj >= 0) return null; obj = k; continue; }
+          if (/^(에서|에|에게|한테|와|과|랑|이랑|하고|로|으로|부터|까지)$/.test(x.particle.p)) continue;
+        }
+        return null;
+      }
+      return null;
+    }
+    /* 친구를 전화해서 불렀어요: with a linking form the noun may belong to a later verb, unless that verb has its own object */
+    function sure(v) {
+      if (v.fin) return true;
+      if (!v.con) return false;
+      for (var k = v.at + 1; k <= v.end; k++) if (real[k].particle && /^(을|를)$/.test(real[k].particle.p)) return true;
+      return false;
+    }
+    /* place (from 1) of 저는 / 나는 / 제가, and "is somebody already the one who does it?" */
+    var self = 0;
+    real.forEach(function (x, i) { if (!self && /^(저는|나는|전|난|제가|내가)$/.test(x.core)) self = i + 1; });
+    function doer(i, end) { return real.some(function (x, n) { return n !== i && n <= end && (/^(전|난)$/.test(x.core) || /께서는?$/.test(x.core) || x.particle && (/^(은|는)$/.test(x.particle.p) || /^(이|가)$/.test(x.particle.p) && (person(x.particle.stem) || /^(제|내|네)$/.test(x.particle.stem)))); }); }
+    function receiver(i, end) { return real.some(function (x, n) { return n !== i && n <= end && /(에게|한테|께)$/.test(x.core); }); }
+    function toWho(st) { return /(님|할머니|할아버지)$/.test(st) ? "께" : "에게"; }
+    real.forEach(function (w, i) {
+      if (w.fix || !w.particle || w.punct) return;
+      var p = w.particle.p, st = T(i), prev = i ? real[i - 1].core : "", v, o;
+      if (FR_SKIP.test(st) || (real[i + 1] || {}).fix && !(real[i + 1] || {}).fix.right) return;
+      var had, isP = person(st), animal = FR_ANIMAL.test(st), thing = Object.prototype.hasOwnProperty.call(FR_THING, st);
+      if (p === "이" || p === "가") {
+        v = find(i, true);
+        if (!v || v.want || isP) return;
+        var link = v.pre || v.con && /(고|지만|는데|면서|자마자|다가)$/.test(real[v.at].core) && !/^(나$|보)/.test((real[v.at + 1] || {}).core || "");
+        if (!v.fin && !(thing && link)) return;
+        /* 도서관이 공부해요 → 도서관에서 */
+        if (FR_PLACE.test(st) && !thing && frIn(v, "act") && v.stems.indexOf("쉬") < 0 && !/^(한국|일본|중국|미국|베트남|태국|회사|은행|병원)$/.test(st)) return put(i, "에서", "frPlace", v.obj < 0 && !/^(공부하|놀|자|운동하)$/.test(v.stems[0]) ? "low" : "high", "e-eseo");
+        if (v.obj >= 0 || animal) return;
+        /* 책이 읽었어요 → 책을 */
+        if (thing && frIn(v, "obj") && !(v.pre && real[v.at].core === "끈")) {
+          if (v.stems.some(function (s) { return (FR_CAN[st] && FR_CAN[st].test(s) && !(FR_ONLY[s] && FR_ONLY[s].test(st))) || (FR_ONLY[s] && !FR_ONLY[s].test(st)) || (/^(하|못하|잘하)$/.test(s) && !FR_DO.test(st) && s === "하"); })) return;
+          return put(i, pick(i, "을", "를"), "frObj", v.fin ? "high" : "low", "eul-reul");
+        }
+        /* 저는 돈가스덮밥이 먹었어요 → 을 (low): the doer is already 저는 */
+        if (!thing && self && self < i + 1 && st.length > 1 && v.fin && /^(먹|마시|읽|배우|공부하|입|만들)$/.test(v.stems.length === 1 ? v.stems[0] : "")) return put(i, pick(i, "을", "를"), "frObj", "low", "eul-reul");
+        return;
+      }
+      /* 때문을 / 먹기 전을 / 먹은 후에서 → 에 */
+      if (st === "때문" && p === "을" || (p === "을" || p === "를" || p === "에서") && (/^전$/.test(st) && /기$/.test(prev) || /^(후|다음|뒤)$/.test(st) && /[가-힣]/.test(last(prev)) && isH(last(prev)) && parts(last(prev)).jong === JONG_N && prev.length > 1)) return put(i, "에", "frWhen", "high");
+      /* 친구에게 함께 → 친구와 함께 */
+      if (isP && /^(을|를|에게|한테|에)$/.test(p) && (real[i + 1] || {}).core === "함께" && !/(데려|데리|모시|모셔|초대|부르|불러)/.test(real.slice(i + 2).map(function (x) { return x.core; }).join(" "))) return put(i, pick(i, "과", "와"), "frWith", "high", "hago-rang");
+      /* 날씨를 추우니까 → 날씨가, 날씨에 추워요 */
+      if (/^(을|를|에)$/.test(p) && /^(날씨|기분)$/.test(st)) { v = find(i, false); if (v && frIn(v, "adj")) return put(i, pick(i, "이", "가"), "frSubj", "high", "i-ga"); }
+      if (p === "을" || p === "를") {
+        v = find(i, false);
+        if (v && sure(v)) {
+          /* 병원을 친구를 …: the verb's own object is already there */
+          if (v.fin && frIn(v, "adj") && !FR_LONG.test(st) && !v.ben) {
+            if (isP) return v.stems[0] === "크" ? undefined : put(i, pick(i, "이", "가"), "frSubj", "low", "i-ga");
+            return put(i, pick(i, "이", "가"), "frSubj", /^(좋|싫)/.test(v.stems[0]) ? "low" : "high", "i-ga");
+          }
+          if (v.fin && frIn(v, "self") && !FR_LONG.test(st) && !v.ben && !(/^(보이|들리)$/.test(v.stems[0]) && (FR_PLACE.test(st) || /(모습|눈물|관심|반응|태도|모범|얼굴|표정)$/.test(st)))) return put(i, pick(i, "이", "가"), "frSubj", isP || /^(보이|들리)$/.test(v.stems[0]) ? "low" : "high", "i-ga");
+          if (frIn(v, "not") && v.fin) return put(i, pick(i, "이", "가"), "frSubj", "high", "i-ga");
+          if (isP && frIn(v, "along")) return put(i, pick(i, "과", "와"), "frWith", "high", "hago-rang");
+          if (isP && frIn(v, "to") && !v.stems.some(function (s) { return s === "전하"; })) return put(i, toWho(st), "frTo", "high");
+          if (frIn(v, "at") && !FR_LONG.test(st) && !/^(앉|눕)$/.test(v.stems[0])) return isP ? undefined : put(i, "에", "frAt", "high");
+          if (/^(앉|눕)$/.test(v.stems[0]) && /(의자|침대|소파|바닥|자리|벤치|방석)$/.test(st)) return put(i, "에", "frAt", "high");
+          if (frIn(v, "atLow") && !isP && !FR_LONG.test(st)) return put(i, "에", "frAt", "low");
+          if (frIn(v, "late") && /(수업|학교|회사|약속|회의|기차|비행기|버스|영화|공연|시험)$/.test(st)) return put(i, "에", "frAt", "high");
+          if (frIn(v, "live") && (FR_PLACE.test(st) || /(시|구|동|도|국|아파트|원룸)$/.test(st)) && !/^(시|구|동|도)$/.test(st)) return put(i, "에", "frAt", "high");
+          if (FR_VEHICLE.test(st) && frIn(v, "go") && v.fin) return put(i, st === "지하철" || !hasFinal(last(st)) || parts(last(st)).jong === JONG_L ? "로" : "으로", "frBy", "high", "euro");
+          if (FR_PLACE.test(st) && frIn(v, "act") && v.fin && !(/^(쉬|사|보|기다리|읽|먹|마시|빌리|만나)$/.test(v.stems[0]))) return put(i, "에서", "frPlace", "high", "e-eseo");
+        }
+        /* 친구를 선물을 줬어요 → 친구에게 ; 월요일을 친구를 만나요 → 월요일에 */
+        v = find(i, true);
+        if (v && v.obj === i + 1 || v && v.obj > i) {
+          had = doer(i, v.end);
+          if (isP && (frIn(v, "give") || v.ben)) return receiver(i, v.end) ? (had ? undefined : put(i, pick(i, "이", "가"), "frSubj", "high", "i-ga")) : put(i, toWho(st), "frTo", had ? "high" : "low");
+          if (isP && /^(전화|질문|말|이야기|인사|부탁|고백|사과|연락)$/.test(real[v.obj].particle.stem) && /^(하|걸)$/.test(v.stems[0]) && had) return put(i, toWho(st), "frTo", "high");
+          if (isP && /^(약속|결혼|데이트|싸움|대화)$/.test(real[v.obj].particle.stem) && v.stems[0] === "하") return put(i, pick(i, "과", "와"), "frWith", "high", "hago-rang");
+          if (isP && v.fin && frIn(v, "from") && !v.want && had && !/^예$/.test(real[v.obj].particle.stem)) return put(i, "에게서", "frFrom", "low");
+          if ((isP || animal) && v.fin && frIn(v, "doer") && !had) return put(i, pick(i, "이", "가"), "frSubj", "high", "i-ga");
+          if (isP && v.fin && had && /^(하|보|먹|마시)$/.test(v.stems[0])) return put(i, pick(i, "과", "와"), "frWith", "low", "hago-rang");
+          if (FR_WHEN.test(st) && v.fin) return put(i, "에", "frWhen", "high");
+          if (FR_PLACE.test(st) && frIn(v, "act") && v.fin) return put(i, "에서", "frPlace", "high", "e-eseo");
+        }
+        /* 고양이를 소파에서 자고 있어요 → 고양이가 */
+        if (v && v.fin && v.obj < 0 && !v.ben && (isP || animal) && frIn(v, "self1") && !doer(i, v.end)) return put(i, pick(i, "이", "가"), "frSubj", "high", "i-ga");
+        if (v && v.obj < 0 && /^(아침|저녁|새벽)$/.test(st) && v.stems[0] === "일어나") return put(i, "에", "frWhen", "high");
+        if (v && v.fin && v.obj < 0 && FR_WHEN.test(st) && (frIn(v, "go") || frIn(v, "along") || frIn(v, "at") || v.stems[0] === "공부하" || v.stems[0] === "일하" || v.stems[0] === "쉬" && !/주말$/.test(st))) return put(i, "에", "frWhen", "high");
+        return;
+      }
+      if (p === "에게" || p === "한테") {
+        v = find(i, false);
+        /* 어제 친구에게 만났는데 …: unless a later verb is the one that takes 에게 (친구에게 만나서 선물을 줬어요) */
+        var later = v && v.con && real.slice(v.at + 1).some(function (x, n) { var y = frVerb(real, v.at + 1 + n); return y && (y.ben || !frIn(y, "meet")) && (y.ben || frIn(y, "to") || frIn(y, "give") || frIn(y, "from")) || /고$/.test(x.core); });
+        if (v && (v.fin || v.con && !later) && !v.ben && isP) {
+          if (frIn(v, "along") && !frIn(v, "to") && !/^(이야기하|얘기하|수다떨)$/.test(v.stems[0])) return put(i, pick(i, "과", "와"), "frWith", "high", "hago-rang");
+          if (frIn(v, "meet")) return put(i, pick(i, "을", "를"), "frMeet", "high", "eul-reul");
+        }
+        /* 학교에게 가요 → 학교에 */
+        if (v && !isP && FR_PLACE.test(st) && (frIn(v, "go") || frIn(v, "at") || v.stems[0] === "전화하")) return put(i, "에", "frAt", "high");
+        if (thing && v && frIn(v, "obj") && !animal) return put(i, pick(i, "을", "를"), "frObj", "high", "eul-reul");
+        v = find(i, true);
+        if (v && /^(꽃|나무|식물|화분|잔디)$/.test(st) && v.obj >= 0 && v.stems[0] === "주") return put(i, "에", "frAt", "low");
+        return;
+      }
+      if (p === "에") {
+        if (thing && !isP) {
+          v = find(i, false);
+          if (v && (v.fin || v.con || v.pre) && !v.want && FR_PAIR.some(function (q) { return q[0].test(st) && v.stems.every(function (s) { return q[1].test(s); }); })) return put(i, pick(i, "을", "를"), "frObj", "high", "eul-reul");
+          return;
+        }
+        /* 학교에 한국어를 가르쳐요 → 학교에서 */
+        if (!isP && (FR_PLACE.test(st) || /^(여기|거기|저기|어디|곳)$/.test(st))) {
+          v = find(i, true);
+          if (v && v.fin && frIn(v, "act") && !v.ben && !/^(보|읽|사)$/.test(v.stems[0])) return put(i, "에서", "frPlace", "high", "e-eseo");
+          return;
+        }
+        if (!isP || /^(대해|대한|따라|따르|의해|의한|비해|관해|관한|불과|속하|비하|맞는|맞게)/.test((real[i + 1] || {}).core || "")) return;
+        v = find(i, true);
+        if (!v) return;
+        if (frIn(v, "along") && v.obj < 0) return put(i, pick(i, "과", "와"), "frWith", "high", "hago-rang");
+        had = doer(i, v.end);
+        if (receiver(i, v.end)) return had ? undefined : put(i, pick(i, "이", "가"), "frSubj", "low", "i-ga");
+        if (frIn(v, "go")) return had && !/셨/.test(real[v.at].core) ? put(i, toWho(st), "frTo", "high") : undefined;
+        if (frIn(v, "to") || frIn(v, "give") || v.ben || frIn(v, "from")) return put(i, toWho(st), "frTo", had || frIn(v, "to") ? "high" : "low");
+        return;
+      }
+      if (p === "에서") {
+        if (isP) { v = find(i, true); if (v && frIn(v, "from")) return put(i, "에게서", "frFrom", "high"); return; }
+        if ((FR_WHEN.test(st) || /^(아침|저녁|주|밤|달)$/.test(st)) && !real.some(function (x) { return x.particle && x.particle.p === "까지"; })) {
+          v = find(i, true);
+          if (v && v.fin && !/^(가|오|시작되)$/.test(v.stems[0])) return put(i, "에", "frWhen", "high");
+        }
+      }
+    });
+  }
+
   /* Rules the teacher approved in the sheet (2026-12-22): { wrong, right, next } — one whole word, and when next is set
      only before a word that starts with it. They run after the built-in spelling rules. Bad entries are ignored. */
   var learned = {};
@@ -2022,6 +2305,8 @@
         if (hit) break;
         return;                                                  /* another predicate (취직하기, 사서): not ours */
       }
+      /* 도서관에 책을 반납했어요, 집에 책을 두고 왔어요: where the thing ends up (2026-12-28) */
+      if (hit && real.slice(i + 1).some(function (x) { return /^(반납|돌려|돌려주|갖다|기부|맡기|맡겼|놓[고아았]|놨|두고|뒀|두었|넣[고어었]|배달|신청|제출)/.test(x.core); })) hit = false;
       if (hit) {
         var st = w.particle.stem;
         setIssue(w, [{ t: st }, { t: "에", c: "bad" }], st + "에서",
@@ -2049,6 +2334,8 @@
       while (k < real.length && ADVERBS.test(real[k].core)) k++;
       var becomes = k < real.length && /^(되[고면어지었는니며기]|되$|돼|됐|될|된|됩|되다)/.test(real[k].core) && !/^(되게|되돌|되찾|되살|되풀|되묻)/.test(real[k].core);
       if (k >= real.length || !(adjWord(real[k].core) || becomes)) return; /* 디자이너를 되고 → 디자이너가 (A8) */
+      /* 숙제를 바빠서 못 했어요: I was busy, and 숙제를 belongs to the later verb (2026-12-28) */
+      if (k < real.length - 1 && /^(바빠|아파|피곤해|힘들어|배고파|졸려|무서워|급해|게을러)서$|^(바쁘|아프|피곤하|힘들|배고프)(지만|니까|고)$/.test(real[k].core)) return;
       var st3 = w.particle.stem, ga = hasFinal(last(st3)) ? "이" : "가";
       if (/것$/.test(st3) && !becomes) ga = "은"; /* 타는 것을 너무 재미있는데 → 것은: a topic (teacher, A9) */
       setIssue(w, [{ t: st3 }, { t: w.particle.p, c: "bad" }], st3 + ga, [{ t: st3 }, { t: ga, c: "ok" }], ga === "은" ? { rule: "thingTopic", card: "eun-neun", conf: "high" } : { rule: "adjSubj", card: "i-ga", conf: "high" });
@@ -2179,7 +2466,7 @@
       /* 선생님이 말씀을 잘 들으세요 → 선생님 말씀을 (low) */
       if ((p === "이" || p === "가") && /(님|할머니|할아버지|어머니|아버지)$/.test(st) && (real[i + 1] || {}).core === "말씀을" && /^(들으세요|들어요?|들으십시오|들었어요?|들었습니다|들어야)$/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, "", "wordsOf", null, "low");
       /* 친구를 전화해요 → 친구에게: 전화하다 takes 에게 */
-      if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nextFar(i))) return swapPart(w, /(님|할머니|할아버지|어머니|아버지)$/.test(st) ? "께" : "에게", "callTo", null, "high");
+      if ((p === "을" || p === "를") && /^전화(하|해|했|합|한)/.test(nextFar(i)) && !(/^전화해서$/.test(nextFar(i)) && real.slice(i + 1).some(function (x) { return /^(불렀|부르|불러|깨웠|깨우|만났|만나|초대|찾)/.test(x.core); }))) return swapPart(w, /(님|할머니|할아버지|어머니|아버지)$/.test(st) ? "께" : "에게", "callTo", null, "high");
       /* 2026-12-23, fourth set of pairs. 한국어로 관심이 있어요 → 한국어에 */
       var n1 = (real[i + 1] || {}).core || "", n2 = (real[i + 2] || {}).core || "", isLast = k === real.length - 1;
       /* 엄마가 시계가 나에게 줬어요 → 시계를, 인형이 껴안고 → 인형을, 꿈이 가지고 있어요 → 꿈을 (이 책이 나에게 용기를 줬다 is right) */
@@ -2393,6 +2680,9 @@
         setIssue(w, [{ t: w.core, c: "bad" }], r, null, { rule: "reason", card: "aseo-nikka", conf: strong ? "high" : "low" });
       });
     }
+
+    /* the particle table (2026-12-28), after every older particle rule */
+    frCheck(real, setIssue);
 
     /* pronouns follow the speech level: 저 ↔ 나 */
     function mapPronouns(to, from) {

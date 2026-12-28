@@ -2114,6 +2114,7 @@
             doorPass: function (w, r) { return q1(w, r) + "the door does not do the action, so use 닫히다 / 열리다: 문이 닫혔어요. When a person does it: 문을 닫았어요."; },
             catchAct: function (w, r) { return q1(w, r) + "잡히다, 닫히다, 열리다 and 들리다 take no object. With 을/를, use 잡다, 닫다, 열다, 듣다: 도둑을 잡았어요, 문을 닫았어요."; },
             hearPass: function (w, r) { return q1(w, r) + "a sound is heard, so use 들리다: 소리가 잘 안 들려요. With 듣다, the sound is the object: 소리를 들어요."; },
+            stemMix: function (w, r) { return q1(w, r) + "the ending is attached to the wrong form of the verb or adjective. Start from the dictionary form without -다, then add the ending: 쉬다 → 쉬고, 쉬었어요, 쉴까요?"; },
             sitState: function (w, r) { return q1(w, r) + "for a position or state that continues after the action, use -아/어 있다: 의자에 앉아 있어요, 문이 열려 있어요. -고 있다 is for an action in progress."; },
             sleepObj: function (w, r) { return q1(w, r) + "잠 goes with 자다, not 하다: 잠을 자요, 잠을 자고 싶어요."; },
             dblObj: function (w, r) { return q1(w, r) + "one verb takes one 을/를. Say 한국어 공부를 해요 or 한국어를 공부해요."; },
@@ -2235,6 +2236,7 @@
             doorPass: function (w, r) { return q2(w, r) + "ドアが自分で動作をするわけではないので 닫히다 / 열리다 を使います：문이 닫혔어요。人がするときは 문을 닫았어요 です。"; },
             catchAct: function (w, r) { return q2(w, r) + "잡히다・닫히다・열리다・들리다 は目的語をとりません。을/를 があるときは 잡다・닫다・열다・듣다 を使います：도둑을 잡았어요、문을 닫았어요。"; },
             hearPass: function (w, r) { return q2(w, r) + "音は「聞こえる」ものなので 들리다 を使います：소리가 잘 안 들려요。듣다 では音が目的語です：소리를 들어요。"; },
+            stemMix: function (w, r) { return q2(w, r) + "語尾が動詞・形容詞の違う形に付いています。辞書形から -다 を取った形に語尾を付けます：쉬다 → 쉬고、쉬었어요、쉴까요?"; },
             sitState: function (w, r) { return q2(w, r) + "動作の後に続いている姿勢や状態には -아/어 있다 を使います：의자에 앉아 있어요、문이 열려 있어요。-고 있다 は動作の最中を表します。"; },
             sleepObj: function (w, r) { return q2(w, r) + "잠 には 하다 ではなく 자다 を使います：잠을 자요、잠을 자고 싶어요。"; },
             dblObj: function (w, r) { return q2(w, r) + "一つの動詞に 을/를 は一つだけです。한국어 공부를 해요 または 한국어를 공부해요 と言います。"; },
@@ -2356,6 +2358,7 @@
             doorPass: function (w, r) { return q3(w, r) + "门自己不做动作，所以用 닫히다 / 열리다：문이 닫혔어요。人来做时说 문을 닫았어요。"; },
             catchAct: function (w, r) { return q3(w, r) + "잡히다、닫히다、열리다、들리다 不带宾语。有 을/를 时用 잡다、닫다、열다、듣다：도둑을 잡았어요、문을 닫았어요。"; },
             hearPass: function (w, r) { return q3(w, r) + "声音是“被听见”的，所以用 들리다：소리가 잘 안 들려요。用 듣다 时声音是宾语：소리를 들어요。"; },
+            stemMix: function (w, r) { return q3(w, r) + "词尾接在了动词或形容词的错误形式上。请从去掉 -다 的原形开始接词尾：쉬다 → 쉬고、쉬었어요、쉴까요?"; },
             sitState: function (w, r) { return q3(w, r) + "动作之后持续的姿势或状态用 -아/어 있다：의자에 앉아 있어요、문이 열려 있어요。-고 있다 表示动作正在进行。"; },
             sleepObj: function (w, r) { return q3(w, r) + "잠 和 자다 搭配，不用 하다：잠을 자요、잠을 자고 싶어요。"; },
             dblObj: function (w, r) { return q3(w, r) + "一个动词只用一个 을/를。说 한국어 공부를 해요 或 한국어를 공부해요。"; },
@@ -3223,6 +3226,21 @@
       var L = P.sections[P.sections.length - 2].p; L[0] += a[3];
     });
   })();
+
+  /* 2026-12-28 word check: a word that is not in the dictionary (js/spell.js). Not a mistake for sure, so careful wording. */
+  extend(I18N.en, { spTag: function (n) { return n === 1 ? "1 word to check" : n + " words to check"; },
+    spNote: function (n) { return "We don’t recognize " + (n === 1 ? "this word" : "these words") + ", so please check the spelling and the ending. If it’s a name or a foreign word, it may be fine."; },
+    spTipTitle: "Not in our dictionary", spTip: "Check the spelling. Names and foreign words may be fine." });
+  extend(I18N.ja, { spTag: function (n) { return "確認したい単語 " + n; },
+    spNote: function () { return "この単語は辞書に見つかりませんでした。つづりと語尾を確認してください。名前や外来語なら、そのままで大丈夫なこともあります。"; },
+    spTipTitle: "辞書にない単語", spTip: "つづりを確認してください。名前や外来語なら大丈夫なこともあります。" });
+  extend(I18N.zh, { spTag: function (n) { return n + " 个词需要确认"; },
+    spNote: function () { return "词典里没有找到这个词，请检查拼写和词尾。如果是人名或外来语，可能没有问题。"; },
+    spTipTitle: "词典里没有的词", spTip: "请检查拼写。人名和外来语可能没有问题。" });
+  /* The dictionary's license asks for a credit: Terms, section 2 */
+  I18N.en.terms.sections[1].p.push("The word check uses the open Korean dictionary hunspell-dict-ko (GPL 3.0). Its license and source are listed at nuancekorean.com/dict/README.txt.");
+  I18N.ja.terms.sections[1].p.push("単語の確認には、公開されている韓国語辞書 hunspell-dict-ko（GPL 3.0）を使っています。ライセンスと入手先は nuancekorean.com/dict/README.txt にあります。");
+  I18N.zh.terms.sections[1].p.push("单词检查使用公开的韩语词典 hunspell-dict-ko（GPL 3.0）。许可证和来源见 nuancekorean.com/dict/README.txt。");
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

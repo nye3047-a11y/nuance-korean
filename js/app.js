@@ -609,9 +609,35 @@
       return [{ t: word, c: side === "bad" ? "tone" : "ok" }, { t: full.slice(word.length) }];
     });
   }
+  /* 2026-12-28 word check (js/spell.js): words that are not in the dictionary get a grey dotted line and a "check the
+     spelling" note under the sentence. Never a correction and never counted as a mistake (names and foreign words are
+     missing too). Only words the rules left alone; it arrives a moment after the answer. */
+  function wordCheck(res, text, a, sent, status, clean) {
+    if (!JE.spell) return;
+    JE.spell.suspects(text, analyzer.analyze(text, {})).then(function (bad) {
+      if (!bad.length || !sent.isConnected) return;
+      var S = s(), marked = toneGroups(a.orig, a.issues, "bad").map(function (g) {
+        var full = g.map(function (x) { return x.t; }).join(""), w = bad.filter(function (x) { return full.replace(/[^가-힣]+/g, "") === x; })[0];
+        /* a tone change (yellow, or only its ending marked) gives way to the dotted line; a real fix stays red */
+        var it = w && issueFor(a.issues, w, "bad");
+        if (!w || (it && !isStyle(it) && g.some(function (x) { return x.c === "bad"; }))) return g;
+        var i = full.indexOf(w);
+        return [{ t: full.slice(0, i) }, { t: w, c: "unk" }, { t: full.slice(i + w.length) }];
+      });
+      var again = sentenceEl(marked, a.issues); sent.replaceWith(again);
+      var tag = h("span", "tag status unk-tag", S.spTag(bad.length));
+      if (clean) { status.textContent = ""; if (clean.parentNode) clean.remove(); }
+      status.appendChild(tag);
+      var box = h("div", "word-check"), p = h("p", "wc-words");
+      bad.forEach(function (w, i) { if (i) p.appendChild(document.createTextNode(", ")); p.appendChild(ko(h("b", null, w))); });
+      box.appendChild(p); box.appendChild(h("p", "note", S.spNote(bad.length)));
+      status.insertAdjacentElement("afterend", box);
+    });
+  }
   function segTip(seg, g, issues) {
     var S = s(), head, body = [], card = null, lvl = null, tip = h("span", "tip");
-    if (seg.c === "bad" || seg.c === "ok" || seg.c === "tone") {
+    if (seg.c === "unk") { head = S.spTipTitle; body.push(S.spTip); }
+    else if (seg.c === "bad" || seg.c === "ok" || seg.c === "tone") {
       head = seg.c === "bad" ? S.tipBad : seg.c === "tone" ? S.tipTone : S.tipOk;
       var it = issueFor(issues, wordOf(g), seg.c === "ok" ? "ok" : "bad");
       if (it) { body.push(issueText(S, it)); card = issueCard(it); }
@@ -807,7 +833,7 @@
 
     ta.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } };
     growSoon(ta);
-    ta.oninput = function () { draft.text = ta.value; grow(ta); cnt.paint(); clr.hidden = !ta.value; if (draft.checked) show(); };
+    ta.oninput = function () { draft.text = ta.value; grow(ta); cnt.paint(); clr.hidden = !ta.value; if (draft.checked) show(); if (JE.spell) JE.spell.warm(); };
 
     /* Grammar cards for the checked sentence (2026-11-30, replaces "Popular grammar cards"):
        the cards of its fixes first, then of every particle / ending marked in the sentence and in Try this. */
@@ -1124,7 +1150,8 @@
     var head = h("div", "h", S.checked);
     if (teacher || nativeConfirmed(text, sit.preset)) head.appendChild(nativeBadge());
     res.appendChild(head);
-    res.appendChild(sentenceEl(toneGroups(a.orig, a.issues, "bad"), a.issues));
+    var sentP = sentenceEl(toneGroups(a.orig, a.issues, "bad"), a.issues);
+    res.appendChild(sentP);
 
     /* Result status: Correct (green) / Incorrect · n (red). Replaces the situation tag (user request 2026-11-25). */
     var assumed = h("div", "row"); assumed.style.marginTop = "8px";
@@ -1136,7 +1163,9 @@
     if (!n) assumed.appendChild(h("span", "tag status " + (sure ? "ok" : "unsure"), sure ? S.statusCorrect : S.statusNoIssues));
     /* "Assumed: already happened (past)" tag removed 2026-12-11 (user): WHY already explains a past-tense fix. */
     res.appendChild(assumed);
-    if (!n && !sure) res.appendChild(h("p", "note", S.noIssuesNote));
+    var cleanNote = null;
+    if (!n && !sure) { cleanNote = h("p", "note", S.noIssuesNote); res.appendChild(cleanNote); }
+    if (!sure) wordCheck(res, text, a, sentP, assumed, cleanNote);
 
     /* Two options (2026-11-30, user: 피곤하니까 쉬어 is fine too): when an ending nuance changed the ending,
        also show the tone-only answer first, if it differs from both the nuance answer and the learner's sentence. */
@@ -2622,8 +2651,8 @@
   }
 
   /* ---------- my page ---------- */
-  var RULE_TAG = { topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", learned: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style", futureGet: "past", goGet: "past", beoryeoSeo: "reason", irreg: "past", vowelJoin: "past", nativeNum: "style", motAdj: "style", qTopic: "topicSubj", quote: "style", nikkaFeel: "reason", giveMe: "style", placeAt: "place", reoRyeogo: "reason", nde: "past", callTo: "obj", timeTake: "topicSubj", carryObj: "obj", byMeans: "place", withPerson: "obj", transObj: "obj", pastWord: "past", likeAdj: "style", expAdn: "past", pastAdn: "past", adjAdn: "past", lDrop: "past", ryeomyeon: "reason", becauseN: "obj", endPart: "obj", yeotda: "style", missPerson: "topicSubj", borrowOnce: "style", beAdj: "style", asSoonAs: "style", pastBecause: "reason", jiTime: "topicSubj", timeAt: "place", interestIn: "obj", adnNoun: "style", giveTo: "obj", untilPart: "topicSubj", askTo: "obj", thanCmp: "obj", sendTo: "obj", giveToN: "obj", wordsOf: "topicSubj", teachLearn: "style", pastBut: "past", futureIf: "past", thanksBecause: "reason", adjHada: "style", goSeo: "reason", sickState: "past", aboutE: "place", giveTake: "obj", answerTo: "obj", toPerson: "obj", ifFuture: "past", angryAt: "style", likeMind: "style", jiSince: "past", futureBecause: "past", notPastPlan: "past", haveSubj: "topicSubj", usedTo: "obj", agreeTo: "obj", sendWith: "obj", meetObj: "obj", helpSo: "topicSubj", mistakeIn: "place", promiseWith: "obj", honTo: "style", promiseDo: "style", lookUp: "obj", futureBut: "past", rainSeo: "style", photoFor: "style", meetSeo: "style", skillObj: "obj", funSubj: "topicSubj", toGive: "obj", doPart: "topicSubj", forExample: "style", anSpell: "style", iraseo: "style", pastOnce: "past", loseObj: "obj", giBecause: "style", midEnd: "style", jamaja: "style", lDropDa: "style", noObj: "topicSubj", thingObj: "obj", honSi: "style", adnPres: "style", mustBe: "style", giBefore: "style", futAdn: "past", adnNow: "past", langRo: "obj", geDoe: "style", becomeJi: "style", doorPass: "style", catchAct: "style", hearPass: "style", sitState: "style", sleepObj: "style", dblObj: "obj", feelSelf: "style", challengeE: "obj", hardMeet: "style" };
-  var RULE_KIND = { endPart: "particle", topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending", futureGet: "ending", goGet: "ending", beoryeoSeo: "ending", irreg: "ending", vowelJoin: "ending", nativeNum: "particle", motAdj: "particle", qTopic: "particle", quote: "ending", nikkaFeel: "ending", giveMe: "ending", placeAt: "particle", reoRyeogo: "ending", nde: "ending", callTo: "particle", timeTake: "particle", carryObj: "particle", byMeans: "particle", withPerson: "particle", transObj: "particle", pastWord: "ending", likeAdj: "ending", expAdn: "ending", pastAdn: "ending", adjAdn: "ending", lDrop: "ending", ryeomyeon: "ending", becauseN: "particle", yeotda: "ending", missPerson: "particle", borrowOnce: "ending", beAdj: "ending", asSoonAs: "ending", pastBecause: "ending", jiTime: "particle", timeAt: "particle", interestIn: "particle", adnNoun: "ending", giveTo: "particle", untilPart: "particle", askTo: "particle", thanCmp: "particle", sendTo: "particle", giveToN: "particle", wordsOf: "particle", teachLearn: "ending", pastBut: "ending", futureIf: "ending", thanksBecause: "ending", adjHada: "ending", goSeo: "ending", sickState: "ending", aboutE: "particle", giveTake: "particle", answerTo: "particle", toPerson: "particle", ifFuture: "ending", angryAt: "ending", likeMind: "ending", jiSince: "ending", futureBecause: "ending", notPastPlan: "ending", haveSubj: "particle", usedTo: "particle", agreeTo: "particle", sendWith: "particle", meetObj: "particle", helpSo: "particle", mistakeIn: "particle", promiseWith: "particle", honTo: "particle", promiseDo: "ending", lookUp: "particle", futureBut: "ending", rainSeo: "ending", photoFor: "ending", meetSeo: "ending", skillObj: "particle", funSubj: "particle", toGive: "particle", doPart: "particle", forExample: "ending", anSpell: "ending", iraseo: "ending", pastOnce: "ending", loseObj: "particle", giBecause: "ending", midEnd: "ending", jamaja: "ending", lDropDa: "ending", noObj: "particle", thingObj: "particle", honSi: "ending", adnPres: "ending", mustBe: "ending", giBefore: "ending", futAdn: "ending", adnNow: "ending", langRo: "particle", geDoe: "ending", becomeJi: "ending", doorPass: "ending", catchAct: "ending", hearPass: "ending", sitState: "ending", sleepObj: "ending", dblObj: "particle", feelSelf: "ending", challengeE: "particle", hardMeet: "ending" };
+  var RULE_TAG = { stemMix: "style", topic: "topicSubj", subj: "topicSubj", obj: "obj", place: "place", tense: "past", adj: "past", reason: "reason", level: "style", pronoun: "style", spell: "past", spellNida: "style", spellWord: "style", learned: "style", dblPart: "topicSubj", helpObj: "obj", likeObj: "obj", eatObj: "obj", thingTopic: "topicSubj", pastAfter: "past", letsSelf: "style", futureGet: "past", goGet: "past", beoryeoSeo: "reason", irreg: "past", vowelJoin: "past", nativeNum: "style", motAdj: "style", qTopic: "topicSubj", quote: "style", nikkaFeel: "reason", giveMe: "style", placeAt: "place", reoRyeogo: "reason", nde: "past", callTo: "obj", timeTake: "topicSubj", carryObj: "obj", byMeans: "place", withPerson: "obj", transObj: "obj", pastWord: "past", likeAdj: "style", expAdn: "past", pastAdn: "past", adjAdn: "past", lDrop: "past", ryeomyeon: "reason", becauseN: "obj", endPart: "obj", yeotda: "style", missPerson: "topicSubj", borrowOnce: "style", beAdj: "style", asSoonAs: "style", pastBecause: "reason", jiTime: "topicSubj", timeAt: "place", interestIn: "obj", adnNoun: "style", giveTo: "obj", untilPart: "topicSubj", askTo: "obj", thanCmp: "obj", sendTo: "obj", giveToN: "obj", wordsOf: "topicSubj", teachLearn: "style", pastBut: "past", futureIf: "past", thanksBecause: "reason", adjHada: "style", goSeo: "reason", sickState: "past", aboutE: "place", giveTake: "obj", answerTo: "obj", toPerson: "obj", ifFuture: "past", angryAt: "style", likeMind: "style", jiSince: "past", futureBecause: "past", notPastPlan: "past", haveSubj: "topicSubj", usedTo: "obj", agreeTo: "obj", sendWith: "obj", meetObj: "obj", helpSo: "topicSubj", mistakeIn: "place", promiseWith: "obj", honTo: "style", promiseDo: "style", lookUp: "obj", futureBut: "past", rainSeo: "style", photoFor: "style", meetSeo: "style", skillObj: "obj", funSubj: "topicSubj", toGive: "obj", doPart: "topicSubj", forExample: "style", anSpell: "style", iraseo: "style", pastOnce: "past", loseObj: "obj", giBecause: "style", midEnd: "style", jamaja: "style", lDropDa: "style", noObj: "topicSubj", thingObj: "obj", honSi: "style", adnPres: "style", mustBe: "style", giBefore: "style", futAdn: "past", adnNow: "past", langRo: "obj", geDoe: "style", becomeJi: "style", doorPass: "style", catchAct: "style", hearPass: "style", sitState: "style", sleepObj: "style", dblObj: "obj", feelSelf: "style", challengeE: "obj", hardMeet: "style" };
+  var RULE_KIND = { stemMix: "ending", endPart: "particle", topic: "particle", subj: "particle", obj: "particle", place: "particle", tense: "ending", adj: "ending", reason: "ending", level: "ending", pronoun: "particle", spell: "ending", spellNida: "ending", dblPart: "particle", helpObj: "particle", likeObj: "particle", eatObj: "particle", feelGood: "ending", formFix: "ending", dictVerb: "ending", thingTopic: "particle", pastAfter: "ending", letsSelf: "ending", futureGet: "ending", goGet: "ending", beoryeoSeo: "ending", irreg: "ending", vowelJoin: "ending", nativeNum: "particle", motAdj: "particle", qTopic: "particle", quote: "ending", nikkaFeel: "ending", giveMe: "ending", placeAt: "particle", reoRyeogo: "ending", nde: "ending", callTo: "particle", timeTake: "particle", carryObj: "particle", byMeans: "particle", withPerson: "particle", transObj: "particle", pastWord: "ending", likeAdj: "ending", expAdn: "ending", pastAdn: "ending", adjAdn: "ending", lDrop: "ending", ryeomyeon: "ending", becauseN: "particle", yeotda: "ending", missPerson: "particle", borrowOnce: "ending", beAdj: "ending", asSoonAs: "ending", pastBecause: "ending", jiTime: "particle", timeAt: "particle", interestIn: "particle", adnNoun: "ending", giveTo: "particle", untilPart: "particle", askTo: "particle", thanCmp: "particle", sendTo: "particle", giveToN: "particle", wordsOf: "particle", teachLearn: "ending", pastBut: "ending", futureIf: "ending", thanksBecause: "ending", adjHada: "ending", goSeo: "ending", sickState: "ending", aboutE: "particle", giveTake: "particle", answerTo: "particle", toPerson: "particle", ifFuture: "ending", angryAt: "ending", likeMind: "ending", jiSince: "ending", futureBecause: "ending", notPastPlan: "ending", haveSubj: "particle", usedTo: "particle", agreeTo: "particle", sendWith: "particle", meetObj: "particle", helpSo: "particle", mistakeIn: "particle", promiseWith: "particle", honTo: "particle", promiseDo: "ending", lookUp: "particle", futureBut: "ending", rainSeo: "ending", photoFor: "ending", meetSeo: "ending", skillObj: "particle", funSubj: "particle", toGive: "particle", doPart: "particle", forExample: "ending", anSpell: "ending", iraseo: "ending", pastOnce: "ending", loseObj: "particle", giBecause: "ending", midEnd: "ending", jamaja: "ending", lDropDa: "ending", noObj: "particle", thingObj: "particle", honSi: "ending", adnPres: "ending", mustBe: "ending", giBefore: "ending", futAdn: "ending", adnNow: "ending", langRo: "particle", geDoe: "ending", becomeJi: "ending", doorPass: "ending", catchAct: "ending", hearPass: "ending", sitState: "ending", sleepObj: "ending", dblObj: "particle", feelSelf: "ending", challengeE: "particle", hardMeet: "ending" };
   function noteKinds(n) { return unique(n.issues.map(function (i) { return RULE_KIND[i.rule]; }).filter(Boolean)); }
   function noteTags(n) {
     var t = n.issues.map(function (i) { return RULE_TAG[i.rule]; });
@@ -3195,6 +3224,7 @@
       else if (it.rule === "doorPass") { key = "doorPass"; label = "닫히다 / 열리다"; }
       else if (it.rule === "catchAct") { key = "catchAct"; label = "잡다 / 잡히다"; }
       else if (it.rule === "hearPass") { key = "hearPass"; label = "듣다 / 들리다"; }
+      else if (it.rule === "stemMix") { key = "stemMix"; label = "활용"; }
       else if (it.rule === "sitState") { key = "sitState"; label = "-아/어 있다"; }
       else if (it.rule === "sleepObj") { key = "sleepObj"; label = "잠을 자다"; }
       else if (it.rule === "dblObj") { key = "dblObj"; label = "을/를"; }
@@ -3524,7 +3554,14 @@
   window.addEventListener("hashchange", function () { closeSheet(); closePopups(); route(); window.scrollTo(0, 0); });
   applyStatic();
   paidReturn();
+  /* 2026-12-28: a sentence typed on /korean-grammar-checker/ (tools/build-grammar-pages.py) waits under DRAFT_KEY with go: 1.
+     A guest finds it in the box and gets the login window once, as if Check had been pressed here. A logged-in learner's
+     sentence runs when the account is loaded (AUTH.onChange). */
+  var arrived = false;
+  try { arrived = !!(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") || {}).go; } catch (e) {}
+  if (!user()) restoreDraft();
   route();
+  if (arrived && !user() && currentRoute() === "check" && !isSample(draft.text.trim())) needLogin("check");
   checkNotifs(true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".bell.open")) closeBells(); });
 })();

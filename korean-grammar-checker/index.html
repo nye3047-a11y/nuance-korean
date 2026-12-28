@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korean Grammar Checker: particles, endings and why · Nuance Korean</title>
+<meta name="description" content="Free Korean grammar checker for learners. Type a sentence and see which particle, ending or spelling to fix, and why, explained in simple English.">
+<link rel="canonical" href="https://nuancekorean.com/korean-grammar-checker/">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#faf9f5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nuance Korean">
+<meta property="og:title" content="Korean Grammar Checker: particles, endings and why">
+<meta property="og:description" content="Free Korean grammar checker for learners. Type a sentence and see which particle, ending or spelling to fix, and why, explained in simple English.">
+<meta property="og:url" content="https://nuancekorean.com/korean-grammar-checker/">
+<meta property="og:image" content="https://nuancekorean.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
+<link rel="stylesheet" href="/css/style.css?v=3543b8fc">
+<style>
+.kc-form { display: grid; gap: 12px; margin-top: 24px; }
+.kc-form label { font-weight: 600; }
+.kc-form textarea { width: 100%; box-sizing: border-box; font-size: 18px; line-height: 1.6; resize: vertical; }
+.kc-form .note { margin: 0; }
+.kc-form .note.bad { color: var(--link); font-weight: 600; }
+.kc-ex { padding: 16px 0; border-top: 1px solid var(--hairline); }
+.kc-ex:first-of-type { border-top: 0; }
+.kc-ex p { margin: 0 0 6px; }
+.kc-ex .x, .kc-ex .v { margin-right: 8px; }
+.kc-ex .x { color: #b3402a; }
+.kc-ex .v { color: #3f7d4e; }
+.kc-steps { padding-left: 20px; display: grid; gap: 10px; margin: 0; }
+.guide-card h3 { font-size: 17px; margin: 18px 0 4px; }
+.guide-card h3 + p { margin: 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/"><b>Nuance Korean</b><small lang="ko">조사·어미</small></a>
+    <a class="btn guide-check" href="/#check">Sentence Check</a>
+  </div>
+</header>
+<main>
+<section class="hero"><div class="wrap detail">
+  <h1>Korean grammar checker</h1>
+  <p class="lead">Type a Korean sentence. See what to fix, and why, in simple English.</p>
+  <form class="card kc-form" id="kcForm" action="/" method="get">
+    <label for="kcText">Your Korean sentence</label>
+    <textarea id="kcText" lang="ko" rows="3" maxlength="300" placeholder="어제 친구를 만나는데 너무 재미있었어요."></textarea>
+    <p class="note" id="kcMsg" role="status" aria-live="polite">Please don’t type personal information.</p>
+    <button type="submit" class="btn pri lg">Check my sentence</button>
+    <p class="note">Your sentence opens in our checker. A free account gives you 5 checks a day, and no password is needed.</p>
+  </form>
+  <div class="card guide-card">
+    <h2 class="h">Mistakes it finds</h2><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>학교에 공부해요</p><p class="sentence" lang="ko"><span class="v">✓</span>학교에서 공부해요</p><p class="translation">Studying is an action, so the place takes 에서.</p><a href="/grammar/e-eseo/">에 vs 에서: Korean place particles →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>친구은 친절해요</p><p class="sentence" lang="ko"><span class="v">✓</span>친구는 친절해요</p><p class="translation">친구 ends in a vowel, so use 는.</p><a href="/grammar/eun-neun/">Korean topic particle 은/는 →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>어제 친구를 만나는데 재미있었어요</p><p class="sentence" lang="ko"><span class="v">✓</span>어제 친구를 만났는데 재미있었어요</p><p class="translation">The meeting is already over, so use the past form.</p><a href="/grammar/past-neunde/">-았/었는데 in Korean: -는데 in the past →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>피곤해서 쉬세요</p><p class="sentence" lang="ko"><span class="v">✓</span>피곤하니까 쉬세요</p><p class="translation">Requests and suggestions need -(으)니까.</p><a href="/grammar/aseo-nikka/">-아/어서 vs -(으)니까: saying “because” in Korean →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>책를 읽어요</p><p class="sentence" lang="ko"><span class="v">✓</span>책을 읽어요</p><p class="translation">책 ends in a consonant, so use 을.</p><a href="/grammar/eul-reul/">Korean object particle 을/를 →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>누가 왔어요? — 민수는 왔어요.</p><p class="sentence" lang="ko"><span class="v">✓</span>누가 왔어요? — 민수가 왔어요.</p><p class="translation">When the answer to “who?” is the new information, use 이/가.</p><a href="/grammar/i-ga/">Korean subject particle 이/가 →</a></div>
+  </div>
+  <div class="card guide-card">
+    <h2 class="h">How it works</h2>
+    <ol class="kc-steps"><li><b>Write a sentence.</b> You can also choose who you are talking to: a friend, someone you want to be polite to, or your boss.</li><li><b>See the fix.</b> The part to change is highlighted, with a corrected sentence next to it.</li><li><b>Learn why.</b> Every fix comes with a short reason and, when there is one, a grammar card.</li></ol>
+  </div>
+  <div class="card guide-card">
+    <h2 class="h">Questions</h2><h3>Is it free?</h3><p>Yes. The six example sentences on the site work without an account. With a free account you can check 5 of your own sentences every day. After that, one check costs 1 credit. There is no subscription.</p><h3>What does it check?</h3><p>Particles (은/는, 이/가, 을/를, 에/에서 and more), verb and sentence endings, speech level (반말, 해요체, 하십시오체) and common spelling mistakes.</p><h3>Can it be wrong?</h3><p>Yes. It works with grammar rules and it can miss mistakes, especially word choice and word order. Answers marked ✅ were confirmed by a native Korean teacher.</p><h3>Can a person check my Korean?</h3><p>Yes. You can ask a native Korean teacher about a sentence, or send a recording of your voice. This uses credits. Answers usually arrive within 12 hours on weekdays.</p><h3>Do I need a Korean keyboard?</h3><p>You need to type in Hangul. On a phone, add Korean in your keyboard settings. On a computer, add Korean as an input language.</p>
+  </div>
+  <div class="row guide-act"><a class="btn pri" href="#kcText">Check my sentence</a><a class="btn" href="/grammar/">Korean grammar guide</a></div>
+</div></section>
+</main>
+<footer class="site guide-foot">
+  <div class="wrap">
+    <div class="fine">
+      <p><a href="/">Nuance Korean</a> · <a href="/korean-grammar-checker/">Korean grammar checker</a> · <a href="/grammar/">Grammar guide</a> · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a> · <a href="mailto:support@nuancekorean.com">support@nuancekorean.com</a></p>
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  var f = document.getElementById("kcForm"), t = document.getElementById("kcText"), m = document.getElementById("kcMsg");
+  /* keep the name of the ad link (?from=...) on the way to the site */
+  var from = (/[?&]from=([A-Za-z0-9_-]{1,32})(?:&|$)/.exec(location.search) || [])[1], q = from ? "?from=" + from : "";
+  if (q) document.querySelectorAll('a[href^="/#"]').forEach(function (a) { a.setAttribute("href", "/" + q + a.getAttribute("href").slice(1)); });
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = t.value.trim();
+    if (!/[가-힣]/.test(v)) { m.textContent = "Please type a sentence in Korean (Hangul)."; m.className = "note bad"; t.focus(); return; }
+    try { sessionStorage.setItem("nk_draft_before_login", JSON.stringify({ text: v, run: "check", go: 1 })); } catch (e) {}
+    location.href = "/" + q + "#check";
+  });
+})();
+</script>
+</body>
+</html>

@@ -1145,3 +1145,11 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .buy-points { margin-top: var(--s-md); }
 .book-home { margin: var(--s-md) 0; }
 .book-card .buy-closed p { margin: 0; }
+
+/* 2026-12-28 word check: not in the dictionary (grey dotted line, never red) */
+.sentence .unk { text-decoration: underline dotted var(--muted); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.tag.status.unk-tag { background: var(--surface-soft); color: var(--ink); border: 1px dashed var(--muted); }
+.word-check { margin: 12px 0 20px; padding: 10px 14px; border-left: 3px dotted var(--muted); }
+.word-check p { margin: 0; }
+.word-check .wc-words { font-size: 17px; color: var(--ink); }
+.word-check .note { margin-top: 4px; }

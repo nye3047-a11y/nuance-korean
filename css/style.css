@@ -806,7 +806,7 @@ dialog.site-report { width: min(520px, 94vw); }
 .ask-more p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--body); }
 .ask-more .btn { grid-column: 2; justify-self: start; }
 .ask-more .chip-cost { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500;
-  background: rgba(255, 255, 255, 0.22); color: var(--on-primary); }
+  background: #fff; color: #8a3f29; } /* 2026-12-28: darker text on white, was too faint */
 @media (max-width: 640px) { .ask-more { padding: var(--s-md); } .ask-more .btn { grid-column: 1 / -1; justify-self: stretch; } }
 @media (prefers-color-scheme: dark) { .ask-more { background: rgba(204, 120, 92, 0.16); border-color: rgba(204, 120, 92, 0.5); } }
 :root[data-theme="dark"] .ask-more { background: rgba(204, 120, 92, 0.16); border-color: rgba(204, 120, 92, 0.5); }
@@ -1085,7 +1085,7 @@ h2.h { font-family: inherit; }
 /* ---------- 2026-12-23: cut-off text and uneven spots ---------- */
 /* long email addresses wrap in every language */
 .hero .lead, .long-word { overflow-wrap: anywhere; min-width: 0; }
-html[lang="ja"] .lead, html[lang="ja"] .note { word-break: auto-phrase; }
+html[lang="ja"] .lead, html[lang="ja"] .note, html[lang="ja"] dialog h2 { word-break: auto-phrase; }
 /* the bell opened inside the phone menu: list, credits, then the two buttons side by side */
 .sheet .auth:has(.bell.open) .credit { grid-column: 1 / -1; justify-self: start; }
 .sheet .auth .bell-head .btn { width: auto; height: auto; min-height: 36px; border-color: transparent; }
@@ -1140,3 +1140,8 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .buy-closed { padding: var(--s-md); border-left: 3px solid var(--primary); background: var(--surface-white); border-radius: var(--r-md); margin: var(--s-sm) 0; }
 .buy-closed p { margin: 0 0 var(--s-sm); }
 #buyCountry { width: 100%; font-size: 16px; }
+
+/* 2026-12-28: payment popup spacing, country question before the lesson calendar */
+.buy-points { margin-top: var(--s-md); }
+.book-home { margin: var(--s-md) 0; }
+.book-card .buy-closed p { margin: 0; }

@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var JE = window.JE, I18N = JE.I18N, CARDS = JE.CARDS, analyzer = JE.analyzer, ST = JE.state;
-  var LANGS = [["en", "EN"], ["ja", "日本語"], ["zh", "中文"]];
+  var LANGS = [["en", "EN"], ["ja", "日本語"], ["zh", "简体"], ["zh-Hant", "繁體"]];
   /* Situation picker (2026-11-30): row 1 = speech level, row 2 = ending nuance.
      Stored as one key: "polite", "polite+soft", "+recall", "casual+custom" … (js/analyzer.js splitPreset). */
   var LEVEL_KEYS = ["casual", "polite", "formal"];
@@ -49,6 +49,10 @@
   ];
   var LESSON_HOURS = [[1, 15, 18], [2, 13, 19], [3, 15, 18], [5, 13, 19]]; /* [weekday 0=Sun, from, to] in Korea time */
   var LESSON_CANCEL_H = 12;
+  /* 2026-12-28 (owner): no 1:1 lessons for learners living in the EU or the UK (tax and consumer rules not settled).
+     The learner says where they live before the calendar opens; Cal.com asks once more. */
+  var LESSON_CLOSED = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GF GP MQ RE MC GB".split(" ");
+  var HOME_KEY = "nk_home_v1";
 
   /* ---------- small helpers ---------- */
   var $ = function (q) { return document.querySelector(q); };
@@ -102,11 +106,12 @@
     return p;
   }
   /* "Terms of service · Refund policy" links (2026-12-02), shown next to prices. */
-  function legalLinks() {
+  function legalLinks(newTab) { /* newTab: inside a popup, so the popup stays open */
     var p = h("p", "note legal-links");
     p.appendChild(link("", s().termsLink, "#terms"));
     p.appendChild(document.createTextNode(" · "));
     p.appendChild(link("", s().refundLink, "#refund"));
+    if (newTab) p.querySelectorAll("a").forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
     return p;
   }
   /* Japanese and Chinese have no spaces, so a title could break inside a word: keep each phrase (up to 、。？！， or a "|" in the text) on one line. */
@@ -158,12 +163,14 @@
   function pickLang() {
     var saved = ST.get().settings.lang, codes = LANGS.map(function (l) { return l[0]; });
     if (codes.indexOf(saved) >= 0) return saved;
-    var nav = (navigator.language || "en").slice(0, 2);
+    var full = navigator.language || "en", nav = full.slice(0, 2);
+    if (nav === "zh" && /hant|-(tw|hk|mo)\b/i.test(full) && codes.indexOf("zh-Hant") >= 0) return "zh-Hant";
     return codes.indexOf(nav) >= 0 ? nav : "en";
   }
   var lang = pickLang();
   function s() { return I18N[lang]; }
-  function tr(obj) { return obj ? (obj[lang] || obj.en) : ""; }
+  /* Traditional Chinese is made from the Simplified text (js/zh-hant.js). */
+  function tr(obj) { return !obj ? "" : obj[lang] || (lang === "zh-Hant" && obj.zh ? JE.toHant(obj.zh) : obj.en); }
   function setLang(l) { lang = l; ST.setSetting("lang", l); closeSheet(); applyStatic(); route(); }
   function user() { return ST.get().user; }
 
@@ -611,7 +618,7 @@
     } else {
       head = seg.c === "part" ? S.particle : S.ending;
       card = cardById(seg.c === "part" ? PART_CARD[seg.t] : endCard(wordOf(g)));
-      if (card) body.push(card.summary[lang] || card.summary.en);
+      if (card) body.push(tr(card.summary));
       else {
         if (seg.c === "end") lvl = /니다$/.test(seg.t) ? S.levelName.formal : /요$/.test(seg.t) ? S.levelName.polite : null;
         body.push(seg.c === "part" ? S.tipPart : S.tipEnd);
@@ -1149,7 +1156,7 @@
       var f = h("div", "fix");
       f.appendChild(sentenceEl(toneGroups(a.fixed, a.issues, "ok"), a.issues));
       var known = KNOWN[a.correctedText];
-      if (known) f.appendChild(h("p", "translation", known[lang]));
+      if (known) f.appendChild(h("p", "translation", tr(known)));
       res.appendChild(f);
       if (simple) res.appendChild(h("p", "note opt-note", S.optNote(S.nuanceChips[ctx.nuance.key][0])));
     }
@@ -1519,11 +1526,26 @@
       card.appendChild(gate);
       return card;
     }
+    var f = h("div", "field book-home"), fl = h("label", null, S.bkHome); fl.setAttribute("for", "bookHome"); f.appendChild(fl);
+    var home = h("select"); home.id = "bookHome"; home.appendChild(new Option(S.buyPick, ""));
+    countryNames().forEach(function (c) { home.appendChild(new Option(c.name, c.code)); });
+    try { home.value = localStorage.getItem(HOME_KEY) || ""; } catch (e) {}
+    if (home.selectedIndex < 0) home.value = "";
+    f.appendChild(home); card.appendChild(f);
+    var closed = h("div", "buy-closed"); closed.setAttribute("aria-live", "polite"); card.appendChild(closed);
+    function gateHome() {
+      var no = LESSON_CLOSED.indexOf(home.value) >= 0, ok = !!home.value && !no;
+      closed.textContent = "";
+      if (no) closed.appendChild(h("p", null, S.bkClosed));
+      seg.hidden = holder.hidden = foot.hidden = !ok;
+      if (ok) draw(); else holder.textContent = "";
+    }
+    home.addEventListener("change", function () { try { localStorage.setItem(HOME_KEY, home.value); } catch (e) {} gateHome(); });
     card.appendChild(seg); card.appendChild(holder);
     foot.appendChild(document.createTextNode(S.bkSameEmail + " "));
     foot.appendChild(link(null, S.bkMine, "#my-lessons"));
     card.appendChild(foot);
-    setTimeout(draw, 0);
+    setTimeout(gateHome, 0);
     return card;
   }
   function toPlansBtn(cls) {
@@ -1555,7 +1577,7 @@
     var hrs = h("div", "card lesson-hours");
     hrs.appendChild(h("h3", null, S.lpHoursTitle));
     var here = (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), seoul = here === "Asia/Seoul";
-    var loc = lang === "ja" ? "ja-JP" : lang === "zh" ? "zh-CN" : "en-US";
+    var loc = lang === "ja" ? "ja-JP" : lang === "zh" ? "zh-CN" : lang === "zh-Hant" ? "zh-TW" : "en-US";
     function at(day, hour, tz, withDay) {
       /* 2026-01-04 is a Sunday; hour is Korea time (UTC+9) */
       var d = new Date(Date.UTC(2026, 0, 4 + day, hour - 9));
@@ -1577,7 +1599,7 @@
     hrs.appendChild(h("p", "note", S.lpHoursNote));
     var pol = h("div", "card lesson-rules");
     pol.appendChild(h("h3", null, S.lpRulesTitle));
-    var ul = h("ul", "facts"); S.lpRules(LESSON_CANCEL_H).forEach(function (x) { ul.appendChild(h("li", null, x)); });
+    var ul = h("ul", "facts"); S.lpRules(LESSON_CANCEL_H).concat([S.lpNoEu]).forEach(function (x) { ul.appendChild(h("li", null, x)); });
     pol.appendChild(ul);
     g2.appendChild(hrs); g2.appendChild(pol);
     sec.inner.appendChild(g2);
@@ -1732,8 +1754,8 @@
     if (!d) { d = document.createElement("dialog"); d.id = "notifyDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
     d.textContent = "";
     d.setAttribute("aria-labelledby", "notifyTitle");
-    var t = h("h2", null, S.notifyTitle); t.id = "notifyTitle"; d.appendChild(t);
-    d.appendChild(h("p", null, S.notifyBody));
+    var t = h("h2", null, country ? S.notifyTitleC : S.notifyTitle); t.id = "notifyTitle"; d.appendChild(t);
+    d.appendChild(h("p", null, country ? S.notifyBodyC : S.notifyBody)); /* country: sales are open, just not there (2026-12-28) */
     var box = h("div", "tutor-sending");
     box.appendChild(h("div", "h", S.notifyPackLbl));
     box.appendChild(h("p", null, S.packNames[i] + " · " + S.packLabel(p) + " · $" + p.price));
@@ -1754,7 +1776,7 @@
       });
       var w = waitlisted(); if (w.indexOf(p.credits) < 0) w.push(p.credits);
       try { localStorage.setItem(WAIT_KEY, JSON.stringify(w)); } catch (e) {}
-      toast(S.notifyThanks);
+      toast(country ? S.notifyThanksC : S.notifyThanks);
       if (srcBtn) { srcBtn.textContent = "✓ " + S.notifyDone; srcBtn.disabled = true; }
     }));
     row.appendChild(btn("", S.upLater, function () { d.close(); }));
@@ -1775,6 +1797,8 @@
     var p = s().packs[i];
     return btn(cls, s().buyBtn(p.price), function () { openBuy(i); });
   }
+  var buyReset = null;
+  window.addEventListener("pageshow", function (e) { if (e.persisted && buyReset) buyReset(); });
   function openBuy(i) {
     var S = s(), p = S.packs[i], d = $("#buyDlg");
     if (!user() || !ST.isServer()) { toast(S.buyLoginFirst); openDlg("login", function () { openBuy(i); }); return; }
@@ -1819,13 +1843,23 @@
     }
     sel.addEventListener("change", function () { try { localStorage.setItem(COUNTRY_KEY, sel.value); } catch (e) {} paint(); });
     paint();
-    AUTH.rpc("pay_open_countries").then(function (r) { if (Array.isArray(r)) { open = r; paint(); } else toast(S.payErr.network); });
+    function loadOpen() {
+      AUTH.rpc("pay_open_countries").then(function (r) {
+        if (Array.isArray(r)) { open = r; paint(); return; }
+        why.textContent = "";
+        why.appendChild(h("p", null, S.buyListFail));
+        why.appendChild(btn("", S.buyRetry, function () { why.textContent = ""; loadOpen(); }));
+      });
+    }
+    loadOpen();
+    /* Back button from PayPal: Safari and Firefox show this page as it was left, so wake the button up again. */
+    buyReset = function () { go.textContent = S.buyGo; paint(); };
     row.appendChild(go);
     row.appendChild(btn("", S.upLater, function () { d.close(); }));
     d.appendChild(row);
-    d.appendChild(legalLinks());
+    d.appendChild(legalLinks(true));
     d.showModal();
-    (sel.value ? go : sel).focus();
+    (sel.value && !go.disabled ? go : sel).focus();
   }
   /* Country names in the page's language, from the browser (codes PayPal knows; closed ones are listed too). */
   var COUNTRY_KEY = "nk_country_v1", PAY_KEY = "nk_paypal_v1";
@@ -2807,7 +2841,7 @@
     w.appendChild(top);
     var box = h("div", "ml-list"); box.appendChild(h("p", "note", S.mlLoading)); w.appendChild(box);
     var here = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Seoul";
-    var loc = lang === "ja" ? "ja-JP" : lang === "zh" ? "zh-CN" : "en-US";
+    var loc = lang === "ja" ? "ja-JP" : lang === "zh" ? "zh-CN" : lang === "zh-Hant" ? "zh-TW" : "en-US";
     function when(d, tz, withTz) {
       var o = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz };
       if (withTz) o.timeZoneName = "short";
@@ -3363,7 +3397,7 @@
     }, [1]);
     use.classList.add("cr-use");
     var pay = table(S.purchasesTitle, cr.purchases, function (p) {
-      return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : p.kind === "admin" ? S.purchaseAdmin : p.kind === "refund" ? S.purchaseRefund : S.purchaseTopup, "+" + p.credits, money(p.amount)];
+      return [fmtDate(p.at), p.kind === "welcome" ? S.purchaseWelcome : p.kind === "admin" ? S.purchaseAdmin : p.kind === "refund" ? S.purchaseRefund : S.purchaseTopup, "+" + p.credits, p.kind === "refund" ? "–" : money(p.amount)];
     }, []);
     /* Refund box right under Payments & purchases (2026-12-10): opens the refund guide. */
     pay.classList.add("cr-pay"); right.appendChild(pay);

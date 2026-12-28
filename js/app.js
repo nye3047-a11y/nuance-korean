@@ -47,7 +47,7 @@
     { min: 30, price: 15, cal: "https://cal.com/nuancekorean/lesson-30" },
     { min: 50, price: 25, cal: "https://cal.com/nuancekorean/lesson-50" }
   ];
-  var LESSON_HOURS = [[1, 15, 18], [2, 13, 19], [3, 15, 18], [5, 13, 19]]; /* [weekday 0=Sun, from, to] in Korea time */
+  var LESSON_HOURS = [[1, 15, 18], [2, 15, 18], [3, 15, 18], [5, 13, 19]]; /* [weekday 0=Sun, from, to] in Korea time */
   var LESSON_CANCEL_H = 12;
   /* 2026-12-28 (owner): no 1:1 lessons for learners living in the EU or the UK (tax and consumer rules not settled).
      The learner says where they live before the calendar opens; Cal.com asks once more. */

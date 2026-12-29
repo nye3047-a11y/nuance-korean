@@ -1952,6 +1952,7 @@
     [/^위하서$/, "위해서"], [/^하요$/, "해요"], [/^같[애에](?=(요|서)?$)/, "같아"], [/^많이(가|를|을)$/, "많이"], [/^([가-힣]+게)히$/, "$1"], /* 2026-12-29, second wrong-sentence test */
     [/^안녕하세오$/, "안녕하세요"], [/^삿(?=(어|다|습|는데|지만))/, "샀"], [/^추카(?=(드|를|합|하|해|했|$))/, "축하"], [/^오랜만이예요$/, "오랜만이에요"], [/^(김치|된장|부대|순두부|동태|갈비|고추장)찌게/, "$1찌개"], [/^찌게(?=(를|가|는|도|랑|와|에|$))/, "찌개"], /* 2026-12-29 wrong-sentence test */
     [/^피료(?=[하한해했할합])/, "필요"], [/^(.*)못헤(?=요$|서$|도$)/, "$1못해"], [/^살어(?=(요|서|도)$)/, "살아"], [/^살었/, "살았"],
+    [/^불진철(?=[하한해했함히])/, "불친절"], [/^종시(?=[하한해했합함할])/, "중시"], [/^학슴/, "학습"], [/^호홀하는$/, "소홀히 하는"], [/^호홀(?=[한했히])/, "소홀"], [/^아나라$/, "아니라"], /* 2026-12-29, learner sentences 3 */
     [/^사겼/, "사귀었"], [/^사겨(?=(요|서|도)?$)/, "사귀어"], [/^고냥$/, "그냥"], [/^자심감/, "자신감"], [/^일상생화를$/, "일상생활을"], [/^일상생화가$/, "일상생활이"],
     [/^일상생화는$/, "일상생활은"], [/^일상생화와$/, "일상생활과"], [/^일상생화/, "일상생활"], /* 2026-12-29, learner sentences */
     [/^고냥이/, "고양이"], [/^깜(쮝|찎|직|칙|찢|찝)(?=[하한해했합할함])/, "깜찍"], /* 2026-12-29 */
@@ -2009,6 +2010,8 @@
       if (out !== core) return { word: out, conf: r[2] || "high" };
     }
     /* the next or the previous word decides */
+    if (/^모법(을|이|으로)?$/.test(core) && (/^(좋은|훌륭한|바람직한|나쁜)$/.test(p) || /^(보이|보여|되|돼|됐|된)/.test(next || ""))) return { word: core.replace("모법", "모범"), conf: "high" };
+    if (/^문재(를|가)$/.test(core) && /^(해결|풀|풀어|풀었|생기|생겼|생겨|있|없|많|심각)/.test(next || "")) return { word: core.replace("문재", "문제"), conf: "high" };
     if (core === "가치" && /(와|과|랑|하고)$/.test(p) && TYPO_NEXT.test(next || "")) return { word: "같이", conf: "high" };
     if (core === "만은" && next && !/(에게|한테|에서)$/.test(p)) return { word: "많은", conf: "low" };
     if (core === "만이" && next && !/^(아니|있|없)/.test(next)) return { word: "많이", conf: "low" };
@@ -2183,6 +2186,7 @@
       SLIP_V.th[st + "고"] = st + "다고"; SLIP_V.th[i + "요라고"] = st + "다고";
     });
   }
+  function geStem(v) { var l = v.slice(0, -1) + withJong(last(v), JONG_L); return !hasFinal(last(v)) && !isVerbStem(v) && isVerbStem(l) ? l : v; } /* 만드 → 만들 */
   var THROUGH = /(인터넷|유튜브|페이스북|인스타그램|블로그|카카오톡|친구|책|영화|드라마|뉴스|전화|이메일|경험|여행|음악|수업|대화|방송|신문|텔레비전|앱|소개|게임|운동|활동|선생님|언니|오빠|누나|동생|부모님)$/;
   function pairSlips(cores, puncts, taken) {
     if (!PF) buildPairs();
@@ -2203,6 +2207,14 @@
       if (nx && (m = c.match(/^([가-힣]+[가-힣])랑$/)) && hasFinal(last(m[1])) && !/^(.*신|명|방|풍|낭)$/.test(m[1])) { put(i, m[1] + "이랑", "partShape", "high", m[1].length); continue; }
       /* 이야기하처럼, 이야기하는처럼 → 이야기하는 것처럼 (2026-12-29, learner sentences) */
       if ((m = c.match(/^(.+하)는?처럼$/)) && !/^(.*지하|부하|신하|귀하)$/.test(m[1])) { put(i, m[1] + "는 것처럼", "likeHow", "high", m[1].length); continue; }
+      /* 학교에게 → 학교에: a place or an organization takes 에 (2026-12-29, learner sentences 3) */
+      if ((m = c.match(/^(.*(?:학교|회사|병원|은행|정부|도시|나라|가게|식당|대사관|우체국|경찰서|구청|시청|사회|환경|건강|도서관))에게(는|도)?$/)) && !/^(가|갔|간|갈|갑|와|왔|오|온|올|옵|다녀|다니)/.test(nx)) { put(i, m[1] + "에" + (m[2] || ""), "thingE", "high", m[1].length); continue; }
+      /* 가르치는 게보다 → 것보다 (나는 게보다 새우를 = a crab) */
+      if (c === "게보다" && /.는$/.test(pv) && !/^(나|저|너|우리|저희|누나|언니|오빠)는$/.test(pv) && (isVerbStem(pv.slice(0, -1)) || isVerbStem(pv.slice(0, -2) + withJong(pv.charAt(pv.length - 2), JONG_L)))) { put(i, "것보다", "geBoda"); continue; }
+      /* 쌓이는게 마련이다 → 쌓이게 (the spaced form is below, joinTwo) */
+      if ((m = c.match(/^(.+)는게$/)) && /^마련(이|입)/.test(nx)) { put(i, geStem(m[1]) + "게", "geMaryeon", "high", m[1].length); continue; }
+      /* 익숙하는지 → 익숙한지 */
+      if ((m = c.match(/^(익숙|중요|필요|행복|편안|편리|불편|친절|유명|건강|안전|위험|복잡|간단|조용|깨끗|피곤|심각|충분|부족|비슷|가능|불가능|정확|적당|다양|특별|이상|똑똑|성실)하는지(는|가|도|를|에)?$/))) { put(i, m[1] + "한지" + (m[2] || ""), "adjAdn", "high", m[1].length); continue; }
       /* SNS 통해서, 친구 통해서 → 를 통해서 */
       if (/^통(해|해서|하여|한)$/.test(nx) && (/[A-Za-z]$/.test(c) || THROUGH.test(c))) { put(i, c + (/[LMNRlmnr]$/.test(c) || hasFinal(last(c)) ? "을" : "를"), "through", "high", c.length); continue; }
       /* 스트레스가 풀 수 없었다 → 스트레스를. 스트레스가 풀려요 / 풀리다 is right */
@@ -2610,6 +2622,8 @@
       if (MONTHS.hasOwnProperty(w.core) && (m = n.core.match(/^월(에|이에요|예요|입니다|이야|부터|까지|은|이|에는|이었어요)?$/))) return joinTwo(i, MONTHS[w.core] + "월" + (m[1] === "예요" ? "이에요" : m[1] || ""), { rule: "sinoUnit", card: null, conf: "high" }, true);
       /* 아침밥 커녕 → 아침밥은커녕, 밥은 커녕 → 밥은커녕 (2026-12-29, learner sentences). 밥커녕 written together is right too */
       if (n.core === "커녕" && w.core.length > 0 && !/[.!?,…]/.test(w.punct || "") && isH(last(w.core))) return joinTwo(i, (/.[은는]$/.test(w.core) && !/^(가은|마는)$/.test(w.core) ? w.core : w.core + (hasFinal(last(w.core)) ? "은" : "는")) + "커녕", { rule: "keonyeong", card: null, conf: "high" });
+      /* 쌓이는 게 마련이다 → 쌓이게 마련이다 */
+      if (n.core === "게" && /.는$/.test(w.core) && real[i + 2] && /^마련(이|입)/.test(real[i + 2].core) && !w.punct && !n.punct) return joinTwo(i, geStem(w.core.slice(0, -1)) + "게", { rule: "geMaryeon", card: null, conf: "high" });
       /* 밤 때 → 밤에. 저녁때 / 점심때 are words, so only these */
       if (/^(밤|새벽|낮|오전|오후)$/.test(w.core) && /^때(에|는|에는)?$/.test(n.core) && !/[.!?,…]/.test(w.punct || "")) return joinTwo(i, w.core + (/는$/.test(n.core) ? "에는" : "에"), { rule: "nightTime", card: null, conf: "high" });
       if (w.core === "빌려" && borrow(n.core)) return joinTwo(i, borrow(n.core), { rule: "borrowOnce", card: null, conf: "high" }, true);
@@ -3085,6 +3099,9 @@
         if (/^(습관|취미|버릇|꿈|목표|계획|관심|자신감|희망|고민|직업)$/.test(st) && /^(가지고|갖고)$/.test(tn1) && /^있(다|어요|어|습니다|었다|었어요|었어|었습니다|어서|지만|는데|고)$/.test(tn2)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "thingObj", "eul-reul", "high");
       }
       /* 전화를 왔어요 → 전화가, 여행을 기대돼요 → 여행이, 수업을 끝나고 → 수업이: these verbs take no object (수업을 끝날 때까지 들었어요 is right) */
+      /* 교육을 부족해서 → 교육이 (부족하다고 생각하다 may take 을); 사람을 모이고 → 사람이 (low: 모으다?) (2026-12-29) */
+      if ((p === "을" || p === "를") && /^부족(한|하지만|하면|하니까|하고$|해|했|합|하다$)/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "noObj", "i-ga", "high");
+      if ((p === "을" || p === "를") && /(사람|친구|학생|가족|동료|회원)들?$/.test(st) && /^(모이|모여|모였|모입|모인)/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "noObj", "i-ga", "low");
       if ((p === "을" || p === "를") && st !== "화" && !/(때|때까지|때마다)$/.test((real[k + 1] || {}).core || "") &&
         (/^(기대|걱정|이해|시작|해결|완성|결정)(되|돼|됐|된|됩)/.test(nx) || /^(끝나|끝났|끝난|끝납|끝아|생각나|생각났|생각난|기억나|기억났|생기|생겨|생겼|생긴|생길|생깁|사라졌|사라져|필요하|필요해|필요했|필요합)/.test(nx) ||
           (/^(전화|연락|문자|메시지|편지|이메일|메일|소포|택배|답장|비|눈|손님|소식)$/.test(st) && /^(왔|와요$|와서$|오면$|오고$|오지|옵|온다$|올$)/.test(nx))))

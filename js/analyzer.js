@@ -370,6 +370,8 @@
   }
   /* 해요체 / 반말 that invites (2026-12-22, owner's second 50): "lets" = 같이 전시회 보러 가요, 다음에는 다른 방법으로 해 봐요.
      "amb" = 이번 주말에는 집에서 푹 쉬어요 (an invitation, advice or a plan: we can't tell). null = a statement. */
+  var WITH_ME = /^(저랑|나랑|저하고|나하고|저와|나와)$/;
+  var LETS_SMALL = /^(이야기|얘기|이야기를|얘기를|이야기나|얘기나|좀|잠깐|잠깐만|잠시|우리|같이|함께|따로|둘이서|이따가|나중에|다음에|오늘|내일|지금|이제|한번|다시|점심|저녁|밥|커피|차|영화|한잔|점심을|저녁을|밥을|커피를|차를|영화를|그럼|그러면)$/;
   function inviteKind(word, cs, i, pr) {
     if (!pr || pr.kind !== "pres" || isDescriptive(pr.stem)) return null;
     var before = cs.slice(0, i), tail = lastClause(cs, i);
@@ -377,6 +379,10 @@
     /* 다음에는 꼭 다시 만나요, 내일 봐요 (nothing but time words and adverbs) = a goodbye, "let's" (2026-12-23) */
     if (/^(만나|보)$/.test(pr.stem) && before.length && before.every(function (x) { return /^(다음에|다음에는|다음에도|다음엔|나중에|내일|모레|이따가|곧|또|꼭|다시|한번|그때|그럼|다음|주에|이번|주말에|우리|거기서|거기에서)$/.test(x); })) return "lets";
     if (before.some(function (x) { return SELF_OR_HABIT.test(x) || /마다$/.test(x); }) || hasSubject(tail)) return null;
+    /* 저랑 이야기 좀 해요, 저랑 같이 가요 (nothing else in the sentence) = "let's" (2026-12-29) */
+    if (/^(하|이야기하|얘기하|가|먹|마시|보|놀|산책하|운동하|공부하)$/.test(pr.stem) && before.length && before.every(function (x) { return WITH_ME.test(x) || LETS_SMALL.test(x); }) &&
+        (pr.stem !== "하" || /^(이야기|얘기)/.test(before.join(" ").replace(/^.*?(이야기|얘기)/, "$1"))) &&
+        (before.some(function (x) { return WITH_ME.test(x); }) || (/(이야기|얘기)/.test(before.join(" ") + pr.stem) && before.some(function (x) { return /^(좀|잠깐|잠깐만)$/.test(x); })))) return "lets";
     /* long sentences and -려고 / 말고 tell a fact or a plan, not an invitation */
     if (cs.length > 8 || before.some(function (x) { return /려고$/.test(x) || x === "말고"; })) return null;
     /* 같이 must open the clause (할머니하고 할아버지 같이 …, 친구와 같이 … are statements); 우리 집 / 우리 강아지 = "my" */
@@ -3294,7 +3300,7 @@
     }
 
     /* the word's own sentence has a respected subject: 어머니께서는, 선생님이 … */
-    function sentCores(i) { var from = i; while (from > 0 && !/[.!?。]/.test(real[from - 1].punct || "")) from--; return real.slice(from, i + 1).map(function (x) { return x.core; }); }
+    function sentCores(i) { var from = i; while (from > 0 && !sentStop(real[from - 1])) from--; return real.slice(from, i + 1).map(function (x) { return x.core; }); }
     function elderIn(cs) { return cs.some(function (x) { return HON_PERSON.test(x) || /(께|께서|께서는|님|님은|님이|님을|님께)$/.test(x) || /^(그|이|저)분/.test(x); }); }
     /* renderLevel + what the rest of the sentence tells: invitations (→ -(으)ㅂ시다) and humble phrases (→ natural 반말) */
     function toLevel(pr, base, i, q, tgt) {
@@ -3319,7 +3325,7 @@
     }
     function markHon(pr, i) {
       if (!pr || pr.kind !== "hon") return pr;
-      for (var k = i - 1; k >= 0 && !/[.!?。]/.test(real[k].punct || ""); k--) {
+      for (var k = i - 1; k >= 0 && !sentStop(real[k]); k--) {
         if (/께서는?$/.test(real[k].core) || (HON_PERSON.test(real[k].core) && /(은|는|이|가)$/.test(real[k].core))) { pr.honSubj = true; break; }
       }
       return pr;
@@ -3517,21 +3523,33 @@
         if (target !== level) mapPronouns(target, level); /* only -지 changed: keep 저/나 */
       } else target = null;
     } else target = null;
+    function sentStop(w) { return /[.!?。]/.test(w.punct || "") || (/,/.test(w.punct || "") && commaEnd(w.core)); } /* 할머니께서 오셨어요, 인사하세요 = two sentences */
+    function commaEnd(c) {
+      if (/^(와요|해요|봐요|줘요|써요|커요|돼요|예요|자요|나요|고마워|미안해|괜찮아)$/.test(c)) return true;
+      if (/^(여보세요|저기요|글쎄요|잠깐만요|잠시만요|안녕히.*|실례합니다|그래요|필요|담요|가요|수요|소요|동요|저는요|왜요)$/.test(c)) return false;
+      if (/(니다|[어아해여워와봐줘셔려켜져춰에예게죠네]요|세요)$/.test(c)) return c.length >= 3;
+      var h = c.charAt(c.length - 2);
+      return isH(h) && ((/어$/.test(c) && parts(h).jong === JONG_SS) || (/게$/.test(c) && parts(h).jong === JONG_L) || (/거야$/.test(c) && c.length >= 2));
+    }
+    function sentQuestion(i) { while (i < real.length - 1 && !/[.!?。]/.test(real[i].punct || "")) i++; return /\?/.test(real[i].punct || ""); }
     /* Two or more sentences: the earlier ones follow the chosen tone too (2026-12-22: only the last one changed before). */
     if (sit.given) {
       var midFrom = null, midTo = null, inQuote = false;
       real.forEach(function (w, i) {
         var qs = (w.core + (w.punct || "")).match(/["“”]/g), wasIn = inQuote;
         if (qs && qs.length % 2) inQuote = !inQuote;
-        if (i === real.length - 1 || wasIn || qs || !/[.!?。]/.test(w.punct || "") || (w.fix && !w.spell)) return;
+        var comma = !/[.!?。]/.test(w.punct || "") && /,/.test(w.punct || "");
+        if (i === real.length - 1 || wasIn || qs || !(comma || /[.!?。]/.test(w.punct || "")) || (w.fix && !w.spell)) return;
         var bm0 = w.spell ? w.fix.right : w.core, qm = /\?/.test(w.punct);
+        /* 나중에 연락할게요, 알겠죠? (2026-12-29): a comma after a finished sentence. Only endings that cannot be a noun or a list (가요, 담요, 의자, 가지) */
+        if (comma && !commaEnd(bm0)) return;
         if (/^(안녕하세요|안녕하십니까|아니요|아니에요|네|예)$/.test(bm0)) return;
         var lm = speechLevel(bm0), tm = targetLevel(sit, lm);
         if (!tm) return;
         /* "주변 분위기를 밝게." / "여행을 통해서." are fragments, not 반말: only sure 반말 endings count here */
-        if (lm === "casual" && !(isH(bm0.charAt(bm0.length - 2)) && parts(bm0.charAt(bm0.length - 2)).jong === JONG_SS && /어$/.test(bm0)) && !/(이야|거야|해)$/.test(bm0) &&
+        if (lm === "casual" && !(isH(bm0.charAt(bm0.length - 2)) && parts(bm0.charAt(bm0.length - 2)).jong === JONG_SS && /어$/.test(bm0)) && !/(이야|거야|해)$/.test(bm0) && !(comma && /^(고마워|괜찮아)$/.test(bm0)) &&
             !((/(네|지|자|줘|봐|래|까|니)$/.test(bm0) || (/게$/.test(bm0) && parts(last(bm0.slice(0, -1)) || "가").jong === JONG_L)) && parsePredicate(bm0, qm, i > 0 ? real[i - 1].core : "")) && !(bm0 === "마" && i > 0 && /지$/.test(real[i - 1].core))) return;
-        tm = adjustForQuestion(tm, qm);
+        tm = adjustForQuestion(tm, qm || (comma && sentQuestion(i))); /* one sentence, one tone */
         if (tm === lm) return;
         var nm = toLevel(markHon(markCmd(parsePredicate(bm0, qm, i > 0 ? real[i - 1].core : ""), bm0, i, qm), i), bm0, i, qm, tm);
         if (!nm && tm === "casual" && /[아어워해와봐줘셔켜려혀]요$/.test(bm0)) nm = bm0.slice(0, -1);

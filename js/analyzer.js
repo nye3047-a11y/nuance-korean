@@ -1352,7 +1352,8 @@
     /* Sino number before a counter: 삼 개 → 세 개, 십오 명 → 열다섯 명, 이십오 살 → 스물다섯 살; 십 월 → 시월 */
     if (COUNTERS.test(next) && core !== "이" && core !== "일" && sinoNum(core)) {
       var nn = sinoNum(core), nw = nativeNum(nn);
-      if (nw && !(/^시/.test(next) && nn > 12)) return { word: nw, rule: "nativeNum", conf: "high" };
+      /* 오십 명, 이십 개 are fine from twenty up; an age (오십 살) only gets "not sure" (2026-12-29) */
+      if (nw && !(/^시/.test(next) && nn > 12) && !(nn >= 20 && !/^살/.test(next))) return { word: nw, rule: "nativeNum", conf: nn >= 20 ? "low" : "high" };
     }
     if (/^월/.test(next) && (core === "십" || core === "육")) return { word: core === "십" ? "시" : "유", rule: "nativeNum", conf: "high" };
     /* 못 + adjective: 못 좋아요 → 안 좋아요, 못추워요 → 안 추워요 */
@@ -2289,7 +2290,7 @@
       if ((m = c.match(/^(한국말|한국어|영어|일본어|중국어|프랑스어|독일어|스페인어|외국어|운전|수영|요리|스키|축구)(이|가)$/)) && v === "할" && v2 === "수" && /^(있어요?|있습니다|있다|있지만|있고|없어요?|없습니다|없다|없지만|있었|없었)/.test(v3)) { put(i, m[1], hasFinal(last(m[1])) ? "을" : "를", "transObj", "eul-reul", "high"); continue; }
       if ((m = c.match(/^(돈|지갑|쓰레기|휴지|동전|핸드폰|휴대폰|열쇠|카드|종이|반지|낙엽)(이|가)$/)) && /^(주[웠워]|줍[고습는])/.test(v)) { put(i, m[1], hasFinal(last(m[1])) ? "을" : "를", "transObj", "eul-reul", "high"); continue; }
       /* 친구가 만나서 커피를 마셨어요 → 친구를 (low): nobody else in the sentence is the one met */
-      if ((m = c.match(/^(.+)(이|가)$/)) && KIN.test(m[1]) && /^만나(서|고)$/.test(v) && k < N - 1 && !/^(얘기|이야기|인사|결혼|싸[우웠]|헤어)/.test(v2) &&
+      if ((m = c.match(/^(.+)(이|가)$/)) && KIN.test(m[1]) && v === "만나서" && !/[다냐자라]고( |$)/.test(cores.slice(k + 1).join(" ")) && /* 친구가 만나고 싶어 해요, 만나서 반갑다고 했어요 are right */ k < N - 1 && !/^(얘기|이야기|인사|결혼|싸[우웠]|헤어)/.test(v2) &&
           !cores.some(function (x, z) { return z !== i && (/(와|과|하고|랑)$/.test(x) || /^(서로|둘이|처음|우리)$/.test(x) || (z < i && /(친구|동생|언니|오빠|누나|형|사람|씨)(은|는|을|를|이|가)$/.test(x)) || (z > k && /[가-힣](이|가)$/.test(x))); })) { put(i, m[1], hasFinal(last(m[1])) ? "을" : "를", "transObj", "eul-reul", "low"); continue; }
       /* 미국에 자랐어요 → 미국에서 (꽃이 정원에 자라요 is fine) */
       if ((m = c.match(/^(.+)에$/)) && (/^(시골|도시|섬|고향|외국|해외|바닷가|제주도|대만|뉴욕|런던|파리|도쿄|부산|대구|인천|서울)$/.test(m[1]) || (COUNTRY.test(m[1]) && m[1] !== "나쁜")) && /^자(랐|라서|라고$|랍니다)/.test(v)) { put(i, m[1], "에서", "place", "e-eseo", "high"); continue; }
@@ -3079,7 +3080,7 @@
       if (p === "에" && isLast && /것$/.test(st) && /^(재미있|재미없|어렵|어려[워웠]|쉽|쉬[워웠]|즐겁|즐거[워웠])/.test(nx)) return swapPart(w, "이", "funSubj", "i-ga", "high");
       /* 한국 음식에 먹는 것을 좋아해요 → 음식을 (저녁에 먹는 것 is right) */
       if (p === "에" && EAT_THING.test(st) && !/^(점심|저녁|차)$/.test(st) && /^(먹는|마시는)$/.test(n1) && /^(것|거|걸)/.test(n2)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "eatObj", "eul-reul", "high");
-      if ((p === "로" || p === "으로") && /^(관심이|흥미가)$/.test(n1) && /^(있|없|많|생)/.test(n2)) return swapPart(w, "에", "interestIn", null, "high");
+      if ((p === "로" || p === "으로") && !/^(별로|서로|새로|따로|정말로|진짜로|실제로|앞으로|주로|바로)$/.test(w.core) && /^(관심이|흥미가)$/.test(n1) && /^(있|없|많|생)/.test(n2)) return swapPart(w, "에", "interestIn", null, "high");
       /* 습관을 있어요 → 습관이 (문을 있는 힘껏 밀었어요 is right, so only as the last word) */
       if ((p === "을" || p === "를") && isLast && /^(있|없)(어요|어|습니다|다|었어요|었어|었습니다|었다)$/.test(nx) || (p === "을" || p === "를") && /^(있|없)(어서|고|지만|는데|으면|으니까|었는데|었지만|었고|기)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "haveSubj", "i-ga", "high");
       /* 한국 생활을 익숙해졌어요 → 생활에 */

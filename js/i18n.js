@@ -3315,6 +3315,11 @@
     authCodeAgain: "重新发送验证码", authCodeAgainOk: "新的验证码已发送，请使用最新邮件中的验证码。",
     authCodeNotSent: "邮件发送失败，请一分钟后再试。" });
 
+  /* 2026-12-29: another rule may still change the ending of the dotted word, so don't say it stays as written */
+  extend(I18N.en, { spLeft: function (n) { return "We couldn’t work out the right spelling of " + (n === 1 ? "this word, so it" : "these words, so they") + " may still be wrong in the corrected sentence."; } });
+  extend(I18N.ja, { spLeft: function () { return "この単語の正しいつづりがわからなかったため、直した文でもまだ間違っているかもしれません。"; } });
+  extend(I18N.zh, { spLeft: function () { return "我们没能判断这个词的正确写法，所以修改后的句子里这个词可能还是错的。"; } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

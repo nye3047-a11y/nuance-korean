@@ -352,6 +352,11 @@
       state.notifs = state.notifs || [];
       var me = state.user.email;
       if (state.notifs.some(function (x) { return x.id === n.id && x.owner === me; })) return false;
+      /* newly corrected sentences: an unread notice grows instead of a second one (2026-12-29) */
+      if (n.kind === "fixed") state.notifs = state.notifs.filter(function (x) {
+        if (x.owner !== me || x.kind !== "fixed" || x.read) return true;
+        n.count = (n.count || 1) + (x.count || 1); return false;
+      });
       n.owner = me; n.at = n.at || Date.now(); n.read = false;
       state.notifs.unshift(n);
       state.notifs = state.notifs.slice(0, 200);

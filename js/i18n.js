@@ -3434,6 +3434,20 @@
     missMore: "可能还有其他错误。", missAsk: "请母语者检查整句话", missQuestion: "请检查整句话，告诉我需要修改的地方。",
     askMoreTitleUnsure: "要检查整句话吗？", askMoreBodyUnsure: "这个检查器只看助词（조사）、词尾（어미）和常见拼写，也可能会漏掉错误。用词和语序不在检查范围内。韩语母语者可以帮你检查整句话。12小时内（工作日）回复会发到 My page。" });
 
+  /* 2026-12-29 (owner): My page › Native feedback › Native corrected (free reviews of checked sentences) */
+  extend(I18N.en, { nativeTabFixed: "Native corrected", nativeLeadFixed: "A native speaker sometimes reviews sentences people check, for free. If their answer is different from ours, you’ll see it here.",
+    nativeEmptyFixed: "Nothing here yet. When a native speaker corrects a sentence you checked, it will appear here.", nativeFixedTag: "Free review", nativeCheckedOn: function (d) { return "Checked " + d; },
+    ntFixed: function (n) { return n === 1 ? "A native speaker corrected a sentence you checked" : "A native speaker corrected " + n + " sentences you checked"; },
+    bellEmpty: "No notifications yet. You’ll see one here when a native speaker answers your question or corrects a sentence you checked, or when a report gets a reply." });
+  extend(I18N.ja, { nativeTabFixed: "ネイティブの修正", nativeLeadFixed: "チェックされた文を、韓国語ネイティブが無料で見直すことがあります。サイトの答えと違うときは、ここに表示されます。",
+    nativeEmptyFixed: "まだありません。チェックした文をネイティブが直すと、ここに表示されます。", nativeFixedTag: "無料の見直し", nativeCheckedOn: function (d) { return "チェック日 " + d; },
+    ntFixed: function (n) { return n === 1 ? "チェックした文をネイティブが直しました" : "チェックした文のうち" + n + "文をネイティブが直しました"; },
+    bellEmpty: "お知らせはまだありません。ネイティブが質問に答えたり、チェックした文を直したとき、報告に返事があったときにここに表示されます。" });
+  extend(I18N.zh, { nativeTabFixed: "母语者修改", nativeLeadFixed: "韩语母语者有时会免费查看大家检查过的句子。如果母语者的答案与网站不同，就会显示在这里。",
+    nativeEmptyFixed: "还没有内容。母语者修改你检查过的句子后，会显示在这里。", nativeFixedTag: "免费查看", nativeCheckedOn: function (d) { return "检查日期 " + d; },
+    ntFixed: function (n) { return n === 1 ? "母语者修改了你检查过的句子" : "母语者修改了你检查过的 " + n + " 个句子"; },
+    bellEmpty: "还没有通知。母语者回答你的问题或修改你检查过的句子，或者你的反馈有了回复时，会显示在这里。" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

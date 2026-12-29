@@ -299,7 +299,7 @@
   }
   function notifTitle(n) {
     var S = s();
-    return n.kind === "fix" ? S.ntFix : n.kind === "custom" ? S.ntCustom : n.kind === "voice" ? S.ntVoice : n.kind === "siteReport" ? S.ntSiteReport : n.kind === "refund" ? S.ntRefund : n.kind === "refundPaid" ? S.ntRefundPaid : S.ntReport;
+    return n.kind === "fixed" ? S.ntFixed(n.count || 1) : n.kind === "custom" ? S.ntCustom : n.kind === "voice" ? S.ntVoice : n.kind === "siteReport" ? S.ntSiteReport : n.kind === "refund" ? S.ntRefund : n.kind === "refundPaid" ? S.ntRefundPaid : S.ntReport;
   }
   function fillBell(panel) {
     var S = s(), list = ST.notifList();
@@ -322,6 +322,7 @@
       a.onclick = function () {
         /* a reply or returned credits: open the list (questions or voice) that holds this request */
         if (/^(reply|refund)-/.test(n.id || "")) nativeWant = n.id.replace(/^(reply|refund)-/, "");
+        if (n.kind === "fixed") nativeWant = "fixed";
         ST.markNotifRead(n.id); closeBells(); closeSheet();
         if (nativeWant && location.hash === "#my-native") route();
       };
@@ -331,23 +332,23 @@
   }
   /* Look for new events: teacher answers that differ from what a learner was shown, replies, handled reports. */
   var lastNotifCheck = 0;
-  /* 2026-12-15 (user decision): no notice when the operator judges a sentence in the sheet.
-     Sheet rows merge all learners, so it would notify people who never asked. Bell = only learner requests. */
+  /* 2026-12-29 (owner): the bell rings when My page › Native feedback › Native corrected gets longer. One notice for all new
+     sentences together, and none for an answer the learner has already seen (shown at the check, or in that list).
+     (2026-12-15 to 12-29 there was no notice at all: the older one rang once per sentence and explained nothing.) */
+  var NC_TOLD = "nk_nc_told_v1";
   function scanTeacherFixes() {
-    return;
-    var norm = JE.sheet.normText || normSentence;
-    (ST.get().history || []).forEach(function (e) {
-      if (e.kind !== "check" || !e.text) return;
-      var t = teacherAnswer(e.text, { preset: e.preset || null, text: e.custom || "" });
-      if (!t || !t.answer || norm(t.answer) === norm(e.corrected || e.text)) return;
-      ST.notify({ id: "fix-" + e.id + "-" + norm(t.answer), kind: "fix", text: e.text, fix: t.answer, note: t.note || "", href: "#my-history" });
-    });
+    if (!user()) return;
+    var told = ncStore(NC_TOLD), fresh = correctedList().filter(function (x) { return x.fresh && !told[ncKey(x)]; });
+    if (!fresh.length) return;
+    ncAdd(NC_TOLD, fresh);
+    ST.notify({ id: "fixed-" + Date.now(), kind: "fixed", count: fresh.length, text: fresh[0].text, fix: fresh[0].t.answer, href: "#my-native" });
   }
   function checkNotifs(force) {
     if (!user() && JE.sheet && JE.sheet.flushQueue) JE.sheet.flushQueue("", null); /* a guest's Notify me that could not be sent */
     if (!user() || !JE.sheet) return;
     if (!force && Date.now() - lastNotifCheck < 120000) return;
     lastNotifCheck = Date.now();
+    if (JE.sheet.refresh) JE.sheet.refresh(); /* a page left open: read the teacher's answers again (at most every 30 minutes) */
     scanTeacherFixes();
     /* first pick up requests sent from another device, then ask the sheet for replies to all of them */
     var mine = JE.auth && JE.auth.myRequests ? JE.auth.myRequests() : Promise.resolve(null);
@@ -1005,7 +1006,7 @@
   var toneSent = {};
   /* A newer teacher list arrived from the Google Sheet: redraw the open answer. */
   var refreshCheck = null, refreshTrending = null;
-  if (JE.sheet) JE.sheet.onUpdate(function () { if (refreshCheck) refreshCheck(); if (refreshTrending) refreshTrending(); scanTeacherFixes(); });
+  if (JE.sheet) JE.sheet.onUpdate(function () { if (refreshCheck) refreshCheck(); if (refreshTrending) refreshTrending(); if (refreshNative) refreshNative(); scanTeacherFixes(); });
 
   function renderFreeUsedUp(res) {
     var S = s();
@@ -3061,19 +3062,49 @@
   }
   /* 2026-12-22 (owner): two lists, sentence questions and voice feedback. Until the learner picks one, the list with a new
      reply opens, else the one with the latest request. nativeWant: the request a bell notification points to. */
-  var nativeWant = null;
+  var nativeWant = null, refreshNative = null;
   function nativeKind(q) { return q.kind === "custom" ? "custom" : "voice"; }
+  /* 2026-12-29 (owner): third list, "✅ Native corrected": sentences the learner only checked, where the teacher's answer in the
+     sheet (free review) differs from the site's. No bell. "New" = not shown yet in this browser. */
+  var NC_SEEN = "nk_nc_seen_v1";
+  function ncStore(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+  function ncAdd(k, list) {
+    var m = ncStore(k), all; list.forEach(function (x) { m[ncKey(x)] = 1; });
+    all = Object.keys(m); if (all.length > 1500) all.slice(0, all.length - 1500).forEach(function (y) { delete m[y]; });
+    try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) { /* storage off */ }
+  }
+  function ncKey(x) { return [user() ? user().email : "", normSentence(x.text), x.preset || "", x.t.answer].join("|"); }
+  function correctedList() {
+    var nrm = JE.sheet ? JE.sheet.normText : normSentence, had = {}, out = [], seen = ncStore(NC_SEEN);
+    (ST.get().history || []).forEach(function (e) {
+      if (e.kind !== "check" || !e.text) return;
+      var k = nrm(e.text) + "|" + (e.preset || "");
+      if (had[k]) return; had[k] = 1;
+      var t = teacherAnswer(e.text, { preset: e.preset || null, text: e.custom || "" });
+      if (!t || !t.answer || nrm(t.answer) === nrm(analyzer.analyze(e.text, { preset: e.preset || null, text: "" }).correctedText)) return;
+      var x = { id: e.id, text: e.text, preset: e.preset, at: e.at, t: t };
+      x.fresh = !seen[ncKey(x)] && nrm(e.corrected || "") !== nrm(t.answer);
+      out.push(x);
+    });
+    return out;
+  }
+  function markCorrectedSeen(list) {
+    if (!list.some(function (x) { return x.fresh; })) return;
+    ncAdd(NC_SEEN, list);
+    ST.notifList().forEach(function (n) { if (n.kind === "fixed" && !n.read) ST.markNotifRead(n.id); }); /* seen here: the bell needn't ring */
+  }
   function myNative(w) {
-    var S = s(), picked = null;
-    w.appendChild(h("p", "lead flush", S.nativeLead));
+    var S = s(), picked = null, limit = HIST_PAGE, showNew = {}; /* showNew: "New" stays on the cards until the page is left */
+    var lead = h("p", "lead flush", S.nativeLead); w.appendChild(lead);
     var tabs = h("div", "chips"); tabs.style.marginTop = "24px"; w.appendChild(tabs);
     var list = h("div", "hist native-list"); list.style.marginTop = "24px"; w.appendChild(list);
     var status = h("p", "note"); w.insertBefore(status, list);
+    if (nativeWant === "fixed") picked = "fixed";
     var want = (ST.get().requests || []).filter(function (q) { return q.id === nativeWant; })[0]; nativeWant = null;
     if (want) picked = nativeKind(want);
     function current() {
       var all = ST.get().requests || [], q = all.filter(isNew)[0] || all.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); })[0];
-      return picked || (q ? nativeKind(q) : "custom");
+      return picked || (q ? nativeKind(q) : correctedList().length ? "fixed" : "custom");
     }
     function isNew(q) { return q.status === "done" && q.seen === false; }
     function draw() {
@@ -3087,6 +3118,27 @@
         b.onclick = function () { picked = x[0]; draw(); ST.markRepliesSeen(picked); var on = tabs.querySelector('[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); };
         tabs.appendChild(b);
       });
+      var fixedOnes = correctedList(), fb = h("button", "tab", "✅ " + S.nativeTabFixed + " · " + fixedOnes.length); fb.type = "button";
+      fb.setAttribute("aria-pressed", kind === "fixed" ? "true" : "false");
+      if (kind !== "fixed" && fixedOnes.some(function (x) { return x.fresh; })) fb.appendChild(h("span", "tag coral tab-new", S.nativeNew));
+      fb.onclick = function () { picked = "fixed"; draw(); var on = tabs.querySelector('[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); };
+      tabs.appendChild(fb);
+      lead.textContent = kind === "fixed" ? S.nativeLeadFixed : S.nativeLead;
+      if (kind === "fixed") {
+        if (!fixedOnes.length) { list.appendChild(h("p", "empty", S.nativeEmptyFixed)); return; }
+        fixedOnes.slice(0, limit).forEach(function (x) {
+          var c = h("article", "card native-item done"), top = h("div", "row between"), tags = h("div", "row");
+          tags.appendChild(h("span", "tag ok", S.nativeFixedTag));
+          if (x.fresh) showNew[ncKey(x)] = 1;
+          if (showNew[ncKey(x)]) tags.appendChild(h("span", "tag coral", S.nativeNew));
+          top.appendChild(tags); top.appendChild(h("span", "when", S.nativeCheckedOn(fmtDate(x.at)))); c.appendChild(top);
+          c.appendChild(compareEl(x.text, x.preset, x.t.answer, null, function (nat) { if (x.t.note) nat.appendChild(h("p", "cmp-memo", x.t.note)); }));
+          list.appendChild(c);
+        });
+        if (fixedOnes.length > limit) { var mr = h("div", "row hist-more"); mr.appendChild(btn("", S.showMore(Math.min(HIST_PAGE, fixedOnes.length - limit)), function () { limit += HIST_PAGE; draw(); })); list.appendChild(mr); }
+        markCorrectedSeen(fixedOnes);
+        return;
+      }
       var reqs = all.filter(function (q) { return nativeKind(q) === kind; });
       if (!reqs.length) {
         list.appendChild(h("p", "empty", kind === "custom" ? S.nativeEmptyText : S.nativeEmptyVoice));
@@ -3133,6 +3185,7 @@
       });
     }
     draw();
+    refreshNative = function () { if (document.body.contains(list)) draw(); }; /* a newer list of the teacher's answers arrived */
     /* Pick up requests sent from another device, then ask the request sheet for replies and redraw;
        new replies get a "New" tag once. */
     status.textContent = S.nativeChecking;

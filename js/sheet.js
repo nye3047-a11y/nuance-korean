@@ -289,8 +289,11 @@
       }, function () { return null; });
   }
 
+  var loadedAt = 0;
+  function refresh() { if (loadedAt && Date.now() - loadedAt > 30 * 60000) load(); }
   function load() {
     if (!SHEET_URL || !root.fetch) return;
+    loadedAt = Date.now();
     fetch(SHEET_URL + "?t=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !Array.isArray(d.items)) return;
       if (d.trending && Array.isArray(d.trending.items)) {
@@ -308,18 +311,21 @@
   }
 
   function find(text, preset, custom) {
-    var key = matchKey(text, preset);
-    for (var i = items.length - 1; i >= 0; i--) {
-      if (matchKey(items[i].text, items[i].preset) === key) return items[i];
+    /* an index, rebuilt when a newer list arrives: My page looks up every checked sentence (2026-12-29) */
+    if (indexOf !== items) {
+      index = Object.create(null); indexOf = items;
+      items.forEach(function (x) { index[matchKey(x.text, x.preset)] = x; });
     }
-    return null;
+    return index[matchKey(text, preset)] || null;
   }
+  var index = null, indexOf = null;
 
   root.JE = root.JE || {};
   root.JE.sheet = {
     enabled: !!SHEET_URL,
     log: log,
     find: find,
+    refresh: refresh,
     sendRequest: sendRequest,
     sendCustom: sendCustom,
     queue: queue, queuePaid: queuePaid, sendQueued: sendQueued, flushQueue: flushQueue, clearQueue: clearQueue,

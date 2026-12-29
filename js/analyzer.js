@@ -1782,6 +1782,137 @@
     return hit ? { word: hit.right, conf: "high", rule: "learned" } : null;
   }
 
+  /* ---------- One-letter slips in common words (2026-12-29, owner's own test: 강아쥐가 넘무 귀여버요) ----------
+     For everyday words every likely one-letter slip is worked out once: ㅐ/ㅔ, ㅓ/ㅗ, ㅡ/ㅜ, ㄱ/ㄲ/ㅋ, 받침 ㄴ/ㅇ/ㅁ … { wrong: right }.
+     TYPO_SKIP = slips that are (or start) a real word or a name. Checked against dict/ (2026-12-29): after adding words here,
+     run the list through the dictionary again and put the real words into TYPO_SKIP. */
+  var TYPO_WORDS = ("강아지 고양이 친구 학교 학생 선생님 사람 가족 부모님 어머니 아버지 할머니 할아버지 언니 오빠 누나 동생 남자 여자 아이 아기 남편 아내 이름 나이 생일 선물 편지 사진 그림 노래 음악 영화 드라마 텔레비전 컴퓨터 핸드폰 휴대폰 전화 전화번호 인터넷 이메일 신문 잡지 공부 숙제 시험 문제 질문 대답 " +
+    "수업 교실 도서관 책상 의자 연필 지우개 가방 공책 사전 한국 한국어 한국말 한국인 한글 일본 일본어 중국 중국어 미국 영어 외국인 외국어 외국 나라 도시 서울 부산 고향 회사 은행 병원 약국 시장 백화점 식당 커피숍 화장실 우체국 공항 공원 극장 가게 편의점 호텔 교회 아침 점심 저녁 오전 오후 오늘 " +
+    "내일 어제 모레 주말 평일 지금 요즘 나중 처음 마지막 시간 시작 방학 휴가 여행 비행기 지하철 버스 택시 기차 자동차 자전거 정류장 월요일 화요일 수요일 목요일 금요일 토요일 일요일 음식 김치 불고기 비빔밥 떡볶이 라면 냉면 삼겹살 치킨 김밥 과일 사과 바나나 포도 수박 딸기 야채 채소 고기 생선 " +
+    "계란 우유 커피 녹차 맥주 소주 주스 케이크 초콜릿 아이스크림 과자 설탕 소금 숟가락 젓가락 냉장고 요리 날씨 바람 구름 하늘 여름 가을 겨울 바다 나무 동물 머리 얼굴 다리 허리 무릎 어깨 손가락 감기 건강 약속 계획 생각 마음 기분 사랑 결혼 행복 걱정 스트레스 문화 역사 경제 사회 정치 교육 환경 " +
+    "직업 회의 월급 의사 간호사 경찰관 가수 배우 운동 축구 야구 농구 수영 등산 산책 취미 낮잠 쇼핑 청소 빨래 설거지 이야기 이유 방법 때문 경험 연습 준비 노력 도움 부탁 추억 인생 세계 세상 물건 가격 옷장 바지 치마 신발 모자 안경 우산 시계 지갑 열쇠 침대 거실 부엌 아파트 너무 정말 진짜 아주 " +
+    "매우 많이 조금 빨리 천천히 자주 가끔 항상 보통 갑자기 다시 먼저 같이 함께 혼자 아마 아직 벌써 이미 계속 특히 제일 가장 모두 열심히 일찍 조용히 깨끗이 그리고 그래서 그러면 그런데 그렇지만 하지만 그러나 왜냐하면 만약 어떻게 얼마나 언제 어디 누구 무엇 무슨 어느 어떤 여기 거기 저기 이렇게 " +
+    "그렇게 그냥 별로 전혀 드디어 오랫동안 오랜만 옛날 옆집").split(" ");
+  var TYPO_SKIP = {}; ("가근 가금 가꿈 가소 가스 가실 가아지 가잔 가잠 가적 가정 가죽 가창 가케 각격 간강 간기 간헐 간호서 감아지 감키 갑방 갓수 갓이 강격 강기 강방 강수 강을 강장 강족 거래서 거리고 거수 거시 거울 거장 거키 건가 검강 검기 겉이 겨기 겨실 겨올 겨우 격정 견강 견제 결호 겸제 경울 경재 경찰과 경체 " +
+    "경함 경허 경헌 계라 계랑 계석 계소 계숙 고귀 고름 고부 고얀이 고원 고육 고일 고자 고키 고형 고회 곡기 곤부 곰부 공기 공보 공양이 공언 공채 공하 공한 공함 공향 과이 과저 과차 광일 광자 교기 교시 교양이 교우 교유 교해 교향 교호 구기 구럼 구르 구른 구릉 구리고 국장 궁부 귀차 그기 그냐 " +
+    "그라나 그라면 그라서 그란데 그래사 그래셔 그래소 그래써 그러게 그러데 그러며 그러지만 그런대 그렇지마 그려나 그르나 그르면 그른데 그름 그리 그리거 그린 그실 근요일 글러나 기리고 기림 기본 기부 기붕 기자 기처 기치 긴치 김지 까장 꼬기 나러 나모 나므 나씨 나위 나일 나자 나주 나준 나줌 나충 난자 " +
+    "날라 낭무 낭이 낭자 낮자 낮장 낮점 낮참 내면 내이 냉일 너라 너래 너이 넘자 네일 노나 노라 노략 노려 노무 녹자 논구 놀래 농고 농력 누고 누래 눅구 느나 다씨 달기 달리 당리 당시 대다 대문 더디어 더움 도생 도씨 도우 도운 도웅 동무 동상 동서관 동시 두시 든산 등사 등삼 등상 등선 디디어 따기 " +
+    "따리 따시 떨기 똥물 라며 라명 마리 마약 마우 마으 마은 마임 막주 만야 만이 맘약 매유 매주 머자 머저 멀리 모교일 모도 모듀 모드 모래 모리 모슨 모차 모투 몰건 묘자 무건 무두 무레 무선 무순 무스 무승 무신 무었 무자 무제 무화 문재 문체 문하 문호 물간 물거 물검 물견 물곤 물근 미곡 미구 " +
+    "바라 바란 바랑 바스 바우 바치 바타 반법 발람 발래 발리 밤법 방람 방지 방하 배오 배유 버서 버시 벌로 벌서 벼로 별러 병일 보도 보스 보토 보톤 보퉁 부닥 부사 부상 부선 부타 부통 불공기 불교기 불구기 붕산 빠리 빠지 빨라 사가 사고 사렁 사울 사잔 사저 사점 사정 사존 사지 사짐 사책 사천 사친 " +
+    "사해 사호 삭과 산물 산잭 산착 산채 살람 살랑 삼책 상각 상과 상랑 상선 상일 상전 상진 상책 상회 새선 새일 샘일 생가 생산 생서 생성 생손 생이 서금 서랑 서우 서율 서전 서주 서진 서회 선책 성물 성울 세게 세사 세산 세삼 세성 세쌍 섹계 소검 소근 소김 소박 소업 소영 소요일 소울 소조 소즈 " +
+    "소추 속금 송금 송주 쇼피 수금 수바 수밖 수압 수양 수어 수여 수연 수염 수엽 수요이 수용일 수유일 수제 수주 숭영 시가 시감 시강 시건 시게 시문 시발 시잔 시잠 시적 시정 시착 시창 식간 식계 식다 식단 식탕 신팔 심문 심발 싸전 싸진 아경 아구 아귀 아끼 아나 아네 아느 아디 아머 아제 아조 아즈 " +
+    "아지 아짐 아쭈 아추 아치 아친 아키 악기 안겨 안견 안내 안니 암마 앙기 앙마 앙이 애국 애국인 야고 야규 야그 야기 야속 야자 야재 야차 야쿠 야행 약사 약석 약소 약숙 양구 양어 양화 어까 어떠 어떰 어름 어마 어마나 어이 어자 어전 어체 어티 어행 어후 언체 언행 얼구 엄니 여구 여귀 여느 여른 " +
+    "여림 여사 여아 여어 여제 여차 여키 여항 여해 여화 역기 역서 연섭 연스 연어 연제 연피 연화 열소 염어 염화 영기 영아 영오 영으 영자 영필 영하 영행 영호 오디 오리 오바 오산 오유 오잔 오저 오점 오정 오제 오존 오천 오파 오호 온니 온동 왜국 왜국어 왜국인 외구 외구인 외국으 외국이 외국임 요전 " +
+    "요점 요즈 요쯤 용리 우동 우사 우삼 우상 우선 우요 우우 우전 우후 운도 운행 웃장 웅동 위미 유리 유산 유유 윤동 으깨 으악 으유 으자 은식 은제 음시 음억 음행 의서 의저 의차 이러게 이럼 이룸 이르 이른 이림 이본 이사 이생 이양기 이요 이우 이자 이찍 인상 인새 인샘 일번 일보 일본으 일봄 일봉 " +
+    "일분 일용일 일직 일폰 임생 임식 자기 자조 자지 잠심 잡치 장말 장주 장치 재소 재일 저금 저말 저심 저음 저주 저치 저화 적기 전말 전심 전치 전하 전호 점말 점치 점화 접지 정기 정루장 정소 정심 정지 정취 정화 제이 조검 조그 조근 조긍 조기 조김 조스 존비 종국 종류장 종말 종용히 종치 주국 " +
+    "주금 주마 주비 주서 주수 주시 주억 죽구 중곡 중곡어 중구 중구거 중국으 중극 중말 중비 중스 증류장 지가 지검 지겁 지근 지김 지마 지문 지업 지우가 지킨 진구 진자 진차 짐대 짜주 째소 쪼금 찌마 찜대 차소 차음 차주 착상 창소 채상 채서 채수 책사 책산 책삼 책성 처기 처소 천소 천화 첨소 첨심 " +
+    "청말 청서 청수 청음 청치 체미 체일 초금 초억 초음 촉구 총소 추구 추말 추스 추악 추어 추역 취킨 층소 치갑 치구 치긴 치대 치미 치킴 친고 친대 침구 침마 칭킨 카피 커비 코기 코피 크림 타리 타시 태문 태시 토시 파다 파람 파지 팔래 팔리 퍼도 펴지 편일 편치 폄일 평원 평이 평지 포두 포토 표도 " +
+    "푸도 풀고기 하교 하께 하느 하닐 하리 하상 하지마 하치만 학규 학새 한걸 한경 한곡 한구 한국마 한국으 한국이 한국임 한그 한길 한상 함상 항복 항사 항산 항삼 항성 해복 해사 해의 행보 허지만 헐리 호리 호사 호의 호자 혼차 홍자 화경 환견 환겸 황경 회서 회이 횡사 효가 후가 훈자 휴거 흉가 흐리").split(" ").forEach(function (w) { TYPO_SKIP[w] = 1; });
+  var TYPO_HADA = /^(전화|공부|숙제|시험|질문|대답|수업|한국말|시작|여행|요리|건강|약속|계획|생각|사랑|결혼|행복|걱정|교육|회의|운동|축구|야구|농구|수영|등산|산책|쇼핑|청소|빨래|설거지|이야기|경험|연습|준비|노력|부탁|추억)$/;
+  /* what may follow such a word: particles, 이다 */
+  var TYPO_END = "(?:이|가|은|는|을|를|의|에|에서|에서는|에서도|에게|에게서|에는|에도|한테|한테서|께|께서|께서는|와|과|랑|이랑|하고|도|만|만큼|까지|부터|으로|로|보다|처럼|마다|밖에|이나|나|들|들이|들은|들을|들도|들과|들에게|들이랑|들하고|이에요|예요|이예요|입니다|입니까|이야|야|이었어요|였어요|이고|이지만|인데|인데요|요)?";
+  var TV = { 1: [5, 0], 5: [1], 4: [8, 18, 0, 6], 8: [4, 12, 13], 18: [13, 4, 20], 13: [18, 8, 17], 11: [10, 15, 1, 8], 10: [11, 15], 15: [11, 10, 5], 16: [20, 5], 19: [20, 18], 20: [16], 6: [4, 2], 2: [6, 0], 12: [8, 17], 17: [13, 12], 9: [8, 0], 14: [4, 8], 0: [4], 7: [5], 3: [1] };
+  var TC = { 0: [1, 15], 1: [0, 15], 15: [0, 1], 3: [4, 16], 4: [3, 16], 16: [3, 4], 7: [8, 17], 8: [7, 17], 17: [7, 8], 9: [10], 10: [9], 12: [13, 14], 13: [12, 14], 14: [12, 13] };
+  var TF = { 4: [21, 16, 0], 21: [4, 16, 0], 16: [4, 21, 0], 8: [0], 1: [24, 2, 0], 2: [1], 17: [26, 0], 26: [17], 19: [7, 22, 20], 25: [19, 7], 6: [4], 20: [19], 22: [19, 7], 27: [0] };
+  var T_COPY = { 0: 1, 2: 4, 5: 8, 6: 16, 7: 17, 9: 19 }, T_LINK = { 1: 0, 4: 2, 8: 5, 16: 6, 17: 7, 19: 9 };
+  var typoTable = null, TYPO_RE = null;
+  function buildTypos() {
+    var T = {};
+    function J(a, b, c) { return String.fromCharCode(0xAC00 + a * 588 + b * 28 + c); }
+    TYPO_WORDS.forEach(function (w) {
+      var seen = {};
+      function add(v) { if (v === w || seen[v]) return; seen[v] = 1; T[v] = T[v] !== undefined && T[v] !== w ? "" : w; }
+      for (var i = 0; i < w.length; i++) {
+        var p = parts(w[i]), n = w[i + 1] ? parts(w[i + 1]) : null, a = w.slice(0, i), z = w.slice(i + 1);
+        (TV[p.jung] || []).forEach(function (v) { add(a + J(p.cho, v, p.jong) + z); });
+        (TC[p.cho] || []).forEach(function (v) { add(a + J(v, p.jung, p.jong) + z); });
+        (TF[p.jong] || []).forEach(function (v) { add(a + J(p.cho, p.jung, v) + z); });
+        if (!p.jong && n && T_COPY[n.cho]) add(a + J(p.cho, p.jung, T_COPY[n.cho]) + z);                         /* 너무 → 넘무 */
+        if (!p.jong && n) add(a + J(p.cho, p.jung, 21) + z);
+        if (n && n.cho === 11 && T_LINK[p.jong] !== undefined && !n.jong) add(a + J(p.cho, p.jung, 0) + J(T_LINK[p.jong], n.jung, 0) + w.slice(i + 2)); /* written as heard */
+      }
+    });
+    TYPO_WORDS.forEach(function (w) { delete T[w]; });
+    Object.keys(T).forEach(function (k) { if (!T[k] || TYPO_SKIP.hasOwnProperty(k)) delete T[k]; });
+    return T;
+  }
+  /* Slips in common verbs, adjectives and set phrases. Third item "low" = the word also exists. */
+  var B_BASE = "귀여|어려|추|더|무거|가벼|어두|가까|매|즐거|고마|쉬|무서|시끄러|부드러|아름다|뜨거|더러|싱거|반가|외로|부러|아쉬|두꺼";
+  var TYPO_RX = [
+    [/^조[아하](?=(요|서|도|하|해|했|한|할|합|지|져|졌))/, "좋아"], [/^조았/, "좋았"], [/^조은$/, "좋은"], [/^조습니/, "좋습니"], [/^조타$/, "좋다"],
+    [/^(만아|마나)(?=(요|서|졌|져|지)$|졌|져)/, "많아"], [/^만았/, "많았"], [/^만습니/, "많습니"],
+    [/^(이써|잇어|잇써|있써)(?=(요|서|도)?$)/, "있어"], [/^잇(?=(었|으면|습니|네요))/, "있"],
+    [/^(업서|업써|없서|없써)(?=(요|서|도)?$|졌|져)/, "없어"],
+    [/^(재미|맛|멋)(이써|잇어|이서|잇써|있써)(?=(요|서|도)?$)/, "$1있어"], [/^(재미|맛|멋)잇(?=[가-힣])/, "$1있"],
+    [/^(마시써|마싯어|마싯써|마싰어|맛시써|맛싯어)/, "맛있어"], [/^(마싯|마싰|맛싯)(?=[는었습게다고네지])/, "맛있"], [/^재밋(?=[어었는게다고네습지])/, "재밌"], [/^재미써/, "재밌어"], [/^제(미있|미없|밌)/, "재$1"],
+    [/^(괜찬|갠찮|겐찮|괘찮|괸찮|궨찮|갠찬|괜챦)(?=[아은습고지네을았])/, "괜찮"],
+    [/^(기엽|귀옆)/, "귀엽"], [/^기여(?=[워웠운울])/, "귀여"],
+    [new RegExp("^(기여|" + B_BASE + ")(?:버|브|보)(?=(요|서|도)$)"), "$1워"], [new RegExp("^(기여|" + B_BASE + ")(?:벘|벗)(?=[어다습는지])"), "$1웠"],
+    [/^(귀여|어려|무거|가벼|어두|가까|즐거|고마|무서|시끄러|부드러|아름다|뜨거|더러|외로|부러|아쉬|추)와(?=(요|서|도)$)/, "$1워"], [/^기여(?=[워웠])/, "귀여"],
+    [/^도워(?=(요|서|주|줘|줬|줄|준|드))/, "도와"],
+    [/^(안년|안뇽|앙녕|않녕|안넝|안영|안녀)하(?=[세십새])/, "안녕하"], [/([하주가오드계보으마자쉬시])새요$/, "$1세요"], [/^게(?=세요$|십니)/, "계"],
+    [/^방(?=갑|가워|가웠)/, "반"], [/^반가습/, "반갑습"],
+    [/^머거(?=(요|서|도|봐|봤|보))/, "먹어"], [/^머것|^머걷|^머겄/, "먹었"], [/^먹거요$/, "먹어요"], [/^(일거|읽거)요$/, "읽어요"],
+    [/^(가|나가|올라가|들어가|돌아가)써(?=(요|서)?$)/, "$1ㅆ어"], [/^(.*[해봐셔줘녀려겨켜쳐져춰워]|자|사|타|만나|끝나|일어나)써(?=(요|서)?$)/, "$1ㅆ어"],
+    [/([았었했갔왔봤있없겠됐샀잤셨렸났])씁니(?=[다까]$)/, "$1습니"],
+    [/^(어떡게|어떠케|어떡케|어떻해게)$/, "어떻게"], [/^그레(?=요$|도$|서$)/, "그래"], [/^그러치만$/, "그렇지만"], [/^왜야하면$/, "왜냐하면"],
+    [/^(바|나)뻐(?=(요|서|도|졌|져)?$)/, "$1빠"], [/^(바|나)뻤/, "$1빴"], [/^아퍼(?=(요|서|도|졌)?$)/, "아파"], [/^아펐/, "아팠"], [/^배(고퍼|거파|구파|고빠)/, "배고파"], [/^배(고펐|거팠|구팠)/, "배고팠"],
+    [/^슬[포파](?=(요|서|도|졌|져)$)/, "슬퍼"], [/^기뿌/, "기쁘"], [/^기(포|퍼|빠)(?=(요|서)$)/, "기뻐"], [/^(에|애)쁘/, "예쁘"], [/^(에뻐|애뻐|예퍼|예빠)/, "예뻐"], [/^(에뻤|애뻤|예펐|예빴)/, "예뻤"], [/^(에쁜|애쁜|예뿐|에뿐)$/, "예쁜"],
+    [/^싶[퍼포파](?=(요|서|도)?$)/, "싶어"], [/^힘(드러|들러|더러)(?=(요|서|도)$)/, "힘들어"], [/^(힘둘|함들|힝들)(?=[어었고다지네])/, "힘들"], [/^힘드럿|^힘드렀/, "힘들었"],
+    [/^비사(?=(요|서|다|지만|고|네요)$)/, "비싸"], [/^(실어|시러)(?=[하해했합한])/, "싫어"], [/^시른$/, "싫은"],
+    [/^기달려/, "기다려"], [/^기달렸/, "기다렸"], [/^기달리/, "기다리"], [/^기달릴/, "기다릴"], [/^(모루|몰르|몰루)(?=[겠는고지])/, "모르"], [/^모라요$/, "몰라요"],
+    [/^가르켜/, "가르쳐", "low"], [/^가르켰/, "가르쳤", "low"],
+    [/^보와(?=(요|서)$)/, "봐"], [/^바요$/, "봐요"], [/^(도와|해|알려|보여|가르쳐|기다려|말해|빌려|사|전화해)조(?=(요|서)$)/, "$1줘"],
+    [/^빨이$|^빨니$/, "빨리"], [/^(천천|조용|열심|꾸준|안녕)이$/, "$1히"], [/^열(씨|시)미$/, "열심히"],
+    [/^(마자요|맛아요)$/, "맞아요"], [/^드러요$/, "들어요"], [/^아라요$/, "알아요"], [/^노라요$/, "놀아요"], [/^머러요$/, "멀어요"], [/^우서요$/, "웃어요"], [/^사라요$/, "살아요", "low"],
+    [/^예기(?=[하해했])/, "얘기", "low"], [/^돼(?=(고|면|지만|니까|는)$)/, "되"], [/^옛쁘/, "예쁘"],
+    [/^그런대$|^그러데$/, "그런데"], [/^진자$/, "진짜"], [/^벌서$/, "벌써"]
+  ];
+  var TYPO_NEXT = /^(가|갑|갈|갔|먹|놀|공부|하|해|했|살|보|봐|봤|운동|여행|산책|사진|영화|일|커피|쇼핑|밥|저녁|점심)/;
+  /* 강아쥐이 → 강아지가: the particle follows the corrected word */
+  var TAIL_PAIRS = [["이", "가"], ["은", "는"], ["을", "를"], ["과", "와"], ["이랑", "랑"], ["이나", "나"]];
+  function fitTail(w, t) {
+    var f = hasFinal(last(w));
+    TAIL_PAIRS.some(function (x) { if (t === x[f ? 1 : 0]) { t = x[f ? 0 : 1]; return true; } return false; });
+    if (t === "으로" && (!f || parts(last(w)).jong === JONG_L)) t = "로";
+    else if (t === "로" && f && parts(last(w)).jong !== JONG_L) t = "으로";
+    return t;
+  }
+  /* null or { word, conf }: runs before the other rules, so particles, tense and tone are judged on the right word */
+  function typoFix(core, next, prev, prev2) {
+    var i, r, out, m, p = prev || "";
+    if (!/^[가-힣]{2,}$/.test(core)) return null;
+    for (i = 0; i < TYPO_RX.length; i++) {
+      r = TYPO_RX[i];
+      if (!r[0].test(core)) continue;
+      out = core.replace(r[0], r[1]);
+      if ((m = out.match(/^(.*)([가-힣])ㅆ(.*)$/))) out = m[1] + withJong(m[2], JONG_SS) + m[3];
+      out = out.replace(/^기여(?=[워웠])/, "귀여");
+      if (out !== core) return { word: out, conf: r[2] || "high" };
+    }
+    /* the next or the previous word decides */
+    if (core === "가치" && /(와|과|랑|하고)$/.test(p) && TYPO_NEXT.test(next || "")) return { word: "같이", conf: "high" };
+    if (core === "만은" && next && !/(에게|한테|에서)$/.test(p)) return { word: "많은", conf: "low" };
+    if (core === "만이" && next && !/^(아니|있|없)/.test(next)) return { word: "많이", conf: "low" };
+    if (/^시퍼(요|서|도)?$/.test(core) && /고$/.test(p)) return { word: core.replace("시퍼", "싶어"), conf: "high" };
+    if (/^실어(요|서)$/.test(core) && /([이가은는]|너무|정말|진짜)$/.test(p) && p.length > 1) return { word: core.replace("실어", "싫어"), conf: "low" };
+    if (/^업(어요|어서|습니다|었어요|네요|지만|는데)$/.test(core) && /[가-힣][이가도]$/.test(p)) return { word: core.replace("업", "없"), conf: "low" };
+    if (/^낳(았|아|으)/.test(core) && /^(감기|병|몸|상처|두통|독감|배탈)(이|가|은|는|도)?$/.test(/^(다|거의|많이|벌써|이제|빨리)$/.test(p) ? prev2 || "" : p)) return { word: core.replace(/^낳았/, "나았").replace(/^낳아/, "나아").replace(/^낳으/, "나으"), conf: "high" };
+    if (!typoTable) {
+      typoTable = buildTypos();
+      TYPO_RE = new RegExp("^" + TYPO_END + "$");
+    }
+    for (i = core.length; i >= 2; i--) {
+      var h = core.slice(0, i), t = core.slice(i);
+      if (!Object.prototype.hasOwnProperty.call(typoTable, h)) continue;
+      out = typoTable[h];
+      if (TYPO_RE.test(t)) t = fitTail(out, t);
+      else if (!(TYPO_HADA.test(out) && /^(하|해|했|한|할|합)[가-힣]*$/.test(t))) continue;
+      return { word: out + t, conf: "high" };
+    }
+    return null;
+  }
+
   /* Mixed-up conjugation is put right first, so tense, particles and tone are judged on the right word:
      어제 쉰고있다 → (쉬고 있다) → 쉬고 있었다. The learner's own word stays in the shown sentence. */
   function analyze(text, situation) {
@@ -1790,7 +1921,10 @@
     toks.forEach(function (k, i) { if (k.trim()) { idx.push(i); cores.push(k.match(/^(.*?)([.,!?。、…~"'”’)]*)$/)); } });
     var plainCores = cores.map(function (m) { return m[1]; });
     cores.forEach(function (m, n) {
-      var core = m[1], punct = m[2], fx = core && mixFix(core, /[.!?。…]/.test(punct) ? "" : plainCores[n + 1]);
+      var core = m[1], punct = m[2], nx = /[.!?。…]/.test(punct) ? "" : plainCores[n + 1];
+      var ty = core && typoFix(core, nx, plainCores[n - 1], plainCores[n - 2]);
+      if (ty) { done.push({ at: idx[n], was: core, punct: punct, right: ty.word, conf: ty.conf, rule: "spellWord" }); plainCores[n] = ty.word; return; }
+      var fx = core && mixFix(core, nx);
       if (!fx) return;
       /* an older rule knows this word better (좋아고 → 좋아하고) */
       if (spellWord(core, plainCores[n + 1], plainCores[n - 1]) || learnedFix(core, plainCores[n + 1]) || fixPastSpell(core) || fixNidaSpell(core, /\?/.test(punct)) ||
@@ -1809,7 +1943,7 @@
         var full = (a.fixed[q] || []).map(function (x) { return x.t; }).join(""), m = full.match(/^(.*?)([.,!?。、…~"'”’)]*)$/);
         a.fixed[q] = [{ t: m[1], c: "ok" }].concat(m[2] ? [{ t: m[2] }] : []);
       });
-      list.push({ rule: "stemMix", wrong: d.was, right: d.right, card: null, confidence: d.conf, fromSituation: false });
+      list.push({ rule: d.rule || "stemMix", wrong: d.was, right: d.right, card: null, confidence: d.conf, fromSituation: false });
     });
     a.issues = list.concat(a.issues);
     return a;
@@ -3029,7 +3163,7 @@
     };
   }
 
-  var api = { analyze: analyze, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  var api = { analyze: analyze, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.JE = root.JE || {}; root.JE.analyzer = api; }
 })(this);

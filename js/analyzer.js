@@ -3279,7 +3279,62 @@
     };
   }
 
-  var api = { analyze: analyze, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  /* "Same sentence, different feel" cards (2026-12-29, 913 cards read): is the new ending something people would say with THIS sentence?
+     text = what the learner wrote, nu = soft / explain / recall / ask, out = the card. false = do not show the card.
+     A card the teacher answered in the sheet is not checked here (app.js). */
+  var CARD_SELF = /^(저는|나는|전|난|제가|내가|저도|나도|저희는|저희가|저희도|우리는|우리가)$/, CARD_MINE = /^(제|내|나|저|저희|우리)$/;
+  var CARD_STEP = /^(섞|누르|입력하|넣|끓이|확인하|내리|도|돌|끄|부|젓|저|썰|써|자르|클릭하|선택하|바르|뿌리|볶|굽|삶|운전하|저장하|설치하|갈아타|건너)$/;
+  function cardFits(text, nu, out) {
+    var parts0 = String(text || "").trim().split(/[.!?？。~…]+\s*/).filter(function (x) { return x; });
+    var lastS = parts0[parts0.length - 1] || "", cs = lastS.split(/\s+/).map(function (x) { return x.replace(/[,"'“”‘’()]/g, ""); }), n = cs.length;
+    var q = /[?？]\s*$/.test(text), base = cs[n - 1] || "", prev = cs[n - 2] || "", rest = cs.slice(0, -1);
+    var end = String(out || "").replace(/[.!?？~\s]+$/, "");
+    var pr = parsePredicate(base, q, prev), st = pr ? (pr.kind === "cop" ? "" : pr.kind === "past" ? pr.P || "" : pr.stem || "") : "";
+    var cop = !!pr && pr.kind === "cop", be = /^(있|없|있었|없었)$/.test(st);
+    function has(re) { return rest.some(function (x) { return re.test(x); }); }
+    var self = has(CARD_SELF), mine = has(CARD_MINE), who = has(/(께서|께서는)$/) || rest.some(function (x) { var y = x.match(/^(.+?)들?(이|가|은|는)$/); return !!y && !CARD_SELF.test(x) && (FR_ANIMATE.test(y[1]) || /^(비|눈|바람)$/.test(y[1])); });
+    var subj = rest.some(function (x) { return x.length > 1 && /[이가]$/.test(x) && !CARD_SELF.test(x) && !/^(같이|많이|굳이|깊이|높이|일찍이|길이|(들어|나|올라|내려|돌아|건너|따라)가)$/.test(x); });
+    var topic = rest.some(function (x, k) { return x.length > 1 && !(cop && k === n - 2) && /* 발표를 맡은 김민수입니다: 맡은 describes the noun */ /[은는]$/.test(x) && !CARD_SELF.test(x) && splitParticle(x) && !/^(오늘은|지금은|내일은|요즘은|이제는|어제는)$/.test(x); });
+    if (q) return true;
+    if (nu === "ask") {
+      if (!/(세요|십시오|주세요|줘)$/.test(base) && !has(/^(같이|우리|함께)$/)) return false;            /* 같이 가자. 심심하잖아 → 심심할까? ✕ */
+      if (/(으?세요|십시오)$/.test(base) && !/^주/.test(base) && (CARD_STEP.test(st.replace(/으$/, "")) || has(/^(오른쪽|왼쪽|쭉|버튼|정거장)/))) return false; /* directions, recipes, manuals */
+      return true;
+    }
+    /* requests and suggestions told as facts: 먼저 들어가 있어 → 들어가 있네 ✕, 배고프면 이거 먹어 → 먹잖아 ✕, 내일 만나요 → 만나잖아요 ✕ */
+    if (!self && pr && !cop && pr.kind !== "past" || !self && /^있어요?$/.test(base)) {
+      var cond = has(/.(면|니까)$/), casual = !/(요|다|죠)$/.test(base);
+      if (/^있어요?$/.test(base) && /([아어해와워려져]|고|(들어|나|올라|내려|돌아|건너|따라)가)$/.test(prev) && !subj && !who && !topic && (casual && cond || has(/^(먼저|여기|여기서|거기|거기서|잠깐)$/))) return false;
+      if (casual && has(/.면$/) && !subj && !topic && !isDescriptive(st) && /^(먹|마시|자|쉬|가|오|보|하|타|입|쓰|사|앉|기다리|.*하)$/.test(st)) return false;
+      if (/^(시간|시간이|괜찮으면|시간되면)$/.test(cs[0]) && has(/.면$/) && !isDescriptive(st) && !be) return false;
+      if (has(/^(내일|모레|다음에|다음|이따가|나중에|주말에|이번|곧)$/) && !who && !topic0(cs) && /^(만나|보|이야기하|얘기하|통화하|연락하)$/.test(st)) return false;
+    }
+    if (nu === "recall") {
+      if (/(것이|거)더라(고요)?$/.test(end)) return false;
+      if (/더라(고요)?$/.test(end)) {                          /* -더라: something seen or found out, not my own life */
+        if (/^(적이|적은|적도)$/.test(prev)) return false;
+        if (/고$/.test(prev) && be && !who) return false;       /* 외우고 있더라고요 */
+        if ((self || mine) && (cop || be && prev !== "수" && !(who && /고$/.test(prev)))) return false; /* 제 방에는 … 있더라고요 */
+        if (cop && !topic && !subj) return false;               /* 발표를 맡은 김민수더라고요, 버스 안이더라 */
+        if (/^(중이에요|중이야|중입니다|중이다|걱정이에요|걱정이야|걱정입니다)$/.test(base)) return false;
+        if (/^있었$/.test(st) && prev !== "수" && !subj && !who) return false; /* 집에만 있더라 */
+      } else {                                                /* -었었-: it is no longer so */
+        if (!/(떨어|넘어|헤어|빠|만|쓰러|부러|깨|찢어|터)졌$/.test(st) && /(졌|^됐|^되었|늘었|나았|결혼했|돌아가셨|태어났|시들었|죽었|끝났)$/.test(st)) return false;
+        if (has(/^(아직|아직도|이제|이제는|오늘|오늘은|벌써|방금|지금|지금은)$/)) return false;
+        if (/^왔$/.test(st) && /에서$/.test(prev)) return false; /* 독일에서 왔었죠 */
+        if (/^버렸$/.test(st) && (subj || topic)) return false;  /* 다 녹아 버렸었죠 */
+      }
+    }
+    if (nu === "soft") {
+      if (/네(요)?$/.test(end) && !/^싶/.test(base) && (self || mine && be || /^(적이|적은|적도)$/.test(prev))) return false; /* 제 방에는 … 있네요 */
+      if (/지요$/.test(end) && (/^바랍니다$/.test(base) || cop && (self || mine || !topic && !subj) || /^잘 먹/.test(lastS))) return false;
+      if (/잖아(요)?$/.test(end) && /[까]$/.test(prev) && /^(해요?|한다|합니다)$/.test(base)) return false; /* 볼까 하잖아요 */
+    }
+    return true;
+  }
+  /* a third person as topic: 형은 내일 와요 (오늘은 is a time) */
+  function topic0(cs) { return cs.some(function (x) { return x.length > 1 && /[은는]$/.test(x) && !/^(오늘은|내일은|지금은|이번에는|다음에는|주는|주에는|우리는|주말에는)$/.test(x) && splitParticle(x) && splitParticle(x).p !== undefined; }); }
+  var api = { analyze: analyze, cardFits: cardFits, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.JE = root.JE || {}; root.JE.analyzer = api; }
 })(this);

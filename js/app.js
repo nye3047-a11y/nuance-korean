@@ -1098,6 +1098,7 @@
       if (teacher && nu.to && registerOf(teacher.answer) !== (nu.to === "casual" || nu.to === "plain" ? "casual" : "polite")) teacher = null;
       var sentence = teacher ? teacher.answer : a.correctedText, intent = variantIntent(sentence);
       if (!intent) return;
+      if (!teacher && !analyzer.cardFits(text, k, sentence)) return; /* the ending does not suit this sentence (2026-12-29) */
       var ns = normSentence(sentence);
       if (seen.indexOf(ns) >= 0) return;
       seen.push(ns);

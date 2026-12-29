@@ -676,6 +676,17 @@
   /* 2026-12-28 word check (js/spell.js): words that are not in the dictionary get a grey dotted line and a "check the
      spelling" note under the sentence. Never a correction and never counted as a mistake (names and foreign words are
      missing too). Only words the rules left alone; it arrives a moment after the answer. */
+  /* 2026-12-29 (owner): right under the answer, say that mistakes may remain and link to the written question.
+     Not shown when a native speaker confirmed the sentence. */
+  function missNote(text) {
+    var S = s(), box = h("div", "miss-note"), b = h("button", "miss-link", S.missAsk);
+    box.appendChild(h("p", null, text));
+    b.type = "button"; b.setAttribute("aria-haspopup", "dialog");
+    b.appendChild(h("span", "miss-cost", " · " + S.costLbl(COST_CUSTOM)));
+    b.onclick = function () { openCustomAsk(S.missQuestion); };
+    box.appendChild(b);
+    return box;
+  }
   function wordCheck(res, text, a, sent, status, clean) {
     if (!JE.spell) return;
     JE.spell.suspects(text, analyzer.analyze(text, {})).then(function (bad) {
@@ -690,7 +701,7 @@
       });
       var again = sentenceEl(marked, a.issues); sent.replaceWith(again);
       var tag = h("span", "tag status unk-tag", S.spTag(bad.length));
-      if (clean) { status.textContent = ""; if (clean.parentNode) clean.remove(); }
+      if (clean) { status.textContent = ""; clean.querySelector("p").textContent = S.missMore; }
       status.appendChild(tag);
       var box = h("div", "word-check"), p = h("p", "wc-words");
       bad.forEach(function (w, i) { if (i) p.appendChild(document.createTextNode(", ")); p.appendChild(ko(h("b", null, w))); });
@@ -1236,7 +1247,7 @@
     /* "Assumed: already happened (past)" tag removed 2026-12-11 (user): WHY already explains a past-tense fix. */
     res.appendChild(assumed);
     var cleanNote = null;
-    if (!n && !sure) { cleanNote = h("p", "note", S.noIssuesNote); res.appendChild(cleanNote); }
+    if (!n && !sure) { cleanNote = missNote(S.missClean); res.appendChild(cleanNote); }
     if (!sure) wordCheck(res, text, a, sentP, assumed, cleanNote);
 
     /* Two options (2026-11-30, user: 피곤하니까 쉬어 is fine too): when an ending nuance changed the ending,
@@ -1261,6 +1272,7 @@
       res.appendChild(f);
       if (simple) res.appendChild(h("p", "note opt-note", S.optNote(S.nuanceChips[ctx.nuance.key][0])));
     }
+    if (n && !sure) res.appendChild(missNote(S.missFixed));
     tonesEl(res, text, a.correctedText, text, false);
     if (n || a.advice.length) {
       res.appendChild(h("div", "h", S.why));
@@ -1740,7 +1752,7 @@
       setTimeout(function () { if (user()) JE.sheet.flushQueue(user().email, null); }, 75000);
     });
   }
-  function openCustomAsk() {
+  function openCustomAsk(first) { /* first = a question already written for the learner (they can change it) */
     var S = s(), d = $("#askDlg"), ta = $("#s") || $("#vs"); /* #vs = Speak out loud (2026-12-23) */
     if (!d) { d = document.createElement("dialog"); d.id = "askDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
     d.textContent = "";
@@ -1760,7 +1772,7 @@
     var al = h("label", null, S.customAskQLbl); al.setAttribute("for", "askQ"); tf.appendChild(al);
     var q = h("textarea"); q.id = "askQ"; q.rows = 3; q.maxLength = ASK_MAX; q.placeholder = S.customAskQPh; tf.appendChild(q);
     var qc = h("div", "char-count", "0 / " + ASK_MAX); tf.appendChild(qc);
-    q.oninput = function () { qc.textContent = q.value.length + " / " + ASK_MAX; grow(q); }; growSoon(q);
+    q.oninput = function () { qc.textContent = q.value.length + " / " + ASK_MAX; grow(q); }; if (first) { q.value = first; q.oninput(); } growSoon(q);
     d.appendChild(tf);
     var row = h("div", "row sp");
     row.appendChild(btn("pri", S.customAskBtn(COST_CUSTOM), function () {

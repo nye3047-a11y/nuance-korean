@@ -2599,6 +2599,10 @@
       /* 제 책이 안 이에요 → 아니에요; 다섯 월이에요 → 오월이에요 (2026-12-29) */
       if (w.core === "안" && NOT_COP.hasOwnProperty(n.core) && i && /[이가]$/.test(real[i - 1].core)) return joinTwo(i, NOT_COP[n.core], { rule: "notNoun", card: null, conf: "high" }, true);
       if (MONTHS.hasOwnProperty(w.core) && (m = n.core.match(/^월(에|이에요|예요|입니다|이야|부터|까지|은|이|에는|이었어요)?$/))) return joinTwo(i, MONTHS[w.core] + "월" + (m[1] === "예요" ? "이에요" : m[1] || ""), { rule: "sinoUnit", card: null, conf: "high" }, true);
+      /* 아침밥 커녕 → 아침밥은커녕, 밥은 커녕 → 밥은커녕 (2026-12-29, learner sentences). 밥커녕 written together is right too */
+      if (n.core === "커녕" && w.core.length > 0 && !/[.!?,…]/.test(w.punct || "") && isH(last(w.core))) return joinTwo(i, (/.[은는]$/.test(w.core) && !/^(가은|마는)$/.test(w.core) ? w.core : w.core + (hasFinal(last(w.core)) ? "은" : "는")) + "커녕", { rule: "keonyeong", card: null, conf: "high" });
+      /* 밤 때 → 밤에. 저녁때 / 점심때 are words, so only these */
+      if (/^(밤|새벽|낮|오전|오후)$/.test(w.core) && /^때(에|는|에는)?$/.test(n.core) && !/[.!?,…]/.test(w.punct || "")) return joinTwo(i, w.core + (/는$/.test(n.core) ? "에는" : "에"), { rule: "nightTime", card: null, conf: "high" });
       if (w.core === "빌려" && borrow(n.core)) return joinTwo(i, borrow(n.core), { rule: "borrowOnce", card: null, conf: "high" }, true);
       /* 영화는 재미있게 있었어요 → 재미있었어요 (친구들과 재미있게 있었어요 = had a good time, so only with a thing as the subject) */
       if ((m = w.core.match(/^((?:재미|맛|멋)[있없])게$/)) && /^있(었|어|습|는데|고|지만)/.test(n.core) &&
@@ -3073,7 +3077,7 @@
       }
       /* 전화를 왔어요 → 전화가, 여행을 기대돼요 → 여행이, 수업을 끝나고 → 수업이: these verbs take no object (수업을 끝날 때까지 들었어요 is right) */
       if ((p === "을" || p === "를") && st !== "화" && !/(때|때까지|때마다)$/.test((real[k + 1] || {}).core || "") &&
-        (/^(기대|걱정|이해|시작|해결|완성|결정)(되|돼|됐|된|됩)/.test(nx) || /^(끝나|끝났|끝난|끝납|끝아|생각나|생각났|생각난|기억나|기억났|생기|생겨|생겼|생긴|사라졌|사라져|필요하|필요해|필요했|필요합)/.test(nx) ||
+        (/^(기대|걱정|이해|시작|해결|완성|결정)(되|돼|됐|된|됩)/.test(nx) || /^(끝나|끝났|끝난|끝납|끝아|생각나|생각났|생각난|기억나|기억났|생기|생겨|생겼|생긴|생길|생깁|사라졌|사라져|필요하|필요해|필요했|필요합)/.test(nx) ||
           (/^(전화|연락|문자|메시지|편지|이메일|메일|소포|택배|답장|비|눈|손님|소식)$/.test(st) && /^(왔|와요$|와서$|오면$|오고$|오지|옵|온다$|올$)/.test(nx))))
         return swapPart(w, hasFinal(last(st)) ? "이" : "가", "noObj", "i-ga", "high");
       /* 지갑이 잃어버렸어요 → 지갑을: 잃다 / 잃어버리다 / 놓치다 need an object (things only: 친구가 잃어버렸어요 is right) */
@@ -3163,6 +3167,8 @@
       /* 친구를 같이 / 친구에게 같이 → 친구와 같이 (친구를 같이 데려가다 is right) */
       if ((p === "을" || p === "를" || p === "에게" || p === "한테") && PERSON.test(st) && (real[i + 1] || {}).core === "같이" && !/(데려|데리|모시|모셔|초대|부르|불러)/.test(real.slice(i + 2).map(function (x) { return x.core; }).join(" "))) return swapPart(w, hasFinal(last(st)) ? "과" : "와", "withPerson", "hago-rang", "high");
       /* 저는 … 한국어가 공부하고 싶어요 → 한국어를 (low): with "I" as the topic, N이/가 before a verb that needs an object */
+      /* 빵을 만들기가 배우고 싶다 → 만들기를 (2026-12-29). With -고 싶다 이/가 is sometimes said, so only low there */
+      if (p === "가" && /.기$/.test(st) && isVerbStem(st.slice(0, -1)) && /^(배우|배워|배웠|배웁|연습하|연습해|연습했|연습합)/.test(nx) && !/(는|은|던|한|운|웠던)$/.test(nx)) return swapPart(w, "를", "transObj", "eul-reul", /고$/.test(nx) && /^싶/.test((real[real.indexOf(w) + 2] || {}).core || "") ? "low" : "high");
       if ((p === "이" || p === "가") && hasTopic && !/^(제|내|네|저|나|너|우리|저희)$/.test(st) && !/들$/.test(st) && /^(공부하|공부해|공부했|배우|배워|배웠|만나|만났|읽|가르치|가르쳐)/.test(nx) && !/(는|던|한|난|운|친)$/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "low");
       /* 공부를 하다가 친구가 만났어요 → 친구를 (low): 만나다 with no other partner in the sentence */
       if ((p === "이" || p === "가") && PERSON.test(st) && !/들$/.test(st) && /다가$/.test((real[i - 1] || {}).core || "") && /^(만났|만나요|만나)/.test(nx)) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "low");

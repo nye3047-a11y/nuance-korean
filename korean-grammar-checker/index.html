@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
-<link rel="stylesheet" href="/css/style.css?v=4713dae5">
+<link rel="stylesheet" href="/css/style.css?v=eeb7966e">
 <style>
 .kc-form { display: grid; gap: 12px; margin-top: 24px; }
 .kc-form label { font-weight: 600; }
@@ -54,7 +54,8 @@
     <textarea id="kcText" lang="ko" rows="3" maxlength="300" placeholder="어제 친구를 만나는데 너무 재미있었어요."></textarea>
     <p class="note" id="kcMsg" role="status" aria-live="polite">Please don’t type personal information.</p>
     <button type="submit" class="btn pri lg">Check my sentence</button>
-    <p class="note">Your sentence opens in our checker. A free account gives you 5 checks a day, and no password is needed.</p>
+    <button type="button" class="btn" id="kcTry">Try the example (no login)</button>
+    <p class="note">We show how many things there are to fix. The full answer needs a free account: 5 checks a day, no password.</p>
   </form>
   <div class="card guide-card">
     <h2 class="h">Mistakes it finds</h2><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>학교에 공부해요</p><p class="sentence" lang="ko"><span class="v">✓</span>학교에서 공부해요</p><p class="translation">Studying is an action, so the place takes 에서.</p><a href="/grammar/e-eseo/">에 vs 에서: Korean place particles →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>친구은 친절해요</p><p class="sentence" lang="ko"><span class="v">✓</span>친구는 친절해요</p><p class="translation">친구 ends in a vowel, so use 는.</p><a href="/grammar/eun-neun/">Korean topic particle 은/는 →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>어제 친구를 만나는데 재미있었어요</p><p class="sentence" lang="ko"><span class="v">✓</span>어제 친구를 만났는데 재미있었어요</p><p class="translation">The meeting is already over, so use the past form.</p><a href="/grammar/past-neunde/">-았/었는데 in Korean: -는데 in the past →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>피곤해서 쉬세요</p><p class="sentence" lang="ko"><span class="v">✓</span>피곤하니까 쉬세요</p><p class="translation">Requests and suggestions need -(으)니까.</p><a href="/grammar/aseo-nikka/">-아/어서 vs -(으)니까: saying “because” in Korean →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>책를 읽어요</p><p class="sentence" lang="ko"><span class="v">✓</span>책을 읽어요</p><p class="translation">책 ends in a consonant, so use 을.</p><a href="/grammar/eul-reul/">Korean object particle 을/를 →</a></div><div class="kc-ex"><p class="sentence" lang="ko"><span class="x">✕</span>누가 왔어요? — 민수는 왔어요.</p><p class="sentence" lang="ko"><span class="v">✓</span>누가 왔어요? — 민수가 왔어요.</p><p class="translation">When the answer to “who?” is the new information, use 이/가.</p><a href="/grammar/i-ga/">Korean subject particle 이/가 →</a></div>
@@ -83,13 +84,18 @@
   var from = (/[?&]from=([A-Za-z0-9_-]{1,32})(?:&|$)/.exec(location.search) || [])[1], q = from ? "?from=" + from : "";
   if (from) { try { localStorage.setItem("nk_from_v1", JSON.stringify({ s: from.toLowerCase(), at: Date.now() })); } catch (e) {} } /* same as js/auth.js */
   if (q) document.querySelectorAll('a[href^="/#"]').forEach(function (a) { a.setAttribute("href", "/" + q + a.getAttribute("href").slice(1)); });
+  /* 2026-12-29: the grey example can be checked with one tap (example sentences are free without login) */
+  document.getElementById("kcTry").addEventListener("click", function () { open(t.placeholder); });
   f.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var v = t.value.trim();
-    if (!/[가-힣]/.test(v)) { m.textContent = "Please type a sentence in Korean (Hangul)."; m.className = "note bad"; t.focus(); return; }
+    if (!/[가-힣]/.test(v)) { m.textContent = "Please type a sentence in Korean (Hangul), or try the example."; m.className = "note bad"; t.focus(); return; }
+    open(v);
+  });
+  function open(v) {
     try { sessionStorage.setItem("nk_draft_before_login", JSON.stringify({ text: v, run: "check", go: 1 })); } catch (e) {}
     location.href = "/" + q + "#check";
-  });
+  }
 })();
 </script>
 </body>

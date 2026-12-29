@@ -408,11 +408,23 @@
   /* ---------- auth (real accounts, 2026-12-01): Google or an email login link, via js/auth.js ----------
      One dialog for both "Log in" and "Sign up": the account is made the first time someone logs in. */
   var mode = "login", afterLogin = null, AUTH = JE.auth;
+  var dlgWhy = null, codeOn = false, againAt = 0, againTimer = null; /* login window (2026-12-29) */
   function setDlgMode(m) {
     mode = m;
     var S = s();
-    $("#dlgTitle").textContent = m === "signup" ? S.authSignupTitle : S.authLoginTitle;
-    $("#dlgLead").textContent = IN_APP ? S.authInApp : S.authLead;
+    /* 2026-12-29: codeOn = the code step; dlgWhy = why the window opened (it used to be a message hidden behind it) */
+    $("#dlgTitle").textContent = "";
+    phrased($("#dlgTitle"), codeOn ? S.authCodeTitle : dlgWhy && dlgWhy.title ? dlgWhy.title : m === "signup" ? S.authSignupTitle : S.authLoginTitle);
+    $("#dlgLead").textContent = codeOn ? S.authCodeSent(codeEmail) : IN_APP ? S.authInApp : S.authLead;
+    var w = $("#dlgWhy"); w.textContent = ""; w.hidden = codeOn || !dlgWhy;
+    if (dlgWhy) { if (dlgWhy.count) w.appendChild(h("b", null, dlgWhy.count)); if (dlgWhy.text) w.appendChild(h("p", null, dlgWhy.text)); }
+    $("#authNoteTxt").hidden = codeOn;
+    $("#otpHelp").textContent = S.authCodeHelp; paintAgain();
+    var lg = $("#authLegal"); lg.textContent = ""; lg.hidden = codeOn;
+    [[S.termsLink, "#terms"], [S.privacyLink, "#privacy"]].forEach(function (x, i) {
+      if (i) lg.appendChild(document.createTextNode(" · "));
+      var a = link("", x[0], x[1]); a.target = "_blank"; a.rel = "noopener"; lg.appendChild(a);
+    });
     $("#gTxt").textContent = S.authGoogle;
     $("#orTxt").textContent = S.authOr;
     $("#dlgGo").textContent = S.authEmailBtn;
@@ -425,13 +437,25 @@
   var codeEmail = "";
   /* 2026-12-23: Google refuses its login inside other apps' built-in browsers, so offer the email code only. */
   var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|Barcelona|\bLine\/|KAKAOTALK|musical_ly|Bytedance|TikTok|Twitter|Snapchat|LinkedInApp|MicroMessenger|Reddit\/|; wv\)/i.test(navigator.userAgent || "");
+  /* "Send the code again": the mail server takes one request a minute for each address */
+  function paintAgain() {
+    clearTimeout(againTimer);
+    var b = $("#otpAgain"), n = Math.ceil((againAt - Date.now()) / 1000);
+    b.disabled = n > 0; b.textContent = s().authCodeAgain + (n > 0 ? " (" + n + ")" : "");
+    if (n > 0) againTimer = setTimeout(paintAgain, 1000);
+  }
   function showCodeStep(on) {
+    codeOn = on; setDlgMode(mode);
     $("#authForm").hidden = on; $("#codeForm").hidden = !on;
     $("#gBtn").hidden = on || IN_APP; document.querySelector("#dlg .auth-or").hidden = on || IN_APP;
     if (on) { $("#otp").value = ""; setTimeout(function () { $("#otp").focus(); }, 50); }
   }
   function dlgMsg(txt, bad) { var m = $("#dlgMsg"); m.textContent = txt || ""; m.hidden = !txt; m.className = "note sp auth-msg" + (bad ? " bad" : ""); }
-  function openDlg(m, then) { afterLogin = then || null; setDlgMode(m); dlgMsg(""); showCodeStep(false); $("#dlg").showModal(); }
+  /* why: { title, count, text } or just a text (2026-12-29) */
+  function openDlg(m, then, why) {
+    afterLogin = then || null; dlgWhy = typeof why === "string" ? { text: why } : why || null; mode = m;
+    dlgMsg(""); showCodeStep(false); if (!$("#dlg").open) $("#dlg").showModal();
+  }
   $("#dlgCancel").onclick = function () { $("#dlg").close(); };
   $("#gBtn").onclick = function () {
     if (!AUTH || !AUTH.available) { dlgMsg(s().authUnavailable, true); return; }
@@ -446,7 +470,14 @@
     AUTH.emailLink(email).then(function (r) {
       $("#dlgGo").disabled = false;
       if (r && r.error) dlgMsg(/rate|limit/i.test(r.error.message || "") ? s().authTooMany : s().authFailed, true);
-      else { codeEmail = email; dlgMsg(s().authCodeSent(email)); showCodeStep(true); }
+      else { codeEmail = email; againAt = Date.now() + 60000; dlgMsg(""); showCodeStep(true); }
+    });
+  };
+  $("#otpAgain").onclick = function () {
+    againAt = Date.now() + 60000; paintAgain(); dlgMsg("");
+    AUTH.emailLink(codeEmail).then(function (r) {
+      if (r && r.error) dlgMsg(/rate|limit/i.test(r.error.message || "") ? s().authTooMany : s().authCodeNotSent, true);
+      else dlgMsg(s().authCodeAgainOk);
     });
   };
   $("#codeForm").onsubmit = function (e) {
@@ -466,6 +497,7 @@
     if (why === "signedIn" || why === "loaded") restoreDraft();
     applyStatic();
     if (why === "signedIn") { toast(s().welcome); var then = afterLogin; afterLogin = null; if ($("#dlg").open) $("#dlg").close(); if (then) { then(); return; } }
+    if (why === "loaded" && user() && $("#dlg").open) $("#dlg").close(); /* the login was already there */
     if (why === "signedOut" && navKey() === "my") { location.hash = "#check"; return; }
     route();
     if (why === "signedIn" || why === "loaded") checkNotifs(true);
@@ -533,9 +565,30 @@
   function needLogin(run, msg) {
     if (user()) return false;
     keepDraft(run);
-    toast(msg || s().loginToCheck);
-    openDlg("login");
+    openDlg("login", null, msg || s().loginToCheck);
     return true;
+  }
+  /* 2026-12-29 (owner): a guest's own sentence shows only HOW MANY things there are to fix; the answer needs a free login.
+     The numbers are the same as the badges in the result. Words missing from the dictionary arrive a moment later. */
+  function guestPeek(res, text, sit) {
+    var S = s(), a = analyzer.analyze(text, sit), t = teacherAnswer(text, sit), bad, tone;
+    if (t && normSentence(t.answer) === normSentence(text)) { bad = 0; tone = 0; }
+    else if (t && JE.sheet.normText(t.answer) !== JE.sheet.normText(a.correctedText)) { bad = 1; tone = 0; }
+    else { tone = a.issues.filter(isStyle).length; bad = a.issues.length - tone; }
+    var sure = !!t || nativeConfirmed(text, sit.preset), why = { title: S.peekTitle, text: S.peekLead };
+    var box = h("div", "guest-try guest-peek"), line = phrased(h("h3"), "");
+    function put(c) {
+      why.count = c; line.textContent = ""; phrased(line, c);
+      if ($("#dlg").open && dlgWhy === why) setDlgMode(mode);
+    }
+    put(bad || tone ? S.peekFound(bad, tone) : sure ? S.peekNone : S.peekDone);
+    box.appendChild(line); box.appendChild(h("p", null, S.peekLead));
+    box.appendChild(btn("pri", S.peekBtn, function () { keepDraft("check"); openDlg("login", null, why); }));
+    res.textContent = ""; res.appendChild(box);
+    keepDraft("check"); openDlg("login", null, why);
+    if (!bad && !tone && !sure && JE.spell) JE.spell.suspects(text, analyzer.analyze(text, {})).then(function (w) {
+      if (box.isConnected && JE.spell.status() === "ready") put(w.length ? S.peekWords(w.length) : S.peekNone);
+    });
   }
   function restoreDraft() {
     var d = null;
@@ -850,7 +903,7 @@
 
     ta.onkeydown = function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); run(true); } };
     growSoon(ta);
-    ta.oninput = function () { draft.text = ta.value; grow(ta); cnt.paint(); clr.hidden = !ta.value; if (draft.checked) show(); if (JE.spell) JE.spell.warm(); };
+    ta.oninput = function () { draft.text = ta.value; grow(ta); cnt.paint(); clr.hidden = !ta.value; if (draft.checked || peeked) show(); if (JE.spell) JE.spell.warm(); };
 
     /* Grammar cards for the checked sentence (2026-11-30, replaces "Popular grammar cards"):
        the cards of its fixes first, then of every particle / ending marked in the sentence and in Try this. */
@@ -882,7 +935,7 @@
       }
       var sample = pressed && text && isSample(text);
       if (sample) charge = false;
-      if (charge && text && needLogin("check")) return;
+      if (charge && text && !user()) { peeked = true; draft.checked = null; paintRelated(null); guestPeek(res, text, situation()); showAnswer(res, ta); return; }
       /* 2026-12-15 / 2026-12-22 (owner decisions): the same sentence again today is free in any tone, no new History row.
          A tone not checked yet today still goes to the sheet once, so the teacher can judge it. */
       var again = !!(charge && text && ST.checkedToday(text));
@@ -923,8 +976,9 @@
     }
     /* The answer shows only after Check: same sentence + same situation as the last Check. */
     function checkedKey() { var sit = situation(); return ta.value.trim() + "\u0000" + (sit.preset || "") + "\u0000" + (sit.text || ""); }
+    var peeked = false; /* a guest sees the number of fixes (guestPeek) */
     function show() {
-      draft.text = ta.value; clr.hidden = !ta.value;
+      peeked = false; draft.text = ta.value; clr.hidden = !ta.value;
       if (draft.checked && draft.checked === checkedKey()) { renderResult(res, ta.value.trim(), situation(), false); paintRelated(ta.value.trim()); return; }
       draft.checked = null;
       res.textContent = "";
@@ -933,9 +987,9 @@
       res.appendChild(h("p", "empty", free ? (isSample(t) ? s().pressCheckSample : s().pressCheckFree) : s().pressCheck));
       paintRelated(null);
     }
-    refreshCheck = function () { if (document.body.contains(res)) show(); };
+    refreshCheck = function () { if (document.body.contains(res) && !peeked) show(); };
     show();
-    if (autoRun === "check" && user()) { autoRun = null; run(true); }
+    if (autoRun === "check") { autoRun = null; run(true); }
   }
   var toneSent = {};
   /* A newer teacher list arrived from the Google Sheet: redraw the open answer. */
@@ -1284,7 +1338,7 @@
         toast(S.savedToast);
       }
       if (user()) doSave();
-      else { toast(S.loginToSave); openDlg("login", function () { route(); }); }
+      else { openDlg("login", function () { route(); }, S.loginToSave); }
     };
     row.appendChild(save);
     /* Report a problem (2026-11-30): popup → one row in the sheet's "Reports" tab. Shown for Correct results too. */
@@ -1350,7 +1404,7 @@
     save.onclick = function () {
       function doSave() { ST.saveNote(forNote, text, sit, true); save.textContent = "✓ " + S.savedNote; save.disabled = true; toast(S.savedToast); }
       if (user()) doSave();
-      else { toast(S.loginToSave); openDlg("login", function () { route(); }); }
+      else { openDlg("login", function () { route(); }, S.loginToSave); }
     };
     row.appendChild(save);
     res.appendChild(row);
@@ -1656,7 +1710,7 @@
   /* Pay for a feature: guests log in first; empty wallets go to top-up. */
   function payFor(n, kind, text, then, extra) {
     var S = s();
-    if (!user()) { toast(S.loginToUse); openDlg("login", function () { route(); }); return; }
+    if (!user()) { openDlg("login", function () { route(); }, S.loginToUse); return; }
     if (!ST.spendN(n, kind, text, extra)) { openTopUp(kind === "custom" ? "custom" : "voice", n); return; }
     renderChrome(); then();
   }
@@ -1847,7 +1901,7 @@
   window.addEventListener("pageshow", function (e) { if (e.persisted && buyReset) buyReset(); });
   function openBuy(i) {
     var S = s(), p = S.packs[i], d = $("#buyDlg");
-    if (!user() || !ST.isServer()) { toast(S.buyLoginFirst); openDlg("login", function () { openBuy(i); }); return; }
+    if (!user() || !ST.isServer()) { openDlg("login", function () { openBuy(i); }, S.buyLoginFirst); return; }
     if (!d) { d = document.createElement("dialog"); d.id = "buyDlg"; d.className = "tutor-dlg"; document.body.appendChild(d); }
     d.textContent = "";
     d.setAttribute("aria-labelledby", "buyTitle");
@@ -3579,9 +3633,8 @@
      sentence runs when the account is loaded (AUTH.onChange). */
   var arrived = false;
   try { arrived = !!(JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null") || {}).go; } catch (e) {}
-  if (!user()) restoreDraft();
+  if (!user()) { restoreDraft(); if (arrived && currentRoute() === "check") { autoRun = "check"; keepDraft("check"); } } /* 2026-12-29: runs once; an example shows its answer, an own sentence the number of fixes */
   route();
-  if (arrived && !user() && currentRoute() === "check" && !isSample(draft.text.trim())) needLogin("check");
   checkNotifs(true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".bell.open")) closeBells(); });
 })();

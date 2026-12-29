@@ -3282,6 +3282,39 @@
   I18N.ja.terms.sections[1].p.push("単語の確認には、公開されている韓国語辞書 hunspell-dict-ko（GPL 3.0）を使っています。ライセンスと入手先は nuancekorean.com/dict/README.txt にあります。");
   I18N.zh.terms.sections[1].p.push("单词检查使用公开的韩语词典 hunspell-dict-ko（GPL 3.0）。许可证和来源见 nuancekorean.com/dict/README.txt。");
 
+  /* 2026-12-29 signup window: why it opened, how many fixes, help when the code email does not arrive */
+  extend(I18N.en, { peekTitle: "See your result, free", peekBtn: "See my result, free",
+    peekLead: "Log in to see the full result. You get 5 free sentence checks every day.",
+    peekFound: function (b, t) { var x = b === 1 ? "1 thing to fix" : b + " things to fix", y = t === 1 ? "1 tone suggestion" : t + " tone suggestions";
+      return "We found " + (b && t ? x + " and " + y : b ? x : y) + "."; },
+    peekWords: function (n) { return n === 1 ? "We found 1 word to check." : "We found " + n + " words to check."; },
+    peekNone: "We didn’t find anything to fix.", peekDone: "We checked your sentence.",
+    authCodeTitle: "Check your email",
+    authCodeSent: function (e) { return "We sent a 6-digit code to " + e + ". Type it below."; },
+    authCodeHelp: "No email after a minute? Look in your spam folder, or send the code again.",
+    authCodeAgain: "Send the code again", authCodeAgainOk: "We sent a new code. Please use the newest email.",
+    authCodeNotSent: "We couldn’t send the email. Please try again in a minute." });
+  extend(I18N.ja, { peekTitle: "無料で|結果を見る", peekBtn: "無料で結果を見る",
+    peekLead: "ログインすると、結果をすべて見られます。文のチェックは毎日5回まで無料です。",
+    peekFound: function (b, t) { return b && t ? "直すところが " + b + " か所、言葉づかいの提案が " + t + " 件あります。" : b ? "直すところが " + b + " か所あります。" : "言葉づかいの提案が " + t + " 件あります。"; },
+    peekWords: function (n) { return "確認したい単語が " + n + " 個あります。"; },
+    peekNone: "直すところは見つかりませんでした。", peekDone: "文をチェックしました。",
+    authCodeTitle: "メールを|確認してください",
+    authCodeSent: function (e) { return e + " に6桁のコードを送りました。下に入力してください。"; },
+    authCodeHelp: "1分たっても届かないときは、迷惑メールフォルダを確認するか、もう一度送信してください。",
+    authCodeAgain: "コードをもう一度送る", authCodeAgainOk: "新しいコードを送りました。いちばん新しいメールのコードを使ってください。",
+    authCodeNotSent: "メールを送れませんでした。1分ほど待って、もう一度お試しください。" });
+  extend(I18N.zh, { peekTitle: "免费查看结果", peekBtn: "免费查看结果",
+    peekLead: "登录后可以查看完整结果。每天可以免费检查 5 个句子。",
+    peekFound: function (b, t) { return b && t ? "发现 " + b + " 处需要修改，还有 " + t + " 条语气建议。" : b ? "发现 " + b + " 处需要修改。" : "有 " + t + " 条语气建议。"; },
+    peekWords: function (n) { return "有 " + n + " 个词需要确认。"; },
+    peekNone: "没有发现需要修改的地方。", peekDone: "句子已经检查完了。",
+    authCodeTitle: "请查看邮箱",
+    authCodeSent: function (e) { return "6 位验证码已发送到 " + e + "，请在下面输入。"; },
+    authCodeHelp: "一分钟后还没收到？请查看垃圾邮件文件夹，或重新发送验证码。",
+    authCodeAgain: "重新发送验证码", authCodeAgainOk: "新的验证码已发送，请使用最新邮件中的验证码。",
+    authCodeNotSent: "邮件发送失败，请一分钟后再试。" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

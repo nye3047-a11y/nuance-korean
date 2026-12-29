@@ -747,6 +747,12 @@ dialog.site-report { width: min(520px, 94vw); }
 .auth-or { display: flex; align-items: center; gap: 10px; margin: 18px 0 6px; color: var(--muted); font-size: 13px; }
 .auth-or::before, .auth-or::after { content: ""; flex: 1; border-top: 1px solid var(--hairline); }
 .otp-input { font-size: 22px; letter-spacing: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.guest-peek { margin-top: 0; }
+.auth-why { margin: 14px 0 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface-card); color: var(--ink); font-size: 14px; line-height: 1.5; }
+.auth-why b { display: block; font-size: 17px; }
+.auth-why p { margin: 0; }
+.auth-why b + p { margin-top: 4px; }
+#otpAgain { padding-left: 0; padding-right: 0; background: none; border-color: transparent; }
 .auth-msg { padding: 10px 12px; border-radius: 8px; background: var(--ok-bg); color: var(--ok-fg); }
 .auth-msg.bad { background: var(--bad-bg); color: var(--bad-fg); }
 

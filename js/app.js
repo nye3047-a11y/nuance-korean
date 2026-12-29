@@ -641,8 +641,14 @@
       status.appendChild(tag);
       var box = h("div", "word-check"), p = h("p", "wc-words");
       bad.forEach(function (w, i) { if (i) p.appendChild(document.createTextNode(", ")); p.appendChild(ko(h("b", null, w))); });
-      box.appendChild(p); box.appendChild(h("p", "note", S.spNote(bad.length)));
+      box.appendChild(p);
+      /* say why there is no answer for these words (2026-12-29): no Try this at all, or a Try this that keeps them as written */
+      box.appendChild(h("p", "wc-why", (res.querySelector(".fix") ? S.spLeft : S.spNoFix)(bad.length)));
+      box.appendChild(h("p", "note", S.spNote(bad.length)));
       status.insertAdjacentElement("afterend", box);
+      /* "Particles and endings look fine" does not go with a word we could not read */
+      var ask = res.querySelector(".ask-more.unsure");
+      if (ask) { ask.classList.remove("unsure"); ask.querySelector("h3").replaceWith(phrased(h("h3"), S.askMoreTitle)); ask.querySelector("p").textContent = S.askMoreBody; }
     });
   }
   function segTip(seg, g, issues) {

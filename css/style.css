@@ -1152,4 +1152,5 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .word-check { margin: 12px 0 20px; padding: 10px 14px; border-left: 3px dotted var(--muted); }
 .word-check p { margin: 0; }
 .word-check .wc-words { font-size: 17px; color: var(--ink); }
+.word-check .wc-why { margin-top: 6px; color: var(--ink); }
 .word-check .note { margin-top: 4px; }

@@ -3267,6 +3267,16 @@
   extend(I18N.zh, { spTag: function (n) { return n + " 个词需要确认"; },
     spNote: function () { return "词典里没有找到这个词，请检查拼写和词尾。如果是人名或外来语，可能没有问题。"; },
     spTipTitle: "词典里没有的词", spTip: "请检查拼写。人名和外来语可能没有问题。" });
+  /* 2026-12-29 (owner): why a dotted word has no answer */
+  extend(I18N.en, { spNoFix: function (n) { return "There’s no corrected sentence because we couldn’t work out the right spelling of " + (n === 1 ? "this word" : "these words") + "."; },
+    spLeft: function (n) { return "We couldn’t work out the right spelling of " + (n === 1 ? "this word, so it stays" : "these words, so they stay") + " as you wrote " + (n === 1 ? "it" : "them") + " in the corrected sentence."; },
+    spNote: function (n) { return "Please check the spelling and the ending. If it’s a name or a foreign word, it may be fine."; } });
+  extend(I18N.ja, { spNoFix: function () { return "この単語の正しいつづりがわからなかったため、直した文を出していません。"; },
+    spLeft: function () { return "この単語の正しいつづりがわからなかったため、直した文でも書いたままにしてあります。"; },
+    spNote: function () { return "つづりと語尾を確認してください。名前や外来語なら、そのままで大丈夫なこともあります。"; } });
+  extend(I18N.zh, { spNoFix: function () { return "我们没能判断这个词的正确写法，所以没有给出修改后的句子。"; },
+    spLeft: function () { return "我们没能判断这个词的正确写法，所以修改后的句子里保留了你写的样子。"; },
+    spNote: function () { return "请检查拼写和词尾。如果是人名或外来语，可能没有问题。"; } });
   /* The dictionary's license asks for a credit: Terms, section 2 */
   I18N.en.terms.sections[1].p.push("The word check uses the open Korean dictionary hunspell-dict-ko (GPL 3.0). Its license and source are listed at nuancekorean.com/dict/README.txt.");
   I18N.ja.terms.sections[1].p.push("単語の確認には、公開されている韓国語辞書 hunspell-dict-ko（GPL 3.0）を使っています。ライセンスと入手先は nuancekorean.com/dict/README.txt にあります。");

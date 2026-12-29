@@ -266,7 +266,7 @@
   /* Irregular forms back to the stem, only when conjugating it gives the same form again (2026-12-23):
      골라 → 고르 (골랍니다 ✕), 나빠 → 나쁘 (나빱니다 ✕), 도와 → 돕, 지어 → 짓, 그래 → 그렇, 새로워 → 새롭 */
   var INF_STEM = { "나빠": "나쁘", "모아": "모으", "잠가": "잠그", "담가": "담그", "따라": "따르", "들러": "들르", "치러": "치르", "푸르러": "푸르",
-    "도와": "돕", "고와": "곱", "지어": "짓", "나아": "낫", "그어": "긋", "저어": "젓", "부어": "붓", "이어": "잇",
+    "도와": "돕", "고와": "곱", "지어": "짓", "나아": "낫", "그어": "긋", "저어": "젓", "부어": "붓", "이어": "잇", "실어": "싣", "깨달아": "깨닫", /* 짐을 실어요 → 싣습니다 (십니다 ✕) (2026-12-29) */
     "그래": "그렇", "이래": "이렇", "저래": "저렇", "어때": "어떻", "하얘": "하얗", "파래": "파랗", "빨개": "빨갛", "노래": "노랗", "까매": "까맣" };
   function irregularStem(body) {
     var st = null, l = last(body), h = body.charAt(body.length - 2);
@@ -570,6 +570,8 @@
   /* -세요 / -십시오 drops the ㄹ: 아세요 → 알아, 만드세요 → 만들어 */
   var HON_L = { "아": "알", "만드": "만들", "노": "놀", "여": "열", "우": "울", "파": "팔", "거": "걸", "힘드": "힘들" };
   /* Renders the parsed predicate at a speech level. null when we can't. */
+  /* 묻어요 is "bury" (regular): the 반말 is 묻어, not 물어 (= ask) (2026-12-29) */
+  function bury(from, w) { return w && /^(파)?묻어/.test(from) ? w.replace(/^(파)?물어/, "$1묻어") : w; }
   function renderLevel(pr, target, q) {
     if (!pr) return null;
     if (pr.kind === "nde") return target === "casual" ? pr.word : target === "polite" ? pr.word + "요" : null;
@@ -2848,7 +2850,7 @@
         if (q) { var dl = renderLevel(pr, tgt, q) || (/요$/.test(base) ? base.slice(0, -1) : null); if (dl && dropSi(dl) !== dl) return dropSi(dl); }
       }
       if (!q && tgt === "polite") { var pp2 = casualPhrase(pr, base, cs, n, true); if (pp2) return pp2; }
-      return renderLevel(pr, tgt, q);
+      return bury(base, renderLevel(pr, tgt, q));
     }
     function markCmd(pr, base, i, q) {
       if (q || !pr || pr.kind !== "pres") return pr;
@@ -2969,6 +2971,7 @@
       var baseN = lw.spell ? lw.fix.right : lw.core;
       var T = target || (level === "polite" || level === "formal" ? level : "casual");
       var rn = renderNuance(parsePredicate(baseN, qn, prevLast), sit.nuance, T, qn, text, baseN);
+      if (rn && rn.word) rn.word = bury(baseN, rn.word);
       nuanceInfo = { key: sit.nuance, to: T, fits: !!rn.keep, formalPlain: !!rn.formalPlain, fail: rn.fail || null };
       if (rn.levelOnly) nuanceInfo.fits = true;
       if (rn.keep) { /* ending already fits: the level block below may still adjust 요 / 습니다 */ }

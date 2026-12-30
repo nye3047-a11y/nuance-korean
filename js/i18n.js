@@ -3447,6 +3447,19 @@
     nativeEmptyFixed: "还没有内容。母语者修改你检查过的句子后，会显示在这里。", nativeFixedTag: "免费查看", nativeCheckedOn: function (d) { return "检查日期 " + d; },
     ntFixed: function (n) { return n === 1 ? "母语者修改了你检查过的句子" : "母语者修改了你检查过的 " + n + " 个句子"; },
     bellEmpty: "还没有通知。母语者回答你的问题或修改你检查过的句子，或者你的反馈有了回复时，会显示在这里。" });
+  /* 2026-12-30 (owner): a note on a sentence that was already right is shown there too. */
+  extend(I18N.en, { nativeLeadFixed: "A native speaker sometimes reviews sentences people check, for free. If they correct your sentence or leave a note on it, you’ll see it here.",
+    nativeEmptyFixed: "Nothing here yet. When a native speaker corrects a sentence you checked or leaves a note on it, it will appear here.",
+    ntNoted: function (n) { return n === 1 ? "A native speaker left a note on a sentence you checked" : "A native speaker left notes on " + n + " sentences you checked"; },
+    ntReviewed: function (n) { return "A native speaker reviewed " + n + " sentences you checked"; } });
+  extend(I18N.ja, { nativeLeadFixed: "チェックされた文を、韓国語ネイティブが無料で見直すことがあります。文を直したり、メモを付けたりしたときは、ここに表示されます。",
+    nativeEmptyFixed: "まだありません。チェックした文をネイティブが直したり、メモを付けたりすると、ここに表示されます。",
+    ntNoted: function (n) { return n === 1 ? "チェックした文にネイティブがメモを付けました" : "チェックした文のうち" + n + "文にネイティブがメモを付けました"; },
+    ntReviewed: function (n) { return "チェックした文のうち" + n + "文をネイティブが見直しました"; } });
+  extend(I18N.zh, { nativeLeadFixed: "韩语母语者有时会免费查看大家检查过的句子。如果母语者修改了你的句子或留下备注，就会显示在这里。",
+    nativeEmptyFixed: "还没有内容。母语者修改你检查过的句子或留下备注后，会显示在这里。",
+    ntNoted: function (n) { return n === 1 ? "母语者给你检查过的句子留了备注" : "母语者给你检查过的 " + n + " 个句子留了备注"; },
+    ntReviewed: function (n) { return "母语者查看了你检查过的 " + n + " 个句子"; } });
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

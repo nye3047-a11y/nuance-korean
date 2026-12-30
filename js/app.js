@@ -299,7 +299,7 @@
   }
   function notifTitle(n) {
     var S = s();
-    return n.kind === "fixed" ? S.ntFixed(n.count || 1) : n.kind === "custom" ? S.ntCustom : n.kind === "voice" ? S.ntVoice : n.kind === "siteReport" ? S.ntSiteReport : n.kind === "refund" ? S.ntRefund : n.kind === "refundPaid" ? S.ntRefundPaid : S.ntReport;
+    return n.kind === "fixed" ? (n.what === "note" ? S.ntNoted : n.what === "mix" ? S.ntReviewed : S.ntFixed)(n.count || 1) : n.kind === "custom" ? S.ntCustom : n.kind === "voice" ? S.ntVoice : n.kind === "siteReport" ? S.ntSiteReport : n.kind === "refund" ? S.ntRefund : n.kind === "refundPaid" ? S.ntRefundPaid : S.ntReport;
   }
   function fillBell(panel) {
     var S = s(), list = ST.notifList();
@@ -341,7 +341,10 @@
     var told = ncStore(NC_TOLD), fresh = correctedList().filter(function (x) { return x.fresh && !told[ncKey(x)]; });
     if (!fresh.length) return;
     ncAdd(NC_TOLD, fresh);
-    ST.notify({ id: "fixed-" + Date.now(), kind: "fixed", count: fresh.length, text: fresh[0].text, fix: fresh[0].t.answer, href: "#my-native" });
+    /* what: "fix" = corrected, "note" = the answer agrees with the site but has a teacher's note (2026-12-30), "mix" = both */
+    var notes = fresh.filter(function (x) { return x.noteOnly; }).length, one = fresh[0];
+    ST.notify({ id: "fixed-" + Date.now(), kind: "fixed", what: !notes ? "fix" : notes === fresh.length ? "note" : "mix", count: fresh.length,
+      text: one.text, fix: one.noteOnly ? "" : one.t.answer, note: one.t.note || "", href: "#my-native" });
   }
   function checkNotifs(force) {
     if (!user() && JE.sheet && JE.sheet.flushQueue) JE.sheet.flushQueue("", null); /* a guest's Notify me that could not be sent */
@@ -964,7 +967,7 @@
       draft.checked = text ? checkedKey() : null;
       if (charge && text) {
         var sit0 = situation(), a0 = analyzer.analyze(text, sit0), t0 = teacherAnswer(text, sit0);
-        ST.addHistory({ kind: "check", text: text, corrected: t0 ? t0.answer : a0.correctedText, issues: t0 ? (normSentence(t0.answer) === normSentence(text) ? 0 : 1) : a0.issues.length, preset: sit0.preset || null, custom: sit0.text || "" });
+        ST.addHistory({ kind: "check", text: text, corrected: t0 ? t0.answer : a0.correctedText, issues: t0 ? (normSentence(t0.answer) === normSentence(text) ? 0 : 1) : a0.issues.length, preset: sit0.preset || null, custom: sit0.text || "", tnote: t0 && t0.note || "" });
         logCheck(text);
       }
       renderResult(res, text, situation(), charge || again);
@@ -3065,7 +3068,7 @@
   var nativeWant = null, refreshNative = null;
   function nativeKind(q) { return q.kind === "custom" ? "custom" : "voice"; }
   /* 2026-12-29 (owner): third list, "✅ Native corrected": sentences the learner only checked, where the teacher's answer in the
-     sheet (free review) differs from the site's. No bell. "New" = not shown yet in this browser. */
+     sheet (free review) differs from the site's, or (2026-12-30) agrees but has a note. "New" = not shown yet in this browser. */
   var NC_SEEN = "nk_nc_seen_v1";
   function ncStore(k) { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
   function ncAdd(k, list) {
@@ -3073,7 +3076,7 @@
     all = Object.keys(m); if (all.length > 1500) all.slice(0, all.length - 1500).forEach(function (y) { delete m[y]; });
     try { localStorage.setItem(k, JSON.stringify(m)); } catch (e) { /* storage off */ }
   }
-  function ncKey(x) { return [user() ? user().email : "", normSentence(x.text), x.preset || "", x.t.answer].join("|"); }
+  function ncKey(x) { return [user() ? user().email : "", normSentence(x.text), x.preset || "", x.t.answer].concat(x.t.note ? [x.t.note] : []).join("|"); }
   function correctedList() {
     var nrm = JE.sheet ? JE.sheet.normText : normSentence, had = {}, out = [], seen = ncStore(NC_SEEN);
     (ST.get().history || []).forEach(function (e) {
@@ -3081,9 +3084,13 @@
       var k = nrm(e.text) + "|" + (e.preset || "");
       if (had[k]) return; had[k] = 1;
       var t = teacherAnswer(e.text, { preset: e.preset || null, text: e.custom || "" });
-      if (!t || !t.answer || nrm(t.answer) === nrm(analyzer.analyze(e.text, { preset: e.preset || null, text: "" }).correctedText)) return;
-      var x = { id: e.id, text: e.text, preset: e.preset, at: e.at, t: t };
-      x.fresh = !seen[ncKey(x)] && nrm(e.corrected || "") !== nrm(t.answer);
+      if (!t || !t.answer) return;
+      var agrees = nrm(t.answer) === nrm(analyzer.analyze(e.text, { preset: e.preset || null, text: "" }).correctedText);
+      if (agrees && !t.note) return;
+      var x = { id: e.id, text: e.text, preset: e.preset, at: e.at, t: t, noteOnly: agrees };
+      /* e.tnote = the note shown at the check (older entries have none: then only a different answer proves it was shown) */
+      var noteShown = !t.note || (e.tnote === undefined ? !agrees : e.tnote === t.note);
+      x.fresh = !seen[ncKey(x)] && !(nrm(e.corrected || "") === nrm(t.answer) && noteShown);
       out.push(x);
     });
     return out;

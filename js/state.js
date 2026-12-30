@@ -355,7 +355,9 @@
       /* newly corrected sentences: an unread notice grows instead of a second one (2026-12-29) */
       if (n.kind === "fixed") state.notifs = state.notifs.filter(function (x) {
         if (x.owner !== me || x.kind !== "fixed" || x.read) return true;
-        n.count = (n.count || 1) + (x.count || 1); return false;
+        n.count = (n.count || 1) + (x.count || 1);
+        if ((x.what || "fix") !== (n.what || "fix")) n.what = "mix";
+        return false;
       });
       n.owner = me; n.at = n.at || Date.now(); n.read = false;
       state.notifs.unshift(n);

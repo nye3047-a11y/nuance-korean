@@ -3452,6 +3452,8 @@
     if (i.preset) tags.appendChild(h("span", "tag n", presetLabel(i.preset)));
     /* 2026-12-23: green "Correct" only for a sentence a native speaker confirmed, same as the Check result */
     var histSure = i.kind === "check" && (nativeConfirmed(i.text, i.preset) || !!teacherAnswer(i.text, { preset: i.preset || null, text: i.custom || "" }));
+    var ha = i.mode !== "tutor" && typeof i.issues === "number" ? analyzer.analyze(i.text, { preset: i.preset || null, text: splitKey(i.preset).nuance === "custom" ? (i.custom || "") : "" }) : null;
+    if (ha) i = Object.assign({}, i, { issues: ha.issues.length }); /* count what the card shows now, not what the checker knew then (2026-12-30) */
     if (typeof i.issues === "number") tags.appendChild(h("span", "tag status " + (i.issues ? "bad" : histSure ? "ok" : "unsure"), i.issues ? S.issues(i.issues) : histSure ? S.statusCorrect : S.statusNoIssues));
     top.appendChild(tags);
     top.appendChild(h("span", "note", fmtDate(i.at)));
@@ -3480,7 +3482,11 @@
       }
     }
     var foot = h("div", "row");
-    if (i.mode === "tutor") foot.appendChild(h("span", "tag warn", S.reqWaiting));
+    if (i.mode === "tutor") {
+      var rq = ST.get().requests.filter(function (x) { return x.id === (i.audioKey || i.id); })[0]; /* answered ones said "Waiting" for ever (2026-12-30) */
+      if (rq && rq.reply) { var ra = h("a", "tag ok", S.nativeDone); ra.href = "#my-native"; ra.addEventListener("click", function () { nativeWant = rq.id; }); foot.appendChild(ra); }
+      else if (!rq || !rq.refundedAt) foot.appendChild(h("span", "tag warn", S.reqWaiting));
+    }
     if (i.ask) foot.appendChild(h("span", "note", S.histAsk + " " + i.ask));
     var gb = a ? grammarBlocks(a.issues) : null;
     if (gb) { gb.setAttribute("aria-label", S.histCards); foot.appendChild(gb); }

@@ -1959,6 +1959,7 @@
     [/^불진철(?=[하한해했함히])/, "불친절"], [/^종시(?=[하한해했합함할])/, "중시"], [/^학슴/, "학습"], [/^호홀하는$/, "소홀히 하는"], [/^호홀(?=[한했히])/, "소홀"], [/^아나라$/, "아니라"], /* 2026-12-29, learner sentences 3 */
     [/^사겼/, "사귀었"], [/^사겨(?=(요|서|도)?$)/, "사귀어"], [/^고냥$/, "그냥"], [/^자심감/, "자신감"], [/^일상생화를$/, "일상생활을"], [/^일상생화가$/, "일상생활이"],
     [/^일상생화는$/, "일상생활은"], [/^일상생화와$/, "일상생활과"], [/^일상생화/, "일상생활"], /* 2026-12-29, learner sentences */
+    [/매뉴(?!얼|팩|스|엘)/, "메뉴"],
     [/^머었/, "먹었"], [/^머어(?=(요|서|도)$)/, "먹어"], [/비밤밥|비빔빱/, "비빔밥"], [/^며치(만에|동안)$/, "며칠 $1"],
     [/^보토는$/, "보통은"], [/^보토$/, "보통"], [/^같찌$/, "같이"], [/쵸밥/, "초밥"], [/^거(에|애|얘)(요|여)$/, "거예요"], [/^([가-힣]+)승니(?=[다까]$)/, "$1습니"], /* 먹을 거에요, 있었승니다 (2026-12-30) */
     [/^고냥이/, "고양이"], [/^깜(쮝|찎|직|칙|찢|찝)(?=[하한해했합할함])/, "깜찍"], /* 2026-12-29 */
@@ -2020,6 +2021,8 @@
     if (/^문재(를|가)$/.test(core) && /^(해결|풀|풀어|풀었|생기|생겼|생겨|있|없|많|심각)/.test(next || "")) return { word: core.replace("문재", "문제"), conf: "high" };
     if (core === "가치" && /(와|과|랑|하고)$/.test(p) && TYPO_NEXT.test(next || "")) return { word: "같이", conf: "high" };
     /* 설거지를 하고 심지 않아요 → 싶지 (꽃을 사고 심지 않았어요 = 심다), 대표적일 음식 → 대표적인 (2026-12-30) */
+    /* 식탕 위에 → 식탁 (식탕에서 can be 식당에서, so it only gets the dictionary's dotted line) (2026-12-30) */
+    if (core === "식탕" && /^(위|옆|앞|밑|아래)/.test(next || "") || core === "식탕에" && /^(놓|놔|올려|올렸|두|둔|뒀|차려|차렸)/.test(next || "")) return { word: core.replace("탕", "탁"), conf: "high" };
     if (core === "며치" && /^(전|동안|후|뒤|만에|간|째|있)/.test(next || "")) return { word: "며칠", conf: "high" };
     /* 놓아둔 체로 → 채로 (고운 체로 쳐요 = a sieve; 아는 체하다 is another word) (2026-12-30) */
     if (core === "체로" && isH(last(p)) && parts(last(p)).jong === 4 && !/^(고운|촘촘한|가는|큰|작은)$/.test(p) && !/^(치|쳐|쳤|친|칩|거르|걸러|거른|걸렀)/.test(next || "")) return { word: "채로", conf: "high" };
@@ -2312,6 +2315,8 @@
       if (st(i) || i === N - 1) continue;
       /* 음식을 사진을 찍어요 → 음식 사진을; 하는 것을 등이 있다 → 것 등이 (2026-12-30) */
       if ((m = c.match(/^(.+)(을|를)$/)) && hasFinal(last(m[1])) === (m[2] === "을") && MIX_V.indexOf(m[1]) < 0 && MIX_A.indexOf(m[1]) < 0 && /^사진을$/.test(cores[i + 1]) && !st(i + 1) && /^(찍|찰칵)/.test(cores[i + 2] || "")) { put(i, m[1], "", "dblObj", null, "high"); continue; }
+      /* 친구들과 가족 함께 → 가족과 함께 (온 가족 함께, 가족 함께 stay) (2026-12-30) */
+      if (i && !st(i - 1) && /^(가족|가족들|친구|친구들|부모님|선생님|동생|형|언니|오빠|누나|엄마|아빠|어머니|아버지|남편|아내)$/.test(c) && /[가-힣](과|와|하고|랑)$/.test(cores[i - 1]) && !/^(와|하고)$/.test(cores[i - 1]) && /^(함께|같이)$/.test(cores[i + 1])) { put(i, c, hasFinal(last(c)) ? "과" : "와", "withPerson", "hago-rang", "high"); continue; }
       if (c === "것을" && /^등(이|을|은|의|도)$/.test(cores[i + 1])) { put(i, "것", "", "partShape", null, "high"); continue; }
       for (k = i + 1; k < N && P_ADV.test(cores[k]) && !st(k);) k++;
       if (k >= N) continue;
@@ -2760,6 +2765,8 @@
       }
       /* 가격을 도 중요하다 → 가격도: 도 is written without a space and takes the place of 을/를 */
       if (n.core === "도" && w.particle && /^(은|는|이|가|을|를)$/.test(w.particle.p) && w.particle.stem) return joinTwo(i, w.particle.stem + "도", { rule: "doPart", card: null, conf: "high" });
+      /* 맛있 없어요 → 맛없어요 (2026-12-30) */
+      if ((m = w.core.match(/^(맛|재미|멋)있$/)) && /^없[가-힣]+$/.test(n.core)) return joinTwo(i, m[1] + n.core, { rule: "spellWord", card: null, conf: "high" }, true);
       if (w.core === "우" && /^나라(는|가|를|에|에서|에는|에서는|의|도|와|로|하고)?$/.test(n.core)) return joinTwo(i, "우리" + n.core, { rule: "spellWord", card: null, conf: "high" }); /* 우 나라 → 우리나라 (2026-12-30) */
       /* 틀림 없다 → 틀림없다: one word */
       if (w.core === "틀림" && /^없(다|어요|어|습니다)$/.test(n.core)) return joinTwo(i, "틀림" + n.core, { rule: "spellWord", card: null, conf: "high" }, true);

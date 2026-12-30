@@ -184,8 +184,8 @@
       var have = {}; state.requests.forEach(function (q) { have[q.id] = q; q.srv = q.srv || false; });
       info.requests.forEach(function (r) {
         var ra = r.refunded_at ? Date.parse(r.refunded_at) : 0; /* credits came back automatically (2026-12-10) */
-        if (have[r.id]) { have[r.id].srv = true; have[r.id].refundedAt = ra || have[r.id].refundedAt || 0; have[r.id].paidAt = Date.parse(r.created_at) || have[r.id].at; return; }
-        state.requests.push({ id: r.id, kind: r.kind === "custom" ? "custom" : undefined, text: r.text, ask: r.ask || "", preset: r.preset || undefined, status: "waiting", at: Date.parse(r.created_at) || Date.now(), paidAt: Date.parse(r.created_at) || 0, refundedAt: ra, srv: true });
+        if (have[r.id]) { have[r.id].srv = true; have[r.id].cost = r.cost || have[r.id].cost; have[r.id].refundedAt = ra || have[r.id].refundedAt || 0; have[r.id].paidAt = Date.parse(r.created_at) || have[r.id].at; return; }
+        state.requests.push({ id: r.id, kind: r.kind === "custom" ? "custom" : undefined, text: r.text, ask: r.ask || "", preset: r.preset || undefined, status: "waiting", at: Date.parse(r.created_at) || Date.now(), paidAt: Date.parse(r.created_at) || 0, refundedAt: ra, cost: r.cost || undefined, srv: true });
       });
       /* a paid request the server no longer has (deleted test rows) must not stay in this browser as "waiting";
          one sent in the last 10 minutes may simply not be in this answer yet (2026-12-22) */
@@ -288,7 +288,7 @@
         state.credits.balance -= n; save();
         /* the note / question and tone go to the server too, so other devices show them (2026-12-14) */
         extra = extra || {};
-        lastPaid = serverCharge(kind === "tutor" ? "voice" : kind, text, { id: pendingReq.id, text: text,
+        lastPaid = serverCharge(kind === "tutor" ? "voice" : kind, text, { id: pendingReq.id, text: text, cost: n, /* the price shown: the server refuses if it is not the price now */
           ask: String(extra.ask || "").slice(0, 500), preset: String(extra.preset || "").slice(0, 40) });
         return true;
       }

@@ -71,7 +71,7 @@
       sb.from("credit_ledger").select("id, delta, kind, note, created_at").order("created_at", { ascending: false }).limit(100),
       sb.from("history").select("id, kind, data, created_at").order("created_at", { ascending: false }).limit(500),
       sb.from("notes").select("id, source, text, data, bookmarked, saved_at").order("saved_at", { ascending: false }).limit(200),
-      sb.from("requests").select("id, kind, text, ask, preset, created_at, refunded_at").order("created_at", { ascending: false }).limit(50)
+      sb.from("requests").select("id, kind, text, ask, preset, created_at, refunded_at, cost").order("created_at", { ascending: false }).limit(50)
     ]).then(function (r) {
       var prof = r[0].data, free = r[1].data || {}, ledger = r[2].data || [];
       /* null = could not read (keep what this browser has); [] = really empty */
@@ -197,7 +197,7 @@
     myRequests: function () {
       if (!sb || !current) return Promise.resolve(null);
       var me = current.id;
-      return sb.from("requests").select("id, kind, text, ask, preset, created_at, refunded_at").order("created_at", { ascending: false }).limit(50)
+      return sb.from("requests").select("id, kind, text, ask, preset, created_at, refunded_at, cost").order("created_at", { ascending: false }).limit(50)
         .then(function (r) { return r.error || !current || current.id !== me ? null : r.data || []; }, function () { return null; });
     },
     deleteMe: function () {

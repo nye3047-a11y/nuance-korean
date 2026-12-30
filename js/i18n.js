@@ -1422,7 +1422,7 @@
     toastReport: "谢谢！韩语母语老师会查看你的反馈。"
   });
 
-  /* 2026-11-30: Custom on Check = written question to a native Korean teacher (3 credits) */
+  /* 2026-11-30: Custom on Check = written question to a native Korean teacher (15 credits) */
   extend(I18N.en, {
     customAskTitle: "Ask a native speaker",
     customAskBody: "Describe your situation or what you want to know about this sentence. A native Korean teacher (Korean national, 30+ years in Korea) reads it and writes back, with a corrected sentence if needed.",
@@ -1632,13 +1632,13 @@
       eyebrow: "Terms",
       title: "Terms of service",
       lead: "These terms explain how Nuance Korean works and what we both agree to when you use it. We tried to keep them short and plain.",
-      updated: "Last updated: December 24, 2026",
+      updated: "Last updated: December 30, 2026",
       sections: [
         { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is operated by 나메요가, a sole proprietorship in the Republic of Korea run by one Korean tutor (“we”). By using the site you agree to these terms and to our Privacy policy."] },
         { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사), endings (어미) and common spelling mistakes, explains the nuance, and lets you ask a native Korean speaker for feedback."],
           li: ["The sentence checker is rule-based. It can be wrong or miss mistakes, so please use it as a study aid, not as a final answer.", "Answers marked ✅ Native Confirmed or ✅ Native reviewed were checked by a native speaker. Other answers were not.", "Native answers are written by a person. We aim to answer within 12 hours on weekdays, but this is a goal, not a promise."] },
         { h: "3. Your account", p: ["You can log in with Google or with a one-time code we email you (the same email also has a login link). Keep access to your email account safe; anyone who can open your email can log in. You can delete your account at any time in My page › Account › Settings."] },
-        { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free Speak out loud practices. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. After the 3 free Speak out loud practices, each one costs 1 credit. A native voice feedback request costs 30 credits, and a custom question to a native speaker costs 8 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
+        { h: "4. Free uses and credits", li: ["Every day you get 5 free sentence checks and 3 free Speak out loud practices. They reset at midnight Korea time (KST).", "New accounts get 20 welcome credits.", "After the free checks, a sentence check costs 1 credit. After the 3 free Speak out loud practices, each one costs 1 credit. A native voice feedback request costs 30 credits, and a custom question to a native speaker costs 15 credits.", "Credits do not expire.", "Credits have no cash value. They can't be exchanged for money (except as described in the Refund policy), sold or moved to another account."] },
         { h: "5. Buying credits", p: ["Credit packs are sold by us, Nuance Korean, and paid through PayPal. PayPal handles the payment under its own terms. We never see your card number."], li: ["Prices are in US dollars, and we don't add anything at checkout. PayPal or your bank may charge its own currency conversion fee.", "We can sell credits only in some countries. The list is shown when you buy, and we go by the country of your PayPal account. If we can't sell there, the payment is not taken. The list can change, but credits you already bought stay yours.", "You must be an adult where you live to buy credits. If you are younger, a parent or guardian must buy them for you.", "Each pack is a one-time purchase. There are no subscriptions, and nothing renews.", "Credits are added to your account right after payment."] },
         { h: "6. Fair use", p: ["Please don't:"], li: ["send other people's personal information, or anything illegal, hateful or harmful,", "flood the site with automatic or repeated requests, or try to get around the daily limits,", "copy the grammar cards or the site's content in bulk, or try to break or attack the site."] },
         { h: "", p: ["We may limit, pause or close an account that breaks these rules. If we close an account for no fault of yours, we will refund unused paid credits."] },
@@ -1676,13 +1676,13 @@
       title: "利用規約",
       lead: "Nuance Korean の仕組みと、ご利用にあたってお互いに約束することをまとめました。できるだけ短く、わかりやすく書いています。",
       note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
-      updated: "最終更新：2026年12月24日",
+      updated: "最終更新：2026年12月30日",
       sections: [
         { h: "1. 運営者", p: ["Nuance Korean（nuancekorean.com）は、韓国語講師1人が運営する大韓民国の個人事業者「나메요가」が運営しています（以下「私たち」）。サイトを利用すると、この規約とプライバシーポリシーに同意したことになります。"] },
         { h: "2. サービス内容", p: ["Nuance Korean は韓国語の助詞（조사）、語尾（어미）、よくあるつづりの間違いをチェックし、ニュアンスを説明し、韓国語ネイティブにフィードバックを頼めるサービスです。"],
           li: ["文のチェックはルールにもとづく判定です。間違えたり、ミスを見落としたりすることがあるので、最終的な答えではなく学習の手助けとして使ってください。", "✅ Native Confirmed・✅ Native reviewed の表示がある答えはネイティブが確認したものです。それ以外は確認されていません。", "ネイティブの回答は人が書きます。平日は12時間以内の回答を目指していますが、目標であり保証ではありません。"] },
         { h: "3. アカウント", p: ["Google、またはメールで届く1回限りのコード（同じメールのリンクも使えます）でログインできます。メールアカウントは安全に管理してください。メールを開ける人は誰でもログインできます。アカウントはMy page › アカウント › 設定からいつでも削除できます。"] },
-        { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回と Speak out loud（音読練習）3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントにはウェルカムクレジットが20付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット、Speak out loud は無料3回のあと1回 = 1クレジット。ネイティブ音声フィードバックは30クレジット、ネイティブへの自由質問は8クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
+        { h: "4. 無料回数とクレジット", li: ["毎日、文のチェック5回と Speak out loud（音読練習）3回が無料です。韓国時間（KST）の0時にリセットされます。", "新しいアカウントにはウェルカムクレジットが20付きます。", "無料回数のあとは、文のチェック1回 = 1クレジット、Speak out loud は無料3回のあと1回 = 1クレジット。ネイティブ音声フィードバックは30クレジット、ネイティブへの自由質問は15クレジットです。", "クレジットに有効期限はありません。", "クレジットに現金価値はありません。お金への交換（返金ポリシーに書いた場合を除く）、販売、他のアカウントへの移動はできません。"] },
         { h: "5. クレジットの購入", p: ["クレジットパックは私たち Nuance Korean が販売し、お支払いは PayPal で行います。決済には PayPal の規約が適用されます。私たちがカード番号を見ることはありません。"], li: ["価格は米ドルで、決済時に私たちが追加で請求するものはありません。PayPal や銀行の通貨換算手数料がかかることがあります。", "クレジットを販売できるのは一部の国だけです。対象の国は購入時に表示され、PayPal アカウントの国で判断します。販売できない国の場合、代金は請求されません。対象の国は変わることがありますが、すでに購入したクレジットはそのまま使えます。", "クレジットを購入できるのは、お住まいの国で成年の方です。未成年の方は保護者が購入してください。", "各パックは1回限りの購入です。サブスクリプションはなく、自動更新もありません。", "クレジットは支払い後すぐにアカウントに追加されます。"] },
         { h: "6. 公正な利用", p: ["次のことはしないでください："], li: ["他人の個人情報、違法・差別的・有害な内容を送ること", "自動・繰り返しのリクエストでサイトに負荷をかけること、1日の上限を回避しようとすること", "文法カードやサイトの内容を大量にコピーすること、サイトを壊したり攻撃したりすること"] },
         { h: "", p: ["ルールに反するアカウントは制限・一時停止・閉鎖することがあります。あなたに落ち度がないのにアカウントを閉じる場合は、未使用の有料クレジットを返金します。"] },
@@ -1721,13 +1721,13 @@
       title: "服务条款",
       lead: "这些条款说明 Nuance Korean 如何运作，以及你使用时我们双方的约定。我们尽量写得简短易懂。",
       note: "本中文版仅供参考。如内容有出入，以英文版为准。",
-      updated: "最后更新：2026年12月24日",
+      updated: "最后更新：2026年12月30日",
       sections: [
         { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由大韩民国个体经营者“나메요가”运营，经营者是一位韩语老师（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
         { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）、词尾（어미）和常见拼写错误，说明语气差别，并让你向韩语母语者请求反馈。"],
           li: ["句子检查基于规则，可能出错或漏掉错误。请把它当作学习辅助，而不是最终答案。", "标有 ✅ Native Confirmed 或 ✅ Native reviewed 的答案经过母语者确认，其他答案没有。", "母语者的回答由人撰写。我们争取在工作日 12 小时内回答，但这是目标而不是保证。"] },
         { h: "3. 账号", p: ["你可以用 Google 或邮件中的一次性登录码登录（也可以使用同一封邮件中的链接）。请保管好你的邮箱，能打开你邮箱的人都能登录。你可以随时在 My page › 账号 › 设置 中删除账号。"] },
-        { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、Speak out loud（朗读练习）3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 点欢迎点数。", "免费次数用完后，句子检查每次 1 点，Speak out loud 免费 3 次之后每次 1 点。母语者语音反馈 30 点，向母语者提自定义问题 8 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
+        { h: "4. 免费次数和点数", li: ["每天可免费检查句子 5 次、Speak out loud（朗读练习）3 次，在韩国时间（KST）午夜重置。", "新账号赠送 20 点欢迎点数。", "免费次数用完后，句子检查每次 1 点，Speak out loud 免费 3 次之后每次 1 点。母语者语音反馈 30 点，向母语者提自定义问题 15 点。", "点数没有有效期。", "点数没有现金价值，不能兑换成钱（退款政策所述情况除外）、出售或转到其他账号。"] },
         { h: "5. 购买点数", p: ["点数包由我们 Nuance Korean 销售，通过 PayPal 付款。付款适用 PayPal 的条款。我们看不到你的卡号。"], li: ["价格以美元计，结账时我们不会另外加收费用。PayPal 或你的银行可能会收取货币兑换费。", "我们只能在部分国家和地区销售点数。购买时会显示可购买的国家和地区，并以你的 PayPal 账户所在国家或地区为准。如果当地不能销售，我们不会收取款项。名单可能会变化，但已购买的点数仍归你使用。", "购买点数须在你所在国家已成年。未成年人请由父母或监护人购买。", "每个点数包都是一次性购买，没有订阅，不会自动续费。", "付款后点数会立即加入你的账号。"] },
         { h: "6. 合理使用", p: ["请不要："], li: ["发送他人的个人信息，或违法、仇恨、有害的内容；", "用自动或重复请求冲击网站，或试图绕过每日限制；", "大量复制语法卡片或网站内容，或试图破坏、攻击网站。"] },
         { h: "", p: ["违反这些规则的账号可能被限制、暂停或关闭。如果在你没有过错的情况下关闭账号，我们会退还未使用的付费点数。"] },
@@ -1757,7 +1757,7 @@
   });
 
   /* 2026-12-02 new prices (user decision): AI Voice Check 2 credits after the 3 free ones,
-     native voice feedback 30 (2026-12-02 second change), custom question 8, packs $10 / $20 / $40 (PACKS above). */
+     native voice feedback 30 (2026-12-02 second change), custom question 15 (8 until 2026-12-30), packs $10 / $20 / $40 (PACKS above). */
   extend(I18N.en, {
     aiFreeDone: "You’ve used today’s 3 free AI checks. Each extra check is 2 credits, or wait until midnight Korea time (KST).",
     aiVoiceBody: "Record or upload your voice and get a quick check on whether your particles and endings sound natural. 3 checks a day are free, then 2 credits each.",
@@ -1765,7 +1765,7 @@
     checkFreeSub: "5 a day, then 1 credit",
     upTitle: "Not enough credits for another check",
     upBody: "Nice practice! Your free checks come back at midnight Korea time (KST). To keep checking now (2 credits each), top up credits on the Pricing page.",
-    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["AI Voice Check", "Free · 3 a day, then 2"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]],
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["AI Voice Check", "Free · 3 a day, then 2"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 15]],
     samplePayments: [["Starter pack · 100 credits", "$10.00"], ["Value pack · 220 credits", "$20.00"]]
   });
   extend(I18N.ja, {
@@ -1775,7 +1775,7 @@
     checkFreeSub: "1日5回、その後1クレジット",
     upTitle: "チェックに必要なクレジットが足りません",
     upBody: "よく練習しましたね。無料チェックは韓国時間の0時に戻ります。今すぐ続ける（1回2クレジット）には Pricing ページでクレジットをチャージしてください。",
-    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["AI Voice Check", "無料 · 1日3回、その後2"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]],
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["AI Voice Check", "無料 · 1日3回、その後2"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 15]],
     samplePayments: [["スターターパック · 100 クレジット", "$10.00"], ["お得パック · 220 クレジット", "$20.00"]]
   });
   extend(I18N.zh, {
@@ -1785,7 +1785,7 @@
     checkFreeSub: "每天 5 次，之后 1 点",
     upTitle: "点数不足，无法继续检查",
     upBody: "练得不错！免费检查会在韩国时间午夜恢复。想现在继续（每次 2 点），请在 Pricing 页面充值点数。",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点"], ["AI Voice Check", "免费 · 每天 3 次，之后 2"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]],
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点"], ["AI Voice Check", "免费 · 每天 3 次，之后 2"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 15]],
     samplePayments: [["入门包 · 100 点", "$10.00"], ["超值包 · 220 点", "$20.00"]]
   });
 
@@ -2685,7 +2685,7 @@
     playMineNow: "My recording",
     sayTip: "Play the example, then your recording. Listen for the particles and the sentence ending. This doesn’t score your pronunciation.",
     freeItems: function (c, a) { return [c + " sentence checks", a + " Speak out loud practices", "All grammar cards", "20 welcome credits when you sign up"]; },
-    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["Speak out loud", "Free · 3 a day"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]]
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["Speak out loud", "Free · 3 a day"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 15]]
   });
   extend(I18N.ja, {
     aiVoiceTitle: "Speak out loud", usageAi: "Speak out loud", histAi: "Speak out loud",
@@ -2707,7 +2707,7 @@
     playMineNow: "自分の録音",
     sayTip: "お手本を聞いてから自分の録音を聞き、助詞と文の終わりに注意してみましょう。発音の採点はしません。",
     freeItems: function (c, a) { return ["文のチェック " + c + " 回", "Speak out loud " + a + " 回", "文法カードすべて", "登録するとウェルカムクレジット 20"]; },
-    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["Speak out loud", "無料 · 1日3回"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]]
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["Speak out loud", "無料 · 1日3回"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 15]]
   });
   extend(I18N.zh, {
     aiVoiceTitle: "Speak out loud", usageAi: "Speak out loud", histAi: "Speak out loud",
@@ -2729,7 +2729,7 @@
     playMineNow: "我的录音",
     sayTip: "先听示范，再听自己的录音，注意助词和句尾。这里不会给发音打分。",
     freeItems: function (c, a) { return ["句子检查 " + c + " 次", "Speak out loud " + a + " 次", "全部语法卡", "注册即送 20 点欢迎点数"]; },
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点"], ["Speak out loud", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点"], ["Speak out loud", "免费 · 每天 3 次"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 15]]
   });
 
   /* 2026-12-11 menu and page renamed "Voice Feedback" → "Speak out loud" (user decision). "Voice feedback"
@@ -2763,7 +2763,7 @@
     aiVoiceBody: "Record your voice, check the sentence you said, and compare it with an example voice. 3 a day free, then 1 credit each.",
     runAiBtn: function (n) { return "Check and listen · " + n + " credit" + (n === 1 ? "" : "s"); },
     runAiOut: "Get more credits",
-    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["Speak out loud", "Free · 3 a day, then 1 credit"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 8]]
+    costRows: [["Sentence check", "Free · 5 a day, then 1 credit"], ["Speak out loud", "Free · 3 a day, then 1 credit"], ["Native Korean Voice Feedback", 30], ["Custom question (native answer)", 15]]
   });
   extend(I18N.ja, {
     aiFreeSub: "1日3回、その後1クレジット",
@@ -2771,7 +2771,7 @@
     aiVoiceBody: "声を録音し、話した文をチェックして、お手本の音声と聞き比べます。1日3回まで無料、その後は1回1クレジットです。",
     runAiBtn: function (n) { return "チェックして聞く · " + n + " クレジット"; },
     runAiOut: "クレジットを追加する",
-    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["Speak out loud", "無料 · 1日3回、その後1クレジット"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 8]]
+    costRows: [["文のチェック", "無料 · 1日5回、その後1クレジット"], ["Speak out loud", "無料 · 1日3回、その後1クレジット"], ["Native Korean Voice Feedback", 30], ["自由質問（ネイティブの回答）", 15]]
   });
   extend(I18N.zh, {
     aiFreeSub: "每天 3 次，之后 1 点",
@@ -2779,7 +2779,7 @@
     aiVoiceBody: "录下你的声音，检查你说的句子，并和示范语音对比。每天前 3 次免费，之后每次 1 点。",
     runAiBtn: function (n) { return "检查并收听 · " + n + " 点"; },
     runAiOut: "获取更多点数",
-    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点"], ["Speak out loud", "免费 · 每天 3 次，之后 1 点"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 8]]
+    costRows: [["句子检查", "免费 · 每天 5 次，之后 1 点"], ["Speak out loud", "免费 · 每天 3 次，之后 1 点"], ["Native Korean Voice Feedback", 30], ["自定义问题（母语者回答）", 15]]
   });
   ["en", "ja", "zh"].forEach(function (l) {
     var t = {}; for (var k in I18N[l].topTitle) t[k] = I18N[l].topTitle[k];
@@ -3353,7 +3353,7 @@
     };
     Object.keys(add).forEach(function (l) {
       var T = I18N[l].terms, P = I18N[l].privacy, a = add[l];
-      T.sections[T.sections.length - 2].p.push(a[0]); T.updated = P.updated = a[2];
+      T.sections[T.sections.length - 2].p.push(a[0]); P.updated = a[2]; /* the terms carry their own date (2026-12-30 price change) */
       P.sections[1].p[P.sections[1].p.length - 1] = a[1];
       var L = P.sections[P.sections.length - 2].p; L[0] += a[3];
     });

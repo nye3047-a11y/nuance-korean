@@ -1731,9 +1731,11 @@
     if (!ST.spendN(n, kind, text, extra)) { openTopUp(kind === "custom" ? "custom" : "voice", n); return; }
     renderChrome(); then();
   }
-  /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (3 credits).
+  /* Custom on Check: write the situation / question, a native Korean teacher answers in writing (COST_CUSTOM credits).
      The row goes to the "Custom questions" tab; the answer shows in My page → Native feedback. */
-  var COST_CUSTOM = 8; /* 2026-12-02: was 3 */
+  var COST_CUSTOM = 15; /* 2026-12-30: was 8 (3 until 2026-12-02). Same number: supabase charge(), i18n costRows + terms 4 */
+  /* What this request really cost when it was sent (server column requests.cost), for "credits come back" texts. */
+  function reqCost(q) { return q.cost || (q.kind === "custom" ? COST_CUSTOM : COST_TUTOR); }
   var ASK_MAX = 500; /* custom question length (200 until 2026-12-23; server and sheet keep 500+) */
   /* 2026-12-23: a paid request waits in an outbox (js/sheet.js) until the sheet shows it, so a dropped connection cannot lose it. */
   function sentOrLater(ok) { if (!ok) toast(s().sendLater); return ok; }
@@ -2164,7 +2166,7 @@
     var S = s();
     (ST.get().requests || []).forEach(function (q) {
       if (!q.srv || !q.refundedAt || Date.now() - q.refundedAt > 30 * 864e5) return;
-      ST.notify({ id: "refund-" + q.id, kind: "refund", text: q.text || "", note: S.rfDoneNote(q.kind === "custom" ? COST_CUSTOM : COST_TUTOR), at: q.refundedAt, href: "#my-native" });
+      ST.notify({ id: "refund-" + q.id, kind: "refund", text: q.text || "", note: S.rfDoneNote(reqCost(q)), at: q.refundedAt, href: "#my-native" });
     });
   }
   /* The refund box under Payments & purchases. */
@@ -3185,8 +3187,8 @@
           if (!back) nat.appendChild(h("p", "note", isQ ? S.customWaitingNote : S.nativeWaitingNote));
           /* no answer in 72 hours → credits come back by themselves (2026-12-22) */
           var rs = refundState(q);
-          if (rs === "wait") nat.appendChild(h("p", "note", S.rfAuto(isQ ? COST_CUSTOM : COST_TUTOR)));
-          else if (rs === "done") nat.appendChild(h("span", "tag ok", "✓ " + S.rfReturned(isQ ? COST_CUSTOM : COST_TUTOR)));
+          if (rs === "wait") nat.appendChild(h("p", "note", S.rfAuto(reqCost(q))));
+          else if (rs === "done") nat.appendChild(h("span", "tag ok", "✓ " + S.rfReturned(reqCost(q))));
         }));
         list.appendChild(c);
       });

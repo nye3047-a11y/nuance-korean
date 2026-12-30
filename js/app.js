@@ -499,6 +499,8 @@
   /* The account (or its numbers) changed: redraw. */
   if (AUTH) AUTH.onChange(function (why) {
     if (why === "signedIn" || why === "loaded") restoreDraft();
+    /* 2026-12-31: the saved login had expired, so a sentence from a search page goes on as a guest's */
+    if (why === "signedOut" && arrived && currentRoute() === "check") { restoreDraft(); autoRun = "check"; keepDraft("check"); arrived = false; }
     applyStatic();
     if (why === "signedIn") { toast(s().welcome); var then = afterLogin; afterLogin = null; if ($("#dlg").open) $("#dlg").close(); if (then) { then(); return; } }
     if (why === "loaded" && user() && $("#dlg").open) $("#dlg").close(); /* the login was already there */

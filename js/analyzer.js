@@ -1955,6 +1955,7 @@
     [/^불진철(?=[하한해했함히])/, "불친절"], [/^종시(?=[하한해했합함할])/, "중시"], [/^학슴/, "학습"], [/^호홀하는$/, "소홀히 하는"], [/^호홀(?=[한했히])/, "소홀"], [/^아나라$/, "아니라"], /* 2026-12-29, learner sentences 3 */
     [/^사겼/, "사귀었"], [/^사겨(?=(요|서|도)?$)/, "사귀어"], [/^고냥$/, "그냥"], [/^자심감/, "자신감"], [/^일상생화를$/, "일상생활을"], [/^일상생화가$/, "일상생활이"],
     [/^일상생화는$/, "일상생활은"], [/^일상생화와$/, "일상생활과"], [/^일상생화/, "일상생활"], /* 2026-12-29, learner sentences */
+    [/쵸밥/, "초밥"], /* 2026-12-30 */
     [/^고냥이/, "고양이"], [/^깜(쮝|찎|직|칙|찢|찝)(?=[하한해했합할함])/, "깜찍"], /* 2026-12-29 */
     [/^조[아하](?=(요|서|도|하|해|했|한|할|합|지|져|졌))/, "좋아"], [/^조았/, "좋았"], [/^조은$/, "좋은"], [/^조습니/, "좋습니"], [/^조타$/, "좋다"],
     [/^(만아|마나)(?=(요|서|졌|져|지)$|졌|져)/, "많아"], [/^만았/, "많았"], [/^만습니/, "많습니"],
@@ -2363,6 +2364,21 @@
     return out;
   }
 
+  /* 밥을 먹으로 한식집에 갔어요 → 먹으러 (2026-12-30): going or coming follows in the same clause, with only a place, a person
+     or a time in between. 먹으로 글씨를 썼어요 (먹 = ink) stays. */
+  var GO_WORD = /^(나|들어|돌아|내려|올라|놀러)?(가(요|고|서|면|는|려고|자|지|야|기로|기|니까|세요|던|다가|고싶.*|겠.+)?|갔[가-힣]+|갑[가-힣]+|갈(게|게요|까|까요|래|래요|거예요)?|간|간다|왔[가-힣]+|와|와요|와서|와도|오(고|면|는|세요|자|려고|지|기로|기|니까|겠.+)|온|온다|올(게|게요|까|까요|래|래요)?|옵[가-힣]+)$|^(다니|다녀|다녔|다닌|다닙|다닐)[가-힣]*$/;
+  function toEat(ws, cs, n) {
+    for (var i = n + 1; i < ws.length && i <= n + 5; i++) {
+      if (GO_WORD.test(ws[i])) return true;
+      if (/[.,!?。…]/.test(cs[i][2])) return false;
+      if (!/(에|에서|으로|로|와|과|랑|하고|까지|은|는|이|가|도)$|^(같이|함께|자주|다시|또|꼭|빨리|일찍|혼자|둘이|셋이|다|잘|안|못|많이|가끔|매일|항상|어제|오늘|내일|지금|이따가|한번|근처|학교|회사|집|식당)$/.test(ws[i]) || /^(쓰|쓴|그리|그린|칠한|찍은|만든)/.test(ws[i])) {
+        if (!(ws[i + 1] && /(에|으로|로|까지)$/.test(ws[i + 1]) && !/[을를고서면]$/.test(ws[i]))) return false; /* 유명한 식당에 */
+        if (/^(쓰|쓴|그리|그린|칠한|찍은|만든)/.test(ws[i])) return false;
+      }
+    }
+    return false;
+  }
+
   /* Mixed-up conjugation is put right first, so tense, particles and tone are judged on the right word:
      어제 쉰고있다 → (쉬고 있다) → 쉬고 있었다. The learner's own word stays in the shown sentence. */
   function analyze(text, situation) {
@@ -2377,6 +2393,7 @@
       if (!ty && (m = core.match(/^(.*)([가-힣])요$/)) && isH(m[2]) && (parts(m[2]).jong === JONG_SS || m[2] === "없") ) ty = { word: m[1] + m[2] + "어요", conf: "high" }; /* 했요, 있요 */
       if (!ty && /^(거요|거예)$/.test(core) && n && isH(last(plainCores[n - 1] || "")) && parts(last(plainCores[n - 1])).jong === JONG_L && (nx === "" || nx === undefined)) ty = { word: "거예요", conf: "high" };
       if (!ty && (m = core.match(/^(.*[가-힣])(거에요|거에여)$/)) && parts(last(m[1])).jong === JONG_L) ty = { word: m[1] + " 거예요", conf: "high" }; /* 읽을거에요 */
+      if (!ty && core === "먹으로" && nx && toEat(plainCores, cores, n)) ty = { word: "먹으러", conf: "high" };
       if (ty) { done.push({ at: idx[n], was: core, punct: punct, right: ty.word, conf: ty.conf, rule: "spellWord" }); plainCores[n] = ty.word; return; }
       var fx = core && mixFix(core, nx);
       if (!fx) return;

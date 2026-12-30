@@ -77,6 +77,7 @@
       /* null = could not read (keep what this browser has); [] = really empty */
       var hist = r[3].error ? null : r[3].data || [], notes = r[4].error ? null : r[4].data || [], reqs = r[5].error ? null : r[5].data || [];
       if (!prof) return;
+      if (!current || current.id !== user.id) return; /* logged out or switched while this was loading (2026-12-30) */
       var st = ST();
       if (st) st.serverSet({
         id: user.id, email: user.email, joinedAt: Date.parse(prof.created_at) || Date.now(),
@@ -94,6 +95,9 @@
       /* Supabase asks not to call it again inside this callback: do the loading a moment later. */
       setTimeout(function () {
         if (u) {
+          /* this browser still shows another account: clear it before loading this one (2026-12-30) */
+          var old = ST() && ST().get().user;
+          if (old && old.server && old.id !== u.id) ST().serverClear();
           var first = loadedFor !== u.id;
           loadedFor = u.id;
           if (first) sendSource();
@@ -140,13 +144,13 @@
     /* ---- history / notes on the server (only the owner can read or write their rows) ---- */
     addHistory: function (entry) {
       if (!sb || !current) return Promise.resolve(false);
-      var data = {}; for (var k in entry) if (k !== "srv") data[k] = entry[k];
+      var data = {}; for (var k in entry) if (k !== "srv" && k !== "owner") data[k] = entry[k];
       return sb.from("history").insert({ id: entry.id, kind: entry.kind === "voice" ? "voice" : "check", data: data, created_at: new Date(entry.at).toISOString() })
         .then(function (r) { return !r.error; }, function () { return false; });
     },
     saveNote: function (note) {
       if (!sb || !current) return Promise.resolve(false);
-      var data = {}; for (var k in note) if (k !== "srv") data[k] = note[k];
+      var data = {}; for (var k in note) if (k !== "srv" && k !== "owner") data[k] = note[k];
       return sb.from("notes").upsert({ id: note.id, source: note.source || "check", text: note.text, data: data, bookmarked: !!note.bookmarked, saved_at: new Date(note.savedAt || Date.now()).toISOString() }, { onConflict: "user_id,source,text" })
         .then(function (r) { return !r.error; }, function () { return false; });
     },
@@ -188,8 +192,9 @@
        while this page stays open (2026-12-15 owner test). null = could not read. */
     myRequests: function () {
       if (!sb || !current) return Promise.resolve(null);
+      var me = current.id;
       return sb.from("requests").select("id, kind, text, ask, preset, created_at, refunded_at").order("created_at", { ascending: false }).limit(50)
-        .then(function (r) { return r.error ? null : r.data || []; }, function () { return null; });
+        .then(function (r) { return r.error || !current || current.id !== me ? null : r.data || []; }, function () { return null; });
     },
     deleteMe: function () {
       if (!sb) return Promise.resolve({ error: { message: "unavailable" } });

@@ -72,8 +72,9 @@
      (the sheet checks that, 2026-12-02). A refused charge also removes the request it was paying for. */
   function serverCharge(kind, note, req) {
     if (!root.JE || !root.JE.auth) return Promise.resolve({ ok: false });
+    var payer = server && server.id;
     return root.JE.auth.charge(kind, note, req).then(function (r) {
-      if (!server) return r || { ok: false };
+      if (!server || server.id !== payer) return r || { ok: false }; /* logged out, or another account by now */
       if (r && r.ok) {
         state.credits.balance = r.credits; server.freeCheck = r.free_check; server.freeAi = r.free_ai;
         save(); changed();
@@ -119,6 +120,21 @@
   }
   function A() { return root.JE && root.JE.auth; }
   /* Merge the server's history / notes / requests with this browser's copy (called at every account load). */
+  /* 2026-12-30: one browser, two learners. Items not on the server yet carry their owner's email: only that account gets
+     them. Another account's items wait in state.held until that account logs in here again; unmarked old ones are kept
+     only if the same account was still logged in. */
+  function keepOwn(email, same) {
+    var held = state.held || {};
+    state.held = {};
+    ["history", "notes", "requests"].forEach(function (k) {
+      var away = [], mine = [];
+      (state[k] || []).concat(held[k] || []).forEach(function (x) {
+        if (x.srv ? same : x.owner ? x.owner === email : same) mine.push(x);
+        else if (!x.srv && x.owner) away.push(x);
+      });
+      state[k] = mine; state.held[k] = away.slice(0, 50);
+    });
+  }
   function mergeServer(info) {
     if (info.history) {
       var local = state.history.filter(function (e) { return !e.srv; }); /* saved before logging in */
@@ -176,6 +192,7 @@
 
     /* ----- real account (called by js/auth.js) ----- */
     serverSet: function (info) {
+      keepOwn(info.email, !!(state.user && state.user.email === info.email));
       server = { id: info.id, freeCheck: info.freeCheck, freeAi: info.freeAi };
       state.user = { email: info.email, joinedAt: info.joinedAt, server: true, id: info.id };
       state.credits.balance = info.credits;
@@ -307,6 +324,7 @@
       var id = paid ? pendingReq.id : longId();
       pendingReq = null;
       var req = { id: id, text: text, ask: ask || "", status: "waiting", at: Date.now() };
+      if (state.user) req.owner = state.user.email;
       if (paid && server) req.srv = true; /* charge() made the same row on the server */
       if (extra) Object.keys(extra).forEach(function (k) { req[k] = extra[k]; });
       state.requests.unshift(req);
@@ -413,7 +431,7 @@
     },
     addHistory: function (entry) {
       if (!state.user) return;
-      entry.id = server ? uuid() : uid(); entry.at = Date.now();
+      entry.id = server ? uuid() : uid(); entry.at = Date.now(); entry.owner = state.user.email;
       if (server) { entry.srv = true; if (A()) A().addHistory(entry); }
       state.history.unshift(entry);
       state.history = state.history.slice(0, MAX_HISTORY);
@@ -446,6 +464,7 @@
       var existing = api.findNote(text, source);
       var note = existing || { id: server ? uuid() : uid(), bookmarked: false };
       note.source = source || "check";
+      if (state.user) note.owner = state.user.email;
       note.text = text;
       note.corrected = result.correctedText;
       note.issues = result.issues.map(function (i) { return { rule: i.rule, wrong: i.wrong, right: i.right, card: i.card, confidence: i.confidence }; });

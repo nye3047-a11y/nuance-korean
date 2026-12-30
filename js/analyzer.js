@@ -1253,7 +1253,7 @@
   function morphFix(core, ctx) {
     var m, out, next = ctx.cores[ctx.i + 1] || "", prev = ctx.cores[ctx.i - 1] || "";
     /* 2026-12-23. 나는도 → 나도: 도 takes the place of 은/는, 이/가, 을/를 */
-    if ((m = core.match(/^(.+)이도$/)) && hasFinal(last(m[1])) && !I_NOUN.test(m[1]) && (NEUN_NOUNS.test(m[1]) || /^(방|집|옷|책|시설|가격|음식|물건|건물|공원|식당|호텔|직원|교통|사람들|친구들|학생들|선생님|동생|형|한국말|발음|문법)$/.test(m[1]))) return { word: m[1] + "도", rule: "doPart", conf: "high" };
+    if ((m = core.match(/^(.+)이도$/)) && hasFinal(last(m[1])) && !I_NOUN.test(m[1]) && (NEUN_NOUNS.test(m[1]) || /^(방|집|옷|책|생각|마음|기분|시간|돈|일|밥|물|관심|시설|가격|음식|물건|건물|공원|식당|호텔|직원|교통|사람들|친구들|학생들|선생님|동생|형|한국말|발음|문법)$/.test(m[1]))) return { word: m[1] + "도", rule: "doPart", conf: "high" };
     /* 2026-12-23, from the sheet (the owner's corrections). 치우어써요 → 치웠어요 */
     if ((m = core.match(/^(.+)[아어]써(요?)$/)) && !/^(애|힘)$/.test(m[1])) { var ws = pastStem(m[1]); if (ws) return { word: ws + "어" + m[2], rule: "spellWord", conf: "high" }; }
     /* 밥을 먹은 전에 → 먹기 전에 */
@@ -1966,6 +1966,7 @@
     /* beginner typing (2026-12-30): 먹요, 좋아여, 시용하다, 숟가락콰, 빠을 */
     [/^(먹|읽|입|씻|찍|믿|넣|싶|웃|벗|늦|적)요$/, "$1어요"], [/^(앉|찾|받|닫|놓|많|작|좋|높|낮|맞|같)요$/, "$1아요"],
     [/^(조하|조아|총아|좋아)여$/, "좋아요"], [/([았었했갔왔있없봤샀됐]어|싶어|같아|많아|먹어|맛있어|이에|세)여$/, "$1요"], [/^총아(?=[하한해했할합])/, "좋아"],
+    [/^(친구|친구들|가족|가족들|우리|저희|여자|여자들|남자|남자들|사람들|학생들|아이들)기리/, "$1끼리"], [/(뽁|볶)끔(?=밥|면|$)|뽁음/, "볶음"],
     [/^저년(?=(에|에는|이면|마다|부터|까지|때|밥|밥을|식사|식사를)$)/, "저녁"], [/^사워(?=(서|요|도)$)/, "싸워"], [/^사웠/, "싸웠"], [/^덜아(?=(가|갔|간|갈|갑|와|왔|온|올|오|옵))/, "돌아"], /* 2026-12-30 */
     [/^이침(?=(에|에는|부터|마다|을|밥|밥을)$)/, "아침"], [/^아짐(?=(에|에는|부터|마다|을|밥|밥을)$)/, "아침"], [/^이타원(?=(에|에서|에는|은|이|을|도|으로|역.*)?$)/, "이태원"],
     [/^(.*(?:먹|읽|있|없|었|았|했|갔|왔|좋|많|앉|입|찍|받|씻|같|싶))업니(?=[다까]$)/, "$1습니"],
@@ -2034,6 +2035,7 @@
     /* 설거지를 하고 심지 않아요 → 싶지 (꽃을 사고 심지 않았어요 = 심다), 대표적일 음식 → 대표적인 (2026-12-30) */
     /* 식탕 위에 → 식탁 (식탕에서 can be 식당에서, so it only gets the dictionary's dotted line) (2026-12-30) */
     if (core === "식탕" && /^(위|옆|앞|밑|아래)/.test(next || "") || core === "식탕에" && /^(놓|놔|올려|올렸|두|둔|뒀|차려|차렸)/.test(next || "")) return { word: core.replace("탕", "탁"), conf: "high" };
+    if (core === "불어고" && /^노래(를|도|는)?$/.test(/^(다|같이|많이|잘|크게|함께)$/.test(p) ? prev2 || "" : p)) return { word: "부르고", conf: "high" }; /* 2026-12-30 */
     if (/^저년(을|은)?$/.test(core) && /^(먹|먹고|안|못|같이|준비|밥|식사|시간|늦게|일찍)/.test(next || "")) return { word: core.replace("저년", "저녁"), conf: "high" };
     /* 직당에서 밥을 먹어요 → 식당 (직당에서 일해요 can be 직장, so it only gets the dotted line) (2026-12-30) */
     if (/^직당(에|에서|에는|에서는)$/.test(core) && /^(밥|점심|저녁|아침|음식|먹|김밥|비빔밥|불고기|고기|라면|냉면|커피)/.test(next || "")) return { word: core.replace("직당", "식당"), conf: "high" };
@@ -2081,18 +2083,19 @@
   var ADN_A = ("예쁘 좋 많 작 맵 춥 덥 어렵 쉽 가깝 무겁 가볍 귀엽 즐겁 어둡 외롭 고맙 아름답 비싸 높 넓 짧 싫 슬프 기쁘 나쁘 아프 바쁘 배고프 빠르 다르 느리 힘드 어리 젊 얇 두껍 깊 낮 뜨겁 차갑 새롭 부드럽 시끄럽 더럽 무섭 부럽 그립 반갑 아쉽 똑같 어지럽 자연스럽 자랑스럽 사랑스럽 재미없 맛없 재미있 맛있 멋있").split(" ");
   var ADN_BAD = null, SLIP_V = null;
   function buildSlips() {
-    ADN_BAD = {}; SLIP_V = { ryeo: {}, gi: {}, seo: {}, honUp: {}, honDown: {}, adn: {} };
+    ADN_BAD = {}; SLIP_V = { ryeo: {}, gi: {}, seo: {}, honUp: {}, honDown: {}, adn: {}, neun: {}, past: {} };
     ADN_A.forEach(function (st) {
       var full = st === "힘드" ? "힘들" : st, n = adnForm(full);
       if (/[있없]$/.test(st)) { ADN_BAD[st + "은"] = n; return; }
       [st + "는", st + "은"].forEach(function (w) { if (w !== n) ADN_BAD[w] = n; });
     });
     ADN_BAD["크은"] = "큰"; ADN_BAD["싸은"] = "싼"; ADN_BAD["없은"] = "없는";
-    MIX_V.concat("청소하 요리하 운동하 전화하 말하 이야기하 나가 나오 들어가 들어오 다니 돌아가 돌아오 기다리 읽 부르 켜 끄 열 닫 떠나 외우 쉬 고르 그리 웃 울 신 벗 쓰 팔".split(" ")).forEach(function (st) {
+    MIX_V.concat("꽂 깨 놓치 넘어지 잃어버리 잊어버리 청소하 요리하 운동하 전화하 말하 이야기하 나가 나오 들어가 들어오 다니 돌아가 돌아오 기다리 읽 부르 켜 끄 열 닫 떠나 외우 쉬 고르 그리 웃 울 신 벗 쓰 팔".split(" ")).forEach(function (st) {
       if (/[있없]$/.test(st)) return;
       var n = adnForm(st), i = inf(st), ps = pastStem(st); if (!n || !i || !ps) return;
       var L = parts(last(st)).jong === JONG_L, open = !hasFinal(last(st)), drop = L ? withJongAt(st, 0) : st;
       var u = L ? st : /은$/.test(n) ? n.slice(0, -1) + "으" : withJongAt(n, 0), ul = L ? st : withJongAt(u, JONG_L), ud = L ? drop : u;
+      SLIP_V.neun[drop + "는"] = n; SLIP_V.past[ps] = st;
       SLIP_V.ryeo[u + "려고"] = st + "고"; SLIP_V.gi[st + "기"] = [ul, n]; SLIP_V.seo[i + "서"] = ul;
       var hv = /^(먹|마시)$/.test(st) ? "드" : st === "자" ? "주무시" : st === "말하" ? "말씀하" : ud, sm = st === "자" ? "주무" : hv;
       SLIP_V.honUp[i + "요"] = sm + "세요"; SLIP_V.honUp[ps + "어요"] = sm + "셨어요"; SLIP_V.honUp[ps + "습니다"] = sm + "셨습니다";
@@ -2123,6 +2126,11 @@
       /* 가기 때 / 가서 때 → 갈 때, 보기 후에 → 본 후에 (읽기 다음에 쓰기 = names of lessons) */
       if (/^때(에|는|에는|도|마다|부터|까지)?$/.test(nx) && (own(SLIP_V.gi, c) || own(SLIP_V.seo, c))) { out.push({ n: i, to: [own(SLIP_V.gi, c) ? SLIP_V.gi[c][0] : SLIP_V.seo[c]], rule: "whenShape" }); continue; }
       if (/^후에(는)?$/.test(nx) && own(SLIP_V.gi, c) && !/^(읽|듣|쓰|말하|걷|달리)기$/.test(c)) { out.push({ n: i, to: [SLIP_V.gi[c][1]], rule: "whenShape" }); continue; }
+      /* 밥을 먹는 후에 → 먹은 후에 (2026-12-30) */
+      if (/^후에(는|도)?$/.test(nx) && own(SLIP_V.neun, c)) { out.push({ n: i, to: [SLIP_V.neun[c]], rule: "whenShape" }); continue; }
+      /* 수업이 끝났고서 → 끝나고서, 꽂았고 말았다 → 꽂고 말았다 (2026-12-30) */
+      if ((m = c.match(/^(.+)고서$/)) && own(SLIP_V.past, m[1])) { out.push({ n: i, to: [SLIP_V.past[m[1]] + "고서"], rule: "stemMix" }); continue; }
+      if (/^말았(다|어요|습니다|어|는데|지만|고)?/.test(nx) && (m = c.match(/^(.+)고$/)) && own(SLIP_V.past, m[1])) { out.push({ n: i, to: [SLIP_V.past[m[1]] + "고"], rule: "stemMix" }); continue; }
       /* 맛있 않아요 → 맛있지 않아요 */
       if (/^않/.test(nx) && (MIX_A.indexOf(c) >= 0 || MIX_V.indexOf(c) >= 0 || ADN_A.indexOf(c) >= 0)) { out.push({ n: i, to: [c + "지"], rule: "jiNot" }); continue; }
       /* 늦지 않아 주세요 → 말아; 여기에 앉지 않으세요 → 마세요 (low: without a subject it can be about somebody respected) */

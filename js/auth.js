@@ -46,7 +46,7 @@
     }
   } catch (e) { sb = null; }
 
-  var listeners = [], current = null, loadedFor = null;
+  var listeners = [], current = null, loadedFor = null, shownFor = null;
   function notify(evt) { listeners.forEach(function (f) { try { f(evt); } catch (e) {} }); }
   function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } }
   /* Where Google / the email link brings the learner back: this page without the #hash (the hash is restored after). */
@@ -84,7 +84,11 @@
         credits: prof.credits, freeCheck: free.free_check, freeAi: free.free_ai, ledger: ledger,
         history: hist, notes: notes, requests: reqs
       });
-      notify(why || "loaded");
+      /* 2026-12-30: Supabase says SIGNED_IN again each time the learner comes back to this tab. The numbers above are fresh,
+         but the page is not redrawn then: that wiped the answer on the screen. */
+      if (why === "back" && shownFor === user.id) return;
+      shownFor = user.id;
+      notify(why && why !== "back" ? why : "loaded");
     });
   }
 
@@ -103,9 +107,9 @@
           if (first) sendSource();
           /* Back from Google / the email link: return to the screen the learner was on. */
           if (event === "SIGNED_IN" && hasBack()) { var back = restoreUrl(); if (location.hash !== back) location.hash = back; }
-          if (first || event === "SIGNED_IN" || event === "USER_UPDATED") load(u, first && event === "SIGNED_IN" ? "signedIn" : "loaded");
+          if (first || event === "SIGNED_IN" || event === "USER_UPDATED") load(u, !first && event === "SIGNED_IN" ? "back" : event === "SIGNED_IN" ? "signedIn" : "loaded");
         } else {
-          loadedFor = null;
+          loadedFor = null; shownFor = null;
           if (/[?&](code|error)=/.test(location.search)) restoreUrl();
           var st = ST();
           if (st && st.serverClear()) notify("signedOut");

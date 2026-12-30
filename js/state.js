@@ -40,11 +40,12 @@
     };
   }
 
+  var lastRaw = null; /* what this page last read from or wrote to the browser's storage */
   function read() {
-    try { var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    try { var raw = localStorage.getItem(KEY); lastRaw = raw; return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
   }
   function write(st) {
-    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* private mode: state lives for this page only */ }
+    try { var raw = JSON.stringify(st); localStorage.setItem(KEY, raw); lastRaw = raw; } catch (e) { /* private mode: state lives for this page only */ }
   }
 
   /* Load, filling any missing fields; also pulls in data from the older demo keys. */
@@ -64,7 +65,17 @@
 
   var state = load();
   /* Real account (Supabase): null for guests. freeCheck / freeAi = today's free uses left, from the server. */
-  var server = null;
+  var server = null, dropped = false;
+  /* 2026-12-30: the site open in two tabs. Every save writes the whole state, so a tab must first take in what the other tab
+     saved; otherwise its older copy came back (a notice already read rang again). Called before every use of the state. */
+  function sync() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return false; }
+    if (!raw || raw === lastRaw) return false;
+    state = load();
+    if (server && (!state.user || state.user.id !== server.id)) { server = null; dropped = true; } /* logged out or switched in the other tab */
+    return true;
+  }
   /* Tell the page that the account or the numbers changed (app.js redraws the header etc.). */
   function changed() { try { root.dispatchEvent(new Event("nk-state")); } catch (e) {} }
   /* Spend on the server. The page already updated its copy; the server's answer replaces it. */
@@ -74,6 +85,7 @@
     if (!root.JE || !root.JE.auth) return Promise.resolve({ ok: false });
     var payer = server && server.id;
     return root.JE.auth.charge(kind, note, req).then(function (r) {
+      sync();
       if (!server || server.id !== payer) return r || { ok: false }; /* logged out, or another account by now */
       if (r && r.ok) {
         state.credits.balance = r.credits; server.freeCheck = r.free_check; server.freeAi = r.free_ai;
@@ -217,8 +229,8 @@
     },
     /* Returns true if a real account was logged out here. */
     serverClear: function () {
-      if (!server && !(state.user && state.user.server)) return false;
-      server = null;
+      if (!server && !dropped && !(state.user && state.user.server)) return false;
+      server = null; dropped = false;
       state.user = null; state.credits = { balance: 0, usage: [], purchases: [] };
       /* the account's history, notes and requests stay on the server, not in this browser */
       state.history = state.history.filter(function (e) { return !e.srv; });
@@ -442,7 +454,7 @@
     removeHistory: function (id) {
       var gone = server && A() && A().removeHistory ? A().removeHistory(id) : Promise.resolve(true);
       return gone.then(function (ok) {
-        if (ok) { state.history = (state.history || []).filter(function (e) { return e.id !== id; }); save(); }
+        if (ok) { sync(); state.history = (state.history || []).filter(function (e) { return e.id !== id; }); save(); }
         return ok;
       });
     },
@@ -488,6 +500,20 @@
       save();
     }
   };
+
+  /* sync() once at the start of every outside call (not in the calls these functions make to each other) */
+  var depth = 0;
+  Object.keys(api).forEach(function (k) {
+    var f = api[k];
+    if (typeof f !== "function") return;
+    api[k] = function () {
+      if (!depth) sync();
+      depth++;
+      try { return f.apply(api, arguments); } finally { depth--; }
+    };
+  });
+  /* the other tab saved something: show it here too (bell number, credits) */
+  if (root.addEventListener) root.addEventListener("storage", function (e) { if (e.key === KEY && sync()) changed(); });
 
   root.JE = root.JE || {};
   root.JE.state = api;

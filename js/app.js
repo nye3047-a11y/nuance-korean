@@ -568,6 +568,8 @@
   function keepDraft(run) {
     try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ text: draft.text, level: draft.level, nuance: draft.nuance, voice: voiceDraft.text, run: run || null })); } catch (e) {}
   }
+  /* the answer itself and the "In other tones" lines */
+  function guardSits(sit) { return [sit, {}, { preset: "casual" }, { preset: "polite" }, { preset: "formal" }]; }
   function needLogin(run, msg) {
     if (user()) return false;
     keepDraft(run);
@@ -950,6 +952,13 @@
         draft.checked = null; res.textContent = ""; res.appendChild(h("p", "empty", s().needKorean)); paintRelated(null);
         toast(s().needKorean); ta.focus(); return;
       }
+      /* 2026-12-31 safety net: look up the changed words first (about 0.1 s, never more than 2.5 s), so a made-up word is never the answer */
+      if (pressed && guardBusy) return;
+      if (pressed && text && JE.spell && JE.spell.guard && guarded !== checkedKey()) {
+        var key0 = guarded = checkedKey(); go.disabled = guardBusy = true;
+        JE.spell.guard(text, guardSits(situation())).then(function () { go.disabled = guardBusy = false; if (document.body.contains(res) && checkedKey() === key0) run(true); });
+        return;
+      }
       var sample = pressed && text && isSample(text);
       if (sample) charge = false;
       if (charge && text && !user()) { peeked = true; draft.checked = null; paintRelated(null); guestPeek(res, text, situation()); showAnswer(res, ta); return; }
@@ -993,6 +1002,7 @@
     }
     /* The answer shows only after Check: same sentence + same situation as the last Check. */
     function checkedKey() { var sit = situation(); return ta.value.trim() + "\u0000" + (sit.preset || "") + "\u0000" + (sit.text || ""); }
+    var guarded = null, guardBusy = false;
     var peeked = false; /* a guest sees the number of fixes (guestPeek) */
     function show() {
       peeked = false; draft.text = ta.value; clr.hidden = !ta.value;
@@ -2485,10 +2495,17 @@
       res.appendChild(top);
       res.appendChild(h("p", "empty", S.voiceEmpty));
     }
+    var guardedVoice = null;
     function runAi() {
       if (needLogin(null)) return;
       if (!ST.freeAiLeft() && !ST.canPayAi()) { openTopUp("ai", ST.COST_AI); return; }
       if (!ready()) return;
+      if (go.disabled) return;
+      if (JE.spell && JE.spell.guard && guardedVoice !== ta.value.trim()) {
+        var t0 = guardedVoice = ta.value.trim(); go.disabled = true;
+        JE.spell.guard(t0, guardSits(situation())).then(function () { go.disabled = false; if (document.body.contains(res) && ta.value.trim() === t0) runAi(); });
+        return;
+      }
       if (!ST.useFreeAi() && !ST.payAi(ta.value.trim())) { paintFree(); openTopUp("ai", ST.COST_AI); return; }
       paintFree(); renderChrome();
       var text = ta.value.trim(), a = analyzer.analyze(text, situation()), n = a.issues.length;

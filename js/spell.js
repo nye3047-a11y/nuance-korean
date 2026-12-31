@@ -41,6 +41,10 @@
     if ((m = /^(.+게)끔$/.exec(w))) out.push([m[1]]);                                /* 있게끔 */
     if ((m = /^(.+)뿐더러$/.exec(w))) out.push([m[1]]);                              /* 있을뿐더러 */
     if ((m = /^(.+?)이?라(든가|든지)$/.exec(w))) out.push([m[1]]);                    /* 학비라든가 (2026-12-31) */
+    if ((m = /^(.+)겠거니$/.exec(w))) out.push([m[1] + "겠다"]);                    /* 깨끗하겠거니 (2026-12-31) */
+    if (w === "멈춰섭니다") out.push(["멈춰"]);
+    if ((m = /^(.*[아어와워해여려가러내])((?:줍|드립|줄게|드릴게).*)$/.exec(w)) && m[1].length) out.push([m[1] === "보내" ? "보내다" : m[1], m[2]]); /* 해줍니다, 보내줄게 */
+    if ((m = /^(짜증|유학)(나|가)(요?)$/.exec(w))) out.push([m[1] + (m[2] === "나" ? "이" : "을")]);
     if ((m = /^(.*려)야$/.exec(w))) out.push([m[1] + "고"]);                        /* 먹으려야 (2026-12-31) */
     if ((m = /^(.+다)(거나|든가|든지)$/.exec(w))) out.push([m[1]]);                             /* 공부한다거나 → 공부한다 (2026-12-29) */
     if ((m = /^갖다((?:주|준|줘|줬|줄|드).*)$/.exec(w))) out.push([m[1]]);           /* 갖다줬어요 */
@@ -147,5 +151,36 @@
       });
     });
   }
-  JE.spell = { suspects: suspects, warm: warm, unknown: unknown, status: function () { return state; } };
+  /* Safety net (2026-12-31): before an answer is shown, look up every word the rules changed. A new form that is not a word is
+     blocked in the analyzer (kept in this browser), so the learner never sees a made-up word as the correction. */
+  var BLOCK_KEY = "nk_blocked_v1", blockedList = [];
+  try { blockedList = JSON.parse(root.localStorage.getItem(BLOCK_KEY) || "[]"); if (!Array.isArray(blockedList)) blockedList = []; } catch (e) { blockedList = []; }
+  if (blockedList.length && JE.analyzer && JE.analyzer.setBlocked) JE.analyzer.setBlocked(blockedList);
+  var ENDP = /^(은|는|이|가|을|를|와|과|랑|이랑|로|으로|에|에서|에게|한테|께|도|만|의|라서|이라서|예요|이에요|야|이야|입니다|이다|다)$/;
+  function sameStem(a, b) { /* 마이클가 → 마이클이: only the particle changed, the name itself is not our question */
+    for (var i = Math.min(a.length, b.length); i > 0; i--) if (a.slice(0, i) === b.slice(0, i)) break;
+    for (; i > 0; i--) if (ENDP.test(a.slice(i)) && ENDP.test(b.slice(i))) return true;
+    return false;
+  }
+  function badChanges(text, sits) {
+    var AN = JE.analyzer, all = [];
+    sits.forEach(function (sit) { AN.changedWords(AN.analyze(text, sit)).forEach(function (c) { if (!sameStem(c.was, c.now)) all.push(c); }); });
+    if (!all.length) return Promise.resolve([]);
+    return unknown(all.map(function (c) { return c.now; }).join(" ")).then(function (bad) {
+      return all.filter(function (c) { return bad.indexOf(c.now) >= 0; }).map(function (c) { return c.was + ">" + c.now; });
+    });
+  }
+  /* Resolves when the answer may be shown (at most `ms` later: a slow phone is not kept waiting). */
+  function guard(text, sits, ms) {
+    if (!JE.analyzer || !JE.analyzer.changedWords || state === "off") return Promise.resolve(false);
+    return Promise.race([badChanges(text, sits), new Promise(function (d) { setTimeout(function () { d([]); }, ms || 2500); })]).then(function (bad) {
+      bad = bad.filter(function (k, i) { return bad.indexOf(k) === i && blockedList.indexOf(k) < 0; });
+      if (!bad.length) return false;
+      blockedList = blockedList.concat(bad).slice(-300);
+      try { root.localStorage.setItem(BLOCK_KEY, JSON.stringify(blockedList)); } catch (e) {}
+      JE.analyzer.setBlocked(blockedList);
+      return true;
+    }, function () { return false; });
+  }
+  JE.spell = { guard: guard, badChanges: badChanges, suspects: suspects, warm: warm, unknown: unknown, status: function () { return state; } };
 })(this);

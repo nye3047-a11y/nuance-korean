@@ -3464,6 +3464,64 @@
   /* 2026-12-31: Grammar cards → /korean-particles/ (English page, so English only) */
   extend(I18N.en, { cardsChart: "See all particles in one chart →" });
 
+  /* 2026-12-31 (owner): "What did you mean?" — four fixes that depend on the meaning. opts(who): the learner's choices,
+     tip(wrong, when): what to change after choice 2, why(wrong, right, rule): the reason after a choice. */
+  function mw(w, r) { return w + " → " + r + ": "; }
+  extend(I18N.en, {
+    meanTitle: "What did you mean?", meanLead: "The right answer depends on your meaning. No extra credit.", meanUnsure: "I’m not sure",
+    meanSaid: "You meant:", meanLeft: "We left this part as you wrote it. A native speaker can tell you which one fits.", meanChange: "Change my choice",
+    meanTag: "1 question", meanTagFix: "1 thing to change", peekAsk: "We have a question about your sentence.",
+    meanWho: { "친구": "my friend", "엄마": "my mom", "어머니": "my mother", "아빠": "my dad", "아버지": "my father", "부모님": "my parents", "선생님": "my teacher" }, meanWhoElse: "this person",
+    mean: {
+      met: { opts: function (p) { return ["I met " + p + ".", p.charAt(0).toUpperCase() + p.slice(1) + " met someone else."]; },
+        tip: function (w) { return "Then say who they met, before 만나서: " + w + " ○○를 만나서 …"; },
+        why: function (w, r) { return mw(w, r) + "the person you met takes 을/를: 친구를 만나서."; } },
+      lend: { opts: function (p) { return ["I lent it to " + p + ".", "I borrowed it from " + p + "."]; },
+        why: function (w, r, rule) { return mw(w, r) + (rule === "lendBorrow" ? "빌려주다 means “to lend”. When you receive it, use 빌리다 (to borrow): 친구에게서 책을 빌렸어요." : "에게 / 한테 means “to” someone, and 에게서 / 한테서 means “from”. You gave it, so use 에게 / 한테."); } },
+      when: { opts: function () { return ["It already happened.", "It will happen later."]; },
+        tip: function (w, d) { return "“" + d + "” is in the past, so it does not go with " + w + ". Change it to a future word, such as 내일 (tomorrow)."; },
+        why: function (w, r) { return mw(w, r) + "it already happened, so the ending is past (-았/었-)."; } },
+      miss: { opts: function (p) { return ["I miss " + p + ".", "I want to see " + p + " in person."]; },
+        tip: function () { return "Then your sentence is fine as it is."; },
+        why: function (w, r) { return mw(w, r) + "when you miss someone, the usual form is N이/가 보고 싶다."; } } } });
+  extend(I18N.en.msg, { lendBorrow: function (w, r) { return I18N.en.mean.lend.why(w, r, "lendBorrow"); } });
+  extend(I18N.ja, {
+    meanTitle: "どういう意味ですか？", meanLead: "意味によって正しい答えが変わります。追加のクレジットはかかりません。", meanUnsure: "よくわからない",
+    meanSaid: "選んだ意味：", meanLeft: "ここは書いたままにしました。どちらが合うかは、ネイティブに聞くことができます。", meanChange: "選び直す",
+    meanTag: "質問 1件", meanTagFix: "変えるところ 1か所", peekAsk: "この文について質問があります。",
+    meanWho: { "친구": "友達", "엄마": "母", "어머니": "母", "아빠": "父", "아버지": "父", "부모님": "両親", "선생님": "先生" }, meanWhoElse: "この人",
+    mean: {
+      met: { opts: function (p) { return ["私が" + p + "に会った。", p + "がほかの人に会った。"]; },
+        tip: function (w) { return "だれに会ったのかを 만나서 の前に書いてください：" + w + " ○○를 만나서 …"; },
+        why: function (w, r) { return mw(w, r) + "会った相手には 을/를 を付けます：친구를 만나서。"; } },
+      lend: { opts: function (p) { return ["私が" + p + "に貸した。", "私が" + p + "から借りた。"]; },
+        why: function (w, r, rule) { return mw(w, r) + (rule === "lendBorrow" ? "빌려주다 は「貸す」です。借りた側なら 빌리다 を使います：친구에게서 책을 빌렸어요。" : "에게・한테 は「〜に」、에게서・한테서 は「〜から」です。貸した側なので 에게・한테 を使います。"); } },
+      when: { opts: function () { return ["もう終わったこと。", "これからすること。"]; },
+        tip: function (w, d) { return "「" + d + "」は過去のことなので、" + w + " とは合いません。내일（明日）のような未来の言葉に変えてください。"; },
+        why: function (w, r) { return mw(w, r) + "もう終わったことなので、語尾は過去形（-았/었-）です。"; } },
+      miss: { opts: function (p) { return [p + "が恋しい。", p + "に直接会いたい。"]; },
+        tip: function () { return "それなら、このままで大丈夫です。"; },
+        why: function (w, r) { return mw(w, r) + "恋しいという意味では、普通 N이/가 보고 싶다 と言います。"; } } } });
+  extend(I18N.ja.msg, { lendBorrow: function (w, r) { return I18N.ja.mean.lend.why(w, r, "lendBorrow"); } });
+  extend(I18N.zh, {
+    meanTitle: "你想说的是哪个意思？", meanLead: "意思不同，正确答案也不同。不会额外扣点数。", meanUnsure: "我不确定",
+    meanSaid: "你选择的意思：", meanLeft: "这个地方保留了你原来的写法。你可以问母语者哪一种合适。", meanChange: "重新选择",
+    meanTag: "1 个问题", meanTagFix: "1 处需要修改", peekAsk: "关于这个句子，我们有一个问题。",
+    meanWho: { "친구": "朋友", "엄마": "妈妈", "어머니": "妈妈", "아빠": "爸爸", "아버지": "爸爸", "부모님": "父母", "선생님": "老师" }, meanWhoElse: "这个人",
+    mean: {
+      met: { opts: function (p) { return ["我见了" + p + "。", p + "见了别人。"]; },
+        tip: function (w) { return "那么请在 만나서 前面写出见了谁：" + w + " ○○를 만나서 …"; },
+        why: function (w, r) { return mw(w, r) + "你见的人后面用 을/를：친구를 만나서。"; } },
+      lend: { opts: function (p) { return ["我借给了" + p + "。", "我从" + p + "那里借来了。"]; },
+        why: function (w, r, rule) { return mw(w, r) + (rule === "lendBorrow" ? "빌려주다 是“借出”。如果是你借来的，要用 빌리다：친구에게서 책을 빌렸어요。" : "에게、한테 表示“给某人”，에게서、한테서 表示“从某人那里”。是你借给对方，所以用 에게、한테。"); } },
+      when: { opts: function () { return ["已经发生了。", "以后才会发生。"]; },
+        tip: function (w, d) { return "“" + d + "”是过去的时间，不能和 " + w + " 一起用。请换成 내일（明天）这样表示将来的词。"; },
+        why: function (w, r) { return mw(w, r) + "事情已经发生了，所以词尾用过去式（-았/었-）。"; } },
+      miss: { opts: function (p) { return ["我想念" + p + "。", "我想亲自见" + p + "。"]; },
+        tip: function () { return "那么这个句子不用改。"; },
+        why: function (w, r) { return mw(w, r) + "表示想念某人时，一般说 N이/가 보고 싶다。"; } } } });
+  extend(I18N.zh.msg, { lendBorrow: function (w, r) { return I18N.zh.mean.lend.why(w, r, "lendBorrow"); } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

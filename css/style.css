@@ -1183,3 +1183,15 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
   .tutor-dlg .row.between:has(> .cost) { flex-wrap: wrap; }
   #dlgTitle { font-size: 24px; }
 }
+
+/* 2026-12-31 "What did you mean?" box in the Check result */
+.mean-box { margin: 14px 0 20px; padding: 16px; border: 1px solid var(--primary); border-radius: var(--r-lg); background: var(--surface-white); }
+.mean-box h3 { margin: 0; font-size: 21px; line-height: 1.25; }
+.mean-box p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--body); }
+.mean-opts { display: grid; gap: 8px; margin-top: 12px; }
+.mean-opts .btn { width: 100%; min-height: 44px; height: auto; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.4; padding: 10px 14px; }
+.mean-opts .mean-skip { border-color: transparent; background: none; color: var(--muted); }
+.mean-box.done { padding: 12px 14px; border-color: var(--hairline); }
+.mean-box.done p { margin: 0; color: var(--ink); }
+.mean-box.done .mean-tip { margin-top: 6px; }
+.mean-row { display: flex; flex-wrap: wrap; column-gap: 18px; }

@@ -2513,7 +2513,7 @@
       if ((m = c.match(/^(한국말|한국어|영어|일본어|중국어|프랑스어|독일어|스페인어|외국어|운전|수영|요리|스키|축구)(이|가)$/)) && v === "할" && v2 === "수" && /^(있어요?|있습니다|있다|있지만|있고|없어요?|없습니다|없다|없지만|있었|없었)/.test(v3)) { put(i, m[1], hasFinal(last(m[1])) ? "을" : "를", "transObj", "eul-reul", "high"); continue; }
       if ((m = c.match(/^(돈|지갑|쓰레기|휴지|동전|핸드폰|휴대폰|열쇠|카드|종이|반지|낙엽)(이|가)$/)) && /^(주[웠워]|줍[고습는])/.test(v)) { put(i, m[1], hasFinal(last(m[1])) ? "을" : "를", "transObj", "eul-reul", "high"); continue; }
       /* 친구가 만나서 커피를 마셨어요 → 친구를 (low): nobody else in the sentence is the one met */
-      if ((m = c.match(/^(.+)(이|가)$/)) && KIN.test(m[1]) && v === "만나서" && !/[다냐자라]고( |$)/.test(cores.slice(k + 1).join(" ")) && /* 친구가 만나고 싶어 해요, 만나서 반갑다고 했어요 are right */ k < N - 1 && !/^(얘기|이야기|인사|결혼|싸[우웠]|헤어)/.test(v2) &&
+      if ((m = c.match(/^(.+)(이|가)$/)) && !heldBack("transObj", c) && KIN.test(m[1]) && v === "만나서" && !/[다냐자라]고( |$)/.test(cores.slice(k + 1).join(" ")) && /* 친구가 만나고 싶어 해요, 만나서 반갑다고 했어요 are right */ k < N - 1 && !/^(얘기|이야기|인사|결혼|싸[우웠]|헤어)/.test(v2) &&
           !cores.some(function (x, z) { return z !== i && (/(와|과|하고|랑)$/.test(x) || /^(서로|둘이|처음|우리)$/.test(x) || (z < i && /(친구|동생|언니|오빠|누나|형|사람|씨)(은|는|을|를|이|가)$/.test(x)) || (z > k && /[가-힣](이|가)$/.test(x))); })) { put(i, m[1], hasFinal(last(m[1])) ? "을" : "를", "transObj", "eul-reul", "low"); continue; }
       /* 미국에 자랐어요 → 미국에서 (꽃이 정원에 자라요 is fine) */
       if ((m = c.match(/^(.+)에$/)) && (/^(시골|도시|섬|고향|외국|해외|바닷가|제주도|대만|뉴욕|런던|파리|도쿄|부산|대구|인천|서울)$/.test(m[1]) || (COUNTRY.test(m[1]) && m[1] !== "나쁜")) && /^자(랐|라서|라고$|랍니다)/.test(v)) { put(i, m[1], "에서", "place", "e-eseo", "high"); continue; }
@@ -2596,7 +2596,62 @@
     });
     return out;
   }
+  /* ---------- "What did you mean?" (2026-12-31, owner) ----------
+     Four "needs review" answers depend on what the learner meant. The site asks instead of guessing (one question per check).
+     setAsk(fn): fn(text, kind) gives the learner's choice: 0, 1, 2 (not sure) or null (not answered). Without setAsk (the
+     tests) or with situation.noAsk nothing changes. The result gets ask = { kind, noun, when, wrong, pick }. */
+  var asker = null, hold = null;
+  function setAsk(fn) { asker = fn || null; }
+  function heldBack(rule, wrong) { return !!hold && hold.rule === rule && hold.wrong === wrong; }
+  var ASK_OTHER = /(친구|엄마|아빠|언니|오빠|누나|형|동생|어머니|아버지|부모님|선생님|할머니|할아버지|선배|후배|남편|아내|사람|아이|씨|님|들)(은|는|이|가|도|께서|께서는)$/;
+  var ASK_WHEN = /(어제|그저께|그제|어젯밤|지난 ?(?:주말|주|달|해|[월화수목금토일]요일)|작년|재작년)/;
+  var LEND = /빌려(\s?)(주었|줬|줘|줍|준|줄|주)/, LEND_TO = { "주었": "빌렸", "줬": "빌렸", "줘": "빌려", "줍": "빌립", "준": "빌린", "줄": "빌릴", "주": "빌리" };
+  function askAbout(text, a) {
+    for (var q = 0; q < a.issues.length; q++) {
+      var i = a.issues[q], w = i.wrong, kind = null, m;
+      if (i.confidence !== "low") continue;
+      if (i.rule === "transObj" && /[이가]$/.test(w) && text.indexOf(w + " 만나서") >= 0) kind = "met";
+      else if (i.rule === "giveTo" && LEND.test(text)) kind = "lend";
+      else if (i.rule === "pastWord" && / (거예요|거야|겁니다|거다|것입니다)$/.test(w) && ASK_WHEN.test(text)) kind = "when";
+      else if (i.rule === "missPerson") kind = "miss";
+      /* the choices say "I", so nobody else may be the one who lends or misses */
+      if (!kind || ((kind === "lend" || kind === "miss") && text.split(/\s+/).some(function (x) { x = bare(x); return x !== w && ASK_OTHER.test(x); }))) continue;
+      m = kind === "when" ? null : w.match(/^(.+?)(에게서|한테서|이|가|을|를)$/);
+      return { kind: kind, rule: i.rule, wrong: w, noun: m ? m[1] : "", when: kind === "when" ? text.match(ASK_WHEN)[1] : "", pick: null };
+    }
+    return null;
+  }
   function analyze(text, situation) {
+    var a = judge(text, situation), ask;
+    if (!asker || (situation && situation.noAsk) || !(ask = askAbout(String(text), a))) return a;
+    ask.pick = asker(String(text), ask.kind);
+    if (ask.pick === 0) {
+      a.issues.forEach(function (i) { if (i.rule === ask.rule && i.wrong === ask.wrong) { i.confidence = "high"; i.meant = ask.kind; } });
+      a.ask = ask; return a;
+    }
+    if (ask.pick === 1 && ask.kind === "lend") {
+      var b = borrowed(String(text), situation);
+      if (b) { b.ask = ask; return b; }
+    }
+    var c;
+    hold = { rule: ask.rule, wrong: ask.wrong };
+    try { c = judge(text, situation); } finally { hold = null; }
+    if (c.issues.some(function (i) { return i.rule === ask.rule && i.wrong === ask.wrong; })) return a; /* could not be held back: as before */
+    c.ask = ask;
+    return c;
+  }
+  /* 친구에게서 책을 빌려줬어요, and the learner was the one who borrowed → 빌렸어요 */
+  function borrowed(text, situation) {
+    var m = text.match(LEND), at = m.index, tail = text.slice(at + m[0].length).match(/^[가-힣]*/)[0];
+    var was = m[0] + tail, now = LEND_TO[m[2]] + tail, b = judge(text.slice(0, at) + now + text.slice(at + was.length), situation), k = -1;
+    b.orig.forEach(function (g, n) { if (k < 0 && bare(tokenText(g)) === now) k = n; });
+    if (k < 0) return null;
+    function mark(g, word, c) { var full = tokenText(g), w = bare(full), p = full.indexOf(w); return [{ t: full.slice(0, p) }, { t: word || w, c: c }, { t: full.slice(p + w.length) }].filter(function (x) { return x.t; }); }
+    b.orig[k] = mark(b.orig[k], was, "bad"); b.fixed[k] = mark(b.fixed[k], null, "ok");
+    b.issues.unshift({ rule: "lendBorrow", wrong: was, right: now, card: null, confidence: "high", fromSituation: false, meant: "lend" });
+    return b;
+  }
+  function judge(text, situation) {
     var a = analyzeAll(text, situation);
     /* rules that sometimes misread a right sentence say "needs review" (2026-12-31, owner: 애매한 규칙은 약하게) */
     a.issues.forEach(function (i) {
@@ -2932,7 +2987,7 @@
         real.slice(0, i).forEach(function (x, q) { if (YESTER.test(x.core) || (/^(주말|주|달|해|[월화수목금토일]요일)에(는)?$/.test(x.core) && q && real[q - 1].core === "지난") || /^지난주말에(는)?$/.test(x.core)) yi = q; });
         if (ds && yi >= 0 && !/(오늘|내일|모레|이따|이제|지금|다음|나중)/.test(text) && real.slice(yi + 1, i).every(function (x, q, arr) { return !x.punct && (inClause(x) || x.core === "나서" || x.core === "만나고" || /^(생일|축하|감사|새해|한국|한국어|영어)$/.test(x.core) || (/고$/.test(x.core) && DO_STEM.test(x.core.slice(0, -1)) && (arr[q + 1] || {}).core === "나서")); })) {
           var dp = renderLevel({ kind: "past", P: pastStem(ds) }, n.core === "거야" ? "casual" : n.core === "거다" ? "plain" : /니다$/.test(n.core) ? "formal" : "polite", false);
-          if (dp) return joinTwo(i, dp, { rule: "pastWord", card: null, conf: "low" }, true);
+          if (dp && !heldBack("pastWord", w.core + " " + n.core)) return joinTwo(i, dp, { rule: "pastWord", card: null, conf: "low" }, true);
         }
       }
       /* 2026-12-23, from the sheet. 추워게 되었어요 → 추워졌어요, 친하게 졌어요 → 친해졌어요 */
@@ -3341,7 +3396,8 @@
       if (w.fix || !w.particle) return;
       var p = w.particle.p, st = w.particle.stem, k = nextPred(i), nx = k >= 0 ? real[k].core : "";
       /* 친구를 보고 싶어서 → 친구가 (low): missing someone is N이/가 보고 싶다 (2026-12-18 re-review) */
-      if ((p === "을" || p === "를") && PERSON.test(st) && (real[i + 1] || {}).core === "보고" && /^싶/.test((real[i + 2] || {}).core || "")) return swapPart(w, hasFinal(last(st)) ? "이" : "가", "missPerson", "i-ga", "low");
+      if ((p === "을" || p === "를") && !heldBack("missPerson", w.core) && PERSON.test(st) && (real[i + 1] || {}).core === "보고" && /^싶/.test((real[i + 2] || {}).core || "") &&
+          !/^싶어(하|해|했|한|할|합)/.test(real[i + 2].core) && !(real[i + 2].core === "싶어" && /^(하|해|했|한|할|합)/.test((real[i + 3] || {}).core || ""))) /* 동생이 어머니를 보고 싶어 해요 is right (2026-12-31) */ return swapPart(w, hasFinal(last(st)) ? "이" : "가", "missPerson", "i-ga", "low");
       /* 2026-12-23, 51 pairs. 저는 공부하는 것이 관심이 있어요 → 것에: what you are interested in takes 에 (친구가 관심이 있어요 = the friend is interested) */
       if ((p === "이" || p === "가") && hasTopic && /^(관심이|흥미가|관심도)$/.test((real[i + 1] || {}).core || "") && /^(있|없|많|생)/.test((real[i + 2] || {}).core || "") &&
         /(것|문화|음악|영화|역사|언어|한국어|영어|일본어|중국어|드라마|음식|요리|운동|축구|정치|경제|패션|미술|문학|과학|여행|전통)$/.test(st)) return swapPart(w, "에", "interestIn", null, "high");
@@ -3508,6 +3564,7 @@
         return;
       }
       if (!(new RegExp("^" + GIVE + "$").test(gc) && new RegExp("^" + GAVE).test((real[g + 1] || {}).core || "")) && !new RegExp("^" + GIVE + GAVE).test(gc)) return;
+      if (heldBack("giveTo", w.core)) return;
       var to = m[2].slice(0, -1);
       setIssue(w, [{ t: m[1] }, { t: m[2], c: "bad" }], m[1] + to, [{ t: m[1] }, { t: to, c: "ok" }], { rule: "giveTo", card: null, conf: "low" });
     });
@@ -4047,7 +4104,7 @@
   }
   /* a third person as topic: 형은 내일 와요 (오늘은 is a time) */
   function topic0(cs) { return cs.some(function (x) { return x.length > 1 && /[은는]$/.test(x) && !/^(오늘은|내일은|지금은|이번에는|다음에는|주는|주에는|우리는|주말에는)$/.test(x) && splitParticle(x) && splitParticle(x).p !== undefined; }); }
-  var api = { analyze: analyze, setBlocked: setBlocked, changedWords: changedWords, cardFits: cardFits, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  var api = { analyze: analyze, setAsk: setAsk, setBlocked: setBlocked, changedWords: changedWords, cardFits: cardFits, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.JE = root.JE || {}; root.JE.analyzer = api; }
 })(this);

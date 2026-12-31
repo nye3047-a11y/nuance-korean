@@ -1859,7 +1859,7 @@
       if (p === "에") {
         if (thing && !isP) {
           v = find(i, false);
-          if (v && (v.fin || v.con || v.pre) && !v.want && FR_PAIR.some(function (q) { return q[0].test(st) && v.stems.every(function (s) { return q[1].test(s); }); })) return put(i, pick(i, "을", "를"), "frObj", "high", "eul-reul");
+          if (v && (v.fin || v.con || v.pre) && !v.want && !(i && real[i - 1].particle && /^[을를]$/.test(real[i - 1].particle.p)) && FR_PAIR.some(function (q) { return q[0].test(st) && v.stems.every(function (s) { return q[1].test(s); }); })) return put(i, pick(i, "을", "를"), "frObj", "high", "eul-reul");
           return;
         }
         /* 학교에 한국어를 가르쳐요 → 학교에서 */
@@ -2037,6 +2037,8 @@
   function typoFix(core, next, prev, prev2) {
     var i, r, out, m, p = prev || "";
     if (!/^[가-힣]{2,}$/.test(core)) return null;
+    if ((m = core.match(/^쉬어써(요?)$/)) && /^(아주|매우|제일|가장|정말|진짜|너무|참)$/.test(p)) return { word: "쉬웠어" + m[1], conf: "low" }; /* 아주 쉬어써 = easy, not rested */
+    if ((m = core.match(/^좋아해하(.+)$/))) return { word: m[1] === "는다" ? "좋아한다" : "좋아하" + m[1], conf: "high" };
     /* 2026-12-31, corpus 면서 / 까지 / 밖에 / 께서 / 만큼 */
     if (/^까지$/.test(core) && /^(여러|몇|여로|어러)$/.test(p)) return { word: "가지", conf: "high" }; /* 여러 까지 음식 */
     if (/^떼(까지|에|는)?$/.test(core) && p && isH(last(p)) && parts(last(p)).jong === JONG_L) return { word: core.replace("떼", "때"), conf: "high" };
@@ -3278,7 +3280,7 @@
     var WORK_EAT = /^(일[하해했합할]|일을$|먹)/;
     /* time words a learner puts before 먹다 / 일하다 (9시 반에, 기념일에, 계절에, 아침 typos 하침·아짐, 나중 typo 나준), numbers, and stems with a particle stuck on (일들을에) */
     var OPEN_TIME = /\d|(반|일|주일|기념일|명절|생일|계절|하침|아짐|아칌|저넉|점심|나준|나종|을|를)$/;
-    var OPEN_KEEP = /^(사회|일자리|공간|분야|나라|세계|세상|외|옆|앞|뒤|위|아래|가운데|사이|정도|이상|이하|쪽|편|대신|만큼|하나|날씨|바람|안)$|(분야|나라|외|쯤)$/;
+    var OPEN_KEEP = /^(사회|일자리|공간|분야|나라|세계|세상|외|옆|앞|뒤|위|아래|가운데|사이|정도|이상|이하|쪽|편|대신|만큼|하나|날씨|바람|안|왜|행동|생활)$|(분야|나라|외|쯤)$/;
     real.forEach(function (w, i) {
       if (w.fix || !w.particle || w.particle.p !== "에") return;
       if (w.core === "밖에" && i && /^(공부|일|운동|숙제|게임|하나|이것|그것|조금)$/.test(real[i - 1].core)) return; /* 공부 밖에 = only (2026-12-31) */
@@ -3287,6 +3289,7 @@
       var stem0 = w.particle.stem;
       /* open: any other place noun, only with 일하다 / 먹다 → 에서 (user decision 2026-12-09 after the second review; low) */
       var open = wide && !inside && !(WIDE_PLACE.test(stem0) && !NOT_PLACE.test(stem0));
+      if (open && (/[ㄱ-ㅎㅏ-ㅣ]/.test(stem0) || /^(밥|빵|라면|국|반찬|김치|고기|음식|과일|물|커피|우유|술)$/.test(stem0))) return; /* 밥에 먹다: not a place (2026-12-31) */
       if (open && (NOT_PLACE.test(stem0) || OPEN_KEEP.test(stem0) || OPEN_TIME.test(stem0) || (/밖$/.test(stem0) && stem0 !== "밖"))) return;
       if (w.particle.stem === "길" && i > 0 && /(는|ㄴ|던)$/.test(real[i - 1].core)) return; /* 가는 길에 = on the way */
       var hit = false;
@@ -3294,6 +3297,7 @@
         var x = real[k], arr = real;
         if (/^(있|없)/.test(x.core)) { if (k > i + 1 && /고$/.test(arr[k - 1].core)) continue; if (hit) break; return; } /* -고 있다 = progressive */
         if (MOTION.test(x.core) && !NOT_GO.test(x.core)) return;
+        if (wide && /^먹이(를|가|는|도|로|라도)?$/.test(x.core)) return; /* 먹이 = food for animals */
         if (ACTIONS.test(x.core) || SEE.test(x.core) || WORK_EAT.test(x.core)) { /* 부산에 일하고 (일하다 is not in ACTIONS) */
           if (wide && !WORK_EAT.test(x.core)) { if (hit) break; return; }
           if (/^먹(을|는|은)$/.test(x.core) && k + 1 < real.length && /^(게|거|것|것이|것은|것도|것을|건|걸)$/.test(real[k + 1].core)) return; /* 거기에 먹을 게 없다 = existence: 에 (2026-12-09) */
@@ -3437,6 +3441,7 @@
       var st = w.particle.stem;
       setIssue(w, [{ t: st }, { t: w.particle.p, c: "bad" }], st + to, [{ t: st }, { t: to, c: "ok" }], { rule: rule, card: card, conf: conf });
     }
+    var INTEREST_WHO = /^(나|저|너|우리|저희|그|그녀|누구|걔|얘)$|(님|씨|남자|여자|학생|가수|배우|아이돌|아기)$/;
     var PERSON = /(친구|동생|언니|오빠|형|누나|엄마|아빠|어머니|아버지|부모님|가족|선생님|사람|동료|룸메이트|남자친구|여자친구|남편|아내|아이|선배|후배)$/;
     real.forEach(function (w, i) {
       if (w.fix || !w.particle) return;
@@ -3542,7 +3547,7 @@
       /* 2026-12-23, third set of pairs. 한국어가 매일 공부해요 → 한국어를 */
       if ((p === "이" || p === "가") && hasTopic && /(어|학|단어|문법|발음|한글|역사)$/.test(st) && /^(공부해요|공부해|공부합니다|공부했|배워요|배웠|배웁니다)/.test(nextFar(i))) return swapPart(w, hasFinal(last(st)) ? "을" : "를", "transObj", "eul-reul", "high");
       /* 음악을 관심이 있어요 → 음악에 */
-      if ((p === "을" || p === "를") && /^(관심이|흥미가)$/.test((real[i + 1] || {}).core || "") && /^(있|없|많|생)/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, "에", "interestIn", null, "high");
+      if ((p === "을" || p === "를") && /^(관심이|흥미가)$/.test((real[i + 1] || {}).core || "") && /^(있|없|많|생)/.test(((nextPred(i + 1) >= 0 && real[nextPred(i + 1)]) || {}).core || "")) return swapPart(w, INTEREST_WHO.test(st) || PERSON.test(st) ? "에게" : "에", "interestIn", null, "high"); /* 나를 관심이 없어요 → 나에게 (2026-12-31) */
       /* 이 문제를 대해서 → 문제에 대해서 (손님을 대해 보면 = treat someone, so people are left out) */
       if ((p === "을" || p === "를") && /^(대해서|대해|대한|대해서는|대해서도)$/.test((real[i + 1] || {}).core || "") && !PERSON.test(st) && !/(님|분|들|손님|남)$/.test(st) && !/^(보|봐|봤|주|줘|줬)/.test((real[i + 2] || {}).core || "")) return swapPart(w, "에", "aboutE", null, "high");
       /* 동생은 저에게 나이가 많아요 → 저보다 */

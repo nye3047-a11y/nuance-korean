@@ -3461,6 +3461,9 @@
     ntNoted: function (n) { return n === 1 ? "母语者给你检查过的句子留了备注" : "母语者给你检查过的 " + n + " 个句子留了备注"; },
     ntReviewed: function (n) { return "母语者查看了你检查过的 " + n + " 个句子"; } });
 
+  /* 2026-12-31: Grammar cards → /korean-particles/ (English page, so English only) */
+  extend(I18N.en, { cardsChart: "See all particles in one chart →" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

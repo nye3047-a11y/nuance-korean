@@ -1436,7 +1436,13 @@
   /* ---------- grammar cards ---------- */
   var cardFilter = "all";
   function vCards(view) {
-    heroBlock(view, null, s().cardsTitle, s().cardsLead);
+    var hero = heroBlock(view, null, s().cardsTitle, s().cardsLead);
+    /* 2026-12-31 (owner): the particles chart is an English-only page, so the link shows on the English screen only */
+    if (lang === "en") {
+      var chart = link("cards-chart", s().cardsChart, "korean-particles/");
+      chart.style.cssText = "display:inline-block;margin-top:8px;padding:10px 0";
+      hero.appendChild(chart);
+    }
     var sec = section();
     var chips = h("div", "chips"), l = h("div", "grid three list");
     l.style.marginTop = "24px";

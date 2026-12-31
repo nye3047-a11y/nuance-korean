@@ -569,7 +569,7 @@
     try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ text: draft.text, level: draft.level, nuance: draft.nuance, voice: voiceDraft.text, run: run || null })); } catch (e) {}
   }
   /* the answer itself and the "In other tones" lines */
-  function guardSits(sit) { return [sit, {}, { preset: "casual" }, { preset: "polite" }, { preset: "formal" }]; }
+  function guardSits(sit) { return [sit, {}, { preset: "casual" }, { preset: "polite" }, { preset: "formal" }, Object.assign({}, sit, { noAsk: true })]; }
   function needLogin(run, msg) {
     if (user()) return false;
     keepDraft(run);
@@ -713,48 +713,99 @@
     try { localStorage.setItem(MEAN_KEY, JSON.stringify(means)); } catch (e) {}
   }
   analyzer.setAsk(function (text, kind) { var p = means[meanKey(text, kind)]; return typeof p === "number" ? p : null; });
-  /* the sentence on screen still has the open question (or still needs the learner's own change) */
-  function askOpen(a) { return !!a.ask && (a.ask.pick === null || a.ask.pick === 2 || (a.ask.pick === 1 && (a.ask.kind === "met" || a.ask.kind === "when"))); }
-  function meaningBox(res, text, sit, a) {
-    var S = s(), q = a.ask, M = S.mean[q.kind], who = S.meanWho[q.noun] || S.meanWhoElse, box = h("div", "mean-box");
-    var opts = M.opts(who);
+  /* the sentence on screen still has an open question (or still needs the learner's own change) */
+  var MEAN_OWN = { met: 1, when: 1, later: 1, to: 1, fix: 1 };
+  function askOpen(a) { return (a.asks || []).filter(function (q) { return q.pick === null || q.pick === 2 || (q.pick === 1 && MEAN_OWN[q.kind]); })[0] || null; }
+  function askNow(a) { return (a.asks || []).filter(function (q) { return q.pick === null; })[0] || null; }
+  function meanOpts(q) { var S = s(); return S.mean[q.kind].opts(S.meanWho[q.noun] || (q.kind === "to" ? q.noun : S.meanWhoElse), q); }
+  /* one box per answered question, then the first question that is still open (never two questions at a time) */
+  function meaningBoxes(res, text, sit, a) {
+    (a.asks || []).forEach(function (q) { if (q.pick !== null) res.appendChild(meaningBox(res, text, sit, q)); });
+    var q = askNow(a);
+    if (q) res.appendChild(meaningBox(res, text, sit, q));
+  }
+  function meaningBox(res, text, sit, q) {
+    var S = s(), M = S.mean[q.kind], fix = q.kind === "fix", box = h("div", "mean-box"), opts = meanOpts(q);
+    var id = fix ? "fix:" + q.rule + ":" + q.wrong : q.kind;
     function choose(p) {
-      setMeaning(text, q.kind, p);
-      function draw() {
-        if (!document.body.contains(box)) return;
-        renderResult(res, text, sit, false);
-        var next = res.querySelector(p === null ? ".mean-box .mean-opt" : ".mean-box .mean-again"); if (next) next.focus({ preventScroll: true });
-      }
-      if (p !== null && JE.spell && JE.spell.guard) JE.spell.guard(text, guardSits(sit)).then(draw); else draw();
+      setMeaning(text, id, p);
+      renderResult(res, text, sit, false);
+      var next = p === null ? res.querySelector(".mean-box .mean-opt") : [].filter.call(res.querySelectorAll(".mean-box"), function (x) { return x.dataset.ask === id; })[0];
+      if (next && p !== null) next = res.querySelector(".mean-opt") || next.querySelector(".mean-again");
+      if (next) next.focus({ preventScroll: true });
     }
+    box.dataset.ask = id;
     if (q.pick === null) {
-      box.setAttribute("role", "group"); box.setAttribute("aria-label", S.meanTitle);
-      box.appendChild(phrased(h("h3"), S.meanTitle));
-      box.appendChild(h("p", null, S.meanLead));
+      var title = fix ? S.meanFixTitle : S.meanTitle;
+      box.setAttribute("role", "group"); box.setAttribute("aria-label", title);
+      box.appendChild(phrased(h("h3"), title));
+      if (fix) {
+        var line0 = ko(h("p", "mean-pair")); line0.appendChild(h("span", null, q.wrong)); line0.appendChild(h("span", "arrow", " → ")); line0.appendChild(h("b", null, q.right)); box.appendChild(line0);
+        var why = issueText(S, { rule: q.rule, wrong: q.wrong, right: q.right }).replace(/^[“「"][^”」"]*[”」"]\s*→\s*[“「"][^”」"]*[”」"]\s*[:：]\s*/, "");
+        box.appendChild(h("p", null, why.charAt(0).toUpperCase() + why.slice(1)));
+      }
+      box.appendChild(h("p", null, fix ? S.meanFixLead : S.meanLead));
       var list = h("div", "mean-opts");
-      opts.concat(S.meanUnsure).forEach(function (t, i) {
-        var b = btn(i === 2 ? "mean-opt mean-skip" : "mean-opt", t, function () { list.querySelectorAll("button").forEach(function (x) { x.disabled = true; }); choose(i); });
-        list.appendChild(b);
-      });
+      opts.concat(S.meanUnsure).forEach(function (t, i) { list.appendChild(btn(i === 2 ? "mean-opt mean-skip" : "mean-opt", t, function () { choose(i); })); });
       box.appendChild(list);
       return box;
     }
     box.classList.add("done");
     var line = h("p", "mean-said");
-    if (q.pick < 2) { line.appendChild(h("span", "mean-lbl", S.meanSaid + " ")); line.appendChild(h("b", null, opts[q.pick])); }
-    else line.appendChild(h("span", null, S.meanLeft));
+    if (q.pick < 2 && !fix) { line.appendChild(h("span", "mean-lbl", S.meanSaid + " ")); line.appendChild(h("b", null, opts[q.pick])); }
+    else line.appendChild(h("span", null, fix && q.pick === 0 ? S.meanFixed(q.wrong, q.right) : fix && q.pick === 1 ? S.meanKept(q.wrong) : S.meanLeft));
     box.appendChild(line);
-    if (q.pick === 1 && M.tip) box.appendChild(h("p", "mean-tip", M.tip(q.wrong, q.when)));
+    if (q.pick === 1 && M.tip) box.appendChild(h("p", "mean-tip", M.tip(q.wrong, q.when, q.noun)));
     var row = h("div", "mean-row"), again = h("button", "miss-link mean-again", S.meanChange); again.type = "button";
     again.onclick = function () { choose(null); };
     row.appendChild(again);
-    if (q.pick === 2) {
+    if (q.pick === 2 || (fix && q.pick === 1)) {
       var n = h("button", "miss-link", S.missAsk); n.type = "button"; n.setAttribute("aria-haspopup", "dialog");
       n.appendChild(h("span", "miss-cost", " · " + S.costLbl(COST_CUSTOM)));
       n.onclick = function () { openCustomAsk(S.missQuestion); }; row.appendChild(n);
     }
     box.appendChild(row);
     return box;
+  }
+  /* ---------- "When does this happen?" (2026-12-31, owner) ----------
+     Three optional buttons under the answer. The learner says when it happens; the last word is compared with that.
+     Kept only while the page is open; nothing is sent. */
+  var whenPick = {};
+  function whenBox(res, text, main) {
+    var f = analyzer.whenForms(main); if (!f) return;
+    var S = s(), W = S.when, key = normSentence(text), box = h("div", "mean-box when-box"), chips = h("div", "when-chips"), out = h("div", "when-out");
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", W.title);
+    box.appendChild(phrased(h("h3"), W.title));
+    out.setAttribute("aria-live", "polite");
+    var bs = ["past", "now", "later"].map(function (k) {
+      var b = h("button", "chip", W[k]); b.type = "button";
+      b.onclick = function () { whenPick[key] = whenPick[key] === k ? null : k; paint(); };
+      chips.appendChild(b); return [k, b];
+    });
+    function say(t) { out.appendChild(h("p", null, t)); }
+    function show(word, why) {
+      var fixed = main.replace(new RegExp(f.last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([.!~…\\s]*)$"), word + "$1"), fx = h("div", "fix");
+      fx.appendChild(sentenceEl(wordDiff(main, fixed, "ok"))); out.appendChild(fx); say(why);
+    }
+    function paint() {
+      var k = whenPick[key]; out.textContent = "";
+      bs.forEach(function (x) { x[1].setAttribute("aria-pressed", String(x[0] === k)); });
+      if (!k) return;
+      var bad = k === "past" ? f.laterWord : f.pastWord; /* 내일 … and "it already happened" */
+      if (bad) { say(k === "past" ? W.clashLater(bad) : k === "now" ? W.clashPastNow(bad) : W.clashPast(bad)); return; }
+      if (k === "past") f.now === "past" ? say(W.fits(f.last)) : show(f.past, W.toPast(f.last, f.past));
+      else if (k === "now") f.now === "now" ? say(W.fits(f.last)) : show(f.pres, W.toNow(f.last, f.pres));
+      else if (!f.later) say(f.now === "now" ? W.laterState(f.last) : W.laterAsk);
+      else if (f.now === "now") show(f.later, W.laterBoth(f.last, f.later));
+      else show(f.later, W.toLater(f.last, f.later));
+    }
+    box.appendChild(chips); box.appendChild(out); paint();
+    /* a new form that is not in the dictionary is never offered */
+    function add() { if (res.contains(mark)) mark.replaceWith(box); }
+    var mark = h("span"); res.appendChild(mark);
+    if (!JE.spell || JE.spell.status() === "off") { add(); return; }
+    var ws = [f.past, f.pres, f.later].filter(function (x) { return x && x !== f.last; }).join(" ");
+    Promise.race([JE.spell.unknown(ws), new Promise(function (d) { setTimeout(function () { d([]); }, 2500); })]).then(function (bad) { if (!bad.length) add(); });
   }
   function wordCheck(res, text, a, sent, status, clean) {
     if (!JE.spell) return;
@@ -1054,8 +1105,9 @@
       JE.sheet.log({
         text: text, preset: sit0.preset || "",
         answer: a0.correctedText,
-        result: (t0 ? "[already confirmed] " : "") + (a0.issues.length ? "Incorrect · " + a0.issues.length : askOpen(a0) ? "Asked: what did you mean?" : "Correct"),
-        rules: unique(a0.issues.map(function (i) { return i.rule; }).concat(a0.ask ? "ask:" + a0.ask.kind : [])).join(", "),
+        result: (t0 ? "[already confirmed] " : "") + (a0.issues.length ? "Incorrect · " + a0.issues.length : askOpen(a0) ? "Asked" : "Correct") +
+          (askNow(a0) ? " · Asked: " + askNow(a0).wrong + " → " + askNow(a0).right + "?" : ""),
+        rules: unique(a0.issues.map(function (i) { return i.rule; }).concat((a0.asks || []).map(function (q) { return "ask:" + (q.kind === "fix" ? q.rule : q.kind); }))).join(", "),
         lang: lang,
         /* the "Same sentence, different feel" cards → sheet column D, numbered (2026-12-04) */
         others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
@@ -1306,7 +1358,7 @@
     /* The teacher's answer differs from the rules' answer: show the teacher's. */
     var teacher = teacherAnswer(text, sit);
     /* a native speaker already answered: no question, and the usual explanation when it is the same answer */
-    if (a.ask && (teacher || nativeConfirmed(text, sit.preset))) { a = analyzer.analyze(text, Object.assign({}, sit, { noAsk: true })); n = a.issues.length; ctx = a.context; }
+    if (a.asks && (teacher || nativeConfirmed(text, sit.preset))) { a = analyzer.analyze(text, Object.assign({}, sit, { noAsk: true })); n = a.issues.length; ctx = a.context; }
     if (teacher && JE.sheet.normText(teacher.answer) !== JE.sheet.normText(a.correctedText)) { renderTeacherResult(res, text, sit, charge, a, teacher); return; }
 
     var head = h("div", "h", S.checked);
@@ -1323,12 +1375,15 @@
     if (nBad) assumed.appendChild(h("span", "tag status bad", S.statusIncorrect(nBad)));
     if (nStyle) assumed.appendChild(toneBadge(nStyle));
     var open = askOpen(a);
-    if (open) assumed.appendChild(h("span", "tag status warn", a.ask.pick === 1 ? S.meanTagFix : S.meanTag));
+    if (open) assumed.appendChild(h("span", "tag status warn", open.pick === 1 && open.kind !== "fix" ? S.meanTagFix : S.meanTag));
     else if (!n) assumed.appendChild(h("span", "tag status " + (sure ? "ok" : "unsure"), sure ? S.statusCorrect : S.statusNoIssues));
     /* "Assumed: already happened (past)" tag removed 2026-12-11 (user): WHY already explains a past-tense fix. */
     res.appendChild(assumed);
     var cleanNote = null;
-    if (a.ask) res.appendChild(meaningBox(res, text, sit, a));
+    if (a.asks) meaningBoxes(res, text, sit, a);
+    /* same place as the other questions (owner, 2026-12-31); with a fix, right under the corrected sentence it is about */
+    var askWhen = !teacher && !open && !a.issues.some(function (i) { return /^(tense|pastWord|future|futureGet|ifFuture|dictVerb|goGet)$/.test(i.rule); });
+    if (askWhen && !n) whenBox(res, text, a.correctedText);
     if (!n && !sure && !open) { cleanNote = missNote(S.missClean); res.appendChild(cleanNote); }
     if (!sure) wordCheck(res, text, a, sentP, assumed, cleanNote);
 
@@ -1354,6 +1409,7 @@
       res.appendChild(f);
       if (simple) res.appendChild(h("p", "note opt-note", S.optNote(S.nuanceChips[ctx.nuance.key][0])));
     }
+    if (askWhen && n) whenBox(res, text, a.correctedText);
     if (n && !sure) res.appendChild(missNote(S.missFixed));
     if (!open) tonesEl(res, text, a.correctedText, text, false);
     if (n || a.advice.length) {
@@ -3133,7 +3189,7 @@
      green in step 3 = what differs from the site's answer. */
   function compareEl(text, preset, fixed, fillYou, fillNative) {
     var S = s(), nrm = JE.sheet ? JE.sheet.normText : normSentence, box = h("div", "cmp");
-    var a = analyzer.analyze(text, { preset: preset || null, text: "" }), site = a.correctedText;
+    var a = analyzer.analyze(text, { preset: preset || null, text: "", noAsk: true }), site = a.correctedText;
     function step(n, title, cls) {
       var el = h("div", "cmp-step" + (cls ? " " + cls : "")), hd = h("div", "cmp-h");
       hd.appendChild(h("span", "cmp-n", String(n))); hd.appendChild(h("span", null, title)); el.appendChild(hd); box.appendChild(el); return el;
@@ -3180,7 +3236,7 @@
       if (had[k]) return; had[k] = 1;
       var t = teacherAnswer(e.text, { preset: e.preset || null, text: e.custom || "" });
       if (!t || !t.answer) return;
-      var agrees = nrm(t.answer) === nrm(analyzer.analyze(e.text, { preset: e.preset || null, text: "" }).correctedText);
+      var agrees = nrm(t.answer) === nrm(analyzer.analyze(e.text, { preset: e.preset || null, text: "", noAsk: true }).correctedText);
       if (agrees && !t.note) return;
       var x = { id: e.id, text: e.text, preset: e.preset, at: e.at, t: t, noteOnly: agrees };
       /* e.tnote = the note shown at the check (older entries have none: then only a different answer proves it was shown) */
@@ -3556,6 +3612,7 @@
     var a = i.mode === "tutor" ? null : analyzer.analyze(i.text, { preset: i.preset || null, text: splitKey(i.preset).nuance === "custom" ? (i.custom || "") : "", noAsk: i.kind === "voice" });
     /* A native speaker corrected this sentence after it was checked (2026-12-10): show their answer. */
     var tn = i.kind === "check" ? teacherAnswer(i.text, { preset: i.preset || null, text: i.custom || "" }) : null, nrm = JE.sheet ? JE.sheet.normText : normSentence;
+    if (tn && tn.answer && a && a.asks) a = analyzer.analyze(i.text, { preset: i.preset || null, text: "", noAsk: true });
     if (tn && tn.answer && a && nrm(tn.answer) !== nrm(a.correctedText)) {
       var same = nrm(tn.answer) === nrm(i.text);
       c.appendChild(compareEl(i.text, i.preset, tn.answer, null, function (nat) { if (tn.note) nat.appendChild(h("p", "cmp-memo", tn.note)); }));

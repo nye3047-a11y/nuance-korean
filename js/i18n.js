@@ -3522,6 +3522,65 @@
         why: function (w, r) { return mw(w, r) + "表示想念某人时，一般说 N이/가 보고 싶다。"; } } } });
   extend(I18N.zh.msg, { lendBorrow: function (w, r) { return I18N.zh.mean.lend.why(w, r, "lendBorrow"); } });
 
+  /* 2026-12-31 (owner): every "needs review" answer is asked; "When does this happen?" buttons under the answer */
+  extend(I18N.en, { meanFixTitle: "Did you mean this?", meanFixLead: "We’re not sure about this one, so please choose.",
+    meanFixed: function (w, r) { return "You chose " + r + " instead of " + w + "."; }, meanKept: function (w) { return "We kept " + w + " as you wrote it, but it may still need a fix."; },
+    when: { title: "When does this happen?", past: "It already happened", now: "Now, or usually", later: "Later",
+      fits: function (w) { return "Your ending fits: " + w + "."; },
+      toPast: function (w, r) { return w + " → " + r + ": it already happened, so use the past ending (-았/었-)."; },
+      toNow: function (w, r) { return w + " → " + r + ": for now or a habit, use the present ending."; },
+      toLater: function (w, r) { return w + " → " + r + ": for a plan, use -(으)ㄹ 거예요."; },
+      laterBoth: function (w, r) { return w + " also works for a plan when the time is clear, such as 내일 (tomorrow). " + r + " makes it clear without a time word."; },
+      laterState: function (w) { return w + " describes a state, so we can’t change it to the future for you."; },
+      laterAsk: "This sentence is about the past. We can’t change it to the future for you.",
+      clashLater: function (d) { return "“" + d + "” is in the future. If it already happened, change that word too."; },
+      clashPastNow: function (d) { return "“" + d + "” is in the past. If you mean now, change that word too."; },
+      clashPast: function (d) { return "“" + d + "” is in the past. If it happens later, change it to a word such as 내일 (tomorrow)."; } } });
+  extend(I18N.en.mean, {
+    fix: { opts: function (p, q) { return ["Yes, I meant " + q.right, "No, keep " + q.wrong]; } },
+    past: { opts: function () { return ["It already happened.", "It is still true, or it happens regularly."]; }, why: function (w, r) { return mw(w, r) + "it already happened, so use the past form (-았/었-)."; } },
+    later: { opts: function () { return ["It will happen later.", "It already happened."]; }, tip: function (w, d) { return "“" + d + "” is in the future, so it does not go with " + w + ". Change it to a past word, such as 어제 (yesterday)."; }, why: function (w, r) { return mw(w, r) + "it has not happened yet, so use -(으)ㄹ 거예요."; } },
+    to: { opts: function (p) { return ["I went to " + p + ".", "I left from " + p + "."]; }, tip: function (w) { return "To say you left, use 나오다 or 출발하다: " + w + " 나왔어요 / 출발했어요."; }, why: function (w, r) { return mw(w, r) + "the place you go to takes 에."; } },
+    with: { opts: function (p) { return ["I do it together with " + p + ".", p.charAt(0).toUpperCase() + p.slice(1) + " and others do it, not me."]; }, why: function (w, r) { return mw(w, r) + "the person you do it with takes 와/과 before 같이."; } } });
+  extend(I18N.ja, { meanFixTitle: "こういう意味ですか？", meanFixLead: "ここは確かではないので、選んでください。",
+    meanFixed: function (w, r) { return w + " の代わりに " + r + " を選びました。"; }, meanKept: function (w) { return w + " は書いたままにしましたが、まだ間違っているかもしれません。"; },
+    when: { title: "いつのことですか？", past: "もう終わったこと", now: "今・ふだんのこと", later: "これからのこと",
+      fits: function (w) { return "語尾は合っています：" + w; },
+      toPast: function (w, r) { return w + " → " + r + "：もう終わったことなので、過去形（-았/었-）を使います。"; },
+      toNow: function (w, r) { return w + " → " + r + "：今のことやふだんのことには、現在形を使います。"; },
+      toLater: function (w, r) { return w + " → " + r + "：予定には -(으)ㄹ 거예요 を使います。"; },
+      laterBoth: function (w, r) { return "내일（明日）のように時がはっきりしていれば、" + w + " も予定に使えます。" + r + " なら、時の言葉がなくても予定だとわかります。"; },
+      laterState: function (w) { return w + " は状態を表すので、未来の形には直せません。"; },
+      laterAsk: "この文は過去のことを表しています。未来の形には直せません。",
+      clashLater: function (d) { return "「" + d + "」は未来を表します。もう終わったことなら、この言葉も変えてください。"; },
+      clashPastNow: function (d) { return "「" + d + "」は過去を表します。今のことなら、この言葉も変えてください。"; },
+      clashPast: function (d) { return "「" + d + "」は過去を表します。これからのことなら、내일（明日）のような言葉に変えてください。"; } } });
+  extend(I18N.ja.mean, {
+    fix: { opts: function (p, q) { return ["はい、" + q.right + " です", "いいえ、" + q.wrong + " のままにする"]; } },
+    past: { opts: function () { return ["もう終わったこと。", "今も続くこと、またはいつものこと。"]; }, why: function (w, r) { return mw(w, r) + "もう終わったことなので、過去形（-았/었-）を使います。"; } },
+    later: { opts: function () { return ["これからすること。", "もう終わったこと。"]; }, tip: function (w, d) { return "「" + d + "」は未来を表すので、" + w + " とは合いません。어제（昨日）のような過去の言葉に変えてください。"; }, why: function (w, r) { return mw(w, r) + "まだ起きていないことなので、-(으)ㄹ 거예요 を使います。"; } },
+    to: { opts: function (p) { return [p + " へ行った。", p + " から出た。"]; }, tip: function (w) { return "出たことを言うときは、나오다 や 출발하다 を使います：" + w + " 나왔어요 / 출발했어요。"; }, why: function (w, r) { return mw(w, r) + "行き先には 에 を付けます。"; } },
+    with: { opts: function (p) { return ["私が" + p + "と一緒にする。", "私ではなく、" + p + "がほかの人とする。"]; }, why: function (w, r) { return mw(w, r) + "一緒にする相手には、같이 の前で 와/과 を付けます。"; } } });
+  extend(I18N.zh, { meanFixTitle: "你想说的是这个吗？", meanFixLead: "这个地方我们不太确定，请你来选择。",
+    meanFixed: function (w, r) { return "你选择了 " + r + "，而不是 " + w + "。"; }, meanKept: function (w) { return w + " 保留了你原来的写法，但可能仍然需要修改。"; },
+    when: { title: "这是什么时候的事？", past: "已经发生了", now: "现在或平时", later: "以后",
+      fits: function (w) { return "词尾是合适的：" + w; },
+      toPast: function (w, r) { return w + " → " + r + "：事情已经发生了，所以用过去式（-았/었-）。"; },
+      toNow: function (w, r) { return w + " → " + r + "：说现在或平时的事，用现在式。"; },
+      toLater: function (w, r) { return w + " → " + r + "：说计划时用 -(으)ㄹ 거예요。"; },
+      laterBoth: function (w, r) { return "如果有 내일（明天）这样明确的时间，" + w + " 也可以表示计划。用 " + r + "，没有时间词也很清楚。"; },
+      laterState: function (w) { return w + " 表示状态，我们无法帮你改成将来的说法。"; },
+      laterAsk: "这个句子说的是过去的事，我们无法帮你改成将来的说法。",
+      clashLater: function (d) { return "“" + d + "”表示将来。如果事情已经发生了，这个词也要改。"; },
+      clashPastNow: function (d) { return "“" + d + "”表示过去。如果说的是现在，这个词也要改。"; },
+      clashPast: function (d) { return "“" + d + "”表示过去。如果是以后的事，请换成 내일（明天）这样的词。"; } } });
+  extend(I18N.zh.mean, {
+    fix: { opts: function (p, q) { return ["是的，我想说 " + q.right, "不是，保留 " + q.wrong]; } },
+    past: { opts: function () { return ["已经发生了。", "现在仍然如此，或者经常这样。"]; }, why: function (w, r) { return mw(w, r) + "事情已经发生了，所以用过去式（-았/었-）。"; } },
+    later: { opts: function () { return ["以后才会发生。", "已经发生了。"]; }, tip: function (w, d) { return "“" + d + "”表示将来，不能和 " + w + " 一起用。请换成 어제（昨天）这样表示过去的词。"; }, why: function (w, r) { return mw(w, r) + "事情还没有发生，所以用 -(으)ㄹ 거예요。"; } },
+    to: { opts: function (p) { return ["我去了 " + p + "。", "我从 " + p + " 离开了。"]; }, tip: function (w) { return "想说离开时，用 나오다 或 출발하다：" + w + " 나왔어요 / 출발했어요。"; }, why: function (w, r) { return mw(w, r) + "要去的地方后面用 에。"; } },
+    with: { opts: function (p) { return ["我和" + p + "一起做。", "不是我，是" + p + "和别人一起做。"]; }, why: function (w, r) { return mw(w, r) + "一起做的人后面，在 같이 前用 와/과。"; } } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -2597,47 +2597,89 @@
     return out;
   }
   /* ---------- "What did you mean?" (2026-12-31, owner) ----------
-     Four "needs review" answers depend on what the learner meant. The site asks instead of guessing (one question per check).
+     "Needs review" answers depend on what the learner meant. The site asks instead of guessing (one question at a time).
      setAsk(fn): fn(text, kind) gives the learner's choice: 0, 1, 2 (not sure) or null (not answered). Without setAsk (the
-     tests) or with situation.noAsk nothing changes. The result gets ask = { kind, noun, when, wrong, pick }. */
+     tests) or with situation.noAsk nothing changes. The result gets asks = [{ kind, noun, when, wrong, right, pick }]. */
   var asker = null, hold = null;
   function setAsk(fn) { asker = fn || null; }
-  function heldBack(rule, wrong) { return !!hold && hold.rule === rule && hold.wrong === wrong; }
+  function heldBack(rule, wrong) { return !!hold && hold.some(function (q) { return q.rule === rule && q.wrong === wrong; }); }
   var ASK_OTHER = /(친구|엄마|아빠|언니|오빠|누나|형|동생|어머니|아버지|부모님|선생님|할머니|할아버지|선배|후배|남편|아내|사람|아이|씨|님|들)(은|는|이|가|도|께서|께서는)$/;
   var ASK_WHEN = /(어제|그저께|그제|어젯밤|지난 ?(?:주말|주|달|해|[월화수목금토일]요일)|작년|재작년)/;
   var LEND = /빌려(\s?)(주었|줬|줘|줍|준|줄|주)/, LEND_TO = { "주었": "빌렸", "줬": "빌렸", "줘": "빌려", "줍": "빌립", "준": "빌린", "줄": "빌릴", "주": "빌리" };
-  function askAbout(text, a) {
-    for (var q = 0; q < a.issues.length; q++) {
-      var i = a.issues[q], w = i.wrong, kind = null, m;
-      if (i.confidence !== "low") continue;
-      if (i.rule === "transObj" && /[이가]$/.test(w) && text.indexOf(w + " 만나서") >= 0) kind = "met";
-      else if (i.rule === "giveTo" && LEND.test(text)) kind = "lend";
-      else if (i.rule === "pastWord" && / (거예요|거야|겁니다|거다|것입니다)$/.test(w) && ASK_WHEN.test(text)) kind = "when";
-      else if (i.rule === "missPerson") kind = "miss";
-      /* the choices say "I", so nobody else may be the one who lends or misses */
-      if (!kind || ((kind === "lend" || kind === "miss") && text.split(/\s+/).some(function (x) { x = bare(x); return x !== w && ASK_OTHER.test(x); }))) continue;
-      m = kind === "when" ? null : w.match(/^(.+?)(에게서|한테서|이|가|을|를)$/);
-      return { kind: kind, rule: i.rule, wrong: w, noun: m ? m[1] : "", when: kind === "when" ? text.match(ASK_WHEN)[1] : "", pick: null };
-    }
-    return null;
+  /* 2026-12-31 (owner): every "needs review" answer is asked, not only the first four. kind "fix" = "did you mean this?" */
+  var ASK_FUT = /(내일|모레|다음 ?(?:주말|주|달|해|[월화수목금토일]요일)|내년|이따가?|나중에)/;
+  var ASK_NOT = { level: 1, nuance: 1, pronoun: 1, jiNews: 1, honVerb: 1, honSelf: 1, honTo: 1 }; /* tone, chosen by the learner */
+  function askKind(text, i) {
+    var w = i.wrong;
+    if (i.rule === "transObj" && /[이가]$/.test(w) && text.indexOf(w + " 만나서") >= 0) return "met";
+    if (i.rule === "giveTo" && LEND.test(text)) return "lend";
+    if (i.rule === "pastWord" && / (거예요|거야|겁니다|거다|것입니다)$/.test(w) && ASK_WHEN.test(text)) return "when";
+    if (i.rule === "missPerson") return "miss";
+    if (i.rule === "tense" && !i.fromSituation || i.rule === "pastWord" && !/겠|거예요|거야|겁니다|거다|것입니다/.test(w)) return "past";
+    if ((i.rule === "future" || i.rule === "ifFuture") && ASK_FUT.test(text)) return "later";
+    if (i.rule === "placeTo") return "to";
+    if (i.rule === "withPerson" && /[이가]$/.test(w)) return "with";
+    return "fix";
   }
+  function askList(text, a) {
+    var out = [];
+    a.issues.forEach(function (i) {
+      if (i.confidence !== "low" || ASK_NOT[i.rule] || !i.wrong) return;
+      var w = i.wrong, kind = askKind(text, i), m;
+      /* the choices say "I", so nobody else may be the one who lends or misses */
+      if ((kind === "lend" || kind === "miss") && text.split(/\s+/).some(function (x) { x = bare(x); return x !== w && ASK_OTHER.test(x); })) kind = "fix";
+      m = kind === "fix" || kind === "past" || kind === "when" || kind === "later" ? null : w.match(/^(.+?)(에게서|한테서|에서|이|가|을|를)$/);
+      out.push({ kind: kind, rule: i.rule, wrong: w, right: i.right, noun: m ? m[1] : "", pick: null,
+        when: kind === "when" || kind === "past" ? (text.match(ASK_WHEN) || [])[1] || "" : kind === "later" ? text.match(ASK_FUT)[1] : "" });
+    });
+    return out;
+  }
+  /* put the learner's own word back in the answer */
+  function takeBack(a, it) {
+    var ws = it.wrong.split(/\s+/), g = [], k, j;
+    a.orig.forEach(function (o, n) { if (bare(tokenText(o)).trim()) g.push(n); });
+    for (k = 0; k + ws.length <= g.length; k++) {
+      for (j = 0; j < ws.length; j++) if (bare(tokenText(a.orig[g[k + j]])) !== bare(ws[j])) break;
+      if (j < ws.length || !ws.some(function (x, z) { return tokenText(a.fixed[g[k + z]]) !== tokenText(a.orig[g[k + z]]); })) continue;
+      var end = g[k + ws.length - 1];
+      while (end + 1 < a.orig.length && tokenText(a.orig[end + 1]) === "") end++;
+      for (j = g[k]; j <= end; j++) { var t = tokenText(a.orig[j]); a.orig[j] = t ? [{ t: t }] : []; a.fixed[j] = a.orig[j]; }
+      var gone = {}; gone[it.right] = 1;
+      a.issues = a.issues.filter(function (i) {
+        if (i.rule === it.rule && i.wrong === it.wrong) return false;
+        if (own(gone, i.wrong) && i.wrong !== it.wrong) { gone[i.right] = 1; return false; } /* the tone of the word that is not there any more */
+        return true;
+      });
+      a.correctedText = a.fixed.map(tokenText).join("");
+      return true;
+    }
+    return false;
+  }
+  function sameAsk(i, q) { return i.rule === q.rule && i.wrong === q.wrong; }
   function analyze(text, situation) {
-    var a = judge(text, situation), ask;
-    if (!asker || (situation && situation.noAsk) || !(ask = askAbout(String(text), a))) return a;
-    ask.pick = asker(String(text), ask.kind);
-    if (ask.pick === 0) {
-      a.issues.forEach(function (i) { if (i.rule === ask.rule && i.wrong === ask.wrong) { i.confidence = "high"; i.meant = ask.kind; } });
-      a.ask = ask; return a;
+    text = String(text);
+    var a = judge(text, situation), asks;
+    if (!asker || (situation && situation.noAsk) || !(asks = askList(text, a)).length) return a;
+    asks.forEach(function (q) { q.pick = asker(text, q.kind === "fix" ? "fix:" + q.rule + ":" + q.wrong : q.kind); });
+    var no = asks.filter(function (q) { return q.pick !== 0; }), c = a;
+    if (no.length) {
+      hold = no;
+      try {
+        c = no.some(function (q) { return q.kind === "lend" && q.pick === 1; }) && borrowed(text, situation) || judge(text, situation);
+      } finally { hold = null; }
+      no = no.filter(function (q) {
+        var it = c.issues.filter(function (i) { return sameAsk(i, q); })[0];
+        if (it && !takeBack(c, it)) return false;
+        /* the word is left as written: no other rule may change it instead (었어서 → 어서 ✕) */
+        if (q.kind === "fix") c.issues.filter(function (i) { return i.wrong === q.wrong && !ASK_NOT[i.rule]; }).forEach(function (i) { takeBack(c, i); });
+        return true;
+      });
+      asks = asks.filter(function (q) { return q.pick === 0 || no.indexOf(q) >= 0; });
+      /* holding one answer back may let another guess in: that one is not shown either */
+      askList(text, c).forEach(function (q) { if (!asks.some(function (x) { return sameAsk(q, x); })) { var it = c.issues.filter(function (i) { return sameAsk(i, q); })[0]; if (it) takeBack(c, it); } });
     }
-    if (ask.pick === 1 && ask.kind === "lend") {
-      var b = borrowed(String(text), situation);
-      if (b) { b.ask = ask; return b; }
-    }
-    var c;
-    hold = { rule: ask.rule, wrong: ask.wrong };
-    try { c = judge(text, situation); } finally { hold = null; }
-    if (c.issues.some(function (i) { return i.rule === ask.rule && i.wrong === ask.wrong; })) return a; /* could not be held back: as before */
-    c.ask = ask;
+    asks.forEach(function (q) { if (q.pick === 0) c.issues.forEach(function (i) { if (sameAsk(i, q)) { i.confidence = "high"; if (q.kind !== "fix") i.meant = q.kind; } }); });
+    if (asks.length) c.asks = asks;
     return c;
   }
   /* 친구에게서 책을 빌려줬어요, and the learner was the one who borrowed → 빌렸어요 */
@@ -2703,6 +2745,10 @@
         done.push({ at: at[q], was: was[q], punct: cores[h.n + q][2], right: x, conf: h.conf || "high", rule: h.rule, card: h.card, keep: h.keep, mute: q > 0 && done.some(function (d) { return d.group === h; }), group: h, whole: h.to.length > 1 ? [was.join(" "), h.to.join(" ")] : null });
       });
     });
+    if (hold) {
+      var off = done.filter(function (d) { return heldBack(d.rule || "stemMix", d.whole ? d.whole[0] : d.was); });
+      done = done.filter(function (d) { return off.indexOf(d) < 0 && !(d.group && off.some(function (o) { return o.group === d.group; })); });
+    }
     done.sort(function (x, y) { return x.at - y.at; });
     if (!done.length) return analyzeCore(text, situation);
     done.forEach(function (d) { toks[d.at] = d.right + d.punct; });
@@ -3815,7 +3861,7 @@
       if (pst && !/^(거|것|겁)/.test(lw.core) && !/(데|고|서|지만|면|니까)$/.test(lw.core)) {
         var pl = level || "polite", pw = renderLevel({ kind: "past", P: pst }, pl, pq);
         if (/다고$/.test(prevLast || "") && /^(생각|말|느|보|봐)/.test(lw.core)) pw = null; /* 그래서 도와줬다고 생각한다: I think so now (2026-12-31) */
-        if (pw && pw !== lw.core) {
+        if (pw && pw !== lw.core && !heldBack("pastWord", lw.core)) {
           setIssue(lw, [{ t: lw.core, c: "bad" }], pw, [{ t: pw, c: "ok" }], { rule: "pastWord", card: null, conf: "low" });
           issues[issues.length - 1].from = level; issues[issues.length - 1].to = pl;
           if (target && target !== level) { var rl0 = renderLevel({ kind: "past", P: pst }, target, pq); if (rl0) { lw.fix.right = rl0; lw.fix.segs = [{ t: rl0, c: "ok" }]; issues[issues.length - 1].right = rl0; issues[issues.length - 1].to = target; applied = target; mapPronouns(target, level); } }
@@ -4054,6 +4100,58 @@
      A card the teacher answered in the sheet is not checked here (app.js). */
   var CARD_SELF = /^(저는|나는|전|난|제가|내가|저도|나도|저희는|저희가|저희도|우리는|우리가)$/, CARD_MINE = /^(제|내|나|저|저희|우리)$/;
   var CARD_STEP = /^(섞|누르|입력하|넣|끓이|확인하|내리|도|돌|끄|부|젓|저|썰|써|자르|클릭하|선택하|바르|뿌리|볶|굽|삶|운전하|저장하|설치하|갈아타|건너)$/;
+  /* ---------- "When does this happen?" (2026-12-31, owner) ----------
+     For one plain sentence whose last word shows its tense: the same last word for already done / now / later.
+     null when the ending cannot be read safely (questions, two sentences, -는데 / -면 clauses, 적이 있어요, 것 같아요 …). */
+  var WHEN_V = /(^|[가-힣])(찍|짓|벗|씻|닦|끓이|볶|굽|잠그|찾|팔|잡|받|앉|서|눕|웃|울|보내|빌리|고르|자르|던지|옮기|느끼|남기|맡기|즐기|숨기|신|끼|치|그리|만지|돌리|버리|잃|잊|넣|꺼내|올리|내리|들르|따르|부르|오르|흐르|바꾸|싸우|외우|세우|채우|나누|돕|줍|묻|믿|닫|얻|걷|긋|붓|낫|이기|지|마치|끝내|시작하)$/;
+  function unPast(P) {
+    var l = last(P), h = P.slice(0, -1), p = parts(l), out = [], v;
+    function add(st) { if (st && out.indexOf(st) < 0 && pastStem(st) === P && (/하$/.test(st) ? st.length > 1 || h === "" : DICT_VERBS.test(st) || WHEN_V.test(st) || MIX_V.indexOf(st) >= 0 || isDescriptive(st) || /[아어]지$/.test(st))) out.push(st); }
+    if (p.jong !== JONG_SS) return null;
+    if (/[있없]$/.test(P)) return P;
+    if (/[았었]$/.test(P)) {
+      add(h);
+      if (h && parts(last(h)).jong === JONG_L) add(h.slice(0, -1) + withJong(last(h), 7));  /* 들었 → 듣 */
+      if (h && !hasFinal(last(h))) add(h.slice(0, -1) + withJong(last(h), JONG_S));         /* 지었 → 짓 */
+    }
+    if (l === "했") add(h + "하");
+    v = withJong(l, 0); add(h + v);
+    ({ 9: [8], 6: [20, 6], 14: [13], 10: [11], 4: [18], 0: [18] }[p.jung] || []).forEach(function (j) { add(h + mk(p.cho, j, 0)); });
+    if (/^[웠왔]$/.test(l) && h && !hasFinal(last(h))) add(h.slice(0, -1) + withJong(last(h), JONG_B));
+    if (/^[랐렀]$/.test(l) && h && parts(last(h)).jong === JONG_L) add(h.slice(0, -1) + withJong(last(h), 0) + "르");
+    return out.length === 1 ? out[0] : null;
+  }
+  function futureL(st) {
+    if (/[있없]$/.test(st)) return st + "을";
+    if (parts(last(st)).jong === JONG_L) return st;
+    var f = adnForm(st);
+    return f ? f.slice(0, -1) + withJong(last(f), JONG_L) : null;
+  }
+  function whenForms(text) {
+    var t = String(text || "").trim().replace(/[.!~…]+$/, "");
+    if (!t || /[.!?？…"“”‘’\n:]/.test(t)) return null;
+    var cs = t.split(/\s+/), w = cs[cs.length - 1], prev = cs[cs.length - 2] || "";
+    if (cs.length < 2 || cs.slice(0, -1).some(function (x) { return /(는데|은데|인데|한데|운데|던데|면|때|때마다|자마자|,)$/.test(x) && !/^(가운데)$/.test(x); })) return null;
+    if (/^(적이|적은|적도|것|거|건|게|걸|줄|뿐|테니|만|중|편|예정|계획|척|법|수밖에|뻔)$/.test(prev) || /(다고|라고|냐고|자고|대로)$/.test(prev) || /^(같|거|것|겁|바랍|바라|싶)/.test(w) || /겠/.test(w)) return null;
+    /* two verbs share these forms: 음악을 들었어요 (듣다) / 가방을 들었어요 (들다), 길을 걸었어요 (걷다) / 전화를 걸었어요 (걸다) */
+    if (/^들[어었]/.test(w) && !/(음악|노래|말|말씀|소식|이야기|얘기|라디오|강의|소리|설명|수업)(을|를|도)$/.test(prev)) return null;
+    if (/^걸[어었]/.test(w) && !/(길|거리|산길|공원)(을|를)$|(에서|까지)$|^(많이|같이|천천히|오래)$/.test(prev)) return null;
+    if (/^(물|불|이르)[어었]/.test(w)) return null;
+    var pr = parsePredicate(w, false, prev), lv = speechLevel(w), st, now, past, pres, fl, tail;
+    if (!pr || !lv) return null;
+    if (pr.kind === "past" && !/[있]$/.test(pr.P || "")) { now = "past"; st = unPast(pr.P); }
+    else if (pr.kind === "past" || pr.kind === "pres") { now = "now"; st = pr.stem || pr.P; }
+    else return null;
+    if (!st || st === "이" || /^(계시|주무시|드시)$/.test(st) || (now === "now" && lv === "casual" && !isDescriptive(st) && cs.slice(0, -1).every(function (x) { return !/(은|는|이|가)$/.test(x); }))) return null; /* 빨리 와 may be a request */
+    if (now === "now" && !isDescriptive(st) && !/하$/.test(st) && !DICT_VERBS.test(st) && !WHEN_V.test(st) && MIX_V.indexOf(st) < 0 && !/[아어]지$/.test(st)) return null;
+    past = now === "past" ? w : renderLevel({ kind: "past", P: pastStem(st) }, lv, false);
+    pres = now === "now" ? w : renderLevel({ kind: "pres", stem: st }, lv, false);
+    if (!past || !pres || past === pres) return null;
+    fl = !isDescriptive(st) && !HA_ADJ.test(st) && !/^(있|없|좋|싫|않|못하|모르|알|좋아하|싫어하|사랑하)$/.test(st) && !/않$/.test(st) && !/(려고|야)$/.test(prev) ? futureL(st) : null;
+    tail = { casual: " 거야", polite: " 거예요", formal: " 겁니다", plain: " 것이다" }[lv];
+    return { last: w, now: now, past: past, pres: pres, later: fl ? fl + tail : null,
+      pastWord: (cs.some(function (x) { return /부터$/.test(x); }) ? "" : (t.match(ASK_WHEN) || [])[1]) || "", laterWord: (t.match(ASK_FUT) || [])[1] || "" };
+  }
   function cardFits(text, nu, out) {
     var parts0 = String(text || "").trim().split(/[.!?？。~…]+\s*/).filter(function (x) { return x; });
     var lastS = parts0[parts0.length - 1] || "", cs = lastS.split(/\s+/).map(function (x) { return x.replace(/[,"'“”‘’()]/g, ""); }), n = cs.length;
@@ -4104,7 +4202,7 @@
   }
   /* a third person as topic: 형은 내일 와요 (오늘은 is a time) */
   function topic0(cs) { return cs.some(function (x) { return x.length > 1 && /[은는]$/.test(x) && !/^(오늘은|내일은|지금은|이번에는|다음에는|주는|주에는|우리는|주말에는)$/.test(x) && splitParticle(x) && splitParticle(x).p !== undefined; }); }
-  var api = { analyze: analyze, setAsk: setAsk, setBlocked: setBlocked, changedWords: changedWords, cardFits: cardFits, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  var api = { analyze: analyze, setAsk: setAsk, whenForms: whenForms, setBlocked: setBlocked, changedWords: changedWords, cardFits: cardFits, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.JE = root.JE || {}; root.JE.analyzer = api; }
 })(this);

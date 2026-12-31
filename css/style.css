@@ -1195,3 +1195,10 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .mean-box.done p { margin: 0; color: var(--ink); }
 .mean-box.done .mean-tip { margin-top: 6px; }
 .mean-row { display: flex; flex-wrap: wrap; column-gap: 18px; }
+.mean-box .mean-pair { margin-top: 8px; font-size: 18px; color: var(--ink); }
+/* 2026-12-31 "When does this happen?" buttons */
+.when-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.when-chips .chip { min-height: 40px; }
+.mean-box .when-out > p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.when-out .fix { margin-top: 12px; }
+.mean-box .when-out .fix .sentence { margin: 0; font-size: 20px; color: var(--ink); }

@@ -1167,3 +1167,19 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .miss-link { margin: 0; padding: 6px 0; min-height: 36px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.4; text-align: left; color: var(--link); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .miss-link .miss-cost { font-weight: 400; display: inline-block; white-space: pre; }
 @media (max-width: 767px) { .miss-link { min-height: 44px; } }
+
+/* 2026-12-31 screen check: faint text (mostly dark mode), very small text, and widths under 360px */
+.auth .my-btn.on { color: var(--link); }
+.btn.danger, .btn.danger-btn { color: var(--bad-fg); }
+.pack-credits .bonus, .topup-pack .bonus { color: var(--link); }
+.mk-card:not(.first) .mk-big .vs { color: var(--link); }
+.tone-badge .q { width: 17px; height: 17px; font-size: 12px; }
+.topup-pack .tag { font-size: 12px; letter-spacing: 0; }
+.tag.card-ok { font-size: 12px; }
+@media (max-width: 359px) {
+  .nav-sub { grid-template-columns: auto auto; }
+  .sheet nav.main .nav-sub a { padding-left: 8px; padding-right: 8px; }
+  .big-seg .tab { padding-left: 10px; padding-right: 10px; }
+  .tutor-dlg .row.between:has(> .cost) { flex-wrap: wrap; }
+  #dlgTitle { font-size: 24px; }
+}

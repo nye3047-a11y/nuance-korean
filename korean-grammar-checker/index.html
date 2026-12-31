@@ -9,7 +9,8 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nuance Korean">
 <meta property="og:title" content="Korean Grammar Checker: particles, endings and why">
@@ -20,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
-<link rel="stylesheet" href="/css/style.css?v=282f81f0">
+<link rel="stylesheet" href="/css/style.css?v=c50393d3">
 <style>
 .kc-form { display: grid; gap: 12px; margin-top: 24px; }
 .kc-form label { font-weight: 600; }
@@ -31,8 +32,8 @@
 .kc-ex:first-of-type { border-top: 0; }
 .kc-ex p { margin: 0 0 6px; }
 .kc-ex .x, .kc-ex .v { margin-right: 8px; }
-.kc-ex .x { color: #b3402a; }
-.kc-ex .v { color: #3f7d4e; }
+.kc-ex .x { color: var(--bad-fg); }
+.kc-ex .v { color: var(--ok-fg); }
 .kc-steps { padding-left: 20px; display: grid; gap: 10px; margin: 0; }
 .guide-card h3 { font-size: 17px; margin: 18px 0 4px; }
 .guide-card h3 + p { margin: 0; }

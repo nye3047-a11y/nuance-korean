@@ -1446,7 +1446,7 @@
     }
     /* ㄹ verb + 을: 놀을지 → 놀지, 만들을 때 → 만들 때, 살을 거예요 → 살 거예요 (살을 빼다 = flesh: only before 때 / 거 / 수 …) */
     if ((m = core.match(/^(놀|만들|살|알|팔|울|빌|힘들|떠들|흔들|벌|열)을(지|지도|지요|까|까요|게요|게)?$/)) && (m[2] || /^(때|거|것|수|겁|건|줄)/.test(next))) {
-      if (!(m[1] === "살" && !m[2] && /^(빼|빠|찌|쪘)/.test(next))) return { word: m[1] + (m[2] || ""), rule: "lDrop", conf: "high" };
+      if (!(m[1] === "살" && !m[2] && /^(빼|뺀|뺄|뺐|뺍|빠|찌|쪘|찐|줄(이|여|일|인|였|입|지|어|었)|태우|태워|만지|만져|붙|찔|꼬집|데)/.test(next))) return { word: m[1] + (m[2] || ""), rule: "lDrop", conf: "high" };
     }
     /* 먹으려면 안 돼요 → 먹으면 안 돼요 */
     if ((m = core.match(/^(.+)려면$/)) && next === "안" && /^(되|돼|됩|된|됐)/.test(next2)) return { word: m[1] + "면", rule: "ryeomyeon", conf: "high" };
@@ -1966,6 +1966,7 @@
     /* beginner typing (2026-12-30): 먹요, 좋아여, 시용하다, 숟가락콰, 빠을 */
     [/^(먹|읽|입|씻|찍|믿|넣|싶|웃|벗|늦|적)요$/, "$1어요"], [/^(앉|찾|받|닫|놓|많|작|좋|높|낮|맞|같)요$/, "$1아요"],
     [/^(조하|조아|총아|좋아)여$/, "좋아요"], [/([았었했갔왔있없봤샀됐]어|싶어|같아|많아|먹어|맛있어|이에|세)여$/, "$1요"], [/^총아(?=[하한해했할합])/, "좋아"],
+    [/^좋따/, "좋다"], [/^즐운$/, "즐거운"], [/^숫가락/, "숟가락"], [/^덤밥/, "덮밥"], [/^하고나$/, "하거나"], [/^(먹|읽)(어|고)나$/, "$1거나"], [/^마(셔|시고)나$/, "마시거나"], /* 2026-12-31 */
     [/^뒤(긴|김)(?=$|[가-힣])/, "튀$1"], [/^복음밥/, "볶음밥"], [/([았었했갔왔됐]|습니)댜$/, "$1다"], [/^인도네시(?=(에|에서|는|가|를|의|와|랑|로|어|인)?$)/, "인도네시아"], /* 2026-12-30 */
     [/^정심(?=(에|에는|에도|을|은|이|때|시간|시간에|밥|밥을|으로|부터|까지)?$)/, "점심"], [/^찝(?=(에|에서|에는|에서는|으로|을|이|은|까지)$)/, "집"], [/^규척(?=(적|을|이|은|에|대로))/, "규칙"], /* 2026-12-30 */
     [/^(그렇서|그럿서|그랬서)$/, "그래서"], [/^간강(?=(에|에는|이|을|은|도|한|하|해|했|합|식품|검진)?$|하[가-힣]|해[가-힣]|합니|했)/, "건강"],
@@ -2040,6 +2041,13 @@
     if (core === "식탕" && /^(위|옆|앞|밑|아래)/.test(next || "") || core === "식탕에" && /^(놓|놔|올려|올렸|두|둔|뒀|차려|차렸)/.test(next || "")) return { word: core.replace("탕", "탁"), conf: "high" };
     /* 무도 5000원이에요 → 모두 (2026-12-30) */
     if (core === "무도" && /^([0-9]|[일이삼사오육칠팔구]?[십백천만]+ ?원|얼마)/.test(next || "")) return { word: "모두", conf: "high" };
+    /* 2026-12-31: 식비를 줄려고 → 줄이려고 (친구에게 줄려고 is 주려고), 집적 밥을 → 직접, 갑이 먹다 → 같이, 음식을 썩지 → 섞지, 먹지 마라는 말 → 말라는, 문화에 차이점은 → 문화의 */
+    if (/^줄려(고|면)$/.test(core) && /(식비|생활비|교통비|전기세|살|체중|몸무게|양|소비|지출|쓰레기|스트레스|소금|설탕)(을|를|은|는|도)$/.test(p)) return { word: "줄이려" + core.slice(-1), conf: "high" };
+    if (core === "집적" && /^(밥|요리|음식|만들|만든|가서|먹|봤|보고|봐|김치|빵)/.test(next || "")) return { word: "직접", conf: "high" };
+    if (core === "갑이" && /^(먹|놀|갔|가요|가고|갈|공부|영화|밥|여행|살)/.test(next || "")) return { word: "같이", conf: "high" };
+    if ((m = core.match(/^썩(지|고|고서|어서|어)$/)) && (/(음식|밥|비빔밥|재료|야채|채소|고기|소스|고추장|물|우유|계란|양념|면)(을|를)$/.test(p) || (/^(젓가락|숟가락|손)으로$/.test(p) && m[1] !== "어서"))) return { word: "섞" + m[1], conf: "high" };
+    if (core === "마라는" && /지$/.test(p)) return { word: "말라는", conf: "high" };
+    if (/^(문화|나라|언어|음식|두 나라)에$/.test(core) && /^차이점(은|을)$/.test(next || "")) return { word: core.slice(0, -1) + "의", conf: "high" };
     /* 코피를 마셔요 → 커피 (코피가 났어요 stays) (2026-12-30) */
     if (/^코피(를|만|도|는)?$/.test(core) && /^(먹|마시|마셔|마셨|마십|마신|마실)/.test(next || "")) return { word: core.replace("코피", "커피"), conf: "high" };
     if (core === "불어고" && /^노래(를|도|는)?$/.test(/^(다|같이|많이|잘|크게|함께)$/.test(p) ? prev2 || "" : p)) return { word: "부르고", conf: "high" }; /* 2026-12-30 */
@@ -2090,7 +2098,7 @@
   var ADN_A = ("예쁘 좋 많 작 맵 춥 덥 어렵 쉽 가깝 무겁 가볍 귀엽 즐겁 어둡 외롭 고맙 아름답 비싸 높 넓 짧 싫 슬프 기쁘 나쁘 아프 바쁘 배고프 빠르 다르 느리 힘드 어리 젊 얇 두껍 깊 낮 뜨겁 차갑 새롭 부드럽 시끄럽 더럽 무섭 부럽 그립 반갑 아쉽 똑같 어지럽 자연스럽 자랑스럽 사랑스럽 재미없 맛없 재미있 맛있 멋있").split(" ");
   var ADN_BAD = null, SLIP_V = null;
   function buildSlips() {
-    ADN_BAD = {}; SLIP_V = { ryeo: {}, gi: {}, seo: {}, honUp: {}, honDown: {}, adn: {}, neun: {}, past: {} };
+    ADN_BAD = {}; SLIP_V = { ryeo: {}, gi: {}, seo: {}, honUp: {}, honDown: {}, adn: {}, neun: {}, past: {}, ulneun: {} };
     ADN_A.forEach(function (st) {
       var full = st === "힘드" ? "힘들" : st, n = adnForm(full);
       if (/[있없]$/.test(st)) { ADN_BAD[st + "은"] = n; return; }
@@ -2102,7 +2110,7 @@
       var n = adnForm(st), i = inf(st), ps = pastStem(st); if (!n || !i || !ps) return;
       var L = parts(last(st)).jong === JONG_L, open = !hasFinal(last(st)), drop = L ? withJongAt(st, 0) : st;
       var u = L ? st : /은$/.test(n) ? n.slice(0, -1) + "으" : withJongAt(n, 0), ul = L ? st : withJongAt(u, JONG_L), ud = L ? drop : u;
-      SLIP_V.neun[drop + "는"] = n; SLIP_V.past[ps] = st;
+      SLIP_V.neun[drop + "는"] = n; SLIP_V.past[ps] = st; SLIP_V.ulneun[ul] = drop + "는";
       SLIP_V.ryeo[u + "려고"] = st + "고"; SLIP_V.gi[st + "기"] = [ul, n]; SLIP_V.seo[i + "서"] = ul;
       var hv = /^(먹|마시)$/.test(st) ? "드" : st === "자" ? "주무시" : st === "말하" ? "말씀하" : ud, sm = st === "자" ? "주무" : hv;
       SLIP_V.honUp[i + "요"] = sm + "세요"; SLIP_V.honUp[ps + "어요"] = sm + "셨어요"; SLIP_V.honUp[ps + "습니다"] = sm + "셨습니다";
@@ -2294,6 +2302,8 @@
       }
       if (c === "것" && !st(i) && /^의미(한다|합니다|해요|했다|했어요|하고|하지만)$/.test(nx)) { put(i, "것을", "frObj", "high", 1); continue; }
       if (c === "놓이다" && i > 0 && (st(i) || i === N - 1) && !st(i - 1) && /[을를]$/.test(cores[i - 1])) { put(i, "놓는다", "catchAct", "high", 1); continue; }
+      /* 밥을 먹을 경우가 많다 → 먹는 경우가 (2026-12-31) */
+      if (/^경우(가|도)$/.test(nx) && /^(많|자주|종종|거의|적)/.test(nn) && !st(i)) { if (!ADN_BAD) buildSlips(); if (own(SLIP_V.ulneun, c)) { put(i, SLIP_V.ulneun[c], "adnPres", "low"); continue; } }
       if (c === "스트레스가" && (/^(풀고|풀기|풀면|풀어요|풀었어요|풀었다|풀었습니다|풀어야|풉니다|푼다|푸는|풀어)$/.test(nx) || (nx === "풀" && /^수/.test(nn)))) { put(i, "스트레스를", "transObj", "high", 4); continue; }
       if ((m = c.match(/^(.+)하고랑$/))) { put(i, m[1] + "하고", "partShape", "high", m[1].length); continue; }
       if (!/전에부터$/.test(c) && (m = c.match(/^(.+)(에|까지)부터$/))) { put(i, m[1] + "부터", "partShape", m[2] === "에" ? "high" : "low", m[1].length); continue; }

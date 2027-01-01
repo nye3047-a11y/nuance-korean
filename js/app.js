@@ -839,7 +839,7 @@
       if (i >= bad.length) { note.hidden = !open && bad.every(function (w) { return keptWords[w]; }); return; }
       var w = bad[i];
       var end = text.indexOf(w) + w.length;
-      JE.choice.pick(w, lang, !!(JE.particle && JE.particle.takesObj && JE.particle.takesObj(text, end))).then(function (c) {
+      JE.choice.pick(w, lang, !!(JE.particle && JE.particle.takesObj && JE.particle.takesObj(text, end)), /^ +[가-힣]/.test(text.slice(end))).then(function (c) {
         if (!after.isConnected) return;
         if (!c.length) { open++; next(i + 1, moved); return; }
         note.hidden = true;

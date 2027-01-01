@@ -381,7 +381,7 @@
     var before = cs.slice(0, i), tail = lastClause(cs, i);
     if (/^(하|되)$/.test(pr.stem) && /야$/.test(cs[i - 1] || "")) return null; /* 일찍 일어나야 해요 = have to (2026-12-23) */
     /* 다음에는 꼭 다시 만나요, 내일 봐요 (nothing but time words and adverbs) = a goodbye, "let's" (2026-12-23) */
-    if (/^(만나|보)$/.test(pr.stem) && before.length && before.every(function (x) { return /^(다음에|다음에는|다음에도|다음엔|나중에|내일|모레|이따가|곧|또|꼭|다시|한번|그때|그럼|다음|주에|이번|주말에|우리|거기서|거기에서)$/.test(x); })) return "lets";
+    if (/^(만나|보)$/.test(pr.stem) && before.length && before.every(function (x) { return /^(다음에|다음에는|다음에도|다음엔|담에|담에는|담엔|낼|나중에|내일|모레|이따가|곧|또|꼭|다시|한번|그때|그럼|다음|주에|이번|주말에|우리|거기서|거기에서)$/.test(x); })) return "lets";
     if (before.some(function (x) { return SELF_OR_HABIT.test(x) || /마다$/.test(x); }) || hasSubject(tail)) return null;
     /* 저랑 이야기 좀 해요, 저랑 같이 가요 (nothing else in the sentence) = "let's" (2026-12-29) */
     if (/^(하|이야기하|얘기하|가|먹|마시|보|놀|산책하|운동하|공부하)$/.test(pr.stem) && before.length && before.every(function (x) { return WITH_ME.test(x) || LETS_SMALL.test(x); }) &&
@@ -703,7 +703,17 @@
   function adjustForQuestion(target, q) { return target === "formal" && q ? "polite" : target; }
 
   var PRON_DOWN = { "저는": "나는", "저도": "나도", "제가": "내가", "저를": "나를", "저한테": "나한테", "저랑": "나랑", "저의": "나의", "제": "내", "저": "나", "저희": "우리", "저희는": "우리는",
-    "저에게": "나에게", "저에게는": "나에게는", "저에게도": "나에게도", "저한테는": "나한테는", "저한테도": "나한테도", "제게": "내게", "저하고": "나하고", "저와": "나와", "저보다": "나보다", "저만": "나만", "저희가": "우리가", "저희를": "우리를", "저희에게": "우리에게" };
+    "저에게": "나에게", "저에게는": "나에게는", "저에게도": "나에게도", "저한테는": "나한테는", "저한테도": "나한테도", "제게": "내게", "저하고": "나하고", "저와": "나와", "저보다": "나보다", "저만": "나만", "저희가": "우리가", "저희를": "우리를", "저희에게": "우리에게",
+    "전": "난", "절": "날", "저한텐": "나한텐", "저보단": "나보단", "저에겐": "나에겐", "제겐": "내겐" };
+  /* 전 / 절 are short for 저는 / 저를 only here; 전 남자친구 (ex), 전 세계 (whole), 전 먹어요 (jeon?), 절 구경 (temple) stay (2027-01-01) */
+  var ME_VERB = /^(도와|도우|도왔|기다|사랑|좋아|싫어|믿|이해|부르|불러|불렀|초대|만나|만났|데려|데리|잊|잡|놀리|놀려|무시|칭찬|소개|깨우|깨워)/;
+  function notMe(core, real, i) {
+    var nx = (real[i + 1] || {}).core || "", pv = real[i - 1];
+    if (core === "절") return !ME_VERB.test(nx);
+    if (core !== "전") return false;
+    return !!pv && !/[.!?,…]/.test(pv.punct || "") && !/^(그럼|근데|그런데|그래서|사실|네|아니요|하지만|그리고)$/.test(pv.core) ||
+      /^(부치|부쳐|부쳤|먹|세계|세기|세대|시대|정부|정권|시즌|주에|달에|해에|애인|동료|직원|총리|지역|과목|재산|가족|구간|좌석|메뉴|국민|날|남편|아내|남친|여친|남자친구|여자친구|직장|회사|주인|대통령|학년|학기|시간|단계|과정|체|국|품목|세대|인류|부|만들|시켜|시키|주문|좋아하는)/.test(nx);
+  }
   /* 저 + these nouns is the demonstrative "that" (저 사람), not "I" */
   var DEM_NEXT = /^(사람|분|것|거|곳|쪽|집|건물|아이|애|남자|여자|친구|학생|책|차|산|나무|가게|식당|방|옷|강아지|고양이|하늘|위|아래|앞|뒤|옆|안|밖|때|날|길|문|건|게|정도|만큼|(가방|영화|신발|구두|모자|그림|사진|노래|카페|병원|은행|회사|선생님|아저씨|아주머니|아줌마|할머니|할아버지|의자|책상|컵|시계|우산|버스|택시|기차|자전거|비행기|자동차|꽃|별|드라마|간판|빵|케이크|치마|바지|셔츠)(은|는|이|가|도|만|만큼|보다|처럼)$|(가방|신발|구두|모자|시계|우산|케이크|치마|바지|셔츠)(을|를)$)/;
   var PRON_UP = { "나는": "저는", "나도": "저도", "내가": "제가", "나를": "저를", "나한테": "저한테", "나랑": "저랑", "나의": "저의", "내": "제", "난": "전", "나": "저",
@@ -2033,6 +2043,10 @@
   /* Slips in common verbs, adjectives and set phrases. Third item "low" = the word also exists. */
   var B_BASE = "귀여|어려|추|더|무거|가벼|어두|가까|매|즐거|고마|쉬|무서|시끄러|부드러|아름다|뜨거|더러|싱거|반가|외로|부러|아쉬|두꺼";
   var TYPO_RX = [
+    /* wrong short forms: one particle too many, or a letter off (2027-01-01) */
+    [/^뭘[를을]$/, "뭘"], [/^난[은는]$/, "나는"], [/^넌[은는]$/, "너는"], [/^전는$/, "저는"], [/^([여거저])긴[은는]$/, "$1기는"], [/^([이그저])건[은는]$/, "$1건"], [/^([이그저])걸[을를]$/, "$1걸"],
+    [/^(.+)에선[은는]$/, "$1에서는"], [/^([이그])개$/, "$1게"], [/^모(해요?|했어요?|하세요)$/, "뭐 $1"], [/^(내|제|네|우리)꺼(예요|야|입니다)?$/, "$1 거$2"], [/^(내|제|네|우리)꺼에요$/, "$1 거예요"],
+    [/^칭[굴군](?=(랑|한테|한텐|하고|에게|들)$)/, "친구"], [/^맘애$/, "맘에"], [/^(주말|평일|아침|저녁|밤|나중|집|학교|회사|여름|겨울|봄|가을|한국)앤$/, "$1엔"], [/^(집|학교|회사|교실|한국|방)애선$/, "$1에선"],
     /* 2027-01-01, sentences in the Checks tab: 돼지가튼 사람 → 돼지 같은 */
     [/^(.+)가튼$/, "$1 같은"], [/^(초등|중|고등|대)?핵교(?=(가|는|를|에|에서|에서는|에는|도|로|랑|와|까지|부터|생.*)?$)/, "$1학교"], [/^공붜(?=(가|를|는|도|만|와|에|[하해했한할합].*)?$)/, "공부"], [/^요춍(?=(을|이|은|서.*|[하해했한할합드].*)?$)/, "요청"],
     /* 2027-01-01, 620 learner sentences */
@@ -2119,6 +2133,9 @@
   /* null or { word, conf }: runs before the other rules, so particles, tense and tone are judged on the right word */
   function typoFix(core, next, prev, prev2) {
     var i, r, out, m, p = prev || "";
+    /* wrong short forms (2027-01-01): 절를 도와주세요 → 저를, 멀 먹어요 → 뭘 */
+    if (/^(절|날|널)를$/.test(core) && ME_VERB.test(next || "")) return { word: { "절": "저를", "날": "나를", "널": "너를" }[core.charAt(0)], conf: "high" };
+    if (/^[멀머모]$/.test(core) && /^(먹|마셔|마시|마셨|해요?$|하세요$|했어|하고$|하는|봐요?$|봤|샀|살 |좋아하|좋아해|배워|배우|읽|만들)/.test(next || "")) return { word: core === "멀" ? "뭘" : "뭐", conf: "high" };
     if (/^[밎몆떄]$/.test(core)) return { word: { "밎": "및", "몆": "몇", "떄": "때" }[core], conf: "high" };
     /* 만났엉ㅅ → 만났어: a stray letter typed after 엉 (만났엉ㅋㅋ, ㅎㅎ are chat style and stay) (2027-01-01) */
     if ((m = core.match(/^([가-힣]*[가-힣])엉[ㄱ-ㅊㅌㅍ]+$/)) && parts(last(m[1])).jong === JONG_SS) return { word: m[1] + "어", conf: "high" };
@@ -3884,6 +3901,7 @@
       if (from === "plain" && to !== "formal" && to !== "polite") map = null;
       if (map) real.slice(0, -1).forEach(function (w, wi) {
         if (w.fix || !map.hasOwnProperty(w.core)) return;
+        if (map === PRON_DOWN && notMe(w.core, real, wi)) return;
         if (w.core === "저" && DEM_NEXT.test((real[wi + 1] || {}).core || "") && !/^(학생|남자|여자)(이에요|예요|입니다)$/.test(real[wi + 1].core)) return; /* 저 가방 = that bag (나 가방 ✕) (2026-12-23) */
         if (w.core === "내" && /^(주세|주시|주셨|주십|주었|줬|줘|드리|드렸|드릴)/.test((real[wi + 1] || {}).core || "")) return; /* 숙제를 내 주셨어요 = 내다 (2026-12-29) */
         var r = map[w.core];
@@ -4207,6 +4225,7 @@
         if (!quoted && w.fix && typeof w.fix.right === "string" && pmap.hasOwnProperty(w.fix.right)) return downFixed(w, finalLv); /* 저가 할게요 → 제가 → 내가 할게 (2026-12-30) */
         if (quoted || w.fix || !pmap.hasOwnProperty(w.core)) return;
         var nx = real[i + 1] ? real[i + 1].core : "";
+        if (notMe(w.core, real, i)) return;
         if (w.core === "저" && DEM_NEXT.test(nx)) return;  /* 저 사람 = that person */
         if (w.core === "내" && /^(일|년|내|가)/.test(nx)) return; /* 내일, 내년 are not "my" */
         var r = pmap[w.core];

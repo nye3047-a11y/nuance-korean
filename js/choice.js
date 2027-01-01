@@ -23,7 +23,7 @@ var W=(function(){
     if(!a[2]&&(li=T.indexOf(L[b[0]]))>0)put(i,syl([a[0],a[1],li])+syl([11,b[1],b[2]]),.5,2)}
    "이으하는지기다에가".split("").forEach(function(s){out.push([w.slice(0,i+1)+s+w.slice(i+1),1,i])})}
   return out}
- return {all:function(w,eul){var best={},one=singles(w),last;
+ return {all:function(w,eul,more){var best={},one=singles(w),last;
   function add(x,c){if(x&&x!=w&&!(best[x]<=c))best[x]=c}
   one.forEach(function(o){add(o[0],o[1]);if(o[1]<=.7)singles(o[0]).forEach(function(p){if(p[1]<=.5||(o[1]<=.5&&p[1]<=.7))add(p[0],o[1]+p[1])})});
   /* 2027-01-01 (owner): 칭굴 만나요 = 친굴 = 친구를 shortened. Before a verb that takes 을/를, take the ㄹ off, look for the noun, add 를. */
@@ -31,18 +31,22 @@ var W=(function(){
    var n=w.slice(0,-1)+syl([last[0],last[1],0]),ok=function(x){return x.length>1&&/[가-힣]$/.test(x)&&!dec(x.slice(-1))[2]};
    add(n+"를",0);short[n+"를"]=1;
    singles(n).forEach(function(o){if(ok(o[0])&&o[1]<=1){add(o[0]+"를",o[1]*.8);short[o[0]+"를"]=1}})}
+  /* 칭군 착해요 = 친군 = 친구는 (2027-01-01): only when one letter at most is off and another word follows */
+  if(more&&w.length>1&&/[가-힣]$/.test(w)&&(last=dec(w.slice(-1)))[2]==4){
+   var t=w.slice(0,-1)+syl([last[0],last[1],0]);
+   singles(t).concat([[t,0]]).forEach(function(o){if(o[1]<=.5&&o[0].length>1&&!dec(o[0].slice(-1))[2]&&(/^(친구|언니|오빠|누나|엄마|아빠|할머니|할아버지|아버지|어머니|아이|아저씨|아줌마)$/.test(o[0])||JE.analyzer&&JE.analyzer.isThing&&JE.analyzer.isThing(o[0]))){add(o[0]+"는",o[1]*.8);short[o[0]+"는"]=1}})}
   return best}}
 })();
 
 var WP=/(에서는|에서|에게|으로|은|는|이|가|을|를|에|도|와|과|의|로|만|랑|이나|나)$/;
 /* resolves to [{w, m: [{w, t}]}]; words with a meaning first, and everyday words (초급·중급 in the dictionary) before rare ones */
-W.pick=function(w,lang,eul){short={};var b=W.all(w,eul),sh=short;return Promise.all([JE.spell.known(Object.keys(b)),JE.meaning.ready(lang).catch(function(){return false})]).then(function(r){
+W.pick=function(w,lang,eul,more){short={};var b=W.all(w,eul,more),sh=short;return Promise.all([JE.spell.known(Object.keys(b)),JE.meaning.ready(lang).catch(function(){return false})]).then(function(r){
  var PEN={1:-1.5,2:-.9,3:-.3,9:1};
  function fr(x){var s=x.replace(WP,"");return (WF["$"+x]||0)+.5*((WF["@"+s]||0)+(s!==x&&WF["$"+s]||0))}
  var l=r[0].map(function(x){var m=r[1]?JE.meaning.find(x,lang).filter(function(y){return y.t}):[];return {w:x,m:m,s:b[x]*3-Math.log(1+fr(x))+PEN[m.length?m[0].lv:9]}}).sort(function(x,y){return x.s-y.s});
  var has=l.filter(function(x){return x.m.length});
  has=has.filter(function(x){return !sh[x.w]||x.m[0].lv<=1||x.m[0].lv<=2&&fr(x.w)>0}); /* only everyday nouns with 를 */
- has=has.filter(function(x){return !sh[x.w+"를"]||!has.some(function(y){return y.w===x.w+"를"})}); /* 친구를 is there, so 친구 is not needed */
+ has=has.filter(function(x){return !has.some(function(y){return sh[y.w]&&y.w.slice(0,-1)===x.w})}); /* 친구를 is there, so 친구 is not needed */
  return (has.length?has:l.slice(0,1)).slice(0,3)})};
 
 JE.choice=W;

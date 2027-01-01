@@ -102,7 +102,12 @@ function refused(text,at,w){
  if(!JE.analyzer||!JE.analyzer.analyze)return false;
  var p=0,bad=false;JE.analyzer.analyze(text,{noAsk:true}).orig.forEach(function(g){var n=g.reduce(function(a,s){return a+s.t.length},0);if(at>=p&&at<p+n&&g.some(function(s){return s.c==="bad"}))bad=true;p+=n});return bad}
 /* start = where the particle begins in the text */
-JE.particle={compare:function(text,start,part){
+/* does the verb after position `to` take 을/를? (js/choice.js: 칭굴 만나요 → 친구를) */
+JE.particle={takesObj:function(text,to){
+ var l=(text.slice(to).match(/^[^.?!,\n]*/)[0]).trim().split(/\s+/).map(clean).filter(Boolean),i=0,w,v;
+ while(i<l.length-1&&i<3&&/^(안|못|잘|더|좀|꼭|다|또|다시|매일|같이|함께|많이|일찍|늦게|정말|너무|아주|참|제일|가장|자주|항상|가끔|보통|빨리|혼자|처음|오늘|어제|내일|먼저|직접|열심히)$/.test(l[i]))i++;
+ w=(l[i]||"").replace(/^(안|못)(?=..)/,"");if(!w)return false;v=info(w);
+ return /^만[나났납날난]/.test(w)||MEET.test(w)&&!/^보고$/.test(w)||TAKES.test(w)||!!(v&&(v.groups.obj||v.groups.meet)&&!v.groups.self&&!v.groups.adj)},compare:function(text,start,part){
  var k=K[part];if(!k)return null;var noun=(text.slice(0,start).match(/[가-힣A-Za-z0-9]+$/)||[""])[0];if(!/[가-힣]$/.test(noun))return null;
  var was=noun+part,from=start-noun.length,to=start+part.length;if(part==="가"&&/^(제|내|네)$/.test(noun))noun={"제":"저","내":"나","네":"너"}[noun];
  if(/^(누|아무|아직|벌써|때로|또|다시|혹|그래|보다|하나|조금|얼마|사실|보통|이제|그|것|거|수|줄|지|게|적|혼자)$/.test(noun))return null; /* 누가, 아무도, 또는, 하나도: fixed words */

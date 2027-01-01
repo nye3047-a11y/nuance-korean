@@ -838,7 +838,8 @@
       while (i < bad.length && (keptWords[bad[i]] || skipped[bad[i]])) { if (skipped[bad[i]]) open++; i++; }
       if (i >= bad.length) { note.hidden = !open && bad.every(function (w) { return keptWords[w]; }); return; }
       var w = bad[i];
-      JE.choice.pick(w, lang).then(function (c) {
+      var end = text.indexOf(w) + w.length;
+      JE.choice.pick(w, lang, !!(JE.particle && JE.particle.takesObj && JE.particle.takesObj(text, end))).then(function (c) {
         if (!after.isConnected) return;
         if (!c.length) { open++; next(i + 1, moved); return; }
         note.hidden = true;

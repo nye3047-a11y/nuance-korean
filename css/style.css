@@ -269,7 +269,6 @@ textarea::placeholder, input::placeholder { color: var(--muted-soft); }
 .guest-try { margin-top: var(--s-lg); padding: var(--s-lg); border-radius: var(--r-lg); background: var(--surface-card); }
 .guest-try h3 { margin: 0; font-size: 24px; }
 .guest-try p { margin: var(--s-xs) 0 var(--s-md); color: var(--body); font-size: 15px; }
-.result-card { min-height: 100%; }
 .h { font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin: var(--s-lg) 0 var(--s-xs); }
 .h:first-child { margin-top: 0; }
 .sentence { font-size: 22px; line-height: 1.9; margin: 0; color: var(--ink); }
@@ -1202,3 +1201,19 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .mean-box .when-out > p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink); }
 .when-out .fix { margin-top: 12px; }
 .mean-box .when-out .fix .sentence { margin: 0; font-size: 20px; color: var(--ink); }
+/* which word did you mean: the words to choose from and their meanings (2027-01-01) */
+.mean-opts .pick-opt { position: relative; }
+.pick-opt .pick-w { font-size: 16px; }
+.pick-tip { display: block; font-weight: 400; }
+.pick-row { display: block; } .pick-row + .pick-row { margin-top: 2px; }
+.pick-row b { margin-right: 8px; }
+.mean-box .pick-src { margin-top: 12px; font-size: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .pick-tip { position: absolute; z-index: 20; left: 12px; bottom: calc(100% + 6px); max-width: calc(100% - 24px); width: max-content; padding: 8px 12px; border-radius: 8px; background: #1f1e1c; color: #faf9f5; font-size: 13px; line-height: 1.45; box-shadow: 0 6px 18px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(3px); transition: opacity .12s, transform .12s; pointer-events: none; }
+  .pick-tip::after { content: ""; position: absolute; left: 14px; top: 100%; border: 6px solid transparent; border-top-color: #1f1e1c; }
+  .pick-opt:hover .pick-tip, .pick-opt:focus-visible .pick-tip { opacity: 1; visibility: visible; transform: none; }
+}
+@media (hover: none), (pointer: coarse) {
+  .mean-opts .pick-opt { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .pick-tip { font-size: 13px; line-height: 1.45; color: var(--body); }
+}

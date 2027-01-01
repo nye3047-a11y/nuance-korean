@@ -1,0 +1,5 @@
+Word meanings (English, Japanese, Chinese) and word forms.
+Source: Korean Basic Dictionary (한국어기초사전), National Institute of Korean Language (국립국어원), https://krdict.korean.go.kr/ , full download of 2026-12-19.
+License: Creative Commons Attribution-ShareAlike 2.0 Korea, https://creativecommons.org/licenses/by-sa/2.0/kr/
+Changes: only single words kept; only the first one or two translations of each word kept; spacing and punctuation tidied; pictures, sounds and examples are not included; Traditional Chinese converted from the Simplified text by program; the meaning of 싶다 is written by Nuance Korean.
+The files in this folder (*.json.gz) are shared under the same license.

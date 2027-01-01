@@ -1632,7 +1632,7 @@
       eyebrow: "Terms",
       title: "Terms of service",
       lead: "These terms explain how Nuance Korean works and what we both agree to when you use it. We tried to keep them short and plain.",
-      updated: "Last updated: December 30, 2026",
+      updated: "Last updated: January 1, 2027",
       sections: [
         { h: "1. Who runs this site", p: ["Nuance Korean (nuancekorean.com) is operated by 나메요가, a sole proprietorship in the Republic of Korea run by one Korean tutor (“we”). By using the site you agree to these terms and to our Privacy policy."] },
         { h: "2. What the service is", p: ["Nuance Korean checks Korean particles (조사), endings (어미) and common spelling mistakes, explains the nuance, and lets you ask a native Korean speaker for feedback."],
@@ -1676,7 +1676,7 @@
       title: "利用規約",
       lead: "Nuance Korean の仕組みと、ご利用にあたってお互いに約束することをまとめました。できるだけ短く、わかりやすく書いています。",
       note: "この日本語版は参考訳です。内容に違いがある場合は英語版が優先されます。",
-      updated: "最終更新：2026年12月30日",
+      updated: "最終更新：2027年1月1日",
       sections: [
         { h: "1. 運営者", p: ["Nuance Korean（nuancekorean.com）は、韓国語講師1人が運営する大韓民国の個人事業者「나메요가」が運営しています（以下「私たち」）。サイトを利用すると、この規約とプライバシーポリシーに同意したことになります。"] },
         { h: "2. サービス内容", p: ["Nuance Korean は韓国語の助詞（조사）、語尾（어미）、よくあるつづりの間違いをチェックし、ニュアンスを説明し、韓国語ネイティブにフィードバックを頼めるサービスです。"],
@@ -1721,7 +1721,7 @@
       title: "服务条款",
       lead: "这些条款说明 Nuance Korean 如何运作，以及你使用时我们双方的约定。我们尽量写得简短易懂。",
       note: "本中文版仅供参考。如内容有出入，以英文版为准。",
-      updated: "最后更新：2026年12月30日",
+      updated: "最后更新：2027年1月1日",
       sections: [
         { h: "1. 运营者", p: ["Nuance Korean（nuancekorean.com）由大韩民国个体经营者“나메요가”运营，经营者是一位韩语老师（以下称“我们”）。使用本网站即表示你同意本条款和隐私政策。"] },
         { h: "2. 服务内容", p: ["Nuance Korean 检查韩语助词（조사）、词尾（어미）和常见拼写错误，说明语气差别，并让你向韩语母语者请求反馈。"],
@@ -3583,6 +3583,20 @@
     later: { opts: function () { return ["以后才会发生。", "已经发生了。"]; }, tip: function (w, d) { return "“" + d + "”表示将来，不能和 " + w + " 一起用。请换成 어제（昨天）这样表示过去的词。"; }, why: function (w, r) { return mw(w, r) + "事情还没有发生，所以用 -(으)ㄹ 거예요。"; } },
     to: { opts: function (p) { return ["我去了 " + p + "。", "我从 " + p + " 离开了。"]; }, tip: function (w) { return "想说离开时，用 나오다 或 출발하다：" + w + " 나왔어요 / 출발했어요。"; }, why: function (w, r) { return mw(w, r) + "要去的地方后面用 에。"; } },
     with: { opts: function (p) { return ["我和" + p + "一起做。", "不是我，是" + p + "和别人一起做。"]; }, why: function (w, r) { return mw(w, r) + "一起做的人后面，在 같이 前用 와/과。"; } } });
+
+  /* 2027-01-01: which word did you mean? (words the dictionary does not know) */
+  extend(I18N.en, { pickTitle: "Which word did you mean?", pickLead: "We can’t find this word in the dictionary. Choose the word you meant and we’ll check the sentence again, free.",
+    pickKeep: "It’s right as I wrote it (a name, for example)", pickSkip: "None of these / I’m not sure", pickSaid: "You chose:",
+    pickSource: "Meanings: Korean Basic Dictionary, National Institute of Korean Language" });
+  extend(I18N.ja, { pickTitle: "どの単語のつもりでしたか？", pickLead: "この単語は辞書に見つかりませんでした。書きたかった単語を選ぶと、もう一度無料で確認します。",
+    pickKeep: "書いたままで正しい（名前など）", pickSkip: "この中にない・よくわからない", pickSaid: "選んだ単語：",
+    pickSource: "意味の出典：国立国語院「韓国語基礎辞典」" });
+  extend(I18N.zh, { pickTitle: "你想写的是哪个词？", pickLead: "词典里没有找到这个词。选择你想写的词，我们会免费再检查一次。",
+    pickKeep: "我写的没错（比如人名）", pickSkip: "这里没有 / 我不确定", pickSaid: "你选择的词：",
+    pickSource: "释义来源：韩国国立国语院《韩国语基础词典》" });
+  I18N.en.terms.sections[1].p.push("Word meanings come from the Korean Basic Dictionary of the National Institute of Korean Language (CC BY-SA 2.0 KR), shortened by us. See nuancekorean.com/krdict/README.txt.");
+  I18N.ja.terms.sections[1].p.push("単語の意味は、国立国語院「韓国語基礎辞典」（CC BY-SA 2.0 KR）の内容を短くしたものです。詳しくは nuancekorean.com/krdict/README.txt をご覧ください。");
+  I18N.zh.terms.sections[1].p.push("单词释义来自韩国国立国语院《韩国语基础词典》（CC BY-SA 2.0 KR），由我们缩短。详见 nuancekorean.com/krdict/README.txt。");
 
   root.JE = root.JE || {};
   root.JE.I18N = I18N;

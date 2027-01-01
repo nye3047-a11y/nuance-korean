@@ -197,5 +197,5 @@
       return true;
     }, function () { return false; });
   }
-  JE.spell = { guard: guard, badChanges: badChanges, suspects: suspects, warm: warm, unknown: unknown, status: function () { return state; } };
+  JE.spell = { known: function (ws) { return learn(ws).then(function () { return ws.filter(isKnown); }); }, guard: guard, badChanges: badChanges, suspects: suspects, warm: warm, unknown: unknown, status: function () { return state; } };
 })(this);

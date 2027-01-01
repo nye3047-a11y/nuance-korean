@@ -807,7 +807,74 @@
     var ws = [f.past, f.pres, f.later].filter(function (x) { return x && x !== f.last; }).join(" ");
     Promise.race([JE.spell.unknown(ws), new Promise(function (d) { setTimeout(function () { d([]); }, 2500); })]).then(function (bad) { if (!bad.length) add(); });
   }
-  function wordCheck(res, text, a, sent, status, clean) {
+  /* 2027-01-01 "Which word did you mean?": up to 3 words for a word the dictionary does not know. The learner chooses (never changed for them),
+     and the sentence is checked again with that word, free. Kept only until the page closes; nothing is sent.
+     chosen: written sentence → sentence with the words chosen; picked: that sentence → { orig, list }; kept: words the learner says are right; skipped: "not sure" (both asked again when Check is pressed). */
+  var chosen = {}, picked = {}, keptWords = {}, skipped = {};
+  function pickedBox(res, text, sit, after) {
+    var mine = picked[text], S = s();
+    if (!mine) return after;
+    var d = h("div", "mean-box done pick-box"), l = h("p", "mean-said"), row = h("div", "mean-row"), back = h("button", "miss-link mean-again", S.meanChange);
+    l.appendChild(h("span", "mean-lbl", S.pickSaid + " "));
+    mine.list.forEach(function (x, i) { if (i) l.appendChild(document.createTextNode(", ")); var k = ko(h("span", null, x.was + " → ")); k.appendChild(h("b", null, x.now)); l.appendChild(k); });
+    back.type = "button";
+    back.onclick = function () { delete chosen[mine.orig]; skipped = {}; renderResult(res, mine.orig, sit, false); };
+    row.appendChild(back); d.appendChild(l); d.appendChild(row);
+    after.insertAdjacentElement("afterend", d);
+    return d;
+  }
+  /* note: the "check the spelling" box. It waits while we ask, and stays away when every word is settled. */
+  function wordChoice(res, text, sit, bad, after, note) {
+    if (!JE.choice || !JE.meaning) return;
+    var S = s(), at = after.nextElementSibling && after.nextElementSibling.classList.contains("pick-box") ? after.nextElementSibling : after, open = 0;
+    (function next(i, moved) {
+      while (i < bad.length && (keptWords[bad[i]] || skipped[bad[i]])) { if (skipped[bad[i]]) open++; i++; }
+      if (i >= bad.length) { note.hidden = !open && bad.every(function (w) { return keptWords[w]; }); return; }
+      var w = bad[i];
+      JE.choice.pick(w, lang).then(function (c) {
+        if (!after.isConnected) return;
+        if (!c.length) { open++; next(i + 1, moved); return; }
+        note.hidden = true;
+        var box = h("div", "mean-box pick-box"), p = ko(h("p", "mean-pair")), list = h("div", "mean-opts");
+        box.setAttribute("role", "group"); box.setAttribute("aria-label", S.pickTitle);
+        box.appendChild(phrased(h("h3"), S.pickTitle));
+        p.appendChild(h("b", null, w)); p.appendChild(h("span", "arrow", " → ?")); box.appendChild(p);
+        box.appendChild(h("p", null, S.pickLead));
+        c.forEach(function (o, n) {
+          var b = btn("mean-opt pick-opt", "", function () {
+            var t = text.replace(new RegExp("(^|[^가-힣])" + w + "(?![가-힣])"), function (m, a) { return a + o.w; }), m = picked[text], orig = m ? m.orig : text;
+            if (t === text) t = text.replace(w, o.w);
+            function show() {
+              if (!after.isConnected) return;
+              picked[t] = { orig: orig, list: (m ? m.list : []).concat({ was: w, now: o.w }) }; chosen[orig] = t;
+              renderResult(res, orig, sit, false);
+              var f = res.querySelector(".mean-again"); if (f) f.focus({ preventScroll: true });
+            }
+            JE.spell.guard(t, guardSits(sit)).then(show, show);
+          });
+          b.appendChild(ko(h("span", "pick-w", o.w)));
+          if (o.m.length) {
+            var tip = h("span", "pick-tip"); tip.id = "pick-" + i + "-" + n; b.setAttribute("aria-describedby", tip.id);
+            o.m.slice(0, 2).forEach(function (y) { var r = h("span", "pick-row"), g = h("span", null, y.t); r.appendChild(ko(h("b", null, y.w))); g.setAttribute("lang", lang); r.appendChild(g); tip.appendChild(r); });
+            b.appendChild(tip);
+          }
+          list.appendChild(b);
+        });
+        function done() { box.remove(); next(i + 1, true); }
+        list.appendChild(btn("mean-opt", S.pickKeep, function () { keptWords[w] = 1; done(); }));
+        list.appendChild(btn("mean-opt mean-skip", S.pickSkip, function () { skipped[w] = 1; open++; done(); }));
+        box.appendChild(list);
+        if (c.some(function (o) { return o.m.length; })) {
+          var src = h("p", "note pick-src", S.pickSource + " · "), la = h("a", null, "CC BY-SA 2.0 KR");
+          la.href = "https://creativecommons.org/licenses/by-sa/2.0/kr/"; la.target = "_blank"; la.rel = "noopener"; src.appendChild(la); box.appendChild(src);
+        }
+        at.insertAdjacentElement("afterend", box);
+        if (moved) { var first = box.querySelector(".mean-opt"); if (first) first.focus({ preventScroll: true }); }
+      });
+    })(0);
+  }
+  function wordCheck(res, text, a, sent, status, clean, sit) {
+    pickedBox(res, text, sit, status);
     if (!JE.spell) return;
     JE.spell.suspects(text, analyzer.analyze(text, {})).then(function (bad) {
       if (!bad.length || !sent.isConnected) return;
@@ -830,6 +897,7 @@
       box.appendChild(h("p", "wc-why", (res.querySelector(".fix") ? S.spLeft : S.spNoFix)(bad.length)));
       box.appendChild(h("p", "note", S.spNote(bad.length)));
       status.insertAdjacentElement("afterend", box);
+      wordChoice(res, text, sit, bad, status, box);
       /* "Particles and endings look fine" does not go with a word we could not read */
       var ask = res.querySelector(".ask-more.unsure");
       if (ask) { ask.classList.remove("unsure"); ask.querySelector("h3").replaceWith(phrased(h("h3"), S.askMoreTitle)); ask.querySelector("p").textContent = S.askMoreBody; }
@@ -1059,6 +1127,7 @@
       draft.text = ta.value;
       var text = ta.value.trim();
       var pressed = charge;
+      if (pressed) { chosen = {}; keptWords = {}; skipped = {}; }
       /* 2026-12-22: nothing to check without Korean letters, so no login and no free check used */
       if (pressed && text && !hasKorean(text)) {
         draft.checked = null; res.textContent = ""; res.appendChild(h("p", "empty", s().needKorean)); paintRelated(null);
@@ -1352,6 +1421,7 @@
   function renderResult(res, text, sit, charge) {
     var S = s();
     res.textContent = "";
+    text = chosen[text] || text; /* the learner told us which word they meant */
     if (!text) { res.appendChild(h("p", "empty", S.typeToBegin)); return; }
     var a = analyzer.analyze(text, sit), n = a.issues.length, ctx = a.context;
     var levelIssue = a.issues.some(function (i) { return i.rule === "level" || ((i.rule === "jiNews" || i.rule === "nuance") && i.from !== i.to); });
@@ -1385,7 +1455,7 @@
     var askWhen = !teacher && !open && !a.issues.some(function (i) { return /^(tense|pastWord|future|futureGet|ifFuture|dictVerb|goGet)$/.test(i.rule); });
     if (askWhen && !n) whenBox(res, text, a.correctedText);
     if (!n && !sure && !open) { cleanNote = missNote(S.missClean); res.appendChild(cleanNote); }
-    if (!sure) wordCheck(res, text, a, sentP, assumed, cleanNote);
+    if (!sure) wordCheck(res, text, a, sentP, assumed, cleanNote, sit);
 
     /* Two options (2026-11-30, user: 피곤하니까 쉬어 is fine too): when an ending nuance changed the ending,
        also show the tone-only answer first, if it differs from both the nuance answer and the learner's sentence. */

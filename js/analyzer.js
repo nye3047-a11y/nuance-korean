@@ -248,6 +248,7 @@
   }
 
   /* Speech level of the last word: formal (습니다), polite (요), plain (다), casual (반말). */
+  var SAID = /^(?!군대$|.*[침무세]대$)(.*[가-힣])?([간온한된산본난준진친먹읽찾는]|[았었했갔왔됐봤샀있없겠]|[좋싫같많싶작맛])대$/;
   function speechLevel(word) {
     if (word === "아니다") return "plain"; /* not -ㅂ니다 (2026-12-24) */
     if (/(니다|니까|시오)$/.test(word) || letsEnding(word)) return "formal"; /* 갑시다 is 하십시오체-level "let's", not the -다 style (2026-12-09) */
@@ -359,7 +360,7 @@
       if (st === "마") return { kind: "lets", stem: "말" };
       return { kind: "lets", stem: /^(만드|노|여|우|파|거)$/.test(st) ? (B_NIDA_L[st] || st) : st };
     }
-    if ((m = word.match(/^(.+)자$/)) && LETS_VERB.test(m[1]) && !(LETS_NOUN.test(word) && !/(을|를|같이|이제|그만|빨리|만)$/.test(prev || ""))) return { kind: "lets", stem: m[1] };
+    if ((m = word.match(/^(.+)자$/)) && LETS_VERB.test(m[1]) && !(LETS_NOUN.test(word) && !/(을|를|같이|이제|그만|빨리|만|좀)$/.test(prev || ""))) return { kind: "lets", stem: m[1] };
     return null;
   }
   /* casual / 해요체 command: 언제든지 질문해, 천천히 생각해 봐, 이야기해 줘, 하지 마. cs = the words of this sentence, i = the last one */
@@ -381,7 +382,7 @@
     var before = cs.slice(0, i), tail = lastClause(cs, i);
     if (/^(하|되)$/.test(pr.stem) && /야$/.test(cs[i - 1] || "")) return null; /* 일찍 일어나야 해요 = have to (2026-12-23) */
     /* 다음에는 꼭 다시 만나요, 내일 봐요 (nothing but time words and adverbs) = a goodbye, "let's" (2026-12-23) */
-    if (/^(만나|보)$/.test(pr.stem) && before.length && before.every(function (x) { return /^(다음에|다음에는|다음에도|다음엔|담에|담에는|담엔|낼|나중에|내일|모레|이따가|곧|또|꼭|다시|한번|그때|그럼|다음|주에|이번|주말에|우리|거기서|거기에서)$/.test(x); })) return "lets";
+    if (/^(만나|보)$/.test(pr.stem) && before.length && before.every(function (x) { return /^(다음에|다음에는|다음에도|다음엔|담에|담에는|담엔|낼|나중에|내일|모레|이따가|이따|곧|또|꼭|다시|한번|그때|그럼|다음|주에|이번|주말에|우리|거기서|거기에서)$/.test(x); })) return "lets";
     if (before.some(function (x) { return SELF_OR_HABIT.test(x) || /마다$/.test(x); }) || hasSubject(tail)) return null;
     /* 저랑 이야기 좀 해요, 저랑 같이 가요 (nothing else in the sentence) = "let's" (2026-12-29) */
     if (/^(하|이야기하|얘기하|가|먹|마시|보|놀|산책하|운동하|공부하)$/.test(pr.stem) && before.length && before.every(function (x) { return WITH_ME.test(x) || LETS_SMALL.test(x); }) &&
@@ -704,7 +705,7 @@
 
   var PRON_DOWN = { "저는": "나는", "저도": "나도", "제가": "내가", "저를": "나를", "저한테": "나한테", "저랑": "나랑", "저의": "나의", "제": "내", "저": "나", "저희": "우리", "저희는": "우리는",
     "저에게": "나에게", "저에게는": "나에게는", "저에게도": "나에게도", "저한테는": "나한테는", "저한테도": "나한테도", "제게": "내게", "저하고": "나하고", "저와": "나와", "저보다": "나보다", "저만": "나만", "저희가": "우리가", "저희를": "우리를", "저희에게": "우리에게",
-    "전": "난", "절": "날", "저한텐": "나한텐", "저보단": "나보단", "저에겐": "나에겐", "제겐": "내겐" };
+    "전": "난", "절": "날", "저한텐": "나한텐", "저보단": "나보단", "저에겐": "나에겐", "제겐": "내겐", "저흰": "우린", "저흴": "우릴" };
   /* 전 / 절 are short for 저는 / 저를 only here; 전 남자친구 (ex), 전 세계 (whole), 전 먹어요 (jeon?), 절 구경 (temple) stay (2027-01-01) */
   var ME_VERB = /^(도와|도우|도왔|기다|사랑|좋아|싫어|믿|이해|부르|불러|불렀|초대|만나|만났|데려|데리|잊|잡|놀리|놀려|무시|칭찬|소개|깨우|깨워)/;
   function notMe(core, real, i) {
@@ -717,7 +718,8 @@
   /* 저 + these nouns is the demonstrative "that" (저 사람), not "I" */
   var DEM_NEXT = /^(사람|분|것|거|곳|쪽|집|건물|아이|애|남자|여자|친구|학생|책|차|산|나무|가게|식당|방|옷|강아지|고양이|하늘|위|아래|앞|뒤|옆|안|밖|때|날|길|문|건|게|정도|만큼|(가방|영화|신발|구두|모자|그림|사진|노래|카페|병원|은행|회사|선생님|아저씨|아주머니|아줌마|할머니|할아버지|의자|책상|컵|시계|우산|버스|택시|기차|자전거|비행기|자동차|꽃|별|드라마|간판|빵|케이크|치마|바지|셔츠)(은|는|이|가|도|만|만큼|보다|처럼)$|(가방|신발|구두|모자|시계|우산|케이크|치마|바지|셔츠)(을|를)$)/;
   var PRON_UP = { "나는": "저는", "나도": "저도", "내가": "제가", "나를": "저를", "나한테": "저한테", "나랑": "저랑", "나의": "저의", "내": "제", "난": "전", "나": "저",
-    "나에게": "저에게", "나에게는": "저에게는", "나에게도": "저에게도", "나한테는": "저한테는", "나한테도": "저한테도", "내게": "제게", "나하고": "저하고", "나보다": "저보다", "나만": "저만" }; /* not 나와: also "come out" */
+    "나에게": "저에게", "나에게는": "저에게는", "나에게도": "저에게도", "나한테는": "저한테는", "나한테도": "저한테도", "내게": "제게", "나하고": "저하고", "나보다": "저보다", "나만": "저만",
+    "날": "절", "나한텐": "저한텐", "나보단": "저보단", "나에겐": "저에겐", "내겐": "제겐" }; /* not 나와: also "come out" */
 
   /* ---------- Analysis ---------- */
   function splitParticle(core) {
@@ -2045,7 +2047,9 @@
   var TYPO_RX = [
     /* wrong short forms: one particle too many, or a letter off (2027-01-01) */
     [/^뭘[를을]$/, "뭘"], [/^난[은는]$/, "나는"], [/^넌[은는]$/, "너는"], [/^전는$/, "저는"], [/^([여거저])긴[은는]$/, "$1기는"], [/^([이그저])건[은는]$/, "$1건"], [/^([이그저])걸[을를]$/, "$1걸"],
-    [/^(.+)에선[은는]$/, "$1에서는"], [/^([이그])개$/, "$1게"], [/^모(해요?|했어요?|하세요)$/, "뭐 $1"], [/^(내|제|네|우리)꺼(예요|야|입니다)?$/, "$1 거$2"], [/^(내|제|네|우리)꺼에요$/, "$1 거예요"],
+    [/^(.+)에선[은는]$/, "$1에서는"], [/^([이그])개$/, "$1게"], [/^모(해요?|했어요?|하세요)$/, "뭐 $1"], [/^(내|제|네|우리|누구|친구|엄마|아빠|언니|오빠|누나|형|동생|선생님)꺼(예요|야|입니다)?$/, "$1 거$2"], [/^(내|제|네|우리|누구|친구|엄마|아빠|언니|오빠|누나|형|동생|선생님)꺼에요$/, "$1 거예요"],
+    [/^무얼[를을]$/, "무얼"], [/^(언제|어디|뭐|누구)던(지)?$/, "$1든$2"], [/^머든(지)?$/, "뭐든$1"], [/^모든지$/, "뭐든지"],
+    [/^니꺼(예요|야|입니다)?$/, "네 거$1"], [/^니꺼에요$/, "네 거예요"], [/^(내|제|네)께$/, "$1 게"], [/^[모머]라고(요?)$/, "뭐라고$1"], [/^(왜냐|그러|하|가|오|있으|없으|먹으|아니|좋으)믄$/, "$1면"],
     [/^칭[굴군](?=(랑|한테|한텐|하고|에게|들)$)/, "친구"], [/^맘애$/, "맘에"], [/^(주말|평일|아침|저녁|밤|나중|집|학교|회사|여름|겨울|봄|가을|한국)앤$/, "$1엔"], [/^(집|학교|회사|교실|한국|방)애선$/, "$1에선"],
     /* 2027-01-01, sentences in the Checks tab: 돼지가튼 사람 → 돼지 같은 */
     [/^(.+)가튼$/, "$1 같은"], [/^(초등|중|고등|대)?핵교(?=(가|는|를|에|에서|에서는|에는|도|로|랑|와|까지|부터|생.*)?$)/, "$1학교"], [/^공붜(?=(가|를|는|도|만|와|에|[하해했한할합].*)?$)/, "공부"], [/^요춍(?=(을|이|은|서.*|[하해했한할합드].*)?$)/, "요청"],
@@ -2131,11 +2135,27 @@
     return t;
   }
   /* null or { word, conf }: runs before the other rules, so particles, tense and tone are judged on the right word */
+  var shortSet = null;
+  function shortNoun(n) {
+    if (!shortSet) { shortSet = {}; TYPO_WORDS.concat(Object.keys(FR_THING), "우리 저희 너희 누구 어디 여기 거기 저기 이제 어제 요새 아까 언니 오빠 누나 엄마 아빠 이야기 얘기".split(" ")).forEach(function (w) { shortSet[w] = 1; }); delete shortSet["오이"]; }
+    return Object.prototype.hasOwnProperty.call(shortSet, n);
+  }
   function typoFix(core, next, prev, prev2) {
     var i, r, out, m, p = prev || "";
     /* wrong short forms (2027-01-01): 절를 도와주세요 → 저를, 멀 먹어요 → 뭘 */
     if (/^(절|날|널)를$/.test(core) && ME_VERB.test(next || "")) return { word: { "절": "저를", "날": "나를", "널": "너를" }[core.charAt(0)], conf: "high" };
-    if (/^[멀머모]$/.test(core) && /^(먹|마셔|마시|마셨|해요?$|하세요$|했어|하고$|하는|봐요?$|봤|샀|살 |좋아하|좋아해|배워|배우|읽|만들)/.test(next || "")) return { word: core === "멀" ? "뭘" : "뭐", conf: "high" };
+    if (/^[멀머모몰]$/.test(core) && /^(먹|마셔|마시|마셨|해요?$|하세요$|했어|하고$|하는|봐요?$|봤|샀|살 |좋아하|좋아해|배워|배우|읽|만들)/.test(next || "")) return { word: /[멀몰]/.test(core) ? "뭘" : "뭐", conf: "high" };
+    if ((m = core.match(/^(.*[가-힣])서요$/)) && parts(last(m[1])).jong === JONG_SS) return { word: m[1] + "어요", conf: "high" }; /* 만났서요 */
+    /* one particle too many after a short form: 노랠를 → 노래를, 언닌는 → 언니는, 학교엔는 → 학교에는, 어젠은 → 어제는 (2027-01-01) */
+    if ((m = core.match(/^(.+)(를|는|은)$/)) && m[1].length > 1) {
+      var sl = parts(last(m[1])).jong, sb = m[1].slice(0, -1) + withJong(last(m[1]), 0);
+      if (sl === JONG_N && m[2] !== "를" && /(에|한테|에게|에서|부터|까지|보다|께|께서|으로)$/.test(sb) && (sb.length > 2 || /에$/.test(sb))) return { word: sb + "는", conf: "high" };
+      if (sl === JONG_N && m[2] === "은" && /^(어제|이제|요새|아까|그제|언제|우리|저희|너희)$/.test(sb)) return { word: sb + "는", conf: "high" };
+      if ((sl === JONG_N && m[2] === "는" || sl === JONG_L && m[2] === "를") && !shortNoun(m[1]) && shortNoun(sb)) return { word: sb + m[2], conf: "high" };
+    }
+    /* 먹을께 없어요, 할게 많아요 → 먹을 게, 할 게; 내께 → 내 게 (연락할게요 stays) */
+    if ((m = core.match(/^(.+)[께게]$/)) && parts(last(m[1])).jong === JONG_L && /^(있|없|많|너무|아직|정말|아무것도|하나도|뭐예|뭐가|뭐야)/.test(next || "")) return { word: m[1] + " 게", conf: "high" };
+    if (/^[깨께]$/.test(core) && parts(last(p || "가")).jong === JONG_L && /^(있|없|많|너무|아직|뭐)/.test(next || "")) return { word: "게", conf: "high" };
     if (/^[밎몆떄]$/.test(core)) return { word: { "밎": "및", "몆": "몇", "떄": "때" }[core], conf: "high" };
     /* 만났엉ㅅ → 만났어: a stray letter typed after 엉 (만났엉ㅋㅋ, ㅎㅎ are chat style and stay) (2027-01-01) */
     if ((m = core.match(/^([가-힣]*[가-힣])엉[ㄱ-ㅊㅌㅍ]+$/)) && parts(last(m[1])).jong === JONG_SS) return { word: m[1] + "어", conf: "high" };
@@ -3901,7 +3921,7 @@
       if (from === "plain" && to !== "formal" && to !== "polite") map = null;
       if (map) real.slice(0, -1).forEach(function (w, wi) {
         if (w.fix || !map.hasOwnProperty(w.core)) return;
-        if (map === PRON_DOWN && notMe(w.core, real, wi)) return;
+        if (map === PRON_DOWN && notMe(w.core, real, wi) || w.core === "날" && (!ME_VERB.test((real[wi + 1] || {}).core || "") || /^잡/.test((real[wi + 1] || {}).core || "") || wi > 0 && !/[.!?,]/.test(real[wi - 1].punct || "") && !/^(왜|꼭|좀|제발|또|더|항상|그럼|근데|너는|넌|네가|누가|아무도|친구가|엄마가|아빠가)$/.test(real[wi - 1].core))) return; /* 어느 날 잡지에서, 좋은 날 만나 = day */
         if (w.core === "저" && DEM_NEXT.test((real[wi + 1] || {}).core || "") && !/^(학생|남자|여자)(이에요|예요|입니다)$/.test(real[wi + 1].core)) return; /* 저 가방 = that bag (나 가방 ✕) (2026-12-23) */
         if (w.core === "내" && /^(주세|주시|주셨|주십|주었|줬|줘|드리|드렸|드릴)/.test((real[wi + 1] || {}).core || "")) return; /* 숙제를 내 주셨어요 = 내다 (2026-12-29) */
         var r = map[w.core];
@@ -4119,6 +4139,9 @@
       if (!nw && /더라$/.test(base) && (target === "polite" || target === "formal")) nw = base + "고요"; /* 맛있더라 → 맛있더라고요 (2026-12-30) */
       if (!nw && target === "casual" && /더라고요$/.test(base)) nw = base.slice(0, -2);
       if (!nw && target === "casual" && /(에서|에게|한테|서|에|글쎄|진짜|정말)요$/.test(base)) nw = base.slice(0, -1);
+      /* 비가 온대요 ↔ 온대, 맛있대 → 맛있대요 (what someone said); 군대·침대·무대 are nouns (2027-01-01) */
+      if (!nw && target === "casual" && SAID.test(base.replace(/요$/, "")) && /대요$/.test(base)) nw = base.slice(0, -1);
+      if (!nw && target === "polite" && /대$/.test(base) && SAID.test(base)) nw = base + "요";
       /* 힘들어요 → 힘들어: going down to 반말 only drops 요, no stem needed (듣/들 can't be told apart). */
       if (!nw && target === "casual" && !jiPast && /[아어워해와봐줘셔켜려혀]요$/.test(base)) nw = base.slice(0, -1);
       if (nw && nw !== base) {

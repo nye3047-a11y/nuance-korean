@@ -733,6 +733,7 @@
   function verbShape(stem, p, next) {
     if (p === "이" && /^(깨끗|따뜻|반듯|버젓|느긋|틈틈|곰곰|일일|겹겹|나날|많)$/.test(stem)) return "adv";
     if (!next) return null;
+    if (p === "을") return stem !== "남" && stem !== "검" && (EUN_STEM.test(stem) || stem === "있" || stem === "없") ? "end" : null; /* 먹을 곳 */
     if (p === "은") return EUN_STEM.test(stem) ? "end" : null;
     if (p === "도") return !/[국랑본일스]어$/.test(stem) && /[가-힣](어|아|여|해|와|워|봐|줘)$|^(가|와|자|사|해|봐|써|타)$/.test(stem) && /^(돼|되|됩|될|괜찮|좋)/.test(next) ? "end" : null;
     if (p !== "는") return null;
@@ -4293,7 +4294,22 @@
   }
   /* a third person as topic: 형은 내일 와요 (오늘은 is a time) */
   function topic0(cs) { return cs.some(function (x) { return x.length > 1 && /[은는]$/.test(x) && !/^(오늘은|내일은|지금은|이번에는|다음에는|주는|주에는|우리는|주말에는)$/.test(x) && splitParticle(x) && splitParticle(x).p !== undefined; }); }
-  var api = { analyze: analyze, setAsk: setAsk, whenForms: whenForms, setBlocked: setBlocked, changedWords: changedWords, cardFits: cardFits, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
+  /* For js/particle.js: what the FR table knows about a word → { stems, groups: {obj:1 …}, n: it stands before a noun (읽는) }, or null. */
+  function verbInfo(word) {
+    if (!frWords) frWords = frForms();
+    var has = Object.prototype.hasOwnProperty, w = has.call(frWords, word) ? word : word.replace(/^(안|못)(?=.)/, "");
+    if (!has.call(frWords, w)) return null;
+    var o = { stems: [], groups: {}, n: true };
+    frWords[w].forEach(function (x) {
+      if (x.k !== "n" && x.k !== "ul" && x.k !== "after" && x.k !== "when") o.n = false;
+      if (o.stems.indexOf(x.st) >= 0) return;
+      o.stems.push(x.st);
+      Object.keys(FR).forEach(function (g) { if ((" " + FR[g] + " ").indexOf(" " + x.st + " ") >= 0) o.groups[g] = 1; });
+    });
+    return o;
+  }
+  function isThing(n) { return Object.prototype.hasOwnProperty.call(FR_THING, n); }
+  var api = { analyze: analyze, verbInfo: verbInfo, isThing: isThing, setAsk: setAsk, whenForms: whenForms, setBlocked: setBlocked, changedWords: changedWords, cardFits: cardFits, typoFix: typoFix, typoTable: function () { typoFix("가나"); return typoTable; }, oddForm: oddForm, setLearned: setLearned, speechLevel: speechLevel, parsePredicate: parsePredicate, renderLevel: renderLevel, pastStem: pastStem, adjNde: adjNde, toNikka: toNikka, readSituation: readSituation };
   if (typeof module === "object" && module.exports) module.exports = api;
   else { root.JE = root.JE || {}; root.JE.analyzer = api; }
 })(this);

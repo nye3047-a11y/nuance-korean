@@ -1909,13 +1909,13 @@
     var M = {
       en: { countObj: function (w, r) { return q1(w, r) + "with a number and a counter (세 개를), 을/를 goes on the counter only. Say 사과 세 개를, not 사과를 세 개를."; },
             pastSeo: function (w, r) { return q1(w, r) + "-아/어서 never takes the past tense. The last verb shows the tense (피곤해서 잤어요, not 피곤했어서)."; },
-            honThing: function (w, r) { return q1(w, r) + "-(으)시- honours a person, not a thing. The coffee is the subject here, so use the plain form even when you speak politely."; } },
+            honThing: function (w, r) { return q1(w, r) + "-(으)시- honours a person, not a thing. Here a thing (the coffee, the order) is the subject, so use the plain form even when you speak politely."; } },
       ja: { countObj: function (w, r) { return q2(w, r) + "数と助数詞（세 개를）があるときは、을/를 は助数詞にだけ付けます。사과를 세 개를 ではなく 사과 세 개를 です。"; },
             pastSeo: function (w, r) { return q2(w, r) + "-아/어서 は過去形になりません。時制は最後の動詞で表します（피곤했어서 ではなく 피곤해서 잤어요）。"; },
-            honThing: function (w, r) { return q2(w, r) + "-(으)시- は人を高める表現で、物には使いません。主語はコーヒーなので、丁寧に話すときも普通の形を使います。"; } },
+            honThing: function (w, r) { return q2(w, r) + "-(으)시- は人を高める表現で、物には使いません。主語はコーヒーや注文などの物なので、丁寧に話すときも普通の形を使います。"; } },
       zh: { countObj: function (w, r) { return q3(w, r) + "有数字和量词（세 개를）时，을/를 只加在量词后面。说 사과 세 개를，不说 사과를 세 개를。"; },
             pastSeo: function (w, r) { return q3(w, r) + "-아/어서 不能用过去式。时态由最后的动词表示（说 피곤해서 잤어요，不说 피곤했어서）。"; },
-            honThing: function (w, r) { return q3(w, r) + "-(으)시- 用来尊敬人，不用于事物。这里的主语是咖啡，所以即使说话礼貌也用普通形式。"; } }
+            honThing: function (w, r) { return q3(w, r) + "-(으)시- 用来尊敬人，不用于事物。这里的主语是咖啡、订单等事物，所以即使说话礼貌也用普通形式。"; } }
     };
     ["en", "ja", "zh"].forEach(function (l) { Object.keys(M[l]).forEach(function (k) { I18N[l].msg[k] = M[l][k]; }); });
   })();
@@ -2171,6 +2171,8 @@
             lDrop: function (w, r) { return q1(w, r) + "a verb stem ending in ㄹ drops 으: 놀 + -(으)ㄹ지 → 놀지, 만들 + -(으)ㄹ 거예요 → 만들 거예요."; },
             ryeomyeon: function (w, r) { return q1(w, r) + "\"you must not\" is -(으)면 안 되다: 먹으면 안 돼요. -(으)려면 means \"if you want to\"."; },
             endPart: function (w, r) { return q1(w, r) + "the sentence already ends here. A particle goes after a noun, not after an ending like -요 or -니다."; },
+            selfSsi: function (w, r) { return q1(w, r) + "you don’t add 씨 or 님 to your own name. They show respect to other people."; },
+            thingSi: function (w, r) { return q1(w, r) + "계시다 is for a person who is somewhere (선생님이 계세요). For a thing that a person has, such as time or a question, use 있으시다."; },
             whenNoun: function (w, r) { return q1(w, r) + "a noun goes straight before 때, with no 을/를: 방학 때, 생일 때."; },
             becauseN: function (w, r) { return q1(w, r) + "a noun goes straight before 때문: 해물 때문이에요, with no 을/를."; },
             yeotda: function (w, r) { return q1(w, r) + "after a noun ending in a vowel, 이었 is shortened to 였: 콘서트였다, 의사였어요."; },
@@ -2338,6 +2340,8 @@
             lDrop: function (w, r) { return q2(w, r) + "ㄹ語幹の動詞は 으 が付きません：놀지、만들 거예요。"; },
             ryeomyeon: function (w, r) { return q2(w, r) + "「〜してはいけない」は -(으)면 안 되다 です：먹으면 안 돼요。-(으)려면 は「〜しようとするなら」。"; },
             endPart: function (w, r) { return q2(w, r) + "文はここで終わっています。助詞は名詞の後に付け、-요 や -니다 などの語尾の後には付けません。"; },
+            selfSsi: function (w, r) { return q2(w, r) + "自分の名前には 씨 や 님 を付けません。相手を高める言葉です。"; },
+            thingSi: function (w, r) { return q2(w, r) + "계시다 は「人がいる」ときの言葉です（선생님이 계세요）。時間や質問など、人が持っているものには 있으시다 を使います。"; },
             whenNoun: function (w, r) { return q2(w, r) + "名詞は 을/를 を付けずに 때 の前に置きます：방학 때、생일 때。"; },
             becauseN: function (w, r) { return q2(w, r) + "名詞は 을/를 を付けずに 때문 の前に置きます：해물 때문이에요。"; },
             yeotda: function (w, r) { return q2(w, r) + "母音で終わる名詞の後では 이었 は 였 に縮めます：콘서트였다、의사였어요。"; },
@@ -2505,6 +2509,8 @@
             lDrop: function (w, r) { return q3(w, r) + "词干以 ㄹ 结尾的动词不加 으：놀지、만들 거예요。"; },
             ryeomyeon: function (w, r) { return q3(w, r) + "“不可以……”用 -(으)면 안 되다：먹으면 안 돼요。-(으)려면 是“如果想要……”。"; },
             endPart: function (w, r) { return q3(w, r) + "句子到这里已经结束。助词接在名词后面，不接在 -요、-니다 这类词尾后面。"; },
+            selfSsi: function (w, r) { return q3(w, r) + "自己的名字后面不加 씨 或 님，它们用来尊敬别人。"; },
+            thingSi: function (w, r) { return q3(w, r) + "계시다 用于“人在某处”（선생님이 계세요）。时间、问题等人所拥有的事物用 있으시다。"; },
             whenNoun: function (w, r) { return q3(w, r) + "名词直接放在 때 前面，不加 을/를：방학 때、생일 때。"; },
             becauseN: function (w, r) { return q3(w, r) + "名词直接放在 때문 前面，不加 을/를：해물 때문이에요。"; },
             yeotda: function (w, r) { return q3(w, r) + "以元音结尾的名词后面，이었 缩成 였：콘서트였다、의사였어요。"; },

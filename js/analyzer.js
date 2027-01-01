@@ -154,9 +154,13 @@
   /* Counts and counters (사과 세 개를) */
   var COUNT_WORDS = /^([0-9]+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|스무|몇|여러)$/;
   /* Things that must not get -(으)시- (커피가 나오셨습니다 ✕) and the plain forms */
-  var THINGS = /^(커피|음료|음식|주문|주문하신 ?메뉴|메뉴|물건|택배|가격|사이즈|영수증|계산|자리|라떼|케이크|요리|상품|제품)$/;
+  var THINGS = /^(커피|음료|음식|주문|주문하신 ?메뉴|메뉴|물건|택배|가격|사이즈|영수증|계산|자리|라떼|케이크|요리|상품|제품|아메리카노|카푸치노|에스프레소|[가-힣]+라떼|녹차|주스|빵|피자|치킨|햄버거|스테이크|냉면|국수|김밥|[가-힣]*(볶음밥|비빔밥|찌개))$/;
   var HON_THING = { "나오셨습니다": "나왔습니다", "나오셨어요": "나왔어요", "나오세요": "나와요", "나오십니다": "나옵니다",
     "되셨습니다": "됐습니다", "되셨어요": "됐어요", "되세요": "돼요", "되십니다": "됩니다" };
+
+  /* 시간이 계세요? → 있으세요? (2027-01-01): 계시다 is for a person who is somewhere; a thing someone has takes 있으시다 */
+  var HAVE_THING = /^(시간|질문|약속|문제|일정|계획|관심|여유|볼일|용무|예약|회의|수업|경험|취미|고민|걱정|의견|생각|말씀|돈|카드|쿠폰|표|티켓|우산|펜|영수증|명함|여권|신분증|점)$/;
+  function notStay(v) { var m = v.match(/^계(세요|시[가-힣]*|십니[가-힣]+|신[가-힣]*|셔[가-힣]*|셨[가-힣]+|실[가-힣]*)$/); return m ? "있으" + m[1].replace(/^시는/, "신") : null; }
 
   /* Places + an action verb → 에서 (학교에 공부해요 → 학교에서 공부해요) */
   var PLACES = /^(학교|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|방|교실|헬스장|체육관|백화점|은행|병원|학원|편의점|마트|영화관|회의실|사무실|부엌|기숙사|한국|서울|부산|일본|중국|미국|바다|호텔|공항|요가원|스튜디오|소파|침대|거실|안방|[가-힣]{2,}역)$/;
@@ -2610,6 +2614,7 @@
     var out = [];
     a.orig.forEach(function (o, k) {
       var was = bare(tokenText(o)), now = bare(tokenText(a.fixed[k]));
+      if (/(씨|님)(예요|에요|이에요|입니다|이야|야|라고|이라고)$/.test(was) && /(예요|이에요|입니다|야|라고)$/.test(now)) return; /* selfSsi: a foreign name (응우옌이에요) is not in the dictionary */
       if (was && now && was !== now && !/\s/.test(was + now)) out.push({ at: k, was: was, now: now });
     });
     return out;
@@ -2993,11 +2998,31 @@
     /* a word that can only belong to the same clause: noun + particle, adverb, 만나서 / 가서 */
     function inClause(x) { return (!!x.particle && !/^(의|은|는)$/.test(x.particle.p)) || /^(저는|나는|저도|나도|제가|내가|우리는)$/.test(x.core) || ADVERBS.test(x.core) || /^(같이|함께|혼자|갑자기|계속|일찍|늦게|만나서|가서|와서)$/.test(x.core); }
     function borrow(c) { for (var b = 0; b < BORROW.length; b++) if (BORROW[b][0].test(c)) return c.replace(BORROW[b][0], BORROW[b][1]); return null; }
+    /* the words before a name: 제 이름은 = sure, 저는 = ask; a name may have two words (사라 존슨) */
+    function ownName(k) {
+      if (k > 0 && /^[가-힣]{1,4}$/.test(real[k].core) && !real[k].particle && !real[k].punct) k--;
+      if (/^이름(은|이)$/.test(real[k].core) && k > 0 && /^(제|내)$/.test(real[k - 1].core)) return "high";
+      return /^(저는|전|나는|난)$/.test(real[k].core) && (k === 0 || /[.,!?…]/.test(real[k - 1].punct || "")) ? "low" : null;
+    }
+    function nameTail(name, t) { var f = hasFinal(last(name)); return /예요|에요/.test(t) ? (f ? "이에요" : "예요") : /라고/.test(t) ? (f ? "이라고" : "라고") : /야$/.test(t) ? (f ? "이야" : "야") : t; }
     real.forEach(function (w, i) {
       var n = real[i + 1], m;
       if (w.fix || !w.core) return;
+      if (i && (m = w.core.match(/^([가-힣]{2,})씨(예요|에요|이에요|입니다|이야|야|라고|이라고)$/)) && !/(아저|날|글|솜|말|마음|맘|불|아가)씨/.test(w.core) && ownName(i - 1)) {
+        var nm = m[1] + nameTail(m[1], m[2]); setIssue(w, [{ t: w.core, c: "bad" }], nm, [{ t: nm, c: "ok" }], { rule: "selfSsi", card: null, conf: ownName(i - 1) }); w.spell = true; return;
+      }
       if ((m = w.core.match(/^빌려(받.+)$/)) && borrow(m[1])) { setIssue(w, [{ t: w.core, c: "bad" }], borrow(m[1]), [{ t: borrow(m[1]), c: "ok" }], { rule: "borrowOnce", card: null, conf: "high" }); w.spell = true; return; }
       if (!n || n.fix || w.punct) return;
+      /* 제 이름은 김민수 씨예요 → 김민수예요 (2027-01-01): no 씨 / 님 on your own name. 저는 민수 씨예요 is only asked about. */
+      if ((m = n.core.match(/^(?:씨|님)(예요|에요|이에요|입니다|이야|야|라고|이라고)$/)) && i >= 1 && /^[가-힣]{2,}$/.test(w.core) && !w.particle && ownName(i - 1) && (i + 2 === real.length || /[.!?…]/.test(n.punct || "") || /라고$/.test(m[1])))
+        return joinTwo(i, w.core + nameTail(w.core, m[1]), { rule: "selfSsi", card: null, conf: ownName(i - 1) }, true);
+      /* 선생님, 시간이 계세요? → 있으세요?; 질문이 안 계세요? → 없으세요? (2027-01-01) */
+      var hv = (w.core.match(/^([가-힣]+)(이|가|은|는|도)$/) || [])[1];
+      if ((hv && HAVE_THING.test(hv)) || (/^(시간|질문|약속)$/.test(w.core) && /^(계(세요|십니까|신가요|셨어요|셨나요)|혹시|지금)$/.test(n.core))) {
+        if (n.core === "안" && real[i + 2] && !real[i + 2].fix && notStay(real[i + 2].core)) { joinTwo(i + 1, notStay(real[i + 2].core).replace(/^있/, "없"), { rule: "thingSi", card: null, conf: "high" }, true); return; }
+        var hn = /^(혹시|지금|좀|많이|더|또|오늘|내일)$/.test(n.core) && real[i + 2] && !n.punct ? real[i + 2] : n, hr = hn.fix ? null : notStay(hn.core);
+        if (hr) { setIssue(hn, [{ t: hn.core, c: "bad" }], hr, [{ t: hr, c: "ok" }], { rule: "thingSi", card: null, conf: "high" }); hn.spell = true; return; }
+      }
       /* 돈을 빌려 받았어요 → 빌렸어요 */
       /* 열 살 있어요 → 열 살이에요; 저는 미국 사람 있어요 → 사람이에요 (2026-12-29) */
       if (NOT_IS.hasOwnProperty(n.core) && i && ((/^살이?$/.test(w.core) && (/^(한|두|세|네|다섯|여섯|일곱|여덟|아홉|(열|스물|서른|마흔|쉰)(한|두|세|네|다섯|여섯|일곱|여덟|아홉)?|스무|몇|\d+)$/.test(real[i - 1].core))) ||
@@ -3672,13 +3697,17 @@
       setIssue(w, [{ t: st6 }, { t: w.particle.p, c: "bad" }], st6, [{ t: st6 }], { rule: "countObj", card: "eul-reul", conf: "high" });
     });
 
-    /* 커피가 나오셨습니다 → 나왔습니다: -(으)시- honours people, not things (2026-12-02 Reddit 40) */
-    if (lastReal && !lastReal.fix && HON_THING[lastReal.core] && real.some(function (w) {
-      return w.particle && (w.particle.p === "이" || w.particle.p === "가") && THINGS.test(w.particle.stem);
-    })) {
-      var ht = HON_THING[lastReal.core];
-      setIssue(lastReal, [{ t: lastReal.core, c: "bad" }], ht, [{ t: ht, c: "ok" }], { rule: "honThing", card: null, conf: "high" }); lastReal.spell = true;
-    }
+    /* 커피가 나오셨습니다 → 나왔습니다: -(으)시- honours people, not things (2026-12-02 Reddit 40).
+       2027-01-01: also without 이/가 (커피 나오셨습니다), and when another sentence or 손님 follows */
+    real.forEach(function (w, i) {
+      var ht = HON_THING.hasOwnProperty(w.core) ? HON_THING[w.core] : null, k, hit = false, nx = real[i + 1], x;
+      if (!ht || w.fix || !(i === real.length - 1 || /[.!?…]/.test(w.punct || "") || (/^(손님|고객님)$/.test(nx.core) && (i + 2 === real.length || /[.!?…]/.test(nx.punct || ""))))) return;
+      for (k = i - 1; k >= 0 && !/[.!?…]/.test(real[k].punct || ""); k--) { x = real[k]; if (x.particle && (x.particle.p === "이" || x.particle.p === "가") && THINGS.test(x.particle.stem)) hit = true; }
+      k = i - 1; if (k > 0 && /^(잔|개|그릇|판|인분|세트|접시|조각)$/.test(real[k].core)) k -= 2; else if (k >= 0 && /^(다|모두)$/.test(real[k].core)) k--;
+      if (!hit && k >= 0 && !/[.!?…]/.test(real[k].punct || "") && (/^나/.test(w.core) ? THINGS : /^(주문|계산)$/).test(real[k].core)) hit = true;
+      if (!hit) return;
+      setIssue(w, [{ t: w.core, c: "bad" }], ht, [{ t: ht, c: "ok" }], { rule: "honThing", card: null, conf: "high" }); w.spell = true;
+    });
 
     /* 버스를 타서 갔어요 → 타고 (a vehicle you ride to get there takes -고) */
     real.forEach(function (w, i) {

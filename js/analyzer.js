@@ -739,6 +739,7 @@
   var EUN_STEM = /^(많|좋|같|높|낮|짧|얇|젊|넓|좁|싫|붉|밝|맑|늙|굵|검|깊|옳|옅|읽|먹|앉|찾|씻|닫|받|놓|넣|않|괜찮|작|적|귀찮|점잖|수많|똑같|싶|얻|남|닮|찍|잃|맞|낳|믿|맡|겪|쌓|넘|붙|낡|끓|젖|썩|굶)$/;
   function verbShape(stem, p, next) {
     if (p === "이" && /^(깨끗|따뜻|반듯|버젓|느긋|틈틈|곰곰|일일|겹겹|나날|많)$/.test(stem)) return "adv";
+    if (p === "하고") return isVerbStem(stem + "하") || isDescriptive(stem + "하") ? "end" : null; /* 구경하고 싶어요, 조용하고: 하다, not 친구하고 */
     if (!next) return null;
     if (p === "을") return stem !== "남" && stem !== "검" && (EUN_STEM.test(stem) || stem === "있" || stem === "없") ? "end" : null; /* 먹을 곳 */
     if (p === "은") return EUN_STEM.test(stem) ? "end" : null;

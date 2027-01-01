@@ -10,7 +10,7 @@ var ANIMAL=/^(강아지|고양이|개|새|동물|돼지|닭|곰|호랑이|토끼
 function join(noun,k){
  if(k==="subj"){if(noun==="저")return "제가";if(noun==="나")return "내가";if(noun==="너")return "네가"}
  var c=(noun.charCodeAt(noun.length-1)-44032)%28,f=D[k];return noun+(c&&!(k==="ro"&&c===8)?f[0]:f[1])}
-var PLACE=/(학교|대학|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|교실|백화점|은행|병원|학원|편의점|마트|영화관|극장|미술관|박물관|체육관|헬스장|수영장|노래방|사무실|부엌|거실|기숙사|한국|서울|부산|제주도|일본|중국|미국|베트남|태국|고향|시골|도시|바다|산|호텔|공항|역|정류장|약국|빵집|서점|우체국|시청|구청|경찰서|주유소|대사관|박람회장|운동장|터미널|바닷가|해변|섬|교회|동네|휴게실|놀이터|헬스클럽|곳|거기|여기|저기|밖)$/;
+var PLACE=/(학교|대학|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|교실|백화점|은행|병원|학원|편의점|마트|영화관|극장|미술관|박물관|체육관|헬스장|수영장|노래방|사무실|부엌|거실|기숙사|한국|서울|부산|제주도|일본|중국|미국|베트남|태국|고향|시골|도시|바다|산|호텔|공항|역|정류장|약국|빵집|서점|치과|내과|안과|한의원|대학원|유치원|우체국|시청|구청|경찰서|주유소|대사관|박람회장|운동장|터미널|바닷가|해변|섬|교회|동네|휴게실|놀이터|헬스클럽|곳|거기|여기|저기|밖)$/;
 var NOT_PLACE=/^(등산|계산|우산|재산|예산|부산물|해산|생산|지역|번역|통역|무역|음악|모집|편집|수집|고집|특집)$/;
 /* a word between the particle and the verb that is another verb we do not know: then only 은/는 ↔ 이/가 */
 var OTHER_VERB=/(다고|라고|냐고|자고|기|기는|기도|는지|을지|고|지만|는데|은데|러|려고|수록|더니|아서|어서|해서|[해워와어아])$/,NOT_VERB=/(국어|영어|일본어|외국어|언어|단어|보고서|매우|아주|드라마를)$/;
@@ -25,6 +25,8 @@ var NOT_GO=/^(가르|가르|가지|가져|가까|가깝|가장|가능|가끔|가
 var BE=/^(있|없|계시|계세|계셨|계십)/,COPULA=/(이에요|예요|입니다|이었|였어|였습|이다|이야|아니에요|아닙니다|아니야|아니다)/;
 var PART=/[가-힣](은|는|이|가|을|를|에|에서|에게|한테|께|께서|으로|로|도|만|까지|부터|보다|하고|랑|와|과|의|마다)$/;
 var LINK=/[가-힣](면|니까|다가|서|려고|으러|자마자|때문에|때)$/;
+function jong(w){var c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172?c%28:-1}
+var WALK=/^(걸어요|걸어서|걸었|걷|산책|뛰|달리|달려|달렸)/;
 function clean(w){return w.replace(/[^가-힣A-Za-z0-9]/g,"")}
 function info(w){return JE.analyzer&&JE.analyzer.verbInfo?JE.analyzer.verbInfo(w):null}
 /* The verb the particle belongs to: the first verb after it; a topic or 도 skips verbs that stand before a noun (제가 만든 것).
@@ -32,8 +34,8 @@ function info(w){return JE.analyzer&&JE.analyzer.verbInfo?JE.analyzer.verbInfo(w
 function verbOf(text,to,whole){
  var l=(text.slice(to).match(/^[^.?!\n]*/)[0]).trim().split(/\s+/).map(clean).filter(Boolean),seen=[];
  for(var i=0;i<l.length;i++){
-  var w=l[i],next=l[i+1]||"",v=info(w),bare=w.replace(/^(안|못)(?=.)/,""),last=i===l.length-1;
-  var known=v||TAKES.test(w)||TAKES.test(bare)||GO.test(w)&&!NOT_GO.test(w)||BE.test(w)||COPULA.test(w)||last||LINK.test(w)&&!/(에서|에게서|한테서|께서)$/.test(w);
+  var w=l[i],next=l[i+1]||"",v=info(w),bare=w.replace(/^(안|못)(?=.)/,""),last=i===l.length-1,when=!whole&&(/^때(는|마다|도)?$/.test(next)&&jong(w)===8||/^전에/.test(next)&&/기$/.test(w)||/^(후|뒤|다음)에/.test(next)&&jong(w)===4); /* 길을 건널 때 */
+  var known=v||when||TAKES.test(w)||TAKES.test(bare)||GO.test(w)&&!NOT_GO.test(w)||BE.test(w)||COPULA.test(w)||last||LINK.test(w)&&!/(에서|에게서|한테서|께서)$/.test(w);
   if(!known||/^(안|못|잘|더|좀|꼭|다|또|매일|같이|많이|일찍|늦게|정말|너무|아주|참|제일|가장|자주|항상|때)$/.test(w)||!last&&!v&&PART.test(w)&&!BE.test(w)&&!/(는|은|면서|와|서)$/.test(w)||JE.analyzer&&JE.analyzer.isThing&&JE.analyzer.isThing(w)&&!last){seen.push(w);continue}
   var n=!last&&(v?v.n:/[는은을]$/.test(w))&&!/^(거|것 같|수|적|생각|예정|계획|것이에요|것입)/.test(next)&&!/^(거|겁|게)/.test(next);
   if(n&&whole||!v&&!last&&/[은을는]$/.test(w)&&!BE.test(w)&&!TAKES.test(w)&&!GO.test(w)){seen.push(w);continue}
@@ -73,6 +75,7 @@ function choices(k,noun,v,l){
   if(!v.clear)return o;
   if(v.want&&!who&&!/여행|유학|구경/.test(noun)&&/^(먹|마시|보고|듣|사고|하고|갖|배우)/.test(v.w))o.push("subj");
   if(place&&v.go)o.push("e");
+  if(place&&WALK.test(v.w))o.push("eseo");
   if(RIDE.test(noun)&&/^(타|탔|탑)/.test(v.w))o.push("e");
   if(who&&(g.to||g.give)&&!/^(기다|찾|데려)/.test(v.w))o.push("ege");
   if(who&&(g.along||/^(만나|만났|만납)/.test(v.w)))o.push("wa");
@@ -87,7 +90,7 @@ function choices(k,noun,v,l){
   return o}
  if(k==="eseo"){
   if(who||time||v.n&&!g.live||l.some(function(w){return /까지$/.test(w)||PLACE.test(w.replace(/에$/,""))&&/에$/.test(w)}))return [];
-  if(place){if(v.go||v.be&&!spot||g.at||g.live&&!obj0)o.push("e");if(v.go&&!spot&&!/^다/.test(v.w))o.push("ro")}return o}
+  if(place){if(v.go||v.be&&!spot||g.at||g.live&&!obj0)o.push("e");if(v.go&&!spot&&!/^다/.test(v.w))o.push("ro");if(!obj0&&!spot&&WALK.test(v.w)&&!/^(산책|뛰)/.test(v.w))o.push("obj")}return o}
  if(k==="ro"){
   if(place&&v.go&&!/(길|거리)$/.test(noun))return came&&!spot?["e","eseo"]:["e"];
   if(/(국어|영어|일본어|중국어|외국어)$/.test(noun)&&!obj0&&/^(말하|말해|말했)/.test(v.w))return ["obj"];return []}

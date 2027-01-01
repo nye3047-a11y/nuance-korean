@@ -28,9 +28,9 @@
     { text: "오늘 요가를 했어요.", preset: "diary", by: "Adelin", at: "2026-11-25" },
     /* 2026-11-30: 테스트용 문장 100선 → Test review tab, judged by Adelin. answer = the teacher's sentence (shown with ✅ when this exact sentence is checked with no situation). */
     { text: "어제 산 책이 아주 재미있는데 다 읽었어요.", preset: null, answer: "어제 산 책이 아주 재미있어서 다 읽었어요.", by: "Adelin", at: "2026-11-30", src: "test100 #7" },
-    { text: "동생은 방에서 자고 있는데 깨우지 마세요.", preset: null, answer: "동생이 방에서 자고 있어서 깨우지 마세요.", by: "Adelin", at: "2026-11-30", src: "test100 #8" },
-    /* The teacher's own sentence for #8: the reason rule would change 있어서 + 마세요 to 있으니까. */
-    { text: "동생이 방에서 자고 있어서 깨우지 마세요.", preset: null, answer: "동생이 방에서 자고 있어서 깨우지 마세요.", by: "Adelin", at: "2026-11-30", src: "test100 #8 answer" },
+    { text: "동생은 방에서 자고 있는데 깨우지 마세요.", preset: null, answer: "동생이 방에서 자고 있으니까 깨우지 마세요.", by: "Adelin", at: "2026-11-30", src: "test100 #8" },
+    /* 2027-01-01 (owner): -(으)니까 before -지 마세요 too, so 있어서 became 있으니까 in both. */
+    { text: "동생이 방에서 자고 있어서 깨우지 마세요.", preset: null, answer: "동생이 방에서 자고 있으니까 깨우지 마세요.", by: "Adelin", at: "2026-11-30", src: "test100 #8 answer" },
     { text: "친구한테 선물을 받았어요, 그래서 기분이 좋았는데.", preset: null, answer: "친구한테 선물을 받았어요, 그래서 기분이 좋았는데.", by: "Adelin", at: "2026-11-30", src: "test100 #13" },
     { text: "어제 밤에 늦게 자서 오늘 아침에 일찍 일어나세요.", preset: null, answer: "어젯밤에 늦게 잤지만 오늘 아침은 일찍 일어나세요.", by: "Adelin", at: "2026-11-30", src: "test100 #16" },
     { text: "한국어 공부가 재미있는데 매일 공부해요.", preset: null, answer: "한국어 공부가 재미있어서 매일 공부해요.", by: "Adelin", at: "2026-11-30", src: "test100 #17" },

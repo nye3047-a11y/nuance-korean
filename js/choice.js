@@ -46,6 +46,7 @@ W.pick=function(w,lang,eul,more){short={};var b=W.all(w,eul,more),sh=short;retur
  var l=r[0].map(function(x){var m=r[1]?JE.meaning.find(x,lang).filter(function(y){return y.t}):[];return {w:x,m:m,s:b[x]*3-Math.log(1+fr(x))+PEN[m.length?m[0].lv:9]}}).sort(function(x,y){return x.s-y.s});
  var has=l.filter(function(x){return x.m.length});
  has=has.filter(function(x){return !sh[x.w]||x.m[0].lv<=1||x.m[0].lv<=2&&fr(x.w)>0}); /* only everyday nouns with 를 */
+ if(eul&&has.some(function(x){return sh[x.w]&&/를$/.test(x.w)}))has=has.filter(function(x){return sh[x.w]||/[을를]$/.test(x.w)}); /* 칭굴 만나요: 친구를, not 싱글 or 굴 (owner, 2027-01-01) */
  has=has.filter(function(x){return !has.some(function(y){return sh[y.w]&&y.w.slice(0,-1)===x.w})}); /* 친구를 is there, so 친구 is not needed */
  return (has.length?has:l.slice(0,1)).slice(0,3)})};
 

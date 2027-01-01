@@ -4048,8 +4048,8 @@
     var strong = (COMMAND_STRONG.test(lastWord) && !/^(자|자요|잠자|잠자요|혼자|.*(의자|남자|여자|과자|모자|부자|감자|피자|학자|기자|환자|글자|숫자|문자|그림자|상자))$/.test(lastWord)) || /* 자요 = sleep (2026-12-18) */ (letsEnding(lastWord) && !selfLets), weak = !strong && COMMAND_WEAK.test(lastWord);
     if (weak && real.some(function (x) { return HON_PERSON.test(x.core); })) weak = false; /* 할머니는 반에서 주무세요 = statement */
     if (lastReal && /\?/.test(lastReal.punct || "")) strong = weak = false; /* 잠이 안 오세요? is a question, not a request */
-    /* -아/어서 + -지 마세요 (negative request) is correct (teacher, 2026-11-30: 목이 아파서 말을 많이 하지 마세요). */
-    if (real.length > 1 && /^(마세요|마십시오|마요|마|마라|말아요|말아|맙시다|말자|말자고요)$/.test(lastWord) && /지$/.test(real[real.length - 2].core)) strong = weak = false;
+    /* -아/어서 + -지 마세요 → -(으)니까 as well (owner, 2027-01-01: 목이 아프니까 말을 많이 하지 마세요; changes the 2026-11-30 decision). low = the learner is asked */
+    if (real.length > 1 && /^(마세요|마십시오|마요|마|마라|말아요|말아|맙시다|말자|말자고요)$/.test(lastWord) && /지$/.test(real[real.length - 2].core) && !/\?/.test(lastReal && lastReal.punct || "")) { strong = false; weak = true; }
     if ((strong || weak) && real.length > 1) {
       var realCores = real.map(function (x) { return x.core; });
       real.slice(0, -1).forEach(function (w) {

@@ -4097,6 +4097,8 @@
         var acc = q ? accepted(text, sit) : a.correctedText;
         ws.forEach(function (x) { if (x.list[0]) acc = acc.replace(x.w, function () { return x.list[0].w; }); });
         if (acc === a.correctedText) acc = "";
+        /* the sentence the learner ends up with, its other mistakes corrected too (2027-01-01) */
+        parts.forEach(function (p) { p.list.forEach(function (o) { var t = o.text; ws.forEach(function (x) { if (x.list[0]) t = t.replace(x.w, function () { return x.list[0].w; }); }); o.text = analyzer.analyze(t, Object.assign({}, sit, { noAsk: true })).correctedText; }); });
         return { text: text, answer: a.correctedText, accept: acc, othersOwn: cards(text, text),
           result: (a.issues.length ? "Incorrect · " + a.issues.length : askOpen(a) ? "Asked" : "Correct") + (q ? " · Asked: " + q.wrong + " → " + q.right + "?" : "") + (bad.length ? " · Word to check: " + bad.slice(0, 8).join(", ") : ""),
           rules: unique(a.issues.map(function (i) { return i.rule; }).concat((a.asks || []).map(function (x) { return "ask:" + (x.kind === "fix" ? x.rule : x.kind); }))).join(", "),

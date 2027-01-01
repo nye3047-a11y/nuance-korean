@@ -143,14 +143,14 @@
       id: "aseo-nikka", type: "ending", title: "-아/어서 vs -(으)니까", version: 1, reviewed: true, reviewedAt: "2026-11-30",
       quiz: [["비가 ___ 우산을 가져가세요.", "오니까", "와서"], ["___ 미안해요.", "늦어서", "늦으니까"]],
       summary: {
-        en: "Both give a reason, but only -(으)니까 can be followed by a request or a suggestion (a “don’t …” -지 마세요 request can follow -아/어서 too).",
-        ja: "どちらも理由を表しますが、後ろに依頼・提案が来られるのは -(으)니까 だけです（「〜しないでください」の -지 마세요 は -아/어서 の後でもOK）。",
-        zh: "两者都表示原因，但只有 -(으)니까 后面可以接请求或建议（“不要……”的 -지 마세요 也可以接在 -아/어서 后面）。"
+        en: "Both give a reason, but only -(으)니까 can be followed by a request or a suggestion. This includes “don’t …” requests with -지 마세요.",
+        ja: "どちらも理由を表しますが、後ろに依頼・提案が来られるのは -(으)니까 だけです。「〜しないでください」の -지 마세요 の前も同じです。",
+        zh: "两者都表示原因，但只有 -(으)니까 后面可以接请求或建议。“不要……”的 -지 마세요 也一样。"
       },
       form_rules: [
         { label: { en: "-아/어서 (reason → fact)", ja: "-아/어서（理由 → 事実）", zh: "-아/어서（原因 → 事实）" }, ko: "비가 와서 늦었어요" },
         { label: { en: "-(으)니까 (reason → request)", ja: "-(으)니까（理由 → 依頼）", zh: "-(으)니까（原因 → 请求）" }, ko: "비가 오니까 우산을 가져가세요" },
-        { label: { en: "-아/어서 + -지 마세요 is fine", ja: "-아/어서 + -지 마세요 はOK", zh: "-아/어서 + -지 마세요 可以" }, ko: "목이 아파서 말을 많이 하지 마세요" }
+        { label: { en: "-(으)니까 (reason → “don’t …”)", ja: "-(으)니까（理由 → 〜しないで）", zh: "-(으)니까（原因 → 不要……）" }, ko: "목이 아프니까 말을 많이 하지 마세요" }
       ],
       common_mistake: {
         wrong: "피곤해서 쉬세요", right: "피곤하니까 쉬세요",

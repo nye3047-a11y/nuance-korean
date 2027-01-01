@@ -55,13 +55,15 @@ function choices(k,noun,v,l){
  var who=WHO.test(noun)&&!NOT_WHO.test(noun)||ANIMAL.test(noun)||/^(우리|저희)$/.test(noun),me=/^(저|나|너|우리|저희)$/.test(noun),time=TIME.test(noun)&&!NOT_TIME.test(noun),spot=SPOT.test(noun),place=!who&&(PLACE.test(noun)&&!NOT_PLACE.test(noun)||spot);
  var thing=!who&&!!(JE.analyzer&&JE.analyzer.isThing&&JE.analyzer.isThing(noun)),g=v.g,act=(g.act||v.obj||v.g.along)&&!v.go&&!v.be,o=[],obj0=hasObject(l),hasSubj=v.left.some(function(w){return /[가-힣](이|가)$/.test(w)}),came=/^(오고|오는|와요|와$|왔|옵|출발|이사)/.test(v.w)&&!/^(보|봤|봐)/.test(v.next)&&!v.link,going=v.go||/(러|려고)$/.test(v.w)&&v.rest.split(" ").slice(1).some(function(w){return GO.test(w)&&!NOT_GO.test(w)}),told=/(다고|라고|냐고|자고|달라고)/.test(v.rest),free=v.left.every(function(w){return /^(전화|이야기|얘기|대화|연락)(를|을)?$/.test(w)||!/(을|를)$/.test(w)}),chat=free&&(/^(이야기하|이야기해|이야기했|얘기하|얘기해|얘기했|전화하|전화해|전화했|전화할|연락하|연락해|연락했)/.test(v.w)||/^(하|해|했|할|합)/.test(v.w)&&v.left.some(function(w){return /^(전화|이야기|얘기|연락)(를|을)?$/.test(w)}));
  if(/^(음악|노래|라디오)$/.test(noun)&&/^들/.test(v.w)&&!/^들어[오와왔]/.test(v.w))v.obj=true;if(/^시작/.test(v.w)&&!obj0&&!who||v.left.some(function(w){return /^(마음|귀|눈|맘)에$/.test(w)})||/(워졌|워져|어졌|어져요|아졌)/.test(v.w))v.obj=false; /* 들어요 = listen here, not lift / cost */
+ if(/^(기분|배)$/.test(noun)&&/^(좋|나쁘|나빠|부르|불|고프|고파|고팠)/.test(v.w)||me&&v.left.some(function(w){return /^기분(이|은)$/.test(w)}))return []; /* 내가 기분이 좋아요, 배는 불러요 (owner, 2027-01-01) */
+ if(v.left.some(function(w){return /^(가기|오기|다니기)(를|는|가|도)?$/.test(w)}))return k==="topic"||k==="do"||k==="subj"?["topic","subj"].filter(function(x){return x!==k}):[]; /* 한국에 가기를 원해요: 에 belongs to 가기 */
  var odd=/^(배)$/.test(noun)&&/^(부르|불러|불렀|아프|아파)/.test(v.w)||/^(타고|타요|타는|탔|탑)/.test(v.w)&&!RIDE.test(noun)||/^(약|커피|차)$/.test(noun)&&/^(쓰|써|썼|씁)/.test(v.w)||/^시작/.test(v.w)||/^(이름|성함)$/.test(noun)||/^(들|드는)/.test(v.w)&&!/^(음악|노래|라디오|수업|이야기|소식|말|소리|뉴스)$/.test(noun),takes=v.obj&&!obj0&&v.clear&&!odd&&!hasSubj&&!/다고|라고|냐고/.test(v.w);
  if(k==="topic"||k==="do"){
   if(k==="do"&&!time)o.push("topic");
   if(time)return v.cop&&k==="topic"?["subj"]:[];
   if(place&&!spot&&going)return o.concat("e");
   if(v.obj&&!obj0&&!me&&!v.cop){
-   if(!who)return (thing||place)&&v.clear&&!odd?o.concat("obj"):o; /* 마이클은, 소식은: a name or a thing we do not know */
+   if(!who)return (thing||place)&&v.clear&&!odd&&!v.ask?o.concat("obj"):o; /* 마이클은, 소식은: a name or a thing we do not know */
    return takes&&MEET.test(v.w)?o.concat("subj","obj"):o.concat("subj")}
   if((k==="do"||thing)&&!(v.known||v.g.adj||v.g.self)||me&&/(마세요|세요|십시오)$/.test(v.w+v.next))return o;
   return o.concat("subj")}
@@ -71,7 +73,7 @@ function choices(k,noun,v,l){
   if(takes&&!me&&(who?!ANIMAL.test(noun)&&MEET.test(v.w):thing||place))o.push("obj");
   return o}
  if(k==="obj"){
-  if(!who&&!v.link&&!v.n&&!/^(타고|가지고|들고|데리고)$/.test(v.w)&&!time&&noun!=="예"&&!/^하[고는면지]|^(해|했|합)/.test(v.w))o.push("topic");
+  /* 을/를 → 은/는 is not offered: 한국어는 가르쳐요, 공개는 요청합니다 sound odd on their own (owner, 2027-01-01) */
   if(!v.clear)return o;
   if(v.want&&!who&&!/여행|유학|구경/.test(noun)&&/^(먹|마시|보고|듣|사고|하고|갖|배우)/.test(v.w))o.push("subj");
   if(place&&v.go)o.push("e");
@@ -114,7 +116,7 @@ JE.particle={takesObj:function(text,to){
  if(/^(휴가|국가|작가|화가|평가|증가|참가|물가|상가|주가|사과|결과|효과|학과|치과|내과|과일|지도|속도|태도|온도|정도|수도|제도|제주도|독도|포도|나이|차이|사이|놀이|종이|오이|가을|마을|노을|고을|회의|주의|의의|거의|강의|동의|편의|모의|진로|도로|피로|경로|서로|주로|새로|바로|따로|별로|스스로|대로|함부로|미로|자랑|사랑|신랑|노랑|파랑|부에|에도)$/.test(was))return null; /* the last letter belongs to the noun */
  if(part==="도"&&(/^아무/.test(noun)||/(^|\s)아무 $/.test(text.slice(0,from))||/(라|는데|은데|ㄴ데|셔|[았었였했]는데|[가-힣](명|개|번|마리|장|잔)|^(명|개|번|마리|장|잔|많이|가|와|자|사|해|봐|써|타|커|이것만|나마))$/.test(noun)||/[어아여워봐와져려켜쳐춰줘해돼러빠퍼파하떠]$/.test(noun)&&!/(국어|영어|일본어|프랑스어|스페인어|독일어|외국어|언어|단어|장어|상어|인어|아시아|러시아|소아|자아|친구와|더워|추위|아빠|오빠|지하|피아|커피와)$/.test(noun)&&!(JE.analyzer&&JE.analyzer.isThing&&JE.analyzer.isThing(noun))))return null; /* 있어도, 차라도, 비가 오는데도: endings */
  if(/(에|에서|에게|한테|께|께서|으로|까지|부터|하고|한테서|면서|고서|[해아어와워]서|따라서|혼자서|거기서|여기서|하|그렇게)$/.test(noun)&&!/(지하|부하|영하|축하|국어서)$/.test(noun)&&/^(은|는|도|이|가)$/.test(part))return null; /* 겨울에는, 저에게도: two particles */
- var whole=k==="topic"||k==="do",v=verbOf(text,to,whole);if(!v)return null;
+ var whole=k==="topic"||k==="do",v=verbOf(text,to,whole);if(!v)return null;v.ask=/^[^.!\n]*\?/.test(text.slice(to)); /* 밥은 먹었어? is the set way to ask */
  if(k==="wa"&&/^[가-힣]/.test(text.slice(to).trim())&&/^[가-힣]+(은|는|이|가|을|를|도)?\s/.test(text.slice(to).trim())&&!WHO.test(noun))return null;
  var ks=choices(k,noun,v,others(text,from,to,!whole)).filter(function(x,i,a){return x!==k&&a.indexOf(x)===i});
  var list=ks.map(function(x){var w=join(noun,x);return {k:x,w:w,text:text.slice(0,from)+w+text.slice(to)}}).filter(function(o){return !refused(o.text,from,o.w)});

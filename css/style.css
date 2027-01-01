@@ -1217,3 +1217,16 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
   .mean-opts .pick-opt { flex-direction: column; align-items: flex-start; gap: 2px; }
   .pick-tip { font-size: 13px; line-height: 1.45; color: var(--body); }
 }
+
+/* 2027-01-01: Grammar cards › Guides (links to the English guide pages) */
+.guides { margin-top: 28px; padding: 18px 20px 6px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface-white); }
+.guides-h { display: flex; align-items: baseline; gap: 12px; }
+.guides-h .h, .guides-h .note { margin: 0; }
+.guides-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 24px; }
+.guide-link { display: grid; gap: 2px; align-content: start; padding: 12px 0; text-decoration: none; color: var(--body); }
+.guide-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.guide-t b { color: var(--link); font-weight: 600; }
+.guide-t b::after { content: " →"; }
+.guide-t small, .guide-d { font-size: 14px; color: var(--muted); }
+.guide-link:hover b { text-decoration: underline; }
+@media (max-width: 767px) { .guides-list { grid-template-columns: 1fr; } .guide-link + .guide-link { border-top: 1px solid var(--hairline); } }

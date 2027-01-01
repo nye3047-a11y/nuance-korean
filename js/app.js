@@ -1640,12 +1640,18 @@
   var cardFilter = "all";
   function vCards(view) {
     var hero = heroBlock(view, null, s().cardsTitle, s().cardsLead);
-    /* 2026-12-31 (owner): the particles chart is an English-only page, so the link shows on the English screen only */
-    if (lang === "en") {
-      var chart = link("cards-chart", s().cardsChart, "korean-particles/");
-      chart.style.cssText = "display:inline-block;margin-top:8px;padding:10px 0";
-      hero.appendChild(chart);
-    }
+    /* 2027-01-01 (owner): the English guide pages (tools/build-grammar-pages.py) in one box; a new guide needs a line here and in i18n */
+    var gb = h("nav", "guides"); gb.setAttribute("aria-label", s().guidesTitle);
+    var gh = h("div", "guides-h"); gh.appendChild(h("h2", "h", s().guidesTitle));
+    if (s().guidesNote) gh.appendChild(h("span", "note", s().guidesNote));
+    gb.appendChild(gh);
+    var gl = h("div", "guides-list");
+    [["korean-particles/", "조사"], ["korean-verb-conjugation/", "동사 활용"], ["korean-honorifics/", "높임말"]].forEach(function (x, i) {
+      var g = s().guides[i], a = link("guide-link", null, x[0]), t = h("span", "guide-t"), k = h("small", null, x[1]);
+      k.lang = "ko"; t.appendChild(h("b", null, g[0])); t.appendChild(k);
+      a.appendChild(t); a.appendChild(h("span", "guide-d", g[1])); gl.appendChild(a);
+    });
+    gb.appendChild(gl); hero.appendChild(gb);
     var sec = section();
     var chips = h("div", "chips"), l = h("div", "grid three list");
     l.style.marginTop = "24px";

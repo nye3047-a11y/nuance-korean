@@ -3470,8 +3470,10 @@
     ntNoted: function (n) { return n === 1 ? "母语者给你检查过的句子留了备注" : "母语者给你检查过的 " + n + " 个句子留了备注"; },
     ntReviewed: function (n) { return "母语者查看了你检查过的 " + n + " 个句子"; } });
 
-  /* 2026-12-31: Grammar cards → /korean-particles/ (English page, so English only) */
-  extend(I18N.en, { cardsChart: "See all particles in one chart →" });
+  /* 2027-01-01 (owner): Grammar cards → the three English guide pages (same order as vCards in js/app.js) */
+  extend(I18N.en, { guidesTitle: "Guides", guidesNote: "", guides: [["Particles", "All the main particles in one chart"], ["Verb conjugation", "Tenses, politeness and irregular verbs"], ["Honorifics", "씨, 님, 오빠, 언니 and respectful words"]] });
+  extend(I18N.ja, { guidesTitle: "ガイド", guidesNote: "英語のページです", guides: [["助詞", "主な助詞を一つの表で"], ["動詞の活用", "時制、丁寧さ、不規則動詞"], ["敬語", "씨、님、오빠、언니 と敬語の言葉"]] });
+  extend(I18N.zh, { guidesTitle: "指南", guidesNote: "英文页面", guides: [["助词", "一张表看懂主要助词"], ["动词变化", "时态、礼貌程度和不规则动词"], ["敬语", "씨、님、오빠、언니 和敬语词"]] });
 
   /* 2026-12-31 (owner): "What did you mean?" — four fixes that depend on the meaning. opts(who): the learner's choices,
      tip(wrong, when): what to change after choice 2, why(wrong, right, rule): the reason after a choice. */

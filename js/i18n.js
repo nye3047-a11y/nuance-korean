@@ -3606,6 +3606,23 @@
   I18N.ja.terms.sections[1].p.push("単語の意味は、国立国語院「韓国語基礎辞典」（CC BY-SA 2.0 KR）の内容を短くしたものです。詳しくは nuancekorean.com/krdict/README.txt をご覧ください。");
   I18N.zh.terms.sections[1].p.push("单词释义来自韩国国立国语院《韩国语基础词典》（CC BY-SA 2.0 KR），由我们缩短。详见 nuancekorean.com/krdict/README.txt。");
 
+  /* 2027-01-01: compare particles. partKinds: [what it is for, translation of the example in js/app.js PART_EX] */
+  extend(I18N.en, { partHint: "Not sure about a particle? Press a blue one to compare.", partTitle: "What do you want to say?", partYou: "You wrote", partNo: "Our checker would change this",
+    partFree: "Choose one and we’ll check the sentence again, free.", partKeep: "Keep what I wrote",
+    partKinds: { topic: ["the topic (“as for …”), or a contrast", "I’m a student."], subj: ["the subject: who or what does it, or is like that", "It’s raining."], obj: ["the object: what the action is done to", "I read a book."],
+      e: ["where you go, where something is, or when", "I go to school."], eseo: ["where an action happens, or “from”", "I study at school."], ro: ["“toward”, or “by / with” (transport, a tool)", "I go by bus."],
+      ege: ["“to” a person", "I give a friend a present."], wa: ["“with” or “and”", "I hang out with a friend."], "do": ["“too, also”", "I’m going, too."] } });
+  extend(I18N.ja, { partHint: "助詞に迷ったら、青い助詞を押して比べてみましょう。", partTitle: "何を言いたいですか？", partYou: "書いた形", partNo: "チェッカーはこれを直します",
+    partFree: "一つ選ぶと、もう一度無料で確認します。", partKeep: "書いたままにする",
+    partKinds: { topic: ["話題（「〜は」）や対比", "私は学生です。"], subj: ["主語：だれが・何がするか、そうであるか", "雨が降っています。"], obj: ["目的語：動作の対象（「〜を」）", "本を読みます。"],
+      e: ["行き先、ある場所、時（「〜に」）", "学校に行きます。"], eseo: ["動作をする場所（「〜で」）、出発点（「〜から」）", "学校で勉強します。"], ro: ["方向（「〜へ」）、手段や道具（「〜で」）", "バスで行きます。"],
+      ege: ["相手の人（「〜に」）", "友達にプレゼントをあげます。"], wa: ["「〜と」", "友達と遊びます。"], "do": ["「〜も」", "私も行きます。"] } });
+  extend(I18N.zh, { partHint: "不确定用哪个助词？点一下蓝色的助词，比较一下。", partTitle: "你想说什么？", partYou: "你写的", partNo: "我们的检查会改掉这个",
+    partFree: "选一个，我们会免费再检查一次。", partKeep: "保留我写的",
+    partKinds: { topic: ["话题（“至于……”）或对比", "我是学生。"], subj: ["主语：谁或什么做、是什么样", "下雨了。"], obj: ["宾语：动作的对象", "我读书。"],
+      e: ["去的地方、所在的地方或时间", "我去学校。"], eseo: ["动作发生的地方，或“从……”", "我在学校学习。"], ro: ["方向，或交通工具、手段", "我坐公交车去。"],
+      ege: ["动作所向的人（“给、对”）", "我送朋友礼物。"], wa: ["“和、跟”", "我和朋友一起玩。"], "do": ["“也”", "我也去。"] } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

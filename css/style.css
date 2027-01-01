@@ -1230,3 +1230,16 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .guide-t small, .guide-d { font-size: 14px; color: var(--muted); }
 .guide-link:hover b { text-decoration: underline; }
 @media (max-width: 767px) { .guides-list { grid-template-columns: 1fr; } .guide-link + .guide-link { border-top: 1px solid var(--hairline); } }
+
+/* compare particles (2027-01-01) */
+.part-hint { margin: 6px 0 0; }
+.part-box { margin-top: 12px; }
+.sentence .part-can { cursor: pointer; }
+.sentence .part-on { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+.sentence.picking .part .tip { display: none !important; }
+.part-opt.btn, .part-now { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.part-now { padding: 10px 14px; border-left: 3px solid var(--primary); }
+.part-top b { font-size: 17px; color: var(--ink); }
+.part-tag { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.part-m { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.4; }
+.part-x { font-size: 13px; font-weight: 400; color: var(--body); line-height: 1.45; }

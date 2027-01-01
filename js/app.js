@@ -873,8 +873,62 @@
       });
     })(0);
   }
+  /* 2027-01-01 (owner): press a blue particle → compare it with the ones learners mix up; choosing one checks the sentence again, free (same box as the word choice). */
+  function markParts(sent, text) {
+    var at = 0, some = false;
+    [].forEach.call(sent.childNodes, function (n) {
+      var t = partText(n);
+      if (n.nodeType === 1 && n.classList.contains("part") && JE.particle.compare(text, at, t)) { n.classList.add("part-can"); n.setAttribute("role", "button"); some = true; }
+      at += t.length;
+    });
+    return some;
+  }
+  function partText(n) { return (n.nodeType === 3 ? n.data : n.firstChild ? n.firstChild.data || "" : "").replace(/\u2060/g, ""); }
+  var PART_EX = { topic: "저는 학생이에요.", subj: "비가 와요.", obj: "책을 읽어요.", e: "학교에 가요.", eseo: "학교에서 공부해요.", ro: "버스로 가요.", ege: "친구에게 선물을 줘요.", wa: "친구하고 놀아요.", "do": "저도 가요." };
+  function particleCompare(res, text, sit, sentP) {
+    if (res._part) { res.removeEventListener("click", res._part); res.removeEventListener("keydown", res._part); res._part = null; }
+    if (!JE.particle || !markParts(sentP, text)) return;
+    var S = s(), hint = h("p", "note part-hint", S.partHint), panel = null, on = null;
+    sentP.insertAdjacentElement("afterend", hint);
+    function sent() { return res.querySelector(".sentence"); }
+    function close() { if (panel) panel.remove(); panel = null; if (on) on.classList.remove("part-on"); on = null; sent().classList.remove("picking"); }
+    function open(sp) {
+      var same = sp === on; close(); if (same) return;
+      var at = 0, n = sp.previousSibling; while (n) { at += partText(n).length; n = n.previousSibling; }
+      var c = JE.particle.compare(text, at, partText(sp));
+      if (!c) return;
+      on = sp; sp.classList.add("part-on"); sent().classList.add("picking"); sp.blur();
+      panel = h("div", "mean-box part-box"); panel.setAttribute("role", "group"); panel.setAttribute("aria-label", S.partTitle);
+      panel.appendChild(h("h3", null, S.partTitle));
+      function row(cls, w, k, tag) {
+        var b = cls ? btn(cls, "") : h("div", "part-now"), top = h("span", "part-top"); top.appendChild(ko(h("b", null, w))); if (tag) top.appendChild(h("span", "part-tag", tag)); b.appendChild(top);
+        b.appendChild(h("span", "part-m", S.partKinds[k][0])); var ex = h("span", "part-x"); ex.appendChild(ko(h("span", null, PART_EX[k]))); ex.appendChild(h("span", null, " " + S.partKinds[k][1])); b.appendChild(ex);
+        return b;
+      }
+      var list = h("div", "mean-opts"); list.appendChild(row(null, c.was, c.k, S.partYou));
+      c.list.forEach(function (o) {
+        var back = analyzer.analyze(o.text, Object.assign({}, sit, { noAsk: true })).issues.some(function (i) { return String(i.wrong).indexOf(o.w) >= 0 && !isStyle(i); });
+        var b = row("mean-opt part-opt", o.w, o.k, back ? S.partNo : "");
+        b.onclick = function () {
+          var m = picked[text], orig = m ? m.orig : text;
+          function show() { picked[o.text] = { orig: orig, list: (m ? m.list : []).concat({ was: c.was, now: o.w }) }; chosen[orig] = o.text; renderResult(res, orig, sit, false); var f = res.querySelector(".mean-again"); if (f) f.focus({ preventScroll: true }); }
+          JE.spell.guard(o.text, guardSits(sit)).then(show, show);
+        };
+        list.appendChild(b);
+      });
+      panel.appendChild(list); panel.appendChild(h("p", "note", S.partFree));
+      var x = h("button", "miss-link", S.partKeep); x.type = "button"; x.onclick = close; panel.appendChild(x);
+      hint.insertAdjacentElement("afterend", panel);
+    }
+    /* the sentence may be redrawn by the dictionary check, so listen on its box; one listener per drawing */
+    res._part = function (e) {
+      if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+      var sp = e.target.closest && e.target.closest(".part-can"); if (!sp || sp.parentNode !== sent()) return;
+      e.preventDefault(); open(sp);
+    };
+    res.addEventListener("click", res._part); res.addEventListener("keydown", res._part);
+  }
   function wordCheck(res, text, a, sent, status, clean, sit) {
-    pickedBox(res, text, sit, status);
     if (!JE.spell) return;
     JE.spell.suspects(text, analyzer.analyze(text, {})).then(function (bad) {
       if (!bad.length || !sent.isConnected) return;
@@ -886,7 +940,7 @@
         var i = full.indexOf(w);
         return [{ t: full.slice(0, i) }, { t: w, c: "unk" }, { t: full.slice(i + w.length) }];
       });
-      var again = sentenceEl(marked, a.issues); sent.replaceWith(again);
+      var again = sentenceEl(marked, a.issues); sent.replaceWith(again); if (JE.particle) markParts(again, text);
       var tag = h("span", "tag status unk-tag", S.spTag(bad.length));
       if (clean) { status.textContent = ""; clean.querySelector("p").textContent = S.missMore; }
       status.appendChild(tag);
@@ -1455,6 +1509,7 @@
     var askWhen = !teacher && !open && !a.issues.some(function (i) { return /^(tense|pastWord|future|futureGet|ifFuture|dictVerb|goGet)$/.test(i.rule); });
     if (askWhen && !n) whenBox(res, text, a.correctedText);
     if (!n && !sure && !open) { cleanNote = missNote(S.missClean); res.appendChild(cleanNote); }
+    pickedBox(res, text, sit, assumed); particleCompare(res, text, sit, sentP);
     if (!sure) wordCheck(res, text, a, sentP, assumed, cleanNote, sit);
 
     /* Two options (2026-11-30, user: 피곤하니까 쉬어 is fine too): when an ending nuance changed the ending,
@@ -1606,7 +1661,7 @@
     res.appendChild(sentenceEl(same ? [[{ t: normSentence(text) }]] : wordDiff(text, teacher.answer, "bad")));
     var st = h("div", "row"); st.style.marginTop = "8px";
     st.appendChild(h("span", "tag status " + (same ? "ok" : "bad"), same ? S.statusCorrect : S.statusIncorrect(1)));
-    res.appendChild(st);
+    res.appendChild(st); pickedBox(res, text, sit, st);
     if (!same) {
       res.appendChild(h("div", "h", S.tryThis));
       var f = h("div", "fix"); f.appendChild(sentenceEl(wordDiff(text, teacher.answer, "ok"))); res.appendChild(f);

@@ -3323,6 +3323,16 @@
     /* time words a learner puts before 먹다 / 일하다 (9시 반에, 기념일에, 계절에, 아침 typos 하침·아짐, 나중 typo 나준), numbers, and stems with a particle stuck on (일들을에) */
     var OPEN_TIME = /\d|(반|일|주일|기념일|명절|생일|계절|하침|아짐|아칌|저넉|점심|나준|나종|을|를)$/;
     var OPEN_KEEP = /^(사회|일자리|공간|분야|나라|세계|세상|외|옆|앞|뒤|위|아래|가운데|사이|정도|이상|이하|쪽|편|대신|만큼|하나|날씨|바람|안|왜|행동|생활)$|(분야|나라|외|쯤)$/;
+    /* 카페에 숙제했어요, 집에 빨래를 했어요 → 에서 (owner, 2027-01-01): things people do at a place. Only with 하다, so 집에 숙제를 두고 왔어요 stays. */
+    var DO_HERE = "숙제|과제|게임|데이트|빨래|설거지|세수|목욕|구경|회의|연습|복습|예습";
+    function doesHere(i, k) {
+      var c = real[k].core;
+      if (/^싶[은던을]|^싶었던/.test((real[k + 1] || {}).core || "") || /한$/.test(c) || (/할$/.test(c) && !/^(거|것|겁|게|건|수|예정|생각|계획)/.test((real[k + 1] || {}).core || "")) || /하는$/.test(c)) return false; /* 백화점에 구경하고 싶은 곳이 있어요, 구경할 곳: describes a noun */
+      if (new RegExp("^(" + DO_HERE + ")[하해했합할한]").test(c)) return !/러$/.test(c);
+      if (!/^(하|해|했|합|할|한)/.test(c) || /러$/.test(c)) return false;
+      for (var j = k - 1; j > i; j--) if (new RegExp("^(" + DO_HERE + ")(을|를)?$").test(real[j].core)) return true;
+      return false;
+    }
     real.forEach(function (w, i) {
       if (w.fix || !w.particle || w.particle.p !== "에") return;
       if (w.core === "밖에" && i && /^(공부|일|운동|숙제|게임|하나|이것|그것|조금)$/.test(real[i - 1].core)) return; /* 공부 밖에 = only (2026-12-31) */
@@ -3340,6 +3350,7 @@
         if (/^(있|없)/.test(x.core)) { if (k > i + 1 && /고$/.test(arr[k - 1].core)) continue; if (hit) break; return; } /* -고 있다 = progressive */
         if (MOTION.test(x.core) && !NOT_GO.test(x.core)) return;
         if (wide && /^먹이(를|가|는|도|로|라도)?$/.test(x.core)) return; /* 먹이 = food for animals */
+        if (!wide && doesHere(i, k) && !(k + 1 < real.length && MOTION.test(real[k + 1].core))) { hit = true; break; }
         if (ACTIONS.test(x.core) || SEE.test(x.core) || WORK_EAT.test(x.core)) { /* 부산에 일하고 (일하다 is not in ACTIONS) */
           if (wide && !WORK_EAT.test(x.core)) { if (hit) break; return; }
           if (/^먹(을|는|은)$/.test(x.core) && k + 1 < real.length && /^(게|거|것|것이|것은|것도|것을|건|걸)$/.test(real[k + 1].core)) return; /* 거기에 먹을 게 없다 = existence: 에 (2026-12-09) */
@@ -3351,6 +3362,7 @@
         if (x.particle && x.particle.p === "에") { if (hit) break; return; } /* another time / place 에 starts a new phrase */
         if (x.particle && x.particle.p === "에서" && !hit) return; /* 회사에 사장님이라는 자리에서 일하고: the action place is already 에서 (2026-12-18) */
         if (x.particle || ADVERBS.test(x.core) || /^(만|도|조용히|열심히|천천히|혼자|매일|자주|항상|보통|가끔|주로)$/.test(x.core)) continue; /* 도서관에 조용히 공부하세요 (2026-12-29) */
+        if (!wide && new RegExp("^(" + DO_HERE + ")$").test(x.core) && /^(하|해|했|합|할|한)/.test((real[k + 1] || {}).core || "")) continue; /* 카페에 숙제 했어요 */
         if (/^(시험|한국어|영어|숙제|같이|함께)$/.test(x.core) && !real.slice(k).some(function (y) { return /러$/.test(y.core) || MOTION.test(y.core); })) continue; /* 도서관에 시험 공부를 했어요 */
         if (hit) break;
         return;                                                  /* another predicate (취직하기, 사서): not ours */

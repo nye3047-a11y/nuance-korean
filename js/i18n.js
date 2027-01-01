@@ -2151,6 +2151,7 @@
             stemMix: function (w, r) { return q1(w, r) + "the ending is attached to the wrong form of the verb or adjective. Start from the dictionary form without -다, then add the ending: 쉬다 → 쉬고, 쉬었어요, 쉴까요?"; },
             frObj: function (w, r) { return q1(w, r) + "what this verb acts on is the object, so it takes 을/를: 책을 읽어요, 숙제를 했어요."; },
             frMeet: function (w, r) { return q1(w, r) + "the person you meet, wait for or love is the object of the verb, so it takes 을/를, not 에게: 친구를 만나요, 친구를 기다려요."; },
+            dictPart: function (w, r) { return q1(w, r) + (/[을를]$/.test(r) ? "this verb usually needs an object, and the object takes 을/를." : /에게$/.test(r) ? "with this verb, the person usually takes 에게, not 을/를." : /에$/.test(r) ? "this verb usually goes with 에, not 을/를." : /[와과]$/.test(r) ? "with this verb, the other person usually takes 와/과, not 을/를." : "this verb usually has no object (을/를). What changes, happens or is a certain way takes 이/가."); },
             frSubj: function (w, r) { return q1(w, r) + "this is the subject of the sentence (what is a certain way, or who does it), so it takes 이/가, not 을/를 or 에: 가방이 비싸요, 문이 열려요, 동생이 자요."; },
             frTo: function (w, r) { return q1(w, r) + "the person you speak, write or give something to takes 에게 / 한테 (께 for someone you respect): 친구에게 말해요, 선생님께 연락해요."; },
             frWith: function (w, r) { return q1(w, r) + "this verb needs two people, so the other person takes 와/과 (or 하고, (이)랑): 친구와 싸웠어요, 동생과 함께 가요."; },
@@ -2320,6 +2321,7 @@
             stemMix: function (w, r) { return q2(w, r) + "語尾が動詞・形容詞の違う形に付いています。辞書形から -다 を取った形に語尾を付けます：쉬다 → 쉬고、쉬었어요、쉴까요?"; },
             frObj: function (w, r) { return q2(w, r) + "この動詞の対象になるものは目的語なので、을/를 を付けます：책을 읽어요、숙제를 했어요。"; },
             frMeet: function (w, r) { return q2(w, r) + "会う・待つ・愛する相手は動詞の目的語なので、에게 ではなく 을/를 を付けます：친구를 만나요、친구를 기다려요。"; },
+            dictPart: function (w, r) { return q2(w, r) + (/[을를]$/.test(r) ? "この動詞は普通、目的語が必要です。目的語には 을/를 を付けます。" : /에게$/.test(r) ? "この動詞では、相手に普通 을/를 ではなく 에게 を付けます。" : /에$/.test(r) ? "この動詞は普通、을/를 ではなく 에 と一緒に使います。" : /[와과]$/.test(r) ? "この動詞では、相手に普通 을/를 ではなく 와/과 を付けます。" : "この動詞は普通、目的語（을/를）を取りません。変わるもの、起こることには 이/가 を付けます。"); },
             frSubj: function (w, r) { return q2(w, r) + "これは文の主語（どんな状態か、だれがするか）なので、을/를 や 에 ではなく 이/가 を付けます：가방이 비싸요、문이 열려요、동생이 자요。"; },
             frTo: function (w, r) { return q2(w, r) + "話す・書く・あげる相手には 에게 / 한테 を付けます（目上の人には 께）：친구에게 말해요、선생님께 연락해요。"; },
             frWith: function (w, r) { return q2(w, r) + "この動詞は二人で行うことなので、相手に 와/과（または 하고、(이)랑）を付けます：친구와 싸웠어요、동생과 함께 가요。"; },
@@ -2489,6 +2491,7 @@
             stemMix: function (w, r) { return q3(w, r) + "词尾接在了动词或形容词的错误形式上。请从去掉 -다 的原形开始接词尾：쉬다 → 쉬고、쉬었어요、쉴까요?"; },
             frObj: function (w, r) { return q3(w, r) + "这个动词的对象是宾语，所以用 을/를：책을 읽어요、숙제를 했어요。"; },
             frMeet: function (w, r) { return q3(w, r) + "见面、等待、爱的对象是动词的宾语，所以用 을/를，不用 에게：친구를 만나요、친구를 기다려요。"; },
+            dictPart: function (w, r) { return q3(w, r) + (/[을를]$/.test(r) ? "这个动词通常需要宾语，宾语后面用 을/를。" : /에게$/.test(r) ? "用这个动词时，对方后面通常用 에게，不用 을/를。" : /에$/.test(r) ? "这个动词通常和 에 一起用，不用 을/를。" : /[와과]$/.test(r) ? "用这个动词时，对方后面通常用 와/과，不用 을/를。" : "这个动词通常不带宾语（을/를）。发生变化的事物后面用 이/가。"); },
             frSubj: function (w, r) { return q3(w, r) + "这是句子的主语（什么怎么样，或者谁做），所以用 이/가，不用 을/를 或 에：가방이 비싸요、문이 열려요、동생이 자요。"; },
             frTo: function (w, r) { return q3(w, r) + "说话、写信或给东西的对象用 에게 / 한테（对尊敬的人用 께）：친구에게 말해요、선생님께 연락해요。"; },
             frWith: function (w, r) { return q3(w, r) + "这个动词需要两个人一起完成，所以对方用 와/과（或 하고、(이)랑）：친구와 싸웠어요、동생과 함께 가요。"; },
@@ -3602,9 +3605,9 @@
   extend(I18N.zh, { pickTitle: "你想写的是哪个词？", pickLead: "词典里没有找到这个词。选择你想写的词，我们会免费再检查一次。",
     pickKeep: "我写的没错（比如人名）", pickSkip: "这里没有 / 我不确定", pickSaid: "你选择的词：",
     pickSource: "释义来源：韩国国立国语院《韩国语基础词典》" });
-  I18N.en.terms.sections[1].p.push("Word meanings come from the Korean Basic Dictionary of the National Institute of Korean Language (CC BY-SA 2.0 KR), shortened by us. See nuancekorean.com/krdict/README.txt.");
-  I18N.ja.terms.sections[1].p.push("単語の意味は、国立国語院「韓国語基礎辞典」（CC BY-SA 2.0 KR）の内容を短くしたものです。詳しくは nuancekorean.com/krdict/README.txt をご覧ください。");
-  I18N.zh.terms.sections[1].p.push("单词释义来自韩国国立国语院《韩国语基础词典》（CC BY-SA 2.0 KR），由我们缩短。详见 nuancekorean.com/krdict/README.txt。");
+  I18N.en.terms.sections[1].p.push("Word meanings, and which particles some verbs take, come from the Korean Basic Dictionary of the National Institute of Korean Language (CC BY-SA 2.0 KR), shortened by us. See nuancekorean.com/krdict/README.txt.");
+  I18N.ja.terms.sections[1].p.push("単語の意味と、一部の動詞がどの助詞を取るかという情報は、国立国語院「韓国語基礎辞典」（CC BY-SA 2.0 KR）の内容を短くしたものです。詳しくは nuancekorean.com/krdict/README.txt をご覧ください。");
+  I18N.zh.terms.sections[1].p.push("单词释义，以及部分动词搭配哪个助词的信息，来自韩国国立国语院《韩国语基础词典》（CC BY-SA 2.0 KR），由我们缩短。详见 nuancekorean.com/krdict/README.txt。");
 
   /* 2027-01-01: compare particles. partKinds: [what it is for, translation of the example in js/app.js PART_EX] */
   extend(I18N.en, { partHint: "Not sure about a particle? Press a blue one to compare.", partTitle: "What do you want to say?", partYou: "You wrote", partNo: "Our checker would change this",

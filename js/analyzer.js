@@ -1695,10 +1695,10 @@
   var FR_BARE = /^(제|내|네|우리|이|그|저|한|두|세|새|좋은|큰|작은|생일|생일축하|축하|한국|한국어|영어|맛있는|재미있는|예쁜|비싼|많은|다른|같은|여러)$/;
   var frWords = null;
   /* every finished form of a stem (먹어요, 먹었습니다, 먹는다 …), linking forms (먹고, 먹어서 …) and forms that lead to a helper (먹지, 먹을 …) */
-  function frForms() {
-    var W = {};
-    Object.keys(FR).forEach(function (g) {
-      FR[g].split(" ").forEach(function (st) {
+  function frForms(SRC) {
+    SRC = SRC || FR; var W = {};
+    Object.keys(SRC).forEach(function (g) {
+      SRC[g].split(" ").forEach(function (st) {
         var i = inf(st), ps = pastStem(st), n = adnForm(st), adj = g === "adj" || /^(비슷하|친하|필요하|부족하|아프|배고프|아니)$/.test(st);
         if (st === "아니") { i = "아니에"; ps = "아니었"; }
         if (!i || !ps || !n) return;
@@ -1759,6 +1759,43 @@
     return v.stems.every(function (s) { return frSets[g][s] === 1; });
   }
 
+  /* ---------- Verbs outside the FR table (2027-01-01, owner: ask, do not correct) ----------
+     js/verbs.js says which particles about 3,000 dictionary verbs take. A noun right before such a verb with a particle it
+     never takes → a "did you mean this?" question (confidence low). Only on the Check screen (situation.dict). */
+  var dictOn = false, dv = null;
+  function dictVerb0(w) {
+    var T = root.JE && root.JE.VERB_PART; if (!T) return null;
+    if (!dv) {
+      dv = { code: {}, skip: {} };
+      var v = [], a = [];
+      Object.keys(T.g).forEach(function (c) { T.g[c].split(" ").forEach(function (s) { dv.code[s] = c; (c.indexOf("a") >= 0 ? a : v).push(s); }); });
+      T.skip.split(" ").forEach(function (x) { dv.skip[x] = 1; });
+      dv.W = frForms({ v: v.join(" "), adj: a.join(" ") });
+    }
+    var has = Object.prototype.hasOwnProperty;
+    if (!has.call(dv.W, w)) w = w.replace(/^(안|못)(?=..)/, "");
+    if (!has.call(dv.W, w) || has.call(dv.skip, w) || /게$/.test(w)) return null;
+    var L = dv.W[w], all = "", need = true, fin = false, go = false, ad = true;
+    L.forEach(function (x) { var c = dv.code[x.st]; all += c; if (c.indexOf("n") < 0) need = false; if (c.indexOf("a") < 0) ad = false; if (x.k === "fin") fin = true; if (/^(fin|con|go|ji|i|ya|ryeo|if)$/.test(x.k)) go = true; });
+    return go && !(ad && !fin) ? { all: all, need: need, turn: L.every(function (x) { return /[아어해워와여]지$|커지$/.test(x.st); }) } : null;
+  }
+  var DICT_TIME = /(시간|분|초|날|일|주|달|월|년|번|때|시|동안|만|밤|아침|점심|저녁|오전|오후|요일|주말|전|후|정도|쯤|개|명|마리|하루|내내|수|바|데|평생|한참|며칠)$/;
+  function dictPart(real, setIssue) {
+    real.forEach(function (w, i) {
+      var sp = w.particle, st, k = i + 1, v, to = null, vow;
+      if (!sp || w.fix || w.dropped || w.punct || DICT_TIME.test(st = sp.stem)) return;
+      while (real[k] && !real[k].punct && ADVERBS.test(real[k].core)) k++;
+      if (!real[k] || real[k].fix || real[k].dropped || (real[k + 1] && real[k + 1].fix && /^(싶|있|않|못)/.test(real[k + 1].core))) return;
+      v = dictVerb0(real[k].core); if (!v) return;
+      vow = !hasFinal(last(st));
+      var person = FR_ANIMATE.test(st) || FR_PRON.test(st), thing = isThing(st) || st === "것", next = real[k + 1] ? real[k + 1].core : "";
+      if (/^[을를]$/.test(sp.p) && v.all.indexOf("o") < 0) to = person && v.all.indexOf("g") >= 0 && !/^어울/.test(real[k].core) ? "에게" : person && v.all.indexOf("w") >= 0 ? (vow ? "와" : "과") : !person && v.all.indexOf("e") >= 0 && !v.turn ? "에" : vow ? "가" : "이";
+      else if (/^[이가]$/.test(sp.p) && v.need && thing && !/^싶/.test(next) && !(Object.prototype.hasOwnProperty.call(FR_CAN, st) && /^(버스|기차|비행기|택시|지하철|자동차|컴퓨터)$/.test(st))) to = vow ? "를" : "을";
+      else if (sp.p === "에" && v.need && thing && !/[egr]/.test(v.all)) to = vow ? "를" : "을";
+      if (!to || (/^(저|나|너|제|내|네)$/.test(st) && /^[이가]$/.test(to))) return;
+      setIssue(w, [{ t: st }, { t: sp.p, c: "bad" }], st + to, [{ t: st }, { t: to, c: "ok" }], { rule: "dictPart", card: null, conf: "low" });
+    });
+  }
   function frCheck(real, setIssue) {
     function T(i) { var st = real[i].particle.stem.replace(/^.*(?=(한국어|영어)$)/, ""); return st.length > 2 ? st.replace(/들$/, "") : st; }
     function person(st) { return FR_ANIMATE.test(st) || FR_PRON.test(st); }
@@ -2704,6 +2741,10 @@
   }
   function sameAsk(i, q) { return i.rule === q.rule && i.wrong === q.wrong; }
   function analyze(text, situation) {
+    dictOn = !!(asker && situation && situation.dict && !situation.noAsk);
+    try { return analyzeAsk(text, situation); } finally { dictOn = false; }
+  }
+  function analyzeAsk(text, situation) {
     text = String(text);
     var a = judge(text, situation), asks;
     if (!asker || (situation && situation.noAsk) || !(asks = askList(text, a)).length) return a;
@@ -3801,6 +3842,7 @@
 
     /* the particle table (2026-12-28), after every older particle rule */
     frCheck(real, setIssue);
+    if (dictOn) dictPart(real, setIssue);
 
     /* a word another rule already corrected to 저는 / 제가 / 저보다 … follows the tone as well (2026-12-30) */
     function downFixed(w, to, map) {

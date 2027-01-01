@@ -725,6 +725,21 @@
     return null;
   }
 
+  /* 요리하는 것, 좋은 책, 먹어도 돼요 (2027-01-01): 는 / 은 / 도 here is a verb ending, not the particle, so it gets the ending colour and no particle help.
+     A stem that is also a noun (배우, 나, 차, 사 …) counts only before a word that needs a verb in front (것, 때, 사람 …). */
+  var ADN_NEXT = /^(것|거|게|건|걸|곳|때|사람|분|날|일|길|중|동안|데|이유|방법|친구|학생|버릇|습관|말|음식|책|영화|노래|아이|물|버스|시간|순간|생각)/;
+  var ALSO_NOUN = /^(배우|나|저|너|차|사|가|자|보|타|오|아|주|서|비|이|기|지|켜|시|마|누|우|노|푸|추|드|파|내|두|버|치|세우|미치|하루|지하|부하|영하|이하|낙하|축하)$/;
+  var EUN_STEM = /^(많|좋|같|높|낮|짧|얇|젊|넓|좁|싫|붉|밝|맑|늙|굵|검|깊|옳|옅|읽|먹|앉|찾|씻|닫|받|놓|넣|않|괜찮|작|적|귀찮|점잖|수많|똑같|싶|얻|남|닮|찍|잃|맞|낳|믿|맡|겪|쌓|넘|붙|낡|끓|젖|썩|굶)$/;
+  function verbShape(stem, p, next) {
+    if (p === "이" && /^(깨끗|따뜻|반듯|버젓|느긋|틈틈|곰곰|일일|겹겹|나날|많)$/.test(stem)) return "adv";
+    if (!next) return null;
+    if (p === "은") return EUN_STEM.test(stem) ? "end" : null;
+    if (p === "도") return !/[국랑본일스]어$/.test(stem) && /[가-힣](어|아|여|해|와|워|봐|줘)$|^(가|와|자|사|해|봐|써|타)$/.test(stem) && /^(돼|되|됩|될|괜찮|좋)/.test(next) ? "end" : null;
+    if (p !== "는") return null;
+    if (ALSO_NOUN.test(stem)) return !/^(나|저|너)$/.test(stem) && ADN_NEXT.test(next) ? "end" : null;
+    return isVerbStem(stem) || (stem.length > 1 && /[하되]$/.test(stem)) ? "end" : null; /* 추구하는, 계속되는 */
+  }
+
   function fixParticle(stem, p) {
     var fin = hasFinal(last(stem));
     if (p === "을" && !fin) return { fix: "를", rule: "obj", card: "eul-reul", conf: "high" };
@@ -2968,7 +2983,8 @@
           else setIssue(w, [{ t: sp.stem }, { t: sp.p, c: "bad" }], sp.stem + fx.fix,
             [{ t: sp.stem }, { t: fx.fix, c: "ok" }], { rule: fx.rule, card: fx.card, conf: fx.conf });
         } else {
-          w.segs = [{ t: sp.stem }, { t: sp.p, c: "part" }];
+          var vs = verbShape(sp.stem, sp.p, cores[wi + 1] || "");
+          w.segs = vs === "adv" ? [{ t: core }] : [{ t: sp.stem }, { t: sp.p, c: vs ? "end" : "part" }]; /* marks only: w.particle stays for the rules */
         }
       }
     });

@@ -11,12 +11,18 @@ function join(noun,k){
  var c=(noun.charCodeAt(noun.length-1)-44032)%28,f=D[k];return noun+(c&&!(k==="ro"&&c===8)?f[0]:f[1])}
 var PLACE=/(학교|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|교실|백화점|은행|병원|학원|편의점|마트|영화관|사무실|부엌|기숙사|한국|서울|부산|일본|중국|미국|호텔|공항|방|역|곳|거기|여기|저기)$/;
 var TIME=/((?:^|[한두세네섯곱덟홉열\d])시|\d분|날|일|월|년|해|달|주|주말|평일|아침|점심|저녁|밤|낮|오전|오후|새벽|때|전|후|다음|처음|나중|마지막|봄|여름|가을|겨울|방학|휴가|생일|때문|덕분|중|동안|요일)$/;
+/* 저는 책을 읽어요: the verb has its object already, so 저를 is no choice. A topic or subject looks at the whole sentence, other words only at their own clause. */
+function hasObject(text,from,to,whole){
+ var a=Math.max.apply(null,".?!\n".split("").map(function(c){return text.lastIndexOf(c,from-1)}))+1,m=text.slice(to).search(/[.?!\n]/),left=text.slice(a,from),right=m<0?text.slice(to):text.slice(to,to+m);
+ if(!whole){var END=/[가-힣]+(고|서|면|니까|는데|은데|지만|다가|려고|러)(?=[\s,])/g,x,l=0;while((x=END.exec(left)))l=END.lastIndex;left=left.slice(l);END.lastIndex=0;x=END.exec(right);if(x)right=right.slice(0,x.index)}
+ return (left+" "+right).split(/[\s,]+/).some(function(w){return /[가-힣](을|를)$/.test(w)&&!/(가을|마을|노을|고을|겨를)$/.test(w)})}
 /* start = where the particle begins in the text */
 JE.particle={compare:function(text,start,part){
  var k=K[part];if(!k)return null;var noun=(text.slice(0,start).match(/[가-힣A-Za-z0-9]+$/)||[""])[0];if(!/[가-힣]$/.test(noun))return null;
  var was=noun+part,from=start-noun.length;if(part==="가"&&/^(제|내|네)$/.test(noun))noun={"제":"저","내":"나","네":"너"}[noun];
  if(k==="e"&&TIME.test(noun))return null; /* 주말에, 세 시에: nothing to choose */
  if((part==="은"||part==="는"||part==="이"||part==="가")&&/^(것|거|수|줄|지|게)$/.test(noun))return null;
- var ks=NEXT[k].slice();if(PLACE.test(noun))ks=ks.filter(function(x){return x!=="obj"||k==="subj"||k==="topic"});if(WHO.test(noun)){ks=ks.filter(function(x){return x!=="e"&&x!=="eseo"&&x!=="ro"});if(k==="obj")ks=["subj","ege","wa"]}
+ var ks=NEXT[k].slice();if(PLACE.test(noun))ks=ks.filter(function(x){return x!=="obj"||k==="subj"||k==="topic"});
+ if(ks.indexOf("obj")>=0&&hasObject(text,from,start+part.length,k==="topic"||k==="subj"||k==="do"))ks=ks.filter(function(x){return x!=="obj"});if(WHO.test(noun)){ks=ks.filter(function(x){return x!=="e"&&x!=="eseo"&&x!=="ro"});if(k==="obj")ks=["subj","ege","wa"]}
  return {k:k,was:was,list:ks.map(function(x){var w=join(noun,x);return {k:x,w:w,text:text.slice(0,from)+w+text.slice(from+was.length)}})}}};
 })(this);

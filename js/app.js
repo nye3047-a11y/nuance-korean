@@ -1068,18 +1068,24 @@
   /* 2026-12-23: sentence boxes take up to 300 characters.
      The counter shows only near the limit; at the limit it says so, because a longer paste is cut. */
   var TEXT_MAX = 300;
+  /* 2027-01-01 (owner): one sentence this long (spaces included) gets a line under the box: split it into shorter ones */
+  var LONG_ONE = 40;
+  function hasLong(t) { return String(t).split(/[.!?…。！？\n]+/).some(function (x) { return x.trim().length >= LONG_ONE; }); }
   function limitText(ta) {
     ta.maxLength = TEXT_MAX;
     if (ta.value.length > TEXT_MAX) ta.value = ta.value.slice(0, TEXT_MAX);
-    var c = h("div", "char-count"); c.setAttribute("aria-live", "polite");
-    c.paint = function () {
+    var box = h("div", "text-notes"), tip = h("p", "long-tip"), c = h("div", "char-count"); c.setAttribute("aria-live", "polite");
+    tip.setAttribute("role", "status"); box.appendChild(tip); box.appendChild(c);
+    box.paint = function () {
+      var lg = hasLong(ta.value);
+      tip.hidden = !lg; if (lg !== !!tip.textContent) tip.textContent = lg ? s().longTip : "";
       var n = ta.value.length, full = n >= TEXT_MAX;
       c.hidden = n < TEXT_MAX - 60;
       c.classList.toggle("full", full);
       c.textContent = c.hidden ? "" : n + " / " + TEXT_MAX + (full ? " · " + s().textFull : "");
     };
-    c.paint();
-    return c;
+    box.paint();
+    return box;
   }
   function vCheck(view) {
     var heroIn = heroBlock(view, null, s().heroTitle, s().heroLead);

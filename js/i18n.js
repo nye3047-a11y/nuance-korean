@@ -3623,6 +3623,11 @@
       e: ["去的地方、所在的地方或时间", "我去学校。"], eseo: ["动作发生的地方，或“从……”", "我在学校学习。"], ro: ["方向，或交通工具、手段", "我坐公交车去。"],
       ege: ["动作所向的人（“给、对”）", "我送朋友礼物。"], wa: ["“和、跟”", "我和朋友一起玩。"], "do": ["“也”", "我也去。"] } });
 
+  /* 2027-01-01 (owner): under the sentence box when one sentence is long (js/app.js LONG_ONE) */
+  extend(I18N.en, { longTip: "Long sentence? Split it into shorter ones. Short sentences are easier to check." });
+  extend(I18N.ja, { longTip: "長い文は、短い文に分けて書いてみてください。短い文のほうがチェックしやすくなります。" });
+  extend(I18N.zh, { longTip: "句子太长时，请分成几个短句。短句更容易检查。" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

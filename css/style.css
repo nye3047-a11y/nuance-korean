@@ -1243,3 +1243,7 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .part-tag { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--muted); }
 .part-m { font-size: 14px; font-weight: 500; color: var(--ink); line-height: 1.4; }
 .part-x { font-size: 13px; font-weight: 400; color: var(--body); line-height: 1.45; }
+
+/* 2027-01-01: "split a long sentence" line under the sentence box */
+.long-tip { margin: 8px 0 0; padding-left: 10px; border-left: 3px solid var(--link); font-size: 14px; line-height: 1.5; color: var(--body); }
+.long-tip[hidden] { display: none; }

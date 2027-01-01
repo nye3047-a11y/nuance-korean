@@ -716,6 +716,8 @@
   /* the sentence on screen still has an open question (or still needs the learner's own change) */
   var MEAN_OWN = { met: 1, when: 1, later: 1, to: 1, fix: 1 };
   function askOpen(a) { return (a.asks || []).filter(function (q) { return q.pick === null || q.pick === 2 || (q.pick === 1 && MEAN_OWN[q.kind]); })[0] || null; }
+  /* the sentence if every open question is answered yes */
+  function accepted(text, sit) { return analyzer.analyze(text, Object.assign({}, sit, { noAsk: true })).correctedText; }
   function askNow(a) { return (a.asks || []).filter(function (q) { return q.pick === null; })[0] || null; }
   function meanOpts(q) { var S = s(); return S.mean[q.kind].opts(S.meanWho[q.noun] || (q.kind === "to" ? q.noun : S.meanWhoElse), q); }
   /* one box per answered question, then the first question that is still open (never two questions at a time) */
@@ -827,15 +829,18 @@
   function wordChoice(res, text, sit, bad, after, note) {
     if (!JE.choice || !JE.meaning) return;
     var S = s(), at = after.nextElementSibling && after.nextElementSibling.classList.contains("pick-box") ? after.nextElementSibling : after, open = 0;
+    /* 2027-01-01 (owner): "Same sentence, different feel" repeats the unread word, so it waits until the learner has picked one.
+       "It's right as I wrote it" brings it back; "none of these" keeps it hidden. No words to offer (names): nothing is hidden. */
+    function waitCards(on) { var f = res.querySelector(".variants-fold"); if (f) f.hidden = on; }
     (function next(i, moved) {
       while (i < bad.length && (keptWords[bad[i]] || skipped[bad[i]])) { if (skipped[bad[i]]) open++; i++; }
-      if (i >= bad.length) { note.hidden = !open && bad.every(function (w) { return keptWords[w]; }); return; }
+      if (i >= bad.length) { note.hidden = !open && bad.every(function (w) { return keptWords[w]; }); waitCards(bad.some(function (w) { return skipped[w] && !keptWords[w]; })); return; }
       var w = bad[i];
       var end = text.indexOf(w) + w.length;
       JE.choice.pick(w, lang, !!(JE.particle && JE.particle.takesObj && JE.particle.takesObj(text, end)), /^ +[가-힣]/.test(text.slice(end))).then(function (c) {
         if (!after.isConnected) return;
         if (!c.length) { open++; next(i + 1, moved); return; }
-        note.hidden = true;
+        note.hidden = true; waitCards(true);
         var box = h("div", "mean-box pick-box"), p = ko(h("p", "mean-pair")), list = h("div", "mean-opts");
         box.setAttribute("role", "group"); box.setAttribute("aria-label", S.pickTitle);
         box.appendChild(phrased(h("h3"), S.pickTitle));
@@ -1240,7 +1245,7 @@
         rules: unique(a0.issues.map(function (i) { return i.rule; }).concat((a0.asks || []).map(function (q) { return "ask:" + (q.kind === "fix" ? q.rule : q.kind); }))).join(", "),
         lang: lang,
         /* the "Same sentence, different feel" cards → sheet column D, numbered (2026-12-04) */
-        others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
+        others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true, askNow(a0) ? accepted(text, sit0) : null).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
       };
       /* dotted words (not in the dictionary) go into Site result too, so the teacher sees what the rules could not fix (2027-01-01) */
       var words = JE.spell && JE.spell.suspects && !t0 ? JE.spell.suspects(text, analyzer.analyze(text, {})).catch(function () { return []; }) : Promise.resolve([]);
@@ -1353,8 +1358,11 @@
     var l = analyzer.speechLevel(w);
     return l === "polite" || l === "formal" ? "polite" : "casual";
   }
-  function nuanceVariants(text, sit, mainAnswer, rulesOnly) {
-    var lv = splitKey(sit.preset).level, t = normSentence(text);
+  /* base (2027-01-01): the corrected sentence the cards are made from, when that is not simply what the rules answer
+     (the teacher's answer, or the accepted answer to a question); without it a card would repeat the learner's mistake. */
+  function nuanceVariants(text, sit, mainAnswer, rulesOnly, base) {
+    base = base || text;
+    var lv = splitKey(sit.preset).level, t = normSentence(base);
     var q = /[?？]$/.test(t), core = t.replace(/[.!?？。~]+$/, "");
     var isRequest = !q && /(세요|십시오|주세요|줘)$/.test(core);
     var together = /(^|\s)(같이|우리|함께)(\s|$)/.test(core);
@@ -1362,11 +1370,17 @@
     VARIANT_ORDER.forEach(function (k) {
       if (q && k !== "soft") return;
       if (k === "ask" && !(isRequest || together)) return;
-      var key = presetKey(lv, k), a = analyzer.analyze(text, { preset: key, text: "", dict: true }), nu = a.context.nuance || {};
-      if (nu.fail || nu.fits || nu.formalPlain) return;
-      var it = a.issues.filter(function (i) { return i.rule === "nuance"; })[0];
-      if (!it) return;
-      var teacher = rulesOnly ? null : teacherAnswer(text, { preset: key, text: "" });
+      var key = presetKey(lv, k), teacher = rulesOnly ? null : teacherAnswer(text, { preset: key, text: "" });
+      var made = function (src) {
+        var a = analyzer.analyze(src, { preset: key, text: "", dict: true }), nu = a.context.nuance || {};
+        var it = a.issues.filter(function (i) { return i.rule === "nuance"; })[0];
+        if (!it || nu.fail || nu.fits || nu.formalPlain) return null;
+        if (src !== text && !a.issues.every(isStyle)) return null; /* the rules would change the confirmed sentence */
+        return { a: a, nu: nu, it: it };
+      };
+      var m = made(base) || (teacher && base !== text ? made(text) : null);
+      if (!m) return;
+      var a = m.a, nu = m.nu, it = m.it;
       if (teacher && teacher.hide) return; /* the teacher hid this card (sheet column L: "n x") */
       /* A card always speaks in the card's tone (2026-12-08, user): the chosen tone, or the sentence's own
          (저는 … -다 → 해요체). A teacher answer in the other register (반말 vs 존댓말) was approved for an older
@@ -1374,7 +1388,7 @@
       if (teacher && nu.to && registerOf(teacher.answer) !== (nu.to === "casual" || nu.to === "plain" ? "casual" : "polite")) teacher = null;
       var sentence = teacher ? teacher.answer : a.correctedText, intent = variantIntent(sentence);
       if (!intent) return;
-      if (!teacher && !analyzer.cardFits(text, k, sentence)) return; /* the ending does not suit this sentence (2026-12-29) */
+      if (!teacher && !analyzer.cardFits(base, k, sentence)) return; /* the ending does not suit this sentence (2026-12-29) */
       var ns = normSentence(sentence);
       if (seen.indexOf(ns) >= 0) return;
       seen.push(ns);
@@ -1382,8 +1396,8 @@
     });
     return out;
   }
-  function variantsEl(res, text, sit, mainAnswer, unsure, open) {
-    var S = s(), list = open ? [] : nuanceVariants(text, sit, mainAnswer);
+  function variantsEl(res, text, sit, mainAnswer, unsure, open, base) {
+    var S = s(), list = open ? [] : nuanceVariants(text, sit, mainAnswer, false, base);
     if (list.length) {
       /* 2026-12-10 user: folded like the Nuance note */
       var fold = document.createElement("details"); fold.className = "nuance-fold variants-fold";
@@ -1495,7 +1509,8 @@
     /* The teacher's answer differs from the rules' answer: show the teacher's. */
     var teacher = teacherAnswer(text, sit);
     /* a native speaker already answered: no question, and the usual explanation when it is the same answer */
-    if (a.asks && (teacher || nativeConfirmed(text, sit.preset))) { a = analyzer.analyze(text, Object.assign({}, sit, { noAsk: true })); n = a.issues.length; ctx = a.context; }
+    var base = null; /* then the cards and the other tones come from the answer, not from the sentence with the open question */
+    if (a.asks && (teacher || nativeConfirmed(text, sit.preset))) { a = analyzer.analyze(text, Object.assign({}, sit, { noAsk: true })); n = a.issues.length; ctx = a.context; base = a.correctedText; }
     if (teacher && JE.sheet.normText(teacher.answer) !== JE.sheet.normText(a.correctedText)) { renderTeacherResult(res, text, sit, charge, a, teacher); return; }
 
     var head = h("div", "h", S.checked);
@@ -1549,7 +1564,7 @@
     }
     if (askWhen && n) whenBox(res, text, a.correctedText);
     if (n && !sure) res.appendChild(missNote(S.missFixed));
-    if (!open) tonesEl(res, text, a.correctedText, text, false);
+    if (!open) tonesEl(res, base || text, a.correctedText, text, false);
     if (n || a.advice.length) {
       res.appendChild(h("div", "h", S.why));
       var ul = h("ul", "why");
@@ -1603,7 +1618,7 @@
     if (teacher && teacher.note) res.appendChild(teacherNoteEl(teacher));
     /* Long sentence (25+ letters, spaces not counted) where the rules found nothing, and no native check yet */
     var unsure = !n && !open && !teacher && !nativeConfirmed(text, sit.preset) && String(text).replace(/[\s.,!?~…"'“”‘’]/g, "").length >= 25;
-    if (VARIANT_MODE) variantsEl(res, text, sit, a.correctedText, unsure, open);
+    if (VARIANT_MODE) variantsEl(res, text, sit, a.correctedText, unsure, open, base);
 
     /* Listen button removed from Check results (2026-11-30, user: overlaps Voice Feedback). */
 
@@ -1683,7 +1698,7 @@
     res.appendChild(h("div", "h", S.why));
     var ul = h("ul", "why"); ul.appendChild(h("li", null, same ? S.teacherSaysCorrect : S.teacherFixed)); res.appendChild(ul);
     if (teacher.note) res.appendChild(teacherNoteEl(teacher));
-    if (VARIANT_MODE) variantsEl(res, text, sit, teacher.answer);
+    if (VARIANT_MODE) variantsEl(res, text, sit, teacher.answer, false, null, teacher.answer);
 
     /* Notes keep the teacher's sentence as the correction. */
     var forNote = { correctedText: teacher.answer, issues: same ? [] : a.issues, advice: [], context: a.context };
@@ -4054,8 +4069,10 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".bell.open")) closeBells(); });
   /* 2027-01-01: the teacher's review window (google/Review.html) opens the site hidden with ?review=1 and asks what a learner sees
      for a sentence. Nothing is saved or sent; the answer depends only on the sentence and the tone. */
-  function teachView(text, preset) {
+  function teachView(text, preset, base) {
     var sit = { preset: preset || null, text: "" };
+    function cards(main, from) { return nuanceVariants(text, sit, main, true, from).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }); }
+    if (base) return Promise.resolve({ others: cards(base, base) }); /* the cards for the sentence the teacher is typing */
     return JE.spell.guard(text, guardSits(sit)).catch(function () {}).then(function () {
       return JE.spell.suspects(text, analyzer.analyze(text, {})).catch(function () { return []; });
     }).then(function (bad) {
@@ -4076,18 +4093,22 @@
         }).catch(function () { return { w: w, list: [] }; });
       }) : [];
       return Promise.all(words).then(function (ws) {
-        return { text: text, answer: a.correctedText,
+        /* accept: the sentence if the learner takes what the site suggests (the question, the first word offered) */
+        var acc = q ? accepted(text, sit) : a.correctedText;
+        ws.forEach(function (x) { if (x.list[0]) acc = acc.replace(x.w, function () { return x.list[0].w; }); });
+        if (acc === a.correctedText) acc = "";
+        return { text: text, answer: a.correctedText, accept: acc, othersOwn: cards(text, text),
           result: (a.issues.length ? "Incorrect · " + a.issues.length : askOpen(a) ? "Asked" : "Correct") + (q ? " · Asked: " + q.wrong + " → " + q.right + "?" : "") + (bad.length ? " · Word to check: " + bad.slice(0, 8).join(", ") : ""),
           rules: unique(a.issues.map(function (i) { return i.rule; }).concat((a.asks || []).map(function (x) { return "ask:" + (x.kind === "fix" ? x.rule : x.kind); }))).join(", "),
           ask: q ? { wrong: q.wrong, right: q.right } : null,
-          others: nuanceVariants(text, sit, a.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }), parts: parts, words: ws };
+          others: cards(acc || a.correctedText, acc || null), parts: parts, words: ws };
       });
     });
   }
   if (/[?&]review=1/.test(location.search) && window.parent !== window) {
     window.addEventListener("message", function (e) {
       var d = e.data; if (e.source !== window.parent || !d || typeof d.teach !== "string") return;
-      teachView(d.teach.slice(0, 500), d.preset).then(function (v) { e.source.postMessage({ id: d.id, view: v }, "*"); }, function (x) { e.source.postMessage({ id: d.id, error: String(x) }, "*"); });
+      teachView(d.teach.slice(0, 500), d.preset, d.base ? String(d.base).slice(0, 500) : "").then(function (v) { e.source.postMessage({ id: d.id, view: v }, "*"); }, function (x) { e.source.postMessage({ id: d.id, error: String(x) }, "*"); });
     });
     window.parent.postMessage({ teachReady: 1 }, "*");
   }

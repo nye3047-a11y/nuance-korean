@@ -15,7 +15,10 @@ var TIME=/((?:^|[한두세네섯곱덟홉열\d])시|\d분|날|일|월|년|해|�
 function hasObject(text,from,to,whole){
  var a=Math.max.apply(null,".?!\n".split("").map(function(c){return text.lastIndexOf(c,from-1)}))+1,m=text.slice(to).search(/[.?!\n]/),left=text.slice(a,from),right=m<0?text.slice(to):text.slice(to,to+m);
  if(!whole){var END=/[가-힣]+(고|서|면|니까|는데|은데|지만|다가|려고|러)(?=[\s,])/g,x,l=0;while((x=END.exec(left)))l=END.lastIndex;left=left.slice(l);END.lastIndex=0;x=END.exec(right);if(x)right=right.slice(0,x.index)}
- return (left+" "+right).split(/[\s,]+/).some(function(w){return /[가-힣](을|를)$/.test(w)&&!/(가을|마을|노을|고을|겨를)$/.test(w)})}
+ return (left+" "+right).split(/[\s,]+/).some(function(w,i,l){return !(/을$/.test(w)&&/^(거|것|겁|건|게|수|때|줄|만큼|생각|예정|정도|사람|곳)/.test(l[i+1]||""))&&/[가-힣](을|를)$/.test(w)&&!/(가을|마을|노을|고을|겨를)$/.test(w)})}
+/* 저는 음악이 좋아요 (owner, 2027-01-01): the sentence ends in a word that takes no object (an adjective, 이다, 있다/없다, 가다/오다) */
+var NO_OBJ=/^(?:좋아요|좋았|좋습|좋네|좋다|좋지|좋아(?![가-힣])|싫어요|싫었|싫습|싫다|싫어(?![가-힣])|예뻐|예쁘|예뻤|예쁩|나빠|나쁘|나빴|나쁩|바빠|바쁘|바빴|바쁩|아파|아프|아팠|아픕|슬퍼|슬프|슬펐|슬픕|기뻐|기쁘|기뻤|기쁩|배고|커요|컸|큽니|크다|크네|작아|작았|작습|많아|많았|많습|적어요|적습|길어|길었|깁니|짧아|짧았|높아|높았|낮아|낮았|비싸|비쌌|비쌉|싸요|쌉니|맛있|맛없|재미있|재미없|멋있|힘들|어려|어렵|쉬워|쉬웠|쉽|추워|추웠|춥|더워|더웠|덥|매워|매웠|맵|귀여|귀엽|무서워요|무서웠|무섭|그리워요|그리웠|그립|아름다|괜찮|달라|달랐|다릅|같아|같았|같습|있|없|계시|계세|계셨|계십|가요|갔|갑니|와요|왔|옵니|오네|가네|자요|잤|잡니|살아|살았|삽니|도착|출발|태어|울어|울었|웃어|웃었|피곤|행복|유명|친절|필요|중요|건강|편리|불편|조용|깨끗|똑똑|따뜻|시원|날씬|뚱뚱|심심|우울)|(?:이에요|예요|입니다|이었어요|였어요|이야|아니에요|아닙니다|아니야)$/;
+function endsPlain(text,from){var m=text.slice(from).match(/^[^.?!\n]*/)[0].trim().split(/[\s,]+/),w=m[m.length-1]||"";return m.length>1&&NO_OBJ.test(w)&&!/^(거|것|겁)/.test(w)&&!/^(수|적이|적)$/.test(m[m.length-2])&&!/고$/.test(m[m.length-2])}
 /* start = where the particle begins in the text */
 JE.particle={compare:function(text,start,part){
  var k=K[part];if(!k)return null;var noun=(text.slice(0,start).match(/[가-힣A-Za-z0-9]+$/)||[""])[0];if(!/[가-힣]$/.test(noun))return null;
@@ -23,6 +26,6 @@ JE.particle={compare:function(text,start,part){
  if(k==="e"&&TIME.test(noun))return null; /* 주말에, 세 시에: nothing to choose */
  if((part==="은"||part==="는"||part==="이"||part==="가")&&/^(것|거|수|줄|지|게)$/.test(noun))return null;
  var ks=NEXT[k].slice();if(PLACE.test(noun))ks=ks.filter(function(x){return x!=="obj"||k==="subj"||k==="topic"});
- if(ks.indexOf("obj")>=0&&hasObject(text,from,start+part.length,k==="topic"||k==="subj"||k==="do"))ks=ks.filter(function(x){return x!=="obj"});if(WHO.test(noun)){ks=ks.filter(function(x){return x!=="e"&&x!=="eseo"&&x!=="ro"});if(k==="obj")ks=["subj","ege","wa"]}
+ if(ks.indexOf("obj")>=0&&(hasObject(text,from,start+part.length,k==="topic"||k==="subj"||k==="do")||(k==="topic"||k==="subj"||k==="do")&&endsPlain(text,from)))ks=ks.filter(function(x){return x!=="obj"});if(WHO.test(noun)){ks=ks.filter(function(x){return x!=="e"&&x!=="eseo"&&x!=="ro"});if(k==="obj")ks=["subj","ege","wa"]}
  return {k:k,was:was,list:ks.map(function(x){var w=join(noun,x);return {k:x,w:w,text:text.slice(0,from)+w+text.slice(from+was.length)}})}}};
 })(this);

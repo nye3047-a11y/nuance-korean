@@ -2965,6 +2965,7 @@
         (/^(유학|이사|여행|출장|구경|이민|소풍|산책|휴가|등산|캠핑|견학)가$/.test(core) && (wi === cores.length - 1 || /[.!?…]/.test(w.punct || ""))); /* 친구가 유학가 */
       var healStir = /^[나저][은을]$/.test(core) && (/을$/.test(core) ? /^(거|것|겁|게|수|때|텐데|지도|정도|만큼|줄|까)/ : /^(후|뒤|다음|적|지)(에|이|은|는)?$/).test(cores[wi + 1] || "");
       var sp = goOut || healStir ? null : /^나[은을]$/.test(core) && /^(더|훨씬|좀|조금|병이|감기가|빨리)$/.test(prevW0) ? null : splitParticle(core); /* 더 나은 글 = better (낫다) */
+      if (!sp && core === "길이" && /^(너무|많이|아주|좀|정말)?(미끄|막히|막혀|막혔|막힙|좁|복잡|어두|위험|멀|먼)/.test(/^(너무|많이|아주|좀|정말)$/.test(cores[wi + 1] || "") ? cores[wi + 2] || "" : cores[wi + 1] || "")) { w.segs = [{ t: "길" }, { t: "이", c: "part" }]; return; } /* the road, not the length: mark only */
       if (sp) {
         w.particle = sp;
         var fx = fixParticle(sp.stem, sp.p);

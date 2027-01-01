@@ -696,12 +696,6 @@
     box.appendChild(b);
     return box;
   }
-  /* 2027-01-01 (owner): what the learner chose goes to the teacher's sheet, in the row of the sentence they typed.
-     p = null takes it back while it is not sent yet. Guests and the example sentences send nothing. */
-  function tellChoice(text, sit, id, p) {
-    var t = picked[text] ? picked[text].orig : text;
-    if (JE.sheet && JE.sheet.choice && user() && !isSample(t)) JE.sheet.choice(t, sit && sit.preset || "", id, p);
-  }
   /* ---------- "What did you mean?" (2026-12-31, owner) ----------
      Some fixes depend on the meaning, so the learner chooses it. The choice is kept in this browser only (a short code of
      the sentence, not the sentence), so History shows the same answer. */
@@ -735,7 +729,6 @@
     var id = fix ? "fix:" + q.rule + ":" + q.wrong : q.kind;
     function choose(p) {
       setMeaning(text, id, p);
-      tellChoice(text, sit, "mean " + id, p === null ? null : { k: "mean", a: q.wrong, b: fix || q.kind === "met" ? q.right : "", v: q.kind + ":" + p });
       renderResult(res, text, sit, false);
       var next = p === null ? res.querySelector(".mean-box .mean-opt") : [].filter.call(res.querySelectorAll(".mean-box"), function (x) { return x.dataset.ask === id; })[0];
       if (next && p !== null) next = res.querySelector(".mean-opt") || next.querySelector(".mean-again");
@@ -776,9 +769,9 @@
   }
   /* ---------- "When does this happen?" (2026-12-31, owner) ----------
      Three optional buttons under the answer. The learner says when it happens; the last word is compared with that.
-     Kept only while the page is open; the choice also goes to the teacher's sheet (tellChoice). */
+     Kept only while the page is open; nothing is sent. */
   var whenPick = {};
-  function whenBox(res, text, main, sit) {
+  function whenBox(res, text, main) {
     var f = analyzer.whenForms(main); if (!f) return;
     var S = s(), W = S.when, key = normSentence(text), box = h("div", "mean-box when-box"), chips = h("div", "when-chips"), out = h("div", "when-out");
     box.setAttribute("role", "group"); box.setAttribute("aria-label", W.title);
@@ -786,7 +779,7 @@
     out.setAttribute("aria-live", "polite");
     var bs = ["past", "now", "later"].map(function (k) {
       var b = h("button", "chip", W[k]); b.type = "button";
-      b.onclick = function () { whenPick[key] = whenPick[key] === k ? null : k; tellChoice(text, sit, "when", whenPick[key] ? { k: "when", v: k } : null); paint(); };
+      b.onclick = function () { whenPick[key] = whenPick[key] === k ? null : k; paint(); };
       chips.appendChild(b); return [k, b];
     });
     function say(t) { out.appendChild(h("p", null, t)); }
@@ -815,7 +808,7 @@
     Promise.race([JE.spell.unknown(ws), new Promise(function (d) { setTimeout(function () { d([]); }, 2500); })]).then(function (bad) { if (!bad.length) add(); });
   }
   /* 2027-01-01 "Which word did you mean?": up to 3 words for a word the dictionary does not know. The learner chooses (never changed for them),
-     and the sentence is checked again with that word, free. Kept only until the page closes; the choice also goes to the teacher's sheet (tellChoice).
+     and the sentence is checked again with that word, free. Kept only until the page closes; nothing is sent.
      chosen: written sentence → sentence with the words chosen; picked: that sentence → { orig, list }; kept: words the learner says are right; skipped: "not sure" (both asked again when Check is pressed). */
   var chosen = {}, picked = {}, keptWords = {}, skipped = {};
   function pickedBox(res, text, sit, after) {
@@ -825,7 +818,7 @@
     l.appendChild(h("span", "mean-lbl", S.pickSaid + " "));
     mine.list.forEach(function (x, i) { if (i) l.appendChild(document.createTextNode(", ")); var k = ko(h("span", null, x.was + " → ")); k.appendChild(h("b", null, x.now)); l.appendChild(k); });
     back.type = "button";
-    back.onclick = function () { mine.list.forEach(function (x) { tellChoice(mine.orig, sit, x.id, null); }); delete chosen[mine.orig]; skipped = {}; renderResult(res, mine.orig, sit, false); };
+    back.onclick = function () { delete chosen[mine.orig]; skipped = {}; renderResult(res, mine.orig, sit, false); };
     row.appendChild(back); d.appendChild(l); d.appendChild(row);
     after.insertAdjacentElement("afterend", d);
     return d;
@@ -854,8 +847,7 @@
             if (t === text) t = text.replace(w, o.w);
             function show() {
               if (!after.isConnected) return;
-              picked[t] = { orig: orig, list: (m ? m.list : []).concat({ was: w, now: o.w, id: "word " + w }) }; chosen[orig] = t;
-              tellChoice(orig, sit, "word " + w, { k: "word", a: w, b: o.w });
+              picked[t] = { orig: orig, list: (m ? m.list : []).concat({ was: w, now: o.w }) }; chosen[orig] = t;
               renderResult(res, orig, sit, false);
               var f = res.querySelector(".mean-again"); if (f) f.focus({ preventScroll: true });
             }
@@ -870,8 +862,8 @@
           list.appendChild(b);
         });
         function done() { box.remove(); next(i + 1, true); }
-        list.appendChild(btn("mean-opt", S.pickKeep, function () { keptWords[w] = 1; tellChoice(text, sit, "word " + w, { k: "word", a: w, v: "keep" }); done(); }));
-        list.appendChild(btn("mean-opt mean-skip", S.pickSkip, function () { skipped[w] = 1; open++; tellChoice(text, sit, "word " + w, { k: "word", a: w, v: "none" }); done(); }));
+        list.appendChild(btn("mean-opt", S.pickKeep, function () { keptWords[w] = 1; done(); }));
+        list.appendChild(btn("mean-opt mean-skip", S.pickSkip, function () { skipped[w] = 1; open++; done(); }));
         box.appendChild(list);
         if (c.some(function (o) { return o.m.length; })) {
           var src = h("p", "note pick-src", S.pickSource + " · "), la = h("a", null, "CC BY-SA 2.0 KR");
@@ -920,7 +912,7 @@
         var b = row("mean-opt part-opt", o.w, o.k, back ? S.partNo : "");
         b.onclick = function () {
           var m = picked[text], orig = m ? m.orig : text;
-          function show() { picked[o.text] = { orig: orig, list: (m ? m.list : []).concat({ was: c.was, now: o.w, id: "part " + c.was }) }; chosen[orig] = o.text; tellChoice(orig, sit, "part " + c.was, { k: "part", a: c.was, b: o.w }); renderResult(res, orig, sit, false); var f = res.querySelector(".mean-again"); if (f) f.focus({ preventScroll: true }); }
+          function show() { picked[o.text] = { orig: orig, list: (m ? m.list : []).concat({ was: c.was, now: o.w }) }; chosen[orig] = o.text; renderResult(res, orig, sit, false); var f = res.querySelector(".mean-again"); if (f) f.focus({ preventScroll: true }); }
           JE.spell.guard(o.text, guardSits(sit)).then(show, show);
         };
         list.appendChild(b);
@@ -1528,7 +1520,7 @@
     if (a.asks) meaningBoxes(res, text, sit, a);
     /* same place as the other questions (owner, 2026-12-31); with a fix, right under the corrected sentence it is about */
     var askWhen = !teacher && !open && !a.issues.some(function (i) { return /^(tense|pastWord|future|futureGet|ifFuture|dictVerb|goGet)$/.test(i.rule); });
-    if (askWhen && !n) whenBox(res, text, a.correctedText, sit);
+    if (askWhen && !n) whenBox(res, text, a.correctedText);
     if (!n && !sure && !open) { cleanNote = missNote(S.missClean); res.appendChild(cleanNote); }
     pickedBox(res, text, sit, assumed); particleCompare(res, text, sit, sentP);
     if (!sure) wordCheck(res, text, a, sentP, assumed, cleanNote, sit);
@@ -1555,7 +1547,7 @@
       res.appendChild(f);
       if (simple) res.appendChild(h("p", "note opt-note", S.optNote(S.nuanceChips[ctx.nuance.key][0])));
     }
-    if (askWhen && n) whenBox(res, text, a.correctedText, sit);
+    if (askWhen && n) whenBox(res, text, a.correctedText);
     if (n && !sure) res.appendChild(missNote(S.missFixed));
     if (!open) tonesEl(res, text, a.correctedText, text, false);
     if (n || a.advice.length) {
@@ -4057,4 +4049,43 @@
   route();
   checkNotifs(true);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".bell.open")) closeBells(); });
+  /* 2027-01-01: the teacher's review window (google/Review.html) opens the site hidden with ?review=1 and asks what a learner sees
+     for a sentence. Nothing is saved or sent; the answer depends only on the sentence and the tone. */
+  function teachView(text, preset) {
+    var sit = { preset: preset || null, text: "" };
+    return JE.spell.guard(text, guardSits(sit)).catch(function () {}).then(function () {
+      return JE.spell.suspects(text, analyzer.analyze(text, {})).catch(function () { return []; });
+    }).then(function (bad) {
+      var a = analyzer.analyze(text, Object.assign({}, sit, { dict: true })), q = askNow(a), at = 0, parts = [], used = {};
+      [].forEach.call(sentenceEl(toneGroups(a.orig, a.issues, "bad"), a.issues).childNodes, function (n) {
+        var t = partText(n), pos = at; at += t.length;
+        if (!JE.particle || n.nodeType !== 1 || !n.classList.contains("part")) return;
+        var word = (text.slice(0, pos).match(/[가-힣]*$/) || [""])[0] + t;
+        if (bad.indexOf(word) >= 0) return; /* a dotted word shows words, not particles */
+        var c = JE.particle.compare(text, pos, t); if (!c || used[c.was]) return; used[c.was] = 1;
+        parts.push({ was: c.was, k: c.k, list: c.list.map(function (o) {
+          return { w: o.w, k: o.k, text: o.text, no: analyzer.analyze(o.text, Object.assign({}, sit, { noAsk: true })).issues.some(function (i) { return String(i.wrong).indexOf(o.w) >= 0 && !isStyle(i); }) };
+        }) });
+      });
+      var words = JE.choice && JE.meaning ? bad.map(function (w) {
+        return JE.choice.pick(w, "en", !!(JE.particle && JE.particle.takesObj && JE.particle.takesObj(text, text.indexOf(w) + w.length))).then(function (c) {
+          return { w: w, list: c.map(function (o) { return { w: o.w, m: o.m.slice(0, 2).map(function (y) { return y.w + ": " + y.t; }) }; }) };
+        }).catch(function () { return { w: w, list: [] }; });
+      }) : [];
+      return Promise.all(words).then(function (ws) {
+        return { text: text, answer: a.correctedText,
+          result: (a.issues.length ? "Incorrect · " + a.issues.length : askOpen(a) ? "Asked" : "Correct") + (q ? " · Asked: " + q.wrong + " → " + q.right + "?" : "") + (bad.length ? " · Word to check: " + bad.slice(0, 8).join(", ") : ""),
+          rules: unique(a.issues.map(function (i) { return i.rule; }).concat((a.asks || []).map(function (x) { return "ask:" + (x.kind === "fix" ? x.rule : x.kind); }))).join(", "),
+          ask: q ? { wrong: q.wrong, right: q.right } : null,
+          others: nuanceVariants(text, sit, a.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }), parts: parts, words: ws };
+      });
+    });
+  }
+  if (/[?&]review=1/.test(location.search) && window.parent !== window) {
+    window.addEventListener("message", function (e) {
+      var d = e.data; if (e.source !== window.parent || !d || typeof d.teach !== "string") return;
+      teachView(d.teach.slice(0, 500), d.preset).then(function (v) { e.source.postMessage({ id: d.id, view: v }, "*"); }, function (x) { e.source.postMessage({ id: d.id, error: String(x) }, "*"); });
+    });
+    window.parent.postMessage({ teachReady: 1 }, "*");
+  }
 })();

@@ -75,30 +75,6 @@
     } catch (e) { /* offline or blocked: the check still works */ }
   }
 
-  /* What the learner chose under the answer (word, particle, meaning, when) → column N of the same row (2027-01-01).
-     Sent a few seconds after the last choice, so a changed mind sends only the last one. No name or email. */
-  var picks = {}, pickSent = {}, pickTimer = null;
-  function choice(text, preset, id, p) {
-    if (!SHEET_URL || !root.fetch || !text) return;
-    var k = text + "\u0000" + (preset || ""), g = picks[k] = picks[k] || { text: text, preset: preset || "", list: {} };
-    if (p && pickSent[k + "\u0000" + id] !== JSON.stringify(p)) g.list[id] = p; else delete g.list[id];
-    clearTimeout(pickTimer); pickTimer = setTimeout(sendPicks, 6000);
-  }
-  function sendPicks() {
-    clearTimeout(pickTimer); pickTimer = null;
-    var all = picks; picks = {};
-    Object.keys(all).forEach(function (k) {
-      var g = all[k], ids = Object.keys(g.list).slice(0, 8);
-      if (!ids.length) return;
-      ids.forEach(function (id) { pickSent[k + "\u0000" + id] = JSON.stringify(g.list[id]); });
-      try {
-        fetch(SHEET_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: payload({ type: "choice", text: g.text, preset: g.preset, picks: ids.map(function (id) { return g.list[id]; }) }) }).catch(function () {});
-      } catch (e) {}
-    });
-  }
-  if (root.addEventListener) root.addEventListener("pagehide", sendPicks);
-
   /* Trending #1–#5: the sheet's most-checked sentences (last 3 months). Empty slots are
      filled from the sample list and marked sample:true. No sheet data → the sample list. */
   function applyTrending() {
@@ -348,7 +324,6 @@
   root.JE.sheet = {
     enabled: !!SHEET_URL,
     log: log,
-    choice: choice,
     find: find,
     refresh: refresh,
     sendRequest: sendRequest,

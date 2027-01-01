@@ -3631,13 +3631,6 @@
   extend(I18N.ja, { longTip: "長い文は、短い文に分けて書いてみてください。短い文のほうがチェックしやすくなります。" });
   extend(I18N.zh, { longTip: "句子太长时，请分成几个短句。短句更容易检查。" });
 
-  /* 2027-01-01: choices under the answer are saved with the sentence (teacher's sheet) */
-  [["en", "If you choose something under the answer (a word, a particle, the meaning or when it happened), we save that choice with the sentence, also without your name or email. It helps us improve the checker.", "Last updated: January 1, 2027"],
-   ["ja", "答えの下で何かを選ぶと（単語、助詞、意味、いつのことか）、その選択も文と一緒に保存します。この場合も名前やメールアドレスは保存しません。チェック機能の改善に使います。", "最終更新：2027年1月1日"],
-   ["zh", "如果你在答案下面做了选择（单词、助词、意思或发生的时间），我们会把该选择和句子一起保存，同样不保存你的姓名或邮箱。这有助于我们改进检查功能。", "最后更新：2027年1月1日"]].forEach(function (x) {
-    var P = I18N[x[0]].privacy; P.sections[0].p.push(x[1]); P.updated = x[2];
-  });
-
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -1231,7 +1231,7 @@
     function logCheck(text) {
       if (!JE.sheet) return;
       var sit0 = situation(), a0 = analyzer.analyze(text, Object.assign({}, sit0, { dict: true })), t0 = teacherAnswer(text, sit0);
-      JE.sheet.log({
+      var row = {
         text: text, preset: sit0.preset || "",
         answer: a0.correctedText,
         result: (t0 ? "[already confirmed] " : "") + (a0.issues.length ? "Incorrect · " + a0.issues.length : askOpen(a0) ? "Asked" : "Correct") +
@@ -1240,6 +1240,12 @@
         lang: lang,
         /* the "Same sentence, different feel" cards → sheet column D, numbered (2026-12-04) */
         others: VARIANT_MODE ? nuanceVariants(text, sit0, a0.correctedText, true).map(function (v) { return { nuance: v.nuance, text: v.sentence }; }) : []
+      };
+      /* dotted words (not in the dictionary) go into Site result too, so the teacher sees what the rules could not fix (2027-01-01) */
+      var words = JE.spell && JE.spell.suspects && !t0 ? JE.spell.suspects(text, analyzer.analyze(text, {})).catch(function () { return []; }) : Promise.resolve([]);
+      Promise.race([words, new Promise(function (d) { setTimeout(function () { d([]); }, 4000); })]).then(function (ws) {
+        if (ws && ws.length) row.result += " · Word to check: " + ws.slice(0, 8).join(", ");
+        JE.sheet.log(row);
       });
     }
     /* The answer shows only after Check: same sentence + same situation as the last Check. */

@@ -914,7 +914,7 @@
     var m = core.match(/^(.*?)([가-힣])(니다|니까)(요?)$/);
     if (!m || m[4] || (m[3] === "니까" && !question)) return null;
     /* 덥니다 → 덥습니다, 무겁니다 → 무겁습니다 (2027-01-01). 쉽니다 (쉬다), 맵니다 (매다), 굽니다, 춤을 춥니다 are right */
-    if (/^[덥춥]$/.test(m[1] + m[2]) && before !== undefined && !/([을를]|^(춤|못|잘|같이|함께))$/.test(before)) return m[2] + "습" + m[3]; /* 날씨가 덥니다; 춤을 춥니다, 짐을 덥니다 stay */
+    if (/^[덥춥]$/.test(m[1] + m[2]) && before !== undefined && !/([을를]|^(춤[도만은]?|못|잘|같이|함께))$/.test(before)) return m[2] + "습" + m[3]; /* 날씨가 덥니다; 춤을 춥니다, 짐을 덥니다 stay */
     if (parts(m[2]).jong === JONG_B && /^(어렵|가깝|무겁|가볍|귀엽|즐겁|반갑|아름답|고맙|부럽|시끄럽|더럽|뜨겁|차갑|무섭|어둡|외롭|싱겁|새롭|안타깝|두렵|부끄럽|두껍|미끄럽|부드럽|아깝|지겹|우습|사납|자연스럽|사랑스럽)$/.test(m[1] + m[2])) return m[1] + m[2] + "습" + m[3];
     var head = m[1], ch = m[2], p = parts(ch), prev = head ? last(head) : "";
     var fix = null;
@@ -2958,7 +2958,79 @@
     a.correctedText = a.fixed.map(tokenText).join("");
     return a;
   }
+  /* 2027-01-01: every sentence is judged on its own. Many rules look at the last word, so in "도서관에 숙제를 해요. 집에서 쉬어요."
+     the first sentence used to lose about one correction in six. Returns [text, space, text, …]. */
+  function splitSentences(text) {
+    var toks = String(text).split(/(\s+)/), out = [""], quote = 0;
+    toks.forEach(function (k, i) {
+      if (i % 2) {
+        var cur = out[out.length - 1], w = (toks[i - 1] || ""), nx = toks.slice(i + 1).join("");
+        var end = /[.!?。？！…]\)?$/.test(w) || (/\n/.test(k) && /(요|다|까|죠|어|아|해|지|네|야)[,~]*$/.test(w));
+        /* not inside or right after a quotation ("하이!" 말했다), not after "1." or a single word (네. / 지민아!), which belongs to what follows */
+        /* 한국 노래. 한국 드라마. 영화를 좋아합니다 / 먹고 싶었기 때문에. 좀 …: a piece without its own ending stays with the next one */
+        var eb = bare(w), prevW = bare(toks[i - 3] || "");
+        if (end && /[.。…]\)?$/.test(w) && !/(요|죠|다|까|오)$/.test(eb) && !(eb === "마" && /지$/.test(prevW)) && !(!/(에|은|는|을|를|의|고|서|면|데)$/.test(eb) && parsePredicate(eb, false, prevW))) end = false;
+        if (end && quote % 2 === 0 && /[가-힣]\S*\s+\S*[가-힣]/.test(cur) && /[가-힣]/.test(nx)) { out.push(k, ""); return; }
+        out[out.length - 1] += k; return;
+      }
+      quote += (k.match(/["“”]/g) || []).length;
+      out[out.length - 1] += k;
+    });
+    return out;
+  }
   function analyzeAll(text, situation) {
+    var ps = splitSentences(text);
+    if (ps.length < 3) return analyzeTwice(text, situation);
+    var sit0 = readSituation(situation), lastLv = speechLevel(bare(ps[ps.length - 1].trim().split(/\s+/).pop())), wasPE = politeEnd, wasCV = callVoc;
+    callVoc = !sit0.given && vocative(text); politeEnd = !sit0.given && !callVoc && (lastLv === "polite" || lastLv === "formal");
+    try { return joinSentences(ps, situation); } finally { politeEnd = wasPE; callVoc = wasCV; }
+  }
+  /* no tone chosen: 저는 밥을 먹었어. 맛있었어요. keeps 저 (the text ends politely); 친구야, … is 반말 to the end */
+  var politeEnd = false, callVoc = false;
+  function vocative(text) {
+    var voc = String(text).trim().match(/^([가-힣]{1,3})(야|아)\s*[,!]/);
+    return !!voc && (hasFinal(last(voc[1])) ? voc[2] === "아" : voc[2] === "야") && !adjWord(voc[1] + voc[2]) &&
+        !/^(그래|좋|싫|많|괜찮|맞|아니|어|이|그|저|자|하|해|좋아|그렇)$/.test(voc[1]) && !/[해워와봐줘]$/.test(voc[1]);
+  }
+  function joinSentences(ps, situation) {
+    var all = null, sp = situation && typeof situation === "object" ? splitPreset(situation.preset) : null;
+    ps.forEach(function (x, i) {
+      if (i % 2) { all.orig.push([{ t: x }]); all.fixed.push([{ t: x }]); return; }
+      var sit = situation;
+      if (sp && sp.nuance && i < ps.length - 1) { sit = {}; for (var k in situation) sit[k] = situation[k]; sit.preset = sp.level || null; } /* the nuance is for the last sentence only */
+      var a = analyzeTwice(x, sit);
+      if (!all) { all = a; return; }
+      all.orig = all.orig.concat(a.orig); all.fixed = all.fixed.concat(a.fixed); all.issues = all.issues.concat(a.issues);
+      a.advice.forEach(function (v) { if (all.advice.indexOf(v) < 0) all.advice.push(v); });
+      var past = all.context.past || a.context.past; all.context = a.context; all.context.past = past;
+    });
+    all.correctedText = all.fixed.map(tokenText).join("");
+    return all;
+  }
+  /* A mistake that shows only after another one is fixed (진고에게 만나습니다 → 만났습니다, then → 를): the answer is read once more (2027-01-01).
+     Only sure fixes, one word for one word; the learner sees one change from what they wrote to the last answer. */
+  function analyzeTwice(text, situation) {
+    var a = analyzeOne(text, situation), sp = situation && typeof situation === "object" ? splitPreset(situation.preset) : null;
+    if (!a.issues.length || (sp && sp.nuance)) return a;
+    var b = analyzeOne(a.fixed.map(tokenText).join(""), situation);
+    if (!b.issues.length || b.orig.length !== a.fixed.length || a.orig.length !== a.fixed.length) return a;
+    b.issues.forEach(function (i) {
+      if (i.confidence === "low" || i.rule === "advForm" || /\s/.test(i.wrong + i.right)) return;
+      var at = [], first;
+      b.orig.forEach(function (g, n) { if (bare(tokenText(g)) === i.wrong && bare(tokenText(b.fixed[n])) === i.right) at.push(n); });
+      if (at.length !== 1) return;
+      var n = at[0], was = bare(tokenText(a.orig[n])), end = tokenText(a.fixed[n]).slice(i.wrong.length);
+      if (!was || bare(tokenText(a.fixed[n])) !== i.wrong || tokenText(a.fixed[n]).indexOf(i.wrong) !== 0 || was === i.right) return;
+      first = a.issues.filter(function (x) { return x.right === i.wrong; })[0];
+      if (was !== i.wrong && (!first || first.confidence === "low")) return;
+      if (first && was !== i.wrong) first.right = i.right; else a.issues.push(i);
+      a.orig[n] = [{ t: was, c: "bad" }, { t: tokenText(a.orig[n]).slice(was.length) }].filter(function (x) { return x.t; });
+      a.fixed[n] = [{ t: i.right, c: "ok" }, { t: end }].filter(function (x) { return x.t; });
+    });
+    a.correctedText = a.fixed.map(tokenText).join("");
+    return a;
+  }
+  function analyzeOne(text, situation) {
     text = String(text);
     var toks = text.split(/(\s+)/).filter(function (x) { return x; }), done = [], cores = [], idx = [];
     toks.forEach(function (k, i) { if (k.trim()) { idx.push(i); cores.push(k.match(/^(.*?)([.,!?。、…~"'”’)]*)$/)); } });
@@ -3025,9 +3097,7 @@
     var sit = readSituation(situation);
     /* 친구야, 어제 숙제 했어요? → 했어? (2026-12-16 blind test): calling someone with -야 / -아 is 반말, so the sentence follows it
        when no tone was chosen. Names (민수야, 지민아) and family / friend words only. */
-    var voc = String(text).trim().match(/^([가-힣]{1,3})(야|아)\s*[,!]/);
-    if (!sit.given && voc && (hasFinal(last(voc[1])) ? voc[2] === "아" : voc[2] === "야") && !adjWord(voc[1] + voc[2]) &&
-        !/^(그래|좋|싫|많|괜찮|맞|아니|어|이|그|저|자|하|해|좋아|그렇)$/.test(voc[1]) && !/[해워와봐줘]$/.test(voc[1])) sit.listener = "casual";
+    if (!sit.given && (callVoc || vocative(text))) sit.listener = "casual";
     /* 어제보다, 작년만큼, 지난 주처럼 compare with the past; the sentence itself can be about now (2026-12-23) */
     var pastText = text.replace(/(어제|그저께|그제|재작년|작년|아까|방금|옛날|그때|지난[가-힣]*|지난 [가-힣]{1,2}|어렸을 때)(보다|만큼|처럼)(는|도|은)?(?=\s|$)/g, "");
     var pastInSentence = PAST_WORDS.test(pastText);
@@ -3555,7 +3625,7 @@
     var WORK_EAT = /^(일[하해했합할]|일을$|먹)/;
     /* time words a learner puts before 먹다 / 일하다 (9시 반에, 기념일에, 계절에, 아침 typos 하침·아짐, 나중 typo 나준), numbers, and stems with a particle stuck on (일들을에) */
     var OPEN_TIME = /\d|(반|일|주일|기념일|명절|생일|계절|하침|아짐|아칌|저넉|점심|나준|나종|을|를)$/;
-    var OPEN_KEEP = /^(사회|일자리|공간|분야|나라|세계|세상|외|옆|앞|뒤|위|아래|가운데|사이|정도|이상|이하|쪽|편|대신|만큼|하나|날씨|바람|안|왜|행동|생활)$|(분야|나라|외|쯤)$/;
+    var OPEN_KEEP = /^(데이트|사회|일자리|공간|분야|나라|세계|세상|외|옆|앞|뒤|위|아래|가운데|사이|정도|이상|이하|쪽|편|대신|만큼|하나|날씨|바람|안|왜|행동|생활)$|(분야|나라|외|쯤)$/;
     /* 카페에 숙제했어요, 집에 빨래를 했어요 → 에서 (owner, 2027-01-01): things people do at a place. Only with 하다, so 집에 숙제를 두고 왔어요 stays. */
     var DO_HERE = "숙제|과제|게임|데이트|빨래|설거지|세수|목욕|구경|회의|연습|복습|예습";
     function doesHere(i, k) {
@@ -3600,6 +3670,8 @@
         if (hit) break;
         return;                                                  /* another predicate (취직하기, 사서): not ours */
       }
+      /* 학교에 공부를 하러 가요, 카페에 일을 하러 왔어요: the place is where you go (2027-01-01) */
+      if (hit) for (var rk = i + 1; rk < real.length - 1; rk++) { if (/러$/.test(real[rk].core) && MOTION.test(real[rk + 1].core)) { hit = false; break; } if (/(고|서|면|는데|지만|니까)$/.test(real[rk].core) && !/에서$/.test(real[rk].core)) break; }
       /* 도서관에 책을 반납했어요, 집에 책을 두고 왔어요: where the thing ends up (2026-12-28) */
       if (hit && real.slice(i + 1).some(function (x) { return /^(반납|돌려|돌려주|갖다|기부|맡기|맡겼|놓[고아았]|놨|두고|뒀|두었|넣[고어었]|배달|신청|제출)/.test(x.core); })) hit = false;
       if (hit) {
@@ -3641,6 +3713,7 @@
       if (k < real.length - 1 && /^(바빠|아파|피곤해|힘들어|배고파|졸려|무서워|급해|게을러)서$|^(바쁘|아프|피곤하|힘들|배고프)(지만|니까|고)$/.test(real[k].core)) return;
       var st3 = w.particle.stem, ga = hasFinal(last(st3)) ? "이" : "가";
       if (/것$/.test(st3) && !becomes) ga = "은"; /* 타는 것을 너무 재미있는데 → 것은: a topic (teacher, A9) */
+      if (ga === "가" && PRON_GA[st3]) { setIssue(w, [{ t: w.core, c: "bad" }], PRON_GA[st3] + "가", [{ t: PRON_GA[st3] + "가", c: "ok" }], { rule: "adjSubj", card: "i-ga", conf: "high" }); return; } /* 나를 아파 → 내가 (나가 ✕) */
       setIssue(w, [{ t: st3 }, { t: w.particle.p, c: "bad" }], st3 + ga, [{ t: st3 }, { t: ga, c: "ok" }], ga === "은" ? { rule: "thingTopic", card: "eun-neun", conf: "high" } : { rule: "adjSubj", card: "i-ga", conf: "high" });
     });
     /* 저는 … N이/가 좋아해요 → N을/를 (the subject is already 저는). low */
@@ -4344,7 +4417,7 @@
        The last word must really end the sentence: not a noun (제 바지) or a connective (왔는데). */
     var endsHere = finalW && !(/데$/.test(finalW) && isH(finalW.charAt(finalW.length - 2)) && parts(finalW.charAt(finalW.length - 2)).jong === JONG_N) && !/(서|는데|은데|던데|지만|면서|니까|고|며|면|읍시다)$/.test(finalW) && !/^(요가|휴가)$/.test(finalW) && !GA_NOUNS.test(finalW) && !letsEnding(finalW) && /* 갑시다 is "let's", not the -다 style */
       (finalLv === "plain" || !!parsePredicate(finalW, false, real.length > 1 ? real[real.length - 2].core : ""));
-    if ((finalLv === "casual" || finalLv === "plain") && endsHere && !selfLets && real.length > 1) {
+    if ((finalLv === "casual" || finalLv === "plain") && endsHere && !(politeEnd && !sit.given) && !selfLets && real.length > 1) {
       var pmap = PRON_DOWN, inQ = false;
       real.slice(0, -1).forEach(function (w, i) {
         var raw = w.core + (w.punct || ""), opens = /^["“'‘「]/.test(raw), closes = /["”'’」]/.test(raw.replace(/^["“'‘「]/, ""));

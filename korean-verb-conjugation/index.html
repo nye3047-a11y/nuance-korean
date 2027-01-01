@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korean Verb Conjugation Chart: tenses, politeness and endings · Nuance Korean</title>
+<meta name="description" content="Korean verb conjugation in simple English: a chart of common verbs in the present, past and future, speech levels, irregular verbs, endings and a quiz.">
+<link rel="canonical" href="https://nuancekorean.com/korean-verb-conjugation/">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Nuance Korean">
+<meta property="og:title" content="Korean Verb Conjugation Chart: tenses, politeness and endings">
+<meta property="og:description" content="Korean verb conjugation in simple English: a chart of common verbs in the present, past and future, speech levels, irregular verbs, endings and a quiz.">
+<meta property="og:url" content="https://nuancekorean.com/korean-verb-conjugation/">
+<meta property="og:image" content="https://nuancekorean.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
+<link rel="stylesheet" href="/css/style.css?v=e550e94e">
+<style>
+.kc-form { display: grid; gap: 12px; margin-top: 40px; }
+.kc-form label { font-weight: 600; }
+.kc-form textarea { width: 100%; box-sizing: border-box; font-size: 18px; line-height: 1.6; resize: vertical; }
+.kc-form .note { margin: 0; }
+.kc-form .note.bad { color: var(--link); font-weight: 600; }
+.guide-card, .kc-form { scroll-margin-top: 90px; }
+.guide-card h3 { font-size: 17px; margin: 22px 0 4px; }
+.guide-card h3 + p { margin: 0; }
+.kp-toc { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 16px; }
+.kp-toc a { padding: 8px 0; }
+.kp-row { display: grid; grid-template-columns: 116px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+.guide-card .kp-row h3 { margin: 0; font-size: 20px; }
+.kp-row p { margin: 0; }
+.kp-form { display: flex; flex-wrap: wrap; gap: 0 18px; font-size: 14px; color: var(--muted); }
+.kp-form b { color: var(--ink); font-weight: 600; }
+.kp-eg { margin: 8px 0 0 !important; color: var(--ink); font-size: 17px; }
+.kp-eg small { display: block; font-size: 14px; color: var(--muted); }
+.kp-miss { padding: 16px 0; border-top: 1px solid var(--hairline); }
+.kp-miss p { margin: 0 0 6px; }
+.kp-miss .x { color: var(--bad-fg); margin-right: 8px; }
+.kp-miss .v { color: var(--ok-fg); margin-right: 8px; }
+.kp-quiz { margin: 0; padding-left: 22px; }
+.kp-q { padding: 14px 0; }
+.kp-s { font-size: 19px; color: var(--ink); margin: 0 0 8px; }
+.kp-q .btn { min-width: 72px; }
+.kp-quiz .kp-q .btn.good:disabled { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-fg); opacity: 1; }
+.kp-quiz .kp-q .btn.no:disabled { background: var(--bad-bg); color: var(--bad-fg); border-color: var(--bad-fg); opacity: 1; }
+.kp-q .note { margin: 6px 0 0; }
+.kp-q .note:empty { display: none; }
+.kp-score { font-weight: 600; margin: 8px 0 0; }
+@media (max-width: 480px) { .kp-row { grid-template-columns: 1fr; gap: 4px; } }
+.kv { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.kv caption { text-align: left; font-size: 14px; color: var(--muted); padding-bottom: 8px; }
+.kv th, .kv td { text-align: left; vertical-align: top; padding: 10px 8px 10px 0; border-top: 1px solid var(--hairline); font-size: 17px; font-weight: 400; color: var(--ink); word-break: keep-all; }
+.kv thead th { border-top: 0; font-size: 14px; color: var(--muted); }
+.kv tbody th { font-weight: 600; }
+.kv th:first-child { width: 28%; }
+.kv small, .kv-eq small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.kv small { display: block; }
+#levels .kv th:first-child { width: 17%; }
+.kv-note { font-size: 14px; color: var(--muted); }
+.kv-eq { color: var(--ink); font-size: 17px; }
+.kv-steps { padding-left: 22px; display: grid; gap: 12px; margin: 12px 0 0; }
+@media (max-width: 480px) { .kv th, .kv td { font-size: 15px; padding-right: 6px; } .kv thead th, .kv small { font-size: 13px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/"><b>Nuance Korean</b><small lang="ko">조사·어미</small></a>
+    <a class="btn guide-check" href="/#check">Sentence Check</a>
+  </div>
+</header>
+<main>
+<section class="hero"><div class="wrap detail">
+  <h1>Korean verb conjugation</h1>
+  <p class="lead">Charts for common verbs, the rule behind them, and the endings you need next.</p>
+  <nav class="kp-toc" aria-label="On this page"><a href="#chart">Chart</a><a href="#rule">The rule</a><a href="#levels">Politeness</a><a href="#irregular">Irregular verbs</a><a href="#endings">Endings</a><a href="#mistakes">Mistakes</a><a href="#quiz">Quiz</a></nav>
+  <div class="card guide-card" id="chart">
+    <h2 class="h">Korean verb conjugation chart</h2>
+    <p>The ending changes with time and politeness. It doesn’t change with the person: <span lang="ko">가요</span> is “I go”, “you go” and “they go”.</p>
+    <table class="kv"><caption>Polite form (<span lang="ko">해요체</span>)</caption><thead><tr><th scope="col">Verb</th><th scope="col">Present</th><th scope="col">Past</th><th scope="col">Future</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">가다</span><small>go</small></th><td><span lang="ko">가요</span></td><td><span lang="ko">갔어요</span></td><td><span lang="ko">갈 거예요</span></td></tr><tr><th scope="row"><span lang="ko">오다</span><small>come</small></th><td><span lang="ko">와요</span></td><td><span lang="ko">왔어요</span></td><td><span lang="ko">올 거예요</span></td></tr><tr><th scope="row"><span lang="ko">먹다</span><small>eat</small></th><td><span lang="ko">먹어요</span></td><td><span lang="ko">먹었어요</span></td><td><span lang="ko">먹을 거예요</span></td></tr><tr><th scope="row"><span lang="ko">마시다</span><small>drink</small></th><td><span lang="ko">마셔요</span></td><td><span lang="ko">마셨어요</span></td><td><span lang="ko">마실 거예요</span></td></tr><tr><th scope="row"><span lang="ko">보다</span><small>see, watch</small></th><td><span lang="ko">봐요</span></td><td><span lang="ko">봤어요</span></td><td><span lang="ko">볼 거예요</span></td></tr><tr><th scope="row"><span lang="ko">하다</span><small>do</small></th><td><span lang="ko">해요</span></td><td><span lang="ko">했어요</span></td><td><span lang="ko">할 거예요</span></td></tr><tr><th scope="row"><span lang="ko">배우다</span><small>learn</small></th><td><span lang="ko">배워요</span></td><td><span lang="ko">배웠어요</span></td><td><span lang="ko">배울 거예요</span></td></tr><tr><th scope="row"><span lang="ko">읽다</span><small>read</small></th><td><span lang="ko">읽어요</span></td><td><span lang="ko">읽었어요</span></td><td><span lang="ko">읽을 거예요</span></td></tr><tr><th scope="row"><span lang="ko">살다</span><small>live</small></th><td><span lang="ko">살아요</span></td><td><span lang="ko">살았어요</span></td><td><span lang="ko">살 거예요</span></td></tr><tr><th scope="row"><span lang="ko">듣다</span><small>listen</small></th><td><span lang="ko">들어요</span></td><td><span lang="ko">들었어요</span></td><td><span lang="ko">들을 거예요</span></td></tr><tr><th scope="row"><span lang="ko">있다</span><small>be, have</small></th><td><span lang="ko">있어요</span></td><td><span lang="ko">있었어요</span></td><td><span lang="ko">있을 거예요</span></td></tr><tr><th scope="row"><span lang="ko">좋다</span><small>be good</small></th><td><span lang="ko">좋아요</span></td><td><span lang="ko">좋았어요</span></td><td><span lang="ko">좋을 거예요</span></td></tr></tbody></table>
+  </div>
+  <div class="card guide-card" id="rule">
+    <h2 class="h">How to conjugate a Korean verb</h2>
+    <ol class="kv-steps">
+      <li><b>Find the stem.</b> Remove <span lang="ko">다</span> from the dictionary form: <span lang="ko">먹다</span> → <b lang="ko">먹</b>.</li>
+      <li><b>Look at the last vowel of the stem.</b> If it is <span lang="ko">ㅏ</span> or <span lang="ko">ㅗ</span>, add <b lang="ko">아요</b>. For other vowels, add <b lang="ko">어요</b>. <span lang="ko">하다</span> becomes <b lang="ko">해요</b>.</li>
+      <li><b>For the past,</b> add <b lang="ko">았어요</b> or <b lang="ko">었어요</b> in the same way. <span lang="ko">하다</span> becomes <b lang="ko">했어요</b>.</li>
+      <li><b>For the future,</b> add <b lang="ko">ㄹ 거예요</b> after a vowel and <b lang="ko">을 거예요</b> after a consonant. If the stem ends in <span lang="ko">ㄹ</span>, just add <span lang="ko">거예요</span>: <span lang="ko">살 거예요</span>.</li>
+    </ol>
+    <h3>When two vowels meet</h3>
+    <p>If the stem ends in a vowel, the two vowels usually join.</p><div class="kp-row"><h3><span lang="ko">가다</span></h3><div><p class="kv-eq"><span lang="ko">가 + 아요</span> → <b lang="ko">가요</b></p><p class="kv-note">The same vowel twice becomes one.</p></div></div><div class="kp-row"><h3><span lang="ko">오다</span></h3><div><p class="kv-eq"><span lang="ko">오 + 아요</span> → <b lang="ko">와요</b></p><p class="kv-note"><span lang="ko">ㅗ</span> + <span lang="ko">ㅏ</span> becomes <span lang="ko">ㅘ</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">배우다</span></h3><div><p class="kv-eq"><span lang="ko">배우 + 어요</span> → <b lang="ko">배워요</b></p><p class="kv-note"><span lang="ko">ㅜ</span> + <span lang="ko">ㅓ</span> becomes <span lang="ko">ㅝ</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">마시다</span></h3><div><p class="kv-eq"><span lang="ko">마시 + 어요</span> → <b lang="ko">마셔요</b></p><p class="kv-note"><span lang="ko">ㅣ</span> + <span lang="ko">ㅓ</span> becomes <span lang="ko">ㅕ</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">쓰다</span></h3><div><p class="kv-eq"><span lang="ko">쓰 + 어요</span> → <b lang="ko">써요</b></p><p class="kv-note"><span lang="ko">ㅡ</span> drops out.</p></div></div>
+  </div>
+  <div class="card guide-card" id="levels">
+    <h2 class="h">Casual, polite and formal</h2><h3>Casual · <span lang="ko">반말</span></h3><p>To close friends and younger family.</p><table class="kv"><thead><tr><th scope="col">Verb</th><th scope="col">Present</th><th scope="col">Past</th><th scope="col">Future</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">가다</span></th><td><span lang="ko">가</span></td><td><span lang="ko">갔어</span></td><td><span lang="ko">갈 거야</span></td></tr><tr><th scope="row"><span lang="ko">먹다</span></th><td><span lang="ko">먹어</span></td><td><span lang="ko">먹었어</span></td><td><span lang="ko">먹을 거야</span></td></tr></tbody></table><h3>Polite · <span lang="ko">해요체</span></h3><p>The safe choice with most people.</p><table class="kv"><thead><tr><th scope="col">Verb</th><th scope="col">Present</th><th scope="col">Past</th><th scope="col">Future</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">가다</span></th><td><span lang="ko">가요</span></td><td><span lang="ko">갔어요</span></td><td><span lang="ko">갈 거예요</span></td></tr><tr><th scope="row"><span lang="ko">먹다</span></th><td><span lang="ko">먹어요</span></td><td><span lang="ko">먹었어요</span></td><td><span lang="ko">먹을 거예요</span></td></tr></tbody></table><h3>Formal · <span lang="ko">하십시오체</span></h3><p>For presentations, announcements and formal work.</p><table class="kv"><thead><tr><th scope="col">Verb</th><th scope="col">Present</th><th scope="col">Past</th><th scope="col">Future</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">가다</span></th><td><span lang="ko">갑니다</span></td><td><span lang="ko">갔습니다</span></td><td><span lang="ko">갈 겁니다</span></td></tr><tr><th scope="row"><span lang="ko">먹다</span></th><td><span lang="ko">먹습니다</span></td><td><span lang="ko">먹었습니다</span></td><td><span lang="ko">먹을 겁니다</span></td></tr></tbody></table>
+  </div>
+  <div class="card guide-card" id="irregular">
+    <h2 class="h">Irregular verbs</h2>
+    <p>Some stems change when certain endings are added. Learn these words one by one, because other words with the same last letter can be regular.</p><div class="kp-row"><h3><span lang="ko">ㅂ</span></h3><div><p class="kv-eq"><span lang="ko">춥다 → 추워요</span> <small>be cold</small></p><p class="kv-note"><span lang="ko">ㅂ</span> becomes <span lang="ko">우</span> before a vowel. Regular: <span lang="ko">입다</span> → <span lang="ko">입어요</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">ㄷ</span></h3><div><p class="kv-eq"><span lang="ko">듣다 → 들어요</span> <small>listen</small></p><p class="kv-note"><span lang="ko">ㄷ</span> becomes <span lang="ko">ㄹ</span> before a vowel. Regular: <span lang="ko">받다</span> → <span lang="ko">받아요</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">ㅅ</span></h3><div><p class="kv-eq"><span lang="ko">짓다 → 지어요</span> <small>build</small></p><p class="kv-note"><span lang="ko">ㅅ</span> drops out before a vowel. Regular: <span lang="ko">웃다</span> → <span lang="ko">웃어요</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">르</span></h3><div><p class="kv-eq"><span lang="ko">모르다 → 몰라요</span> <small>not know</small></p><p class="kv-note"><span lang="ko">르</span> becomes <span lang="ko">ㄹ</span> + <span lang="ko">라</span> or <span lang="ko">러</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">ㄹ</span></h3><div><p class="kv-eq"><span lang="ko">살다 → 삽니다, 사세요</span> <small>live</small></p><p class="kv-note"><span lang="ko">ㄹ</span> drops out before <span lang="ko">ㄴ</span>, <span lang="ko">ㅂ</span> and <span lang="ko">ㅅ</span>.</p></div></div><div class="kp-row"><h3><span lang="ko">ㅎ</span></h3><div><p class="kv-eq"><span lang="ko">그렇다 → 그래요</span> <small>be so</small></p><p class="kv-note"><span lang="ko">ㅎ</span> drops out and the vowel changes. Regular: <span lang="ko">좋다</span> → <span lang="ko">좋아요</span>.</p></div></div>
+  </div>
+  <div class="card guide-card" id="endings">
+    <h2 class="h">Endings that join two sentences</h2><div class="kp-row"><h3><span lang="ko">-고</span></h3><div><p>And; and then</p><p class="kp-eg"><span lang="ko">밥을 먹고 커피를 마셔요.</span><small>I eat, and then I drink coffee.</small></p></div></div><div class="kp-row"><h3><span lang="ko">-지만</span></h3><div><p>But</p><p class="kp-eg"><span lang="ko">한국어는 어렵지만 재미있어요.</span><small>Korean is difficult but fun.</small></p></div></div><div class="kp-row"><h3><span lang="ko">-(으)면</span></h3><div><p>If, when</p><p class="kp-eg"><span lang="ko">시간이 있으면 같이 가요.</span><small>If you have time, let’s go together.</small></p></div></div><div class="kp-row"><h3><a href="/grammar/aseo-nikka/"><span lang="ko">-아/어서</span></a></h3><div><p>Because; so</p><p class="kp-eg"><span lang="ko">비가 와서 늦었어요.</span><small>I was late because it rained.</small></p></div></div><div class="kp-row"><h3><a href="/grammar/aseo-nikka/"><span lang="ko">-(으)니까</span></a></h3><div><p>Because (before a request or a suggestion)</p><p class="kp-eg"><span lang="ko">비가 오니까 우산을 가져가세요.</span><small>It is raining, so take an umbrella.</small></p></div></div><div class="kp-row"><h3><a href="/grammar/neunde/"><span lang="ko">-는데</span></a></h3><div><p>Background, or a soft “but”</p><p class="kp-eg"><span lang="ko">비가 오는데 우산이 없어요.</span><small>It is raining, and I have no umbrella.</small></p></div></div><div class="kp-row"><h3><a href="/grammar/past-neunde/"><span lang="ko">-았/었는데</span></a></h3><div><p>The same, when the first part is over</p><p class="kp-eg"><span lang="ko">어제 친구를 만났는데 재미있었어요.</span><small>I met a friend yesterday, and it was fun.</small></p></div></div>
+  </div>
+  <div class="card guide-card" id="tone">
+    <h2 class="h">Endings that change the feeling</h2>
+    <p>These go at the end of a sentence. The facts stay the same, but the tone changes.</p><div class="kp-row"><h3><a href="/grammar/neyo/"><span lang="ko">-네요</span></a></h3><div><p>A light reaction to something you just saw, heard or realized (“Oh, …!”).</p><p class="kp-eg"><span lang="ko">와, 음식이 정말 맛있네요!</span><small>Wow, the food is really good!</small></p></div></div><div class="kp-row"><h3><a href="/grammar/ji-jyo/"><span lang="ko">-죠</span></a></h3><div><p>Softly checks or asks for agreement (“…, right?”), or says something you both take for granted. -<span lang="ko">죠</span> is short for -<span lang="ko">지요</span>.</p><p class="kp-eg"><span lang="ko">날씨 정말 좋죠?</span><small>The weather is really nice, isn’t it?</small></p></div></div><div class="kp-row"><h3><a href="/grammar/geodeunyo/"><span lang="ko">-거든요</span></a></h3><div><p>Gives a reason or background the listener doesn’t know yet, softly, like “you see”.</p><p class="kp-eg"><span lang="ko">오늘은 못 가요. 일이 있거든요.</span><small>I can’t go today. I have work, you see.</small></p></div></div><div class="kp-row"><h3><a href="/grammar/janayo/"><span lang="ko">-잖아요</span></a></h3><div><p>Reminds the listener of something they already know or should know (“you know”, “as you know”).</p><p class="kp-eg"><span lang="ko">주말이잖아요. 좀 쉬세요.</span><small>It’s the weekend, you know. Get some rest.</small></p></div></div><div class="kp-row"><h3><a href="/grammar/deoragoyo/"><span lang="ko">-더라고요</span></a></h3><div><p>Reports what you yourself saw, heard or felt in the past, like telling someone about your own experience.</p><p class="kp-eg"><span lang="ko">그 식당 음식이 정말 맛있더라고요.</span><small>The food at that restaurant was really good (I found).</small></p></div></div>
+  </div>
+  <div class="card guide-card" id="mistakes">
+    <h2 class="h">Common mistakes</h2><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>어제 친구를 만나는데 재미있었어요</p><p class="sentence" lang="ko"><span class="v">✓</span>어제 친구를 만났는데 재미있었어요</p><p class="translation">The meeting is already over, so use the past form.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>날씨가 좋는데 산책해요</p><p class="sentence" lang="ko"><span class="v">✓</span>날씨가 좋은데 산책해요</p><p class="translation">Adjectives take -(으)ㄴ데, not -는데.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>피곤해서 쉬세요</p><p class="sentence" lang="ko"><span class="v">✓</span>피곤하니까 쉬세요</p><p class="translation">Requests and suggestions need -(으)니까.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>날씨가 좋죠요?</p><p class="sentence" lang="ko"><span class="v">✓</span>날씨가 좋죠?</p><p class="translation">-죠 already contains 요 (-지요), so don’t add another 요.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>저는 학생이네요.</p><p class="sentence" lang="ko"><span class="v">✓</span>저는 학생이에요.</p><p class="translation">-네요 is for something you just noticed. You don’t suddenly discover facts about yourself, so use -이에요.</p></div>
+  </div>
+  <div class="card guide-card" id="quiz">
+    <h2 class="h">Quick quiz</h2>
+    <p>Choose the right form.</p><ol class="kp-quiz"><li class="kp-q" data-a="봤는데"><p lang="ko" class="kp-s">어제 영화를 <span class="kp-gap" aria-label="blank">___</span> 재미있었어요.</p><div class="row"><button type="button" class="btn" lang="ko">보는데</button><button type="button" class="btn" lang="ko">봤는데</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="좋은데"><p lang="ko" class="kp-s">날씨가 <span class="kp-gap" aria-label="blank">___</span> 산책할까요?</p><div class="row"><button type="button" class="btn" lang="ko">좋은데</button><button type="button" class="btn" lang="ko">좋는데</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="오니까"><p lang="ko" class="kp-s">비가 <span class="kp-gap" aria-label="blank">___</span> 우산을 가져가세요.</p><div class="row"><button type="button" class="btn" lang="ko">오니까</button><button type="button" class="btn" lang="ko">와서</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="좋죠"><p lang="ko" class="kp-s">오늘 날씨가 <span class="kp-gap" aria-label="blank">___</span>?</p><div class="row"><button type="button" class="btn" lang="ko">좋죠요</button><button type="button" class="btn" lang="ko">좋죠</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="머네요"><p lang="ko" class="kp-s">집이 정말 <span class="kp-gap" aria-label="blank">___</span>!</p><div class="row"><button type="button" class="btn" lang="ko">멀네요</button><button type="button" class="btn" lang="ko">머네요</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="재미있더라고요"><p lang="ko" class="kp-s">그 영화가 정말 <span class="kp-gap" aria-label="blank">___</span>.</p><div class="row"><button type="button" class="btn" lang="ko">재미있더라고요</button><button type="button" class="btn" lang="ko">재미있어더라고요</button></div><p class="note" role="status" aria-live="polite"></p></li></ol>
+    <p class="kp-score" id="kpScore" role="status" aria-live="polite"></p>
+  </div>
+  <form class="card kc-form" id="kcForm" action="/" method="get">
+    <h2 class="h">Check the endings in your own sentence</h2>
+    <label for="kcText">Your Korean sentence</label>
+    <textarea id="kcText" lang="ko" rows="3" maxlength="300" placeholder="어제 친구를 만나는데 너무 재미있었어요."></textarea>
+    <p class="note" id="kcMsg" role="status" aria-live="polite">Please don’t type personal information.</p>
+    <div class="row"><button type="submit" class="btn pri">Check my sentence</button><button type="button" class="btn" id="kcTry">Try the example (no login)</button></div>
+    <p class="note">The full answer needs a free account: 5 checks a day, no password.</p>
+  </form>
+  <div class="card guide-card">
+    <h2 class="h">Questions</h2><h3>Do Korean verbs change for I, you or they?</h3><p>No. <span lang="ko">가요</span> can mean I go, you go, she goes or they go. The ending shows the time and how polite you are, not the person.</p><h3>Do adjectives conjugate too?</h3><p>Yes. Words like <span lang="ko">좋다</span> (be good) and <span lang="ko">춥다</span> (be cold) work like verbs: <span lang="ko">좋아요</span>, <span lang="ko">좋았어요</span>. You don’t add a separate word for “is”.</p><h3>How do I find the stem?</h3><p>Take the dictionary form and remove <span lang="ko">다</span>. <span lang="ko">먹다</span> gives <span lang="ko">먹</span>, and <span lang="ko">마시다</span> gives <span lang="ko">마시</span>.</p><h3>Which speech level should I learn first?</h3><p><span lang="ko">해요체</span>, the polite form that ends in <span lang="ko">요</span>. You can use it with most people.</p>
+  </div>
+  <div class="row guide-act"><a class="btn" href="/korean-particles/">Korean particles chart</a><a class="btn" href="/grammar/">Korean grammar guide</a></div>
+</div></section>
+</main>
+<footer class="site guide-foot">
+  <div class="wrap">
+    <div class="fine">
+      <p><a href="/">Nuance Korean</a> · <a href="/korean-grammar-checker/">Korean grammar checker</a> · <a href="/korean-particles/">Korean particles</a> · <a href="/korean-verb-conjugation/">Korean verb conjugation</a> · <a href="/grammar/">Grammar guide</a> · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a> · <a href="mailto:support@nuancekorean.com">support@nuancekorean.com</a></p>
+    </div>
+  </div>
+</footer>
+<script>
+(function () { /* quiz: one try each, nothing is saved or sent */
+  var qs = document.querySelectorAll(".kp-q"), done = 0, right = 0;
+  qs.forEach(function (li) {
+    var bs = li.querySelectorAll("button"), a = li.getAttribute("data-a");
+    bs.forEach(function (b) { b.addEventListener("click", function () {
+      var ok = b.textContent === a;
+      bs.forEach(function (x) { x.disabled = true; if (x.textContent === a) x.classList.add("good"); });
+      if (!ok) b.classList.add("no");
+      li.querySelector(".kp-gap").textContent = a;
+      li.querySelector(".note").textContent = ok ? "Correct!" : "The answer is " + a + ".";
+      done++; if (ok) right++;
+      if (done === qs.length) document.getElementById("kpScore").textContent = "You got " + right + " of " + qs.length + ".";
+    }); });
+  });
+})();
+</script>
+<script>
+(function () {
+  var f = document.getElementById("kcForm"), t = document.getElementById("kcText"), m = document.getElementById("kcMsg");
+  /* keep the name of the ad link (?from=...) on the way to the site */
+  var from = (/[?&]from=([A-Za-z0-9_-]{1,32})(?:&|$)/.exec(location.search) || [])[1], q = from ? "?from=" + from : "";
+  if (from) { try { localStorage.setItem("nk_from_v1", JSON.stringify({ s: from.toLowerCase(), at: Date.now() })); } catch (e) {} } /* same as js/auth.js */
+  if (q) document.querySelectorAll('a[href^="/#"]').forEach(function (a) { a.setAttribute("href", "/" + q + a.getAttribute("href").slice(1)); });
+  /* 2026-12-29: the grey example can be checked with one tap (example sentences are free without login) */
+  document.getElementById("kcTry").addEventListener("click", function () { open(t.placeholder); });
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = t.value.trim();
+    if (!/[가-힣]/.test(v)) { m.textContent = "Please type a sentence in Korean (Hangul), or try the example."; m.className = "note bad"; t.focus(); return; }
+    open(v);
+  });
+  function open(v) {
+    try { sessionStorage.setItem("nk_draft_before_login", JSON.stringify({ text: v, run: "check", go: 1 })); } catch (e) {}
+    location.href = "/" + q + "#check";
+  }
+})();
+</script>
+</body>
+</html>

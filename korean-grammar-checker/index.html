@@ -74,7 +74,7 @@
 <footer class="site guide-foot">
   <div class="wrap">
     <div class="fine">
-      <p><a href="/">Nuance Korean</a> · <a href="/korean-grammar-checker/">Korean grammar checker</a> · <a href="/korean-particles/">Korean particles</a> · <a href="/korean-verb-conjugation/">Korean verb conjugation</a> · <a href="/grammar/">Grammar guide</a> · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a> · <a href="mailto:support@nuancekorean.com">support@nuancekorean.com</a></p>
+      <p><a href="/">Nuance Korean</a> · <a href="/korean-grammar-checker/">Korean grammar checker</a> · <a href="/korean-particles/">Korean particles</a> · <a href="/korean-verb-conjugation/">Korean verb conjugation</a> · <a href="/korean-honorifics/">Korean honorifics</a> · <a href="/grammar/">Grammar guide</a> · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a> · <a href="mailto:support@nuancekorean.com">support@nuancekorean.com</a></p>
     </div>
   </div>
 </footer>
@@ -86,15 +86,15 @@
   if (from) { try { localStorage.setItem("nk_from_v1", JSON.stringify({ s: from.toLowerCase(), at: Date.now() })); } catch (e) {} } /* same as js/auth.js */
   if (q) document.querySelectorAll('a[href^="/#"]').forEach(function (a) { a.setAttribute("href", "/" + q + a.getAttribute("href").slice(1)); });
   /* 2026-12-29: the grey example can be checked with one tap (example sentences are free without login) */
-  document.getElementById("kcTry").addEventListener("click", function () { open(t.placeholder); });
+  document.getElementById("kcTry").addEventListener("click", function () { open(t.placeholder, this.getAttribute("data-level")); });
   f.addEventListener("submit", function (ev) {
     ev.preventDefault();
     var v = t.value.trim();
     if (!/[가-힣]/.test(v)) { m.textContent = "Please type a sentence in Korean (Hangul), or try the example."; m.className = "note bad"; t.focus(); return; }
     open(v);
   });
-  function open(v) {
-    try { sessionStorage.setItem("nk_draft_before_login", JSON.stringify({ text: v, run: "check", go: 1 })); } catch (e) {}
+  function open(v, level) {
+    try { sessionStorage.setItem("nk_draft_before_login", JSON.stringify({ text: v, level: level || undefined, run: "check", go: 1 })); } catch (e) {}
     location.href = "/" + q + "#check";
   }
 })();

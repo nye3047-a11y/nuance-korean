@@ -725,6 +725,13 @@
     return null;
   }
 
+  /* 바지가, 바다가, 라면이 (2027-01-01): nouns that end like a verb ending, so splitParticle leaves them alone. Colour only: no rule sees them. */
+  var ENDS_LIKE = /^(.*(바지|편지|강아지|송아지|아버지|휴지|반지|돼지|잡지|먼지|가지|감자튀김|소시지|메시지|페이지|이미지|에너지|단지|거지|바다|캐나다|수다|사이다|가게|무게|지게|사고|광고|창고|냉장고|보고|경고|최고|교과서|보고서|계약서|설명서|신청서|순서|질서|비서|경찰서|부서|라면|화면|장면|냉면|표면|쫄면|자장면|짜장면|짬뽕라면))(이|가)$/;
+  function nounMark(core) {
+    var m = core.match(ENDS_LIKE);
+    if (!m || /^(보고|사고|가지|거지|수다|최고|바다가가|단지)$/.test(m[1]) && !/^(사고|최고)가$/.test(core) || hasFinal(last(m[1])) !== (m[3] === "이")) return null;
+    return [{ t: m[1] }, { t: m[3], c: "part" }];
+  }
   /* 요리하는 것, 좋은 책, 먹어도 돼요 (2027-01-01): 는 / 은 / 도 here is a verb ending, not the particle, so it gets the ending colour and no particle help.
      A stem that is also a noun (배우, 나, 차, 사 …) counts only before a word that needs a verb in front (것, 때, 사람 …). */
   var ADN_NEXT = /^(것|거|게|건|걸|곳|때|사람|분|날|일|길|중|동안|데|이유|방법|친구|학생|버릇|습관|말|음식|책|영화|노래|아이|물|버스|시간|순간|생각)/;
@@ -2954,7 +2961,7 @@
       /* endings (checked before particles so 하지만, 먹어서 aren't read as particles) */
       var em = core.match(ENDINGS);
       if (em && core.length > em[0].length && !/에서$/.test(core) && !NOT_PARTICLE[core]) {
-        w.segs = [{ t: core.slice(0, -em[0].length) }, { t: em[0], c: "end" }];
+        w.segs = nounMark(core) || [{ t: core.slice(0, -em[0].length) }, { t: em[0], c: "end" }];
         w.ending = em[0];
         return;
       }
@@ -2965,6 +2972,7 @@
         (/^(유학|이사|여행|출장|구경|이민|소풍|산책|휴가|등산|캠핑|견학)가$/.test(core) && (wi === cores.length - 1 || /[.!?…]/.test(w.punct || ""))); /* 친구가 유학가 */
       var healStir = /^[나저][은을]$/.test(core) && (/을$/.test(core) ? /^(거|것|겁|게|수|때|텐데|지도|정도|만큼|줄|까)/ : /^(후|뒤|다음|적|지)(에|이|은|는)?$/).test(cores[wi + 1] || "");
       var sp = goOut || healStir ? null : /^나[은을]$/.test(core) && /^(더|훨씬|좀|조금|병이|감기가|빨리)$/.test(prevW0) ? null : splitParticle(core); /* 더 나은 글 = better (낫다) */
+      if (!sp && nounMark(core)) { w.segs = nounMark(core); return; }
       if (!sp && core === "길이" && /^(너무|많이|아주|좀|정말)?(미끄|막히|막혀|막혔|막힙|좁|복잡|어두|위험|멀|먼)/.test(/^(너무|많이|아주|좀|정말)$/.test(cores[wi + 1] || "") ? cores[wi + 2] || "" : cores[wi + 1] || "")) { w.segs = [{ t: "길" }, { t: "이", c: "part" }]; return; } /* the road, not the length: mark only */
       if (sp) {
         w.particle = sp;

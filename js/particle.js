@@ -10,7 +10,7 @@ var ANIMAL=/^(강아지|고양이|개|새|동물|돼지|닭|곰|호랑이|토끼
 function join(noun,k){
  if(k==="subj"){if(noun==="저")return "제가";if(noun==="나")return "내가";if(noun==="너")return "네가"}
  var c=(noun.charCodeAt(noun.length-1)-44032)%28,f=D[k];return noun+(c&&!(k==="ro"&&c===8)?f[0]:f[1])}
-var PLACE=/(학교|대학|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|교실|백화점|은행|병원|학원|편의점|마트|영화관|극장|미술관|박물관|체육관|헬스장|수영장|노래방|사무실|부엌|거실|기숙사|한국|서울|부산|제주도|일본|중국|미국|베트남|태국|고향|시골|도시|바다|산|호텔|공항|역|정류장|약국|빵집|서점|우체국|바닷가|해변|섬|교회|동네|휴게실|놀이터|헬스클럽|곳|거기|여기|저기|밖)$/;
+var PLACE=/(학교|대학|집|회사|도서관|길|거리|카페|커피숍|식당|공원|시장|가게|교실|백화점|은행|병원|학원|편의점|마트|영화관|극장|미술관|박물관|체육관|헬스장|수영장|노래방|사무실|부엌|거실|기숙사|한국|서울|부산|제주도|일본|중국|미국|베트남|태국|고향|시골|도시|바다|산|호텔|공항|역|정류장|약국|빵집|서점|우체국|시청|구청|경찰서|주유소|대사관|박람회장|운동장|터미널|바닷가|해변|섬|교회|동네|휴게실|놀이터|헬스클럽|곳|거기|여기|저기|밖)$/;
 var NOT_PLACE=/^(등산|계산|우산|재산|예산|부산물|해산|생산|지역|번역|통역|무역|음악|모집|편집|수집|고집|특집)$/;
 /* a word between the particle and the verb that is another verb we do not know: then only 은/는 ↔ 이/가 */
 var OTHER_VERB=/(다고|라고|냐고|자고|기|기는|기도|는지|을지|고|지만|는데|은데|러|려고|수록|더니|아서|어서|해서|[해워와어아])$/,NOT_VERB=/(국어|영어|일본어|외국어|언어|단어|보고서|매우|아주|드라마를)$/;
@@ -38,7 +38,7 @@ function verbOf(text,to,whole){
   var n=!last&&(v?v.n:/[는은을]$/.test(w))&&!/^(거|것 같|수|적|생각|예정|계획|것이에요|것입)/.test(next)&&!/^(거|겁|게)/.test(next);
   if(n&&whole||!v&&!last&&/[은을는]$/.test(w)&&!BE.test(w)&&!TAKES.test(w)&&!GO.test(w)){seen.push(w);continue}
   return {w:w,next:next,rest:l.slice(i).join(" "),clear:!seen.some(function(x){return OTHER_VERB.test(x)&&!NOT_VERB.test(x)}),link:!last&&(LINK.test(w)||/^(때|때는|때마다|때문에|전에|후에)$/.test(next)),n:n,obj:TAKES.test(w)||TAKES.test(bare)||!!(v&&v.groups.obj&&!v.groups.self&&!v.groups.adj&&!/^(들어|들었|써)/.test(w)),
-   go:GO.test(bare)&&!NOT_GO.test(bare),known:!!v||TAKES.test(w)||BE.test(w)||COPULA.test(w)||GO.test(w)&&!NOT_GO.test(w),be:BE.test(w),cop:COPULA.test(w),want:/^싶/.test(next),left:seen,g:v?v.groups:{},st:v?v.stems:[]}}
+   go:GO.test(bare)&&!NOT_GO.test(bare),known:!!v||/^(위험|안전|이상|더러|더럽|미끄|짜요|짜네|달아요|달콤|가득|비슷|막히|막혀|막혔|끝나|끝났|고장|무료|할인|독특|훌륭|재밌|저렴|신선|튼튼|화려|소중|어울)/.test(w)||TAKES.test(w)||BE.test(w)||COPULA.test(w)||GO.test(w)&&!NOT_GO.test(w),be:BE.test(w),cop:COPULA.test(w),want:/^싶/.test(next),left:seen,g:v?v.groups:{},st:v?v.stems:[]}}
  return null}
 /* the words of the same sentence, without the one pressed */
 function others(text,from,to,own){
@@ -52,7 +52,7 @@ var MEET=/^(만나|만났|만납|보고|봤|봐|기다|초대|도와|사랑|좋�
 function choices(k,noun,v,l){
  var who=WHO.test(noun)&&!NOT_WHO.test(noun)||ANIMAL.test(noun)||/^(우리|저희)$/.test(noun),me=/^(저|나|너|우리|저희)$/.test(noun),time=TIME.test(noun)&&!NOT_TIME.test(noun),spot=SPOT.test(noun),place=!who&&(PLACE.test(noun)&&!NOT_PLACE.test(noun)||spot);
  var thing=!who&&!!(JE.analyzer&&JE.analyzer.isThing&&JE.analyzer.isThing(noun)),g=v.g,act=(g.act||v.obj||v.g.along)&&!v.go&&!v.be,o=[],obj0=hasObject(l),hasSubj=v.left.some(function(w){return /[가-힣](이|가)$/.test(w)}),came=/^(오고|오는|와요|와$|왔|옵|출발|이사)/.test(v.w)&&!/^(보|봤|봐)/.test(v.next)&&!v.link,going=v.go||/(러|려고)$/.test(v.w)&&v.rest.split(" ").slice(1).some(function(w){return GO.test(w)&&!NOT_GO.test(w)}),told=/(다고|라고|냐고|자고|달라고)/.test(v.rest),free=v.left.every(function(w){return /^(전화|이야기|얘기|대화|연락)(를|을)?$/.test(w)||!/(을|를)$/.test(w)}),chat=free&&(/^(이야기하|이야기해|이야기했|얘기하|얘기해|얘기했|전화하|전화해|전화했|전화할|연락하|연락해|연락했)/.test(v.w)||/^(하|해|했|할|합)/.test(v.w)&&v.left.some(function(w){return /^(전화|이야기|얘기|연락)(를|을)?$/.test(w)}));
- if(/^(음악|노래|라디오)$/.test(noun)&&/^들/.test(v.w)&&!/^들어[오와왔]/.test(v.w))v.obj=true;if(v.left.some(function(w){return /^(마음|귀|눈|맘)에$/.test(w)})||/(워졌|워져|어졌|어져요|아졌)/.test(v.w))v.obj=false; /* 들어요 = listen here, not lift / cost */
+ if(/^(음악|노래|라디오)$/.test(noun)&&/^들/.test(v.w)&&!/^들어[오와왔]/.test(v.w))v.obj=true;if(/^시작/.test(v.w)&&!obj0&&!who||v.left.some(function(w){return /^(마음|귀|눈|맘)에$/.test(w)})||/(워졌|워져|어졌|어져요|아졌)/.test(v.w))v.obj=false; /* 들어요 = listen here, not lift / cost */
  var odd=/^(배)$/.test(noun)&&/^(부르|불러|불렀|아프|아파)/.test(v.w)||/^(타고|타요|타는|탔|탑)/.test(v.w)&&!RIDE.test(noun)||/^(약|커피|차)$/.test(noun)&&/^(쓰|써|썼|씁)/.test(v.w)||/^시작/.test(v.w)||/^(이름|성함)$/.test(noun)||/^(들|드는)/.test(v.w)&&!/^(음악|노래|라디오|수업|이야기|소식|말|소리|뉴스)$/.test(noun),takes=v.obj&&!obj0&&v.clear&&!odd&&!hasSubj&&!/다고|라고|냐고/.test(v.w);
  if(k==="topic"||k==="do"){
   if(k==="do"&&!time)o.push("topic");

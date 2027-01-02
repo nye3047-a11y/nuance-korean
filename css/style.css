@@ -1250,3 +1250,10 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 
 /* guide pages on very narrow phones: the header button touched the edge (2027-01-02) */
 @media (max-width: 359px) { .btn.guide-check { padding-left: 10px; padding-right: 10px; font-size: 14px; } }
+
+/* the line that leads to the 1:1 lessons (2027-01-02) */
+.lesson-note { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 6px 16px; margin-top: var(--s-lg); padding: 16px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface-white); color: var(--ink); }
+.lesson-note img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; }
+.lesson-note p { margin: 0; }
+.lesson-note .ln-t { font-weight: 500; line-height: 1.45; }
+@media (max-width: 560px) { .lesson-note { grid-template-columns: 52px 1fr; } .lesson-note .btn { grid-column: 2; justify-self: start; } }

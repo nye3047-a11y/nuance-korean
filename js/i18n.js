@@ -3707,6 +3707,11 @@
   extend(I18N.zh.mean, { cant: { opts: function () { return ["想做或者需要做，但是没能做到。", "自己决定不做，或者不想做。"]; }, tip: function () { return "那么你的句子是对的。안 表示自己选择不做。"; }, why: function (w, r) { return mw(w, r) + "안 表示“没做”（自己的选择），못 表示“没能做”。这里是因为有情况而没能做到，所以用 못：아파서 못 갔어요、가지 못했어요。"; } } });
   extend(I18N.zh.msg, { cantDo: function (w, r) { return I18N.zh.mean.cant.why(w, r); } });
 
+  /* 2027-01-02 (owner): the line that leads to the 1:1 lessons (lessonNote in app.js) */
+  extend(I18N.en, { lnNative: "Want to talk it through? Book a 1:1 lesson with the teacher who answered you.", lnMistakes: "Keep making the same mistakes? Practice them 1:1 with a native Korean teacher.", lnSub: function (p) { return "From $" + p + " · Google Meet"; }, lnBtn: "See lessons" });
+  extend(I18N.ja, { lnNative: "もっと詳しく話したいときは、回答した先生の1対1レッスンをどうぞ。", lnMistakes: "同じ間違いを繰り返していませんか？韓国語ネイティブの先生と1対1で練習できます。", lnSub: function (p) { return "$" + p + "から · Google Meet"; }, lnBtn: "レッスンを見る" });
+  extend(I18N.zh, { lnNative: "想进一步交流？可以预约回答你的老师的一对一课程。", lnMistakes: "总是犯同样的错误？可以和韩语母语老师一对一练习。", lnSub: function (p) { return "$" + p + " 起 · Google Meet"; }, lnBtn: "查看课程" });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

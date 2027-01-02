@@ -3185,6 +3185,7 @@
     var grid = h("div", "mk-grid"); box.appendChild(grid);
     f.top.forEach(function (m, n) { grid.appendChild(mistakeCard(m, n, f.sentences)); });
     if (f.top.length < 2) { var nx = h("div", "mk-card mk-next"); nx.appendChild(h("p", null, S.mkNext)); nx.appendChild(link("btn", S.mkGoCheck, "#check")); grid.appendChild(nx); }
+    var ln = lessonNote(S.lnMistakes); if (ln) box.appendChild(ln);
   }
   /* the big heading: the two particles the learner mixes most (은/는, 이/가 or 을/를), or their own word for verb-shape mistakes */
   function pairFor(m) {
@@ -3415,6 +3416,18 @@
     ncAdd(NC_SEEN, list);
     ST.notifList().forEach(function (n) { if (n.kind === "fixed" && !n.read) ST.markNotifRead(n.id); }); /* seen here: the bell needn't ring */
   }
+  /* 2027-01-02 (owner): one quiet line that leads to the 1:1 lessons, where a learner has just been helped. Once per
+     screen; not for learners who said they live where lessons are closed. The guide pages have the same box
+     (LESSON in tools/build-grammar-pages.py). */
+  function lessonNote(text) {
+    var home = ""; try { home = localStorage.getItem(HOME_KEY) || ""; } catch (e) {}
+    if (home && LESSON_CLOSED.indexOf(home) >= 0) return null;
+    var S = s(), box = h("div", "lesson-note"), pic = h("img"), t = h("div", "ln-text");
+    pic.src = "img/tutor.jpg"; pic.alt = ""; pic.width = pic.height = 52; pic.loading = "lazy";
+    t.appendChild(h("p", "ln-t", text)); t.appendChild(h("p", "note", S.lnSub(LESSONS[0].price)));
+    box.appendChild(pic); box.appendChild(t); box.appendChild(link("btn", S.lnBtn, "#lessons"));
+    return box;
+  }
   function myNative(w) {
     var S = s(), picked = null, limit = HIST_PAGE, showNew = {}; /* showNew: "New" stays on the cards until the page is left */
     var lead = h("p", "lead flush", S.nativeLead); w.appendChild(lead);
@@ -3456,6 +3469,7 @@
           top.appendChild(tags); top.appendChild(h("span", "when", S.nativeCheckedOn(fmtDate(x.at)))); c.appendChild(top);
           c.appendChild(compareEl(x.text, x.preset, x.t.answer, null, function (nat) { if (x.t.note) nat.appendChild(h("p", "cmp-memo", x.t.note)); }));
           list.appendChild(c);
+          if (x === fixedOnes[0]) { var fn = lessonNote(S.lnNative); if (fn) c.appendChild(fn); }
         });
         if (fixedOnes.length > limit) { var mr = h("div", "row hist-more"); mr.appendChild(btn("", S.showMore(Math.min(HIST_PAGE, fixedOnes.length - limit)), function () { limit += HIST_PAGE; draw(); })); list.appendChild(mr); }
         markCorrectedSeen(fixedOnes);
@@ -3467,6 +3481,7 @@
         list.appendChild(link("btn pri", kind === "custom" ? S.nativeGoCheck : S.nativeGoVoice, kind === "custom" ? "#check" : "#voice"));
         return;
       }
+      var answered = reqs.filter(function (q) { return q.status === "done" && q.reply; })[0]; /* the first answered card shown */
       reqs.forEach(function (q) {
         var c = h("article", "card native-item" + (q.status === "done" ? " done" : ""));
         var top = h("div", "row between");
@@ -3504,6 +3519,7 @@
           else if (rs === "done") nat.appendChild(h("span", "tag ok", "✓ " + S.rfReturned(reqCost(q))));
         }));
         list.appendChild(c);
+        if (q === answered) { var ln = lessonNote(S.lnNative); if (ln) c.appendChild(ln); }
       });
     }
     draw();

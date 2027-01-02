@@ -2425,16 +2425,21 @@
      countOrder 세 개 사과를 → 사과 세 개를 (친구가 두 명 있어요 before 있다 / 없다)
      verbEnd    저는 먹어요 밥을 → 저는 밥을 먹어요: real spoken Korean too, so app.js shows it as a yellow suggestion (STYLE_RULES). */
   var ORD_COUNT = {
-    "개": /^(사과|배|귤|바나나|오렌지|레몬|빵|케이크|과자|사탕|초콜릿|계란|달걀|가방|의자|책상|컵|접시|공|상자|선물|문제|질문|김밥|만두|떡|햄버거|샌드위치|아이스크림|우산|모자|시계|인형|단어|숙제|컴퓨터|감자|고구마|양파|토마토|수박|볼펜|지우개|방|창문)$/,
-    "명": /^(친구|학생|사람|동생|언니|오빠|누나|형|아이|아들|딸|선생님|손님|외국인|가족|직원|남자|여자|아기|배우|가수)$/,
+    "개": /^(담배|그림|도장|케익|쿠키|도넛|인형|열쇠|반지|텔레비전|병|봉투|풍선|별|사과|배|귤|바나나|오렌지|레몬|빵|케이크|과자|사탕|초콜릿|계란|달걀|가방|의자|책상|컵|접시|공|상자|선물|문제|질문|김밥|만두|떡|햄버거|샌드위치|아이스크림|우산|모자|시계|인형|단어|숙제|컴퓨터|감자|고구마|양파|토마토|수박|볼펜|지우개|방|창문)$/,
+    "명": /^(의사|부모님|요리사|간호사|기자|경찰|팬|관객|환자|노인|어린이|멤버|선수|작가|감독|교수님|교수|여학생|남학생|대학생|유학생|여동생|남동생|아주머니|아저씨|신입생|회원|친구|학생|사람|동생|언니|오빠|누나|형|아이|아들|딸|선생님|손님|외국인|가족|직원|남자|여자|아기|배우|가수)$/,
     "마리": /^(고양이|강아지|개|새|물고기|토끼|소|돼지|닭|말|생선|햄스터|거북이|오리)$/,
     "권": /^(책|공책|만화책|소설|잡지|사전|소설책|교과서)$/,
     "잔": /^(커피|물|차|맥주|소주|우유|주스|와인|술|녹차|콜라)$/,
     "병": /^(물|맥주|소주|우유|주스|와인|술|콜라)$/,
     "장": /^(사진|종이|표|티켓|영화표|편지지|카드|옷|셔츠|티셔츠)$/,
-    "대": /^(차|자동차|자전거|컴퓨터|택시|버스)$/ };
-  var ORD_TIME = /^(오늘|어제|내일|모레|그저께|지금|요즘|아까|매일|매주|매년|주말마다|아침마다|저녁마다|자주|가끔|항상|보통|나중에|작년에|내년에|주말에|평일에|아침에|저녁에|밤에|점심에|오전에|오후에|[월화수목금토일]요일에|.*[0-9시]에|지난주에|다음에)$/;
+    "대": /^(차|자동차|자전거|컴퓨터|택시|버스|피아노|냉장고|세탁기|비행기)$/,
+    "켤레": /^(신발|운동화|구두|양말|장갑|부츠|슬리퍼)$/, "그릇": /^(밥|국수|라면|국|냉면|비빔밥|국밥|죽|우동|찌개|짜장면)$/,
+    "벌": /^(옷|한복|양복|바지|정장)$/, "송이": /^(꽃|장미|포도)$/ }; /* not 나라, 도시, 언어, 회사: 두 개 언어, 5개 도시 are fine */
+  var ORD_TIME = /^(오늘|어제|내일|모레|그저께|지금|요즘|아까|그때|그때는|매일|매주|매년|주말마다|아침마다|저녁마다|자주|가끔|항상|보통|나중에|작년에|내년에|주말에|평일에|아침에|저녁에|밤에|점심에|오전에|오후에|[월화수목금토일]요일에|.*[0-9시]에|지난주에|다음에)$/;
   var ORD_HOW = /^(많이|열심히|빨리|천천히|조금|혼자|같이|함께|일찍|늦게|다시|잘)$/;
+  var NEG_ADV = /^(자주|아직|혼자|잘|많이|빨리|열심히|같이|함께|일찍|다시|매일)$/;
+  /* 먹을, 찾을, 잘 모를 = a verb before a noun, not "N을 / N를" */
+  function verbUl(w) { var x = w.slice(0, -1); return /을$/.test(w) && (!hasFinal(last(x)) || MIX_V.indexOf(x) >= 0 || MIX_A.indexOf(x) >= 0 || isVerbStem(x) || adjWord(x + "은")); }
   function orderSlips(cores, puncts) {
     var out = [], N = cores.length, i, j, k, k0, m;
     function st(x) { return /[.!?,…]/.test(puncts[x] || ""); }
@@ -2444,21 +2449,36 @@
       if (c === "못" && !/(은|는|을|를|이|가)?(벽|나무)$/.test(pv) && (m = (cores[i + 1] || "").match(HADA_NOUN)) && !/^(말|이야기|얘기)$/.test(m[1]) /* 못 이야기했지만: the teacher kept it */ &&
           !(/(을|를)$/.test(pv) && /^(연락|전화|질문|인사|대답)$/.test(m[1])) /* 부모님을 못 연락했다: the particle rule (께) comes first */) { out.push({ n: i, to: [m[1], "못 " + m[2]], rule: "negOrder" }); i++; continue; }
       /* 안 저는 가요, 못 김치를 먹어요: 안 / 못 goes right before the verb. 집 안 …, 그 안 … = inside */
-      if (/^(안|못)$/.test(c) && (!pv || /(은|는|도|에|에서|을|를|하고|지만|고|서|면)$/.test(pv) || ORD_TIME.test(pv))) {
-        for (j = i + 1; j < N && j <= i + 3 && !st(j) && /^(.+)(은|는|을|를|에|에서|에게|한테)$/.test(cores[j]) && /^(저는|나는|우리는|저희는)$|[가-힣](을|를|에|에서|에게|한테)$/.test(cores[j]) && !/^(쪽|주머니|마음)/.test(cores[j]);) j++;
-        if (j > i + 1 && j < N && (j === N - 1 || st(j))) {
+      if (/^(안|못)$/.test(c) && (!pv || /(은|는|도|이|가|에|에서|을|를|하고|지만|고|서|면)$/.test(pv) || ORD_TIME.test(pv) || NEG_ADV.test(pv))) {
+        for (j = i + 1; j < N && j <= i + 4 && !st(j) && (NEG_ADV.test(cores[j]) || /^(저는|나는|우리는|저희는)$|[가-힣](을|를|에|에서|에게|한테)$/.test(cores[j]) && !/^(쪽|주머니|마음)/.test(cores[j]) && !verbUl(cores[j]) ||
+          j === i + 1 && !pv && /^(비|눈|잠|생각|기억|소리|전화|버스|택시|친구|동생|머리|배|바람)(이|가)$/.test(cores[j]));) j++;
+        if (j > i + 1 && j < N && (j === N - 1 || st(j) || NEG_ADV.test(cores[i + 1]))) {
           var v = cores[j], hd = v.match(HADA_NOUN), pr = parsePredicate(v, false, "");
-          if (pr && pr.kind !== "cop" && /(요|니다|다)$/.test(v) && !/^(있|없|모르|몰라|알|아니|않|못|안|싶)/.test(v) && !(c === "못" && adjWord(v))) {
+          if (pr && pr.kind !== "cop" && /(요|니다|다)$/.test(v) && !/^(있|없|모르|몰라|알|아니|않|못|안|싶|거|건|겁|것|정도|뻔|듯|만하)/.test(v) && !(c === "못" && adjWord(v))) {
             var mid = cores.slice(i + 1, j);
             out.push({ n: i, to: hd ? mid.concat([hd[1], c + " " + hd[2]]) : mid.concat([c, v]), rule: "negOrder" }); i = j; continue;
           }
         }
       }
+      /* 많이 책을 읽어요 → 책을 많이 읽어요: possible, so only a yellow suggestion (advOrder). 많이 먹을 수 있어요 is a verb */
+      if (/^(많이|잘)$/.test(c) && (m = (cores[i + 1] || "").match(/^([가-힣]+)(을|를)$/)) && !st(i + 1) && hasFinal(last(m[1])) === (m[2] === "을") && !verbUl(m[0])) {
+        j = i + 2; if (/^(안|못)$/.test(cores[j] || "") && !st(j)) j++;
+        var av = cores[j] || "", ap = av && !/^(거|겁|것|수|때|적|있|없)/.test(av) ? parsePredicate(av, false, "") : null;
+        if (ap && ap.kind !== "cop" && !adjWord(av) || /^(읽|먹|마시|마셔|사|하|해|보|봐|가|배우|만나)[가-힣]*(고|서|면|니까|지만|는데)$/.test(av)) { out.push({ n: i, to: [cores[i + 1], c], rule: "advOrder" }); i++; continue; }
+      }
       /* 세 개 사과를 샀어요 */
-      if (COUNT_WORDS.test(c) && own(ORD_COUNT, cores[i + 1] || "") && !st(i + 1) && (!pv || /(은|는|에|에서|에게|한테|하고|고|서)$/.test(pv) || ORD_TIME.test(pv)) &&
-          (m = (cores[i + 2] || "").match(/^(.+?)(들)?(을|를|이|가)$/)) && ORD_COUNT[cores[i + 1]].test(m[1]) && !/(은|는)$/.test(pv) | /^(저는|나는|우리는|저희는|친구는|동생은|오늘은|어제는)$/.test(pv)) {
-        var u = cores[i + 1], be = /^(있|없|많)/.test(cores[i + 3] || ""), subj = /[이가]$/.test(m[3]);
-        out.push({ n: i, to: be && subj ? [m[1] + m[3], c, u] : [m[1], c, u + (hasFinal(last(u)) ? subj ? "이" : "을" : subj ? "가" : "를")], rule: "countOrder", card: null }); i += 2; continue;
+      var cu = c.match(/^([0-9]+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열|몇|여러)(개|명|마리|권|잔|병|장|대|켤레|그릇|벌|송이)$/), unit = cu ? cu[2] : COUNT_WORDS.test(c) && own(ORD_COUNT, cores[i + 1] || "") && !st(i + 1) ? cores[i + 1] : null, h = i + (cu ? 1 : 2), pn;
+      if (unit && own(ORD_COUNT, unit) && (m = (cores[h] || "").match(/^(.+?)(들)?(을|를|이|가|은|는|도|만을|만)?$/)) && ORD_COUNT[unit].test(m[1]) &&
+          /* 사과를 세 개 친구가 …, 친구 세 명 학생이 …: the number already belongs to the word before it */
+          (!pv || /^(여기|거기|저기|당시|이따금|벌써|이미|겨우|모두|같이|혼자|총|동시에)$/.test(pv) || /[가-힣][을를]$/.test(pv) && /(을|를)$/.test(m[3] || "") && !ORD_COUNT[unit].test(pv.slice(0, -1)) || /(은|는|에|에서|에게|한테|하고|고|서|이|가|그|저|다른|면)$/.test(pv) && !(ORD_COUNT[unit].test(pv) || (pn = pv.match(/^(.+?)(들)?(은|는|이|가)$/)) && ORD_COUNT[unit].test(pn[1]) && !/^(명)$/.test(unit)) || ORD_TIME.test(pv)) &&
+          !(unit === "명" && pv && /(이|가|은|는)$/.test(pv) && m[3] && /[이가은는]/.test(m[3]) && (pn = pv.match(/^(.+?)(들)?(은|는|이|가)$/)) && ORD_COUNT["명"].test(pn[1]))) {
+        var u = unit, pt = m[3] || "", nv = cores[h + 1] || "", be = /^(있|없|많)/.test(nv), subj = /^[이가]$/.test(pt), jp;
+        if (!pt && (st(h) || !/^(주세요|줘|주십시오|있|없|샀|사|마시|마셨|마셔|먹)/.test(nv))) continue;   /* 세 병 물 주세요 */
+        jp = !pt ? "" : pt === "도" || /^만/.test(pt) ? pt : hasFinal(last(u)) ? { "을": "을", "를": "을", "이": "이", "가": "이", "은": "은", "는": "은" }[pt] : { "을": "를", "를": "를", "이": "가", "가": "가", "은": "는", "는": "는" }[pt];
+        var num = cu ? [c] : [c, u];
+        if (be && subj) out.push({ n: i, to: [m[1] + pt].concat(num), rule: "countOrder" });
+        else { num[num.length - 1] += jp; out.push({ n: i, to: [m[1]].concat(num), rule: "countOrder" }); }
+        i = h; continue;
       }
     }
     /* the verb in the middle: one plain sentence, and after the verb only objects, places and time words */
@@ -2468,22 +2488,38 @@
       if (!/^(polite|formal|plain)$/.test(lv || "") || !/(요|니다|[었았했갔왔봤샀]다|[는]다)$/.test(w) || END_NOUN.test(w) && w !== "가요") continue;
       if (/\?/.test(puncts.join(""))) return out;
       var p2 = parsePredicate(w, false, cores[k - 1] || "");
-      if (!p2 || p2.kind === "cop" || adjWord(w) || /^(있|없|아니|싶|같)/.test(w) || N - k > 6 || k > 7) return out;
+      /* 배우고 있어요, 가고 싶어요, 먹을 거예요, 갈 수 있어요, 먹어 봤어요 move as one piece */
+      var b1 = cores[k - 1] || "", b2 = cores[k - 2] || "", isL = function (x) { return isH(last(x)) && parts(last(x)).jong === JONG_L; }, back = 0;
+      if (k && !st(k - 1)) {
+        if (/^(있|싶)/.test(w) && /[가-힣]고$/.test(b1)) back = 1;
+        else if (/^(거예요|거에요|겁니다|것입니다|게요)$/.test(w) && isL(b1)) back = 1;
+        else if (/^(있|없)/.test(w) && b1 === "수" && isL(b2)) back = 2;
+        else if (/^(해요|합니다|돼요|됩니다|했어요)$/.test(w) && /[가-힣]야$/.test(b1)) back = 1;
+        else if (/^(봤|봐요|줬|줘요|주세요|주었|드렸)/.test(w) && /[아어해와워려여사내타켜]$/.test(b1)) back = 1;
+      }
+      if (N - k > 6 || k > 7 || !back && (!p2 || p2.kind === "cop" || adjWord(w) || /^(있|없|아니|싶|같)/.test(w))) return out;
       var chunks = [], cur = [];
       for (j = k + 1; j < N; j++) {
         if (st(j) && j < N - 1) return out;
         cur.push(cores[j]);
-        if (ORD_TIME.test(cores[j]) || ORD_HOW.test(cores[j]) || /^.+(을|를|에|에서|에게|한테|께|하고|랑|와|과|으로|로)$/.test(cores[j]) && !/^(그리고|하지만|그래서|별로|바로|서로|새로|제대로)$/.test(cores[j])) { chunks.push(cur); cur = []; }
+        if (ORD_TIME.test(cores[j]) || ORD_HOW.test(cores[j]) || /^(여기|거기|저기)(서)?$/.test(cores[j]) || /^.+(을|를|에|에서|에게|한테|께|하고|랑|와|과|으로|로)$/.test(cores[j]) && !/^(그리고|하지만|그래서|별로|바로|서로|새로|제대로)$/.test(cores[j])) { chunks.push(cur); cur = []; }
         else if (speechLevel(cores[j]) && /(요|니다|다|죠)$/.test(cores[j]) || /(고|서|면|니까|지만|는데)$/.test(cores[j])) return out;
       }
       if (cur.length || !chunks.length) return out;
-      var rank = function (ch) { var x = ch[ch.length - 1]; return ORD_TIME.test(x) ? 0 : /에서$/.test(x) ? 1 : ORD_HOW.test(x) ? 4 : /[을를]$/.test(x) ? 3 : 2; };
+      var rank = function (ch) { var x = ch[ch.length - 1]; return ORD_TIME.test(x) ? 0 : /(에서|^[여거저]기서)$/.test(x) ? 1 : ORD_HOW.test(x) ? 4 : /[을를]$/.test(x) ? 3 : 2; };
       if (chunks.every(function (ch) { return rank(ch) === 4; })) return out; /* 먹어요 많이 */
       chunks = chunks.map(function (ch, q) { return { c: ch, q: q }; }).sort(function (a, b) { return rank(a.c) - rank(b.c) || a.q - b.q; });
-      for (i = k; i > 0 && !st(i - 1) && /^(안|못|잘|너무|정말|진짜|아주|많이|매우|꼭)$/.test(cores[i - 1]);) i--;
+      for (i = k - back; i > 0 && !st(i - 1) && /^(안|못|잘|너무|정말|진짜|아주|많이|매우|꼭)$|[가-힣]게$/.test(cores[i - 1]);) i--;
       /* 사진을 찍었어요 친구와 → 친구와 사진을 찍었어요 */
-      if (i > 0 && !st(i - 1) && /(을|를)$/.test(cores[i - 1]) && (i === 1 || /(은|는|이|가|에|에서|도)$/.test(cores[i - 2]) || ORD_TIME.test(cores[i - 2]))) { i--; chunks.push({ c: [cores[i]], q: 9 }); chunks.sort(function (a, b) { return rank(a.c) - rank(b.c) || a.q - b.q; }); k0 = i + 1; }
-      else k0 = i;
+      k0 = i;
+      /* the object / place before the verb joins the sorting: 학교에 가야 해요 내일 → 내일 학교에 가야 해요 */
+      for (var back2 = 0; back2 < 2 && i > 0 && !st(i - 1) && /[가-힣](을|를|에|에서|에게|한테|하고|로)$/.test(cores[i - 1]) && !ORD_TIME.test(cores[i - 1]); back2++) {
+        for (j = i - 1; j > 0 && !st(j - 1) && i - j < 3 && /(있는|없는|하는|한|운|은|큰|많은|의)$|^(제|내|그|이|저|우리)$/.test(cores[j - 1]);) j--;
+        if (j && !/(은|는|이|가|에|에서|도|을|를|에게|한테)$/.test(cores[j - 1]) && !ORD_TIME.test(cores[j - 1])) break;
+        chunks.push({ c: cores.slice(j, i), q: -1 - back2 }); i = j;
+      }
+      chunks.sort(function (a, b) { return rank(a.c) - rank(b.c) || a.q - b.q; });
+      if (/^(안|못)$/.test(cores[0])) return out;
       var to = [].concat.apply([], chunks.map(function (x) { return x.c; })).concat(cores.slice(k0, k + 1));
       if (out.some(function (o) { return o.n + o.to.length > i; })) return out;
       out.push({ n: i, to: to, rule: "verbEnd" });
@@ -2734,7 +2770,7 @@
       if ((m = c.match(/^(.*[가-힣])게(요?)$/)) && parts(last(m[1])).jong === JONG_L && /\?/.test(puncts[i] || "") && cores.slice(0, i).some(function (x) { return /^(우리|같이|함께)$/.test(x); })) { put(i, m[1] + "까" + m[2], "kkayo"); continue; }
       if ((m = c.match(HAE_NOUN))) { put(i, m[1] + m[2] + ({ "입니다": "합니다", "이었어요": "했어요", "였어요": "했어요" }[m[3]] || "해요"), "haeNoun"); continue; }
       /* --- adverbs: 글씨를 예쁜 썼어요 → 예쁘게; 많이 사람이 → 많은 (low) --- */
-      if (own(SLIP_V.adv, c) && nx && (own(FIN, nx) && !HADA_NOUN.test(nx) && !/^(사|가|가요|사요|보|자)$/.test(nx) || (/^(많은|조용한|깨끗한|빠른)$/.test(c) && HADA_NOUN.test(nx) && !/^일/.test(nx)) || /^(말해|말하)/.test(nx))) { put(i, SLIP_V.adv[c], "advForm"); continue; }
+      if (own(SLIP_V.adv, c) && nx && !(pv && !st(i - 1) && own(FR_THING, pv)) /* 책 재미있는 샀어요: a word order mix-up, not 재미있게 */ && (own(FIN, nx) && !HADA_NOUN.test(nx) && !/^(사|가|가요|사요|보|자)$/.test(nx) || (/^(많은|조용한|깨끗한|빠른)$/.test(c) && HADA_NOUN.test(nx) && !/^일/.test(nx)) || /^(말해|말하)/.test(nx))) { put(i, SLIP_V.adv[c], "advForm"); continue; }
       if (c === "많이" && /^(사람|친구|학생|나라|외국인|손님|관광객)(들)?(이|가|을|를)$/.test(nx)) { put(i, "많은", "advForm", "low"); continue; }
       /* --- quotes --- */
       if ((m = c.match(/^(.*[있없])는다고$/))) { put(i, m[1] + "다고", "quote"); continue; }
@@ -2928,7 +2964,7 @@
   var LEND = /빌려(\s?)(주었|줬|줘|줍|준|줄|주)/, LEND_TO = { "주었": "빌렸", "줬": "빌렸", "줘": "빌려", "줍": "빌립", "준": "빌린", "줄": "빌릴", "주": "빌리" };
   /* 2026-12-31 (owner): every "needs review" answer is asked, not only the first four. kind "fix" = "did you mean this?" */
   var ASK_FUT = /(내일|모레|다음 ?(?:주말|주|달|해|[월화수목금토일]요일)|내년|이따가?|나중에)/;
-  var ASK_NOT = { level: 1, nuance: 1, pronoun: 1, jiNews: 1, honVerb: 1, honSelf: 1, honTo: 1, verbEnd: 1 }; /* tone, chosen by the learner */
+  var ASK_NOT = { level: 1, nuance: 1, pronoun: 1, jiNews: 1, honVerb: 1, honSelf: 1, honTo: 1, verbEnd: 1, advOrder: 1 }; /* tone, chosen by the learner */
   function askKind(text, i) {
     var w = i.wrong;
     if (i.rule === "transObj" && /[이가]$/.test(w) && text.indexOf(w + " 만나서") >= 0) return "met";
@@ -3172,7 +3208,9 @@
           fixForm(core, n === cores.length - 1, false, plainCores[n - 1], false, plainCores[n - 2])) return;
       done.push({ at: idx[n], was: core, punct: punct, right: fx.word, conf: fx.conf });
     });
-    slips(plainCores, cores.map(function (m) { return m[2]; }), readSituation(situation)).concat(orderSlips(plainCores, cores.map(function (m) { return m[2]; }))).forEach(function (h) {
+    var ord = orderSlips(plainCores, cores.map(function (m) { return m[2]; })), isNeg = function (h) { return h.rule === "negOrder"; };
+    ord.filter(isNeg).concat(slips(plainCores, cores.map(function (m) { return m[2]; }), readSituation(situation)), ord.filter(function (h) { return !isNeg(h); })).forEach(function (h) {
+      if (h.rule === "negPair" && ord.some(function (o) { return isNeg(o) && o.n <= h.n && o.n + o.to.length > h.n; })) return; /* 안 아직 먹었어요 already has its 안 */
       var at = h.to.map(function (x, q) { return idx[h.n + q]; }), was = h.to.map(function (x, q) { return cores[h.n + q][1]; });
       if (done.some(function (d) { return at.indexOf(d.at) >= 0; })) return;
       h.to.forEach(function (x, q) {

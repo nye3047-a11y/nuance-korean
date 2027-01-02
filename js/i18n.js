@@ -3668,6 +3668,14 @@
     orderTipBody: "说话时临时补充，也会用这个顺序。写的时候，动词通常放在最后。常用的顺序请看“试试这样改”。",
     peekFound: function (b, t) { return b && t ? "发现 " + b + " 处需要修改，还有 " + t + " 条建议。" : b ? "发现 " + b + " 处需要修改。" : "有 " + t + " 条建议。"; } });
 
+  /* 2027-01-02 (owner): 많이 / 잘 before the object, a yellow suggestion */
+  extend(I18N.en, { orderTipAdv: "많이 and 잘 usually go right before the verb: 책을 많이 읽어요." });
+  extend(I18N.ja, { orderTipAdv: "많이 と 잘 は、ふつう動詞のすぐ前に置きます：책을 많이 읽어요。" });
+  extend(I18N.zh, { orderTipAdv: "많이 和 잘 通常放在动词前面：책을 많이 읽어요。" });
+  extend(I18N.en.msg, { advOrder: function (w, r) { return "“" + w + "” → “" + r + "”: 많이 and 잘 usually go right before the verb, after the object (책을 많이 읽어요, 한국어를 잘 해요). Your order is understood, but it sounds less natural."; } });
+  extend(I18N.ja.msg, { advOrder: function (w, r) { return "“" + w + "” → “" + r + "”：많이 と 잘 は、ふつう目的語のあと、動詞のすぐ前に置きます（책을 많이 읽어요、한국어를 잘 해요）。この順番でも通じますが、少し不自然に聞こえます。"; } });
+  extend(I18N.zh.msg, { advOrder: function (w, r) { return "“" + w + "” → “" + r + "”：많이 和 잘 通常放在宾语后面、动词前面（책을 많이 읽어요、한국어를 잘 해요）。你的语序能听懂，但不太自然。"; } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

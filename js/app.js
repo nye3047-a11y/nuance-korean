@@ -1729,7 +1729,7 @@
     if (s().guidesNote) gh.appendChild(h("span", "note", s().guidesNote));
     gb.appendChild(gh);
     var gl = h("div", "guides-list");
-    [["korean-particles/", "조사"], ["korean-verb-conjugation/", "동사 활용"], ["korean-honorifics/", "높임말"]].forEach(function (x, i) {
+    [["korean-particles/", "조사"], ["korean-verb-conjugation/", "동사 활용"], ["korean-honorifics/", "높임말"], ["korean-sentence-structure/", "문장 구조"]].forEach(function (x, i) {
       var g = s().guides[i], a = link("guide-link", null, x[0]), t = h("span", "guide-t"), k = h("small", null, x[1]);
       k.lang = "ko"; t.appendChild(h("b", null, g[0])); t.appendChild(k);
       a.appendChild(t); a.appendChild(h("span", "guide-d", g[1])); gl.appendChild(a);

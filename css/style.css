@@ -1222,7 +1222,7 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 .guides { margin-top: 28px; padding: 18px 20px 6px; border: 1px solid var(--hairline); border-radius: 14px; background: var(--surface-white); }
 .guides-h { display: flex; align-items: baseline; gap: 12px; }
 .guides-h .h, .guides-h .note { margin: 0; }
-.guides-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 24px; }
+.guides-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 24px; }
 .guide-link { display: grid; gap: 2px; align-content: start; padding: 12px 0; text-decoration: none; color: var(--body); }
 .guide-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 .guide-t b { color: var(--link); font-weight: 600; }
@@ -1247,3 +1247,6 @@ dialog.site-report .sr-hint { margin: 6px 0 var(--s-lg); }
 /* 2027-01-01: "split a long sentence" line under the sentence box */
 .long-tip { margin: 8px 0 0; padding-left: 10px; border-left: 3px solid var(--link); font-size: 14px; line-height: 1.5; color: var(--body); }
 .long-tip[hidden] { display: none; }
+
+/* guide pages on very narrow phones: the header button touched the edge (2027-01-02) */
+@media (max-width: 359px) { .btn.guide-check { padding-left: 10px; padding-right: 10px; font-size: 14px; } }

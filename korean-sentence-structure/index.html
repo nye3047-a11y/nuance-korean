@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korean Sentence Structure: word order with examples · Nuance Korean</title>
+<meta name="description" content="Korean sentence structure in simple English: SOV word order, basic sentence patterns, questions, negatives, longer sentences, common mistakes and a quiz.">
+<link rel="canonical" href="https://nuancekorean.com/korean-sentence-structure/">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181715" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Nuance Korean">
+<meta property="og:title" content="Korean Sentence Structure: word order with examples">
+<meta property="og:description" content="Korean sentence structure in simple English: SOV word order, basic sentence patterns, questions, negatives, longer sentences, common mistakes and a quiz.">
+<meta property="og:url" content="https://nuancekorean.com/korean-sentence-structure/">
+<meta property="og:image" content="https://nuancekorean.com/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Inter:wght@400;500;600&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
+<link rel="stylesheet" href="/css/style.css?v=eead437d">
+<style>
+.kc-form { display: grid; gap: 12px; margin-top: 40px; }
+.kc-form label { font-weight: 600; }
+.kc-form textarea { width: 100%; box-sizing: border-box; font-size: 18px; line-height: 1.6; resize: vertical; }
+.kc-form .note { margin: 0; }
+.kc-form .note.bad { color: var(--link); font-weight: 600; }
+.guide-card, .kc-form { scroll-margin-top: 90px; }
+.guide-card h3 { font-size: 17px; margin: 22px 0 4px; }
+.guide-card h3 + p { margin: 0; }
+.kp-toc { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 16px; }
+.kp-toc a { padding: 8px 0; }
+.kp-row { display: grid; grid-template-columns: 116px 1fr; gap: 16px; padding: 16px 0; border-top: 1px solid var(--hairline); }
+.guide-card .kp-row h3 { margin: 0; font-size: 20px; }
+.kp-row p { margin: 0; }
+.kp-form { display: flex; flex-wrap: wrap; gap: 0 18px; font-size: 14px; color: var(--muted); }
+.kp-form b { color: var(--ink); font-weight: 600; }
+.kp-eg { margin: 8px 0 0 !important; color: var(--ink); font-size: 17px; }
+.kp-eg small { display: block; font-size: 14px; color: var(--muted); }
+.kp-miss { padding: 16px 0; border-top: 1px solid var(--hairline); }
+.kp-miss p { margin: 0 0 6px; }
+.kp-miss .x { color: var(--bad-fg); margin-right: 8px; }
+.kp-miss .v { color: var(--ok-fg); margin-right: 8px; }
+.kp-quiz { margin: 0; padding-left: 22px; }
+.kp-q { padding: 14px 0; }
+.kp-s { font-size: 19px; color: var(--ink); margin: 0 0 8px; }
+.kp-q .btn { min-width: 72px; }
+.kp-quiz .kp-q .btn.good:disabled { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-fg); opacity: 1; }
+.kp-quiz .kp-q .btn.no:disabled { background: var(--bad-bg); color: var(--bad-fg); border-color: var(--bad-fg); opacity: 1; }
+.kp-q .note { margin: 6px 0 0; }
+.kp-q .note:empty { display: none; }
+.kp-score { font-weight: 600; margin: 8px 0 0; }
+@media (max-width: 480px) { .kp-row { grid-template-columns: 1fr; gap: 4px; } }
+.kv { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.kv caption { text-align: left; font-size: 14px; color: var(--muted); padding-bottom: 8px; }
+.kv th, .kv td { text-align: left; vertical-align: top; padding: 10px 8px 10px 0; border-top: 1px solid var(--hairline); font-size: 17px; font-weight: 400; color: var(--ink); word-break: keep-all; }
+.kv thead th { border-top: 0; font-size: 14px; color: var(--muted); }
+.kv tbody th { font-weight: 600; }
+.kv th:first-child { width: 28%; }
+.kv small, .kv-eq small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.kv small { display: block; }
+#levels .kv th:first-child { width: 17%; }
+.kv-note { font-size: 14px; color: var(--muted); }
+.kv-eq { color: var(--ink); font-size: 17px; }
+.kv-steps { padding-left: 22px; display: grid; gap: 12px; margin: 12px 0 0; }
+@media (max-width: 480px) { .kv th, .kv td { font-size: 15px; padding-right: 6px; } .kv thead th, .kv small { font-size: 13px; } }
+.ks-line { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.ks-w { border: 1px solid var(--hairline); border-radius: 10px; padding: 10px 14px; color: var(--ink); font-size: 19px; word-break: keep-all; }
+.ks-w small { display: block; font-size: 13px; color: var(--muted); }
+.ks-w.v { border-color: var(--primary); }
+.guide-card .ks-tr { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.guide-card .kp-eg + p:not(.kp-eg), .kp-row + p, .kv-steps + p, .ks-tr + p { margin-top: 18px; }
+.kp-s small { display: block; font-size: 14px; color: var(--muted); }
+@media (max-width: 480px) { .ks-w { font-size: 17px; padding: 8px 11px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/"><b>Nuance Korean</b><small lang="ko">조사·어미</small></a>
+    <a class="btn guide-check" href="/#check">Sentence Check</a>
+  </div>
+</header>
+<main>
+<section class="hero"><div class="wrap detail">
+  <h1>Korean sentence structure</h1>
+  <p class="lead">How to put a Korean sentence together, from two words to a long one.</p>
+  <nav class="kp-toc" aria-label="On this page"><a href="#order">Word order</a><a href="#patterns">Patterns</a><a href="#grow">Longer sentences</a><a href="#questions">Questions</a><a href="#negatives">Negatives</a><a href="#describe">Describing</a><a href="#join">Joining</a><a href="#mistakes">Mistakes</a><a href="#quiz">Quiz</a></nav>
+  <div class="card guide-card" id="order">
+    <h2 class="h">Korean word order</h2>
+    <p>The main rule is simple: <b>the verb goes at the end.</b> English says “I drink coffee”. Korean says “I coffee drink”.</p>
+    <div class="ks-line"><span class="ks-w"><span lang="ko">저는</span><small>I (topic)</small></span><span class="ks-w"><span lang="ko">커피를</span><small>coffee (object)</small></span><span class="ks-w v"><span lang="ko">마셔요</span><small>drink (verb)</small></span></div><p class="ks-tr">I drink coffee.</p>
+    <h3>Particles show who does what</h3>
+    <p>English uses word order to show this. Korean uses small endings on nouns, called particles. So these two sentences mean the same thing:</p><p class="kp-eg"><span lang="ko">민수가 지우를 기다려요.</span><small>Minsu is waiting for Jiwoo.</small></p><p class="kp-eg"><span lang="ko">지우를 민수가 기다려요.</span><small>Minsu is waiting for Jiwoo.</small></p>
+    <p>The first order is more common. See the <a href="/korean-particles/">Korean particles chart</a>.</p>
+    <h3>You can leave out what is clear</h3>
+    <p>Korean sentences often have no subject.</p><p class="kp-eg"><span lang="ko">어디 가요? — 학교에 가요.</span><small>Where are you going? — I’m going to school.</small></p>
+  </div>
+  <div class="card guide-card" id="patterns">
+    <h2 class="h">Four basic sentence patterns</h2><h3>Say what something is</h3><p class="kv-note">noun + <span lang="ko">이에요/예요</span></p><div class="ks-line"><span class="ks-w"><span lang="ko">저는</span><small>I (topic)</small></span><span class="ks-w v"><span lang="ko">학생이에요</span><small>am a student</small></span></div><p class="ks-tr">I am a student.</p><h3>Say what something is like</h3><p class="kv-note">subject + adjective</p><div class="ks-line"><span class="ks-w"><span lang="ko">날씨가</span><small>the weather (subject)</small></span><span class="ks-w v"><span lang="ko">좋아요</span><small>is good</small></span></div><p class="ks-tr">The weather is good.</p><h3>Say what someone does</h3><p class="kv-note">object + verb</p><div class="ks-line"><span class="ks-w"><span lang="ko">저는</span><small>I (topic)</small></span><span class="ks-w"><span lang="ko">커피를</span><small>coffee (object)</small></span><span class="ks-w v"><span lang="ko">마셔요</span><small>drink</small></span></div><p class="ks-tr">I drink coffee.</p><h3>Say where something is</h3><p class="kv-note">place + <span lang="ko">에</span> + <span lang="ko">있어요</span></p><div class="ks-line"><span class="ks-w"><span lang="ko">고양이가</span><small>a cat (subject)</small></span><span class="ks-w"><span lang="ko">방에</span><small>in the room</small></span><span class="ks-w v"><span lang="ko">있어요</span><small>is</small></span></div><p class="ks-tr">There is a cat in the room.</p>
+    <p>Adjectives work like verbs in Korean. <span lang="ko">좋아요</span> already means “is good”, so you don’t add a word for “is”.</p>
+  </div>
+  <div class="card guide-card" id="grow">
+    <h2 class="h">Build a longer sentence</h2>
+    <p>Start with the verb and add new information in front of it.</p>
+    <ol class="kv-steps"><li><p class="kp-eg"><span lang="ko">먹어요.</span><small>I eat. (Just a verb is already a full sentence.)</small></p></li><li><p class="kp-eg"><span lang="ko">점심을 먹어요.</span><small>I eat lunch.</small></p></li><li><p class="kp-eg"><span lang="ko">식당에서 점심을 먹어요.</span><small>I eat lunch at a restaurant.</small></p></li><li><p class="kp-eg"><span lang="ko">친구하고 식당에서 점심을 먹어요.</span><small>I eat lunch with a friend at a restaurant.</small></p></li><li><p class="kp-eg"><span lang="ko">저는 토요일에 친구하고 식당에서 점심을 먹어요.</span><small>On Saturdays, I eat lunch with a friend at a restaurant.</small></p></li></ol>
+    <p>A safe order is <b>topic, time, place, object, verb</b>. Words like “with a friend” usually go before the place or right after it.</p>
+  </div>
+  <div class="card guide-card" id="questions">
+    <h2 class="h">Questions</h2>
+    <p>Don’t change the word order. In the <span lang="ko">해요</span> form, just raise your voice at the end.</p><p class="kp-eg"><span lang="ko">커피를 마셔요.</span><small>You drink coffee.</small></p><p class="kp-eg"><span lang="ko">커피를 마셔요?</span><small>Do you drink coffee?</small></p>
+    <p>A question word goes where the answer would go, not always at the front.</p><p class="kp-eg"><span lang="ko">지금 뭐 먹어요? — 지금 빵 먹어요.</span><small>What are you eating now? — I’m eating bread now.</small></p>
+  </div>
+  <div class="card guide-card" id="negatives">
+    <h2 class="h">Negatives</h2>
+    <p>Put <b lang="ko">안</b> right before the verb to say “don’t”, or <b lang="ko">못</b> to say “can’t”.</p><p class="kp-eg"><span lang="ko">저는 고기를 안 먹어요.</span><small>I don’t eat meat.</small></p><p class="kp-eg"><span lang="ko">저는 매운 음식을 못 먹어요.</span><small>I can’t eat spicy food.</small></p>
+    <p>With noun + <span lang="ko">하다</span> verbs, put it between the noun and <span lang="ko">하다</span>.</p><p class="kp-eg"><span lang="ko">오늘은 공부 안 해요.</span><small>I’m not studying today.</small></p>
+    <p>You can also add <b lang="ko">-지 않아요</b> to the stem. It is common in writing.</p><p class="kp-eg"><span lang="ko">저는 고기를 먹지 않아요.</span><small>I don’t eat meat.</small></p>
+  </div>
+  <div class="card guide-card" id="describe">
+    <h2 class="h">Describing words go before the noun</h2>
+    <p>Short or long, the description always comes first. English puts “that I bought” after the noun, but Korean puts it before.</p><p class="kp-eg"><span lang="ko">예쁜 꽃</span><small>a pretty flower</small></p><p class="kp-eg"><span lang="ko">제가 산 책</span><small>the book that I bought</small></p><p class="kp-eg"><span lang="ko">제가 산 책은 정말 재미있어요.</span><small>The book that I bought is really interesting.</small></p>
+  </div>
+  <div class="card guide-card" id="join">
+    <h2 class="h">Join two sentences</h2>
+    <p>Korean usually doesn’t use a separate word between two parts. Change the ending of the first verb instead.</p><div class="kp-row"><h3><span lang="ko">-고</span></h3><div><p>And</p><p class="kp-eg"><span lang="ko">저는 책을 읽고 동생은 음악을 들어요.</span><small>I read a book, and my younger brother listens to music.</small></p></div></div><div class="kp-row"><h3><span lang="ko">-지만</span></h3><div><p>But</p><p class="kp-eg"><span lang="ko">한국어는 어렵지만 재미있어요.</span><small>Korean is difficult but fun.</small></p></div></div><div class="kp-row"><h3><span lang="ko">-아서/어서</span></h3><div><p>Because, so. The reason comes first.</p><p class="kp-eg"><span lang="ko">비가 와서 집에 있어요.</span><small>It is raining, so I am at home.</small></p></div></div><div class="kp-row"><h3><span lang="ko">-(으)면</span></h3><div><p>If, when. The condition comes first.</p><p class="kp-eg"><span lang="ko">시간이 있으면 영화를 봐요.</span><small>If I have time, I watch a movie.</small></p></div></div>
+    <p>See <a href="/korean-verb-conjugation/">Korean verb conjugation</a> for how to make these endings.</p>
+  </div>
+  <div class="card guide-card" id="mistakes">
+    <h2 class="h">Common mistakes</h2><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>저는 먹어요 밥을.</p><p class="sentence" lang="ko"><span class="v">✓</span>저는 밥을 먹어요.</p><p class="translation">The verb goes last. In conversation, people sometimes add a forgotten word after the verb, but don’t write it that way.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>저는 배고파예요.</p><p class="sentence" lang="ko"><span class="v">✓</span>저는 배고파요.</p><p class="translation"><span lang="ko">배고프다</span> already means “be hungry”. Don’t add <span lang="ko">이에요/예요</span> to an adjective.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>저는 매일 안 운동해요.</p><p class="sentence" lang="ko"><span class="v">✓</span>저는 매일 운동 안 해요.</p><p class="translation">With noun + <span lang="ko">하다</span> verbs, <span lang="ko">안</span> goes right before <span lang="ko">하다</span>.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>저는 만나요 친구를 카페에서.</p><p class="sentence" lang="ko"><span class="v">✓</span>저는 카페에서 친구를 만나요.</p><p class="translation">Put the place and the object before the verb.</p></div><div class="kp-miss"><p class="sentence" lang="ko"><span class="x">✕</span>저는 한국어를 공부해요 왜냐하면 드라마를 좋아해요.</p><p class="sentence" lang="ko"><span class="v">✓</span>저는 드라마를 좋아해서 한국어를 공부해요.</p><p class="translation">In one sentence, the reason usually comes first. Join it with -<span lang="ko">아서/어서</span>.</p></div>
+  </div>
+  <div class="card guide-card" id="quiz">
+    <h2 class="h">Quick quiz</h2>
+    <p>Choose the right words.</p><ol class="kp-quiz"><li class="kp-q" data-a="책을 읽어요"><p lang="ko" class="kp-s">저는 <span class="kp-gap" aria-label="blank">___</span>.<small lang="en">I read a book.</small></p><div class="row"><button type="button" class="btn" lang="ko">읽어요 책을</button><button type="button" class="btn" lang="ko">책을 읽어요</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="좋아요"><p lang="ko" class="kp-s">날씨가 <span class="kp-gap" aria-label="blank">___</span>.<small lang="en">The weather is good.</small></p><div class="row"><button type="button" class="btn" lang="ko">좋아요</button><button type="button" class="btn" lang="ko">좋아예요</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="공부 안 해요"><p lang="ko" class="kp-s">저는 <span class="kp-gap" aria-label="blank">___</span>.<small lang="en">I don’t study.</small></p><div class="row"><button type="button" class="btn" lang="ko">공부 안 해요</button><button type="button" class="btn" lang="ko">안 공부해요</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="예쁜 꽃"><p lang="ko" class="kp-s"><span class="kp-gap" aria-label="blank">___</span>이 있어요.<small lang="en">There is a pretty flower.</small></p><div class="row"><button type="button" class="btn" lang="ko">꽃 예쁜</button><button type="button" class="btn" lang="ko">예쁜 꽃</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="뭐 해요"><p lang="ko" class="kp-s">지금 <span class="kp-gap" aria-label="blank">___</span>?<small lang="en">What are you doing now?</small></p><div class="row"><button type="button" class="btn" lang="ko">해요 뭐</button><button type="button" class="btn" lang="ko">뭐 해요</button></div><p class="note" role="status" aria-live="polite"></p></li><li class="kp-q" data-a="은행에서 일해요"><p lang="ko" class="kp-s">저는 <span class="kp-gap" aria-label="blank">___</span>.<small lang="en">I work at a bank.</small></p><div class="row"><button type="button" class="btn" lang="ko">은행에서 일해요</button><button type="button" class="btn" lang="ko">일해요 은행에서</button></div><p class="note" role="status" aria-live="polite"></p></li></ol>
+    <p class="kp-score" id="kpScore" role="status" aria-live="polite"></p>
+  </div>
+  <form class="card kc-form" id="kcForm" action="/" method="get">
+    <h2 class="h">Now write your own sentence</h2>
+    <label for="kcText">Your Korean sentence</label>
+    <textarea id="kcText" lang="ko" rows="3" maxlength="300" placeholder="학교에 공부해요."></textarea>
+    <p class="note" id="kcMsg" role="status" aria-live="polite">Please don’t type personal information.</p>
+    <div class="row"><button type="submit" class="btn pri">Check my sentence</button><button type="button" class="btn" id="kcTry">Try the example (no login)</button></div>
+    <p class="note">The checker looks at particles, endings and common spelling mistakes. It does not check word order. The full answer needs a free account: 5 checks a day, no password.</p>
+  </form>
+  <div class="card guide-card">
+    <h2 class="h">Learners also ask</h2><h3>Is Korean SOV or SVO?</h3><p>SOV: subject, object, verb. English is SVO. “I drink coffee” becomes “I coffee drink”: <span lang="ko">저는</span> <span lang="ko">커피를</span> <span lang="ko">마셔요</span>.</p><h3>Can I change the word order?</h3><p>Yes, as long as the verb stays at the end. The particles show who does what, so the other parts can move. The part you put first gets a little more attention.</p><h3>Where do time and place go?</h3><p>A safe order is topic, time, place, object, verb: <span lang="ko">저는</span> <span lang="ko">아침에</span> <span lang="ko">집에서</span> <span lang="ko">커피를</span> <span lang="ko">마셔요</span>.</p><h3>Do I have to say “I” every time?</h3><p>No. Koreans leave out <span lang="ko">저는</span> when it is clear who they are talking about. Saying it in every sentence sounds unnatural.</p><h3>Where is “a” or “the”?</h3><p>Korean doesn’t have them. <span lang="ko">책</span> can mean “a book”, “the book” or “books”.</p>
+  </div>
+  <div class="row guide-act"><a class="btn" href="/korean-particles/">Korean particles</a><a class="btn" href="/korean-verb-conjugation/">Korean verb conjugation</a></div>
+</div></section>
+</main>
+<footer class="site guide-foot">
+  <div class="wrap">
+    <div class="fine">
+      <p><a href="/">Nuance Korean</a> · <a href="/korean-grammar-checker/">Korean grammar checker</a> · <a href="/korean-particles/">Korean particles</a> · <a href="/korean-verb-conjugation/">Korean verb conjugation</a> · <a href="/korean-honorifics/">Korean honorifics</a> · <a href="/korean-sentence-structure/">Korean sentence structure</a> · <a href="/grammar/">Grammar guide</a> · <a href="/#privacy">Privacy</a> · <a href="/#terms">Terms</a> · <a href="mailto:support@nuancekorean.com">support@nuancekorean.com</a></p>
+    </div>
+  </div>
+</footer>
+<script>
+(function () { /* quiz: one try each, nothing is saved or sent */
+  var qs = document.querySelectorAll(".kp-q"), done = 0, right = 0;
+  qs.forEach(function (li) {
+    var bs = li.querySelectorAll("button"), a = li.getAttribute("data-a");
+    bs.forEach(function (b) { b.addEventListener("click", function () {
+      var ok = b.textContent === a;
+      bs.forEach(function (x) { x.disabled = true; if (x.textContent === a) x.classList.add("good"); });
+      if (!ok) b.classList.add("no");
+      li.querySelector(".kp-gap").textContent = a;
+      li.querySelector(".note").textContent = ok ? "Correct!" : "The answer is " + a + ".";
+      done++; if (ok) right++;
+      if (done === qs.length) document.getElementById("kpScore").textContent = "You got " + right + " of " + qs.length + ".";
+    }); });
+  });
+})();
+</script>
+<script>
+(function () {
+  var f = document.getElementById("kcForm"), t = document.getElementById("kcText"), m = document.getElementById("kcMsg");
+  /* keep the name of the ad link (?from=...) on the way to the site */
+  var from = (/[?&]from=([A-Za-z0-9_-]{1,32})(?:&|$)/.exec(location.search) || [])[1], q = from ? "?from=" + from : "";
+  if (from) { try { localStorage.setItem("nk_from_v1", JSON.stringify({ s: from.toLowerCase(), at: Date.now() })); } catch (e) {} } /* same as js/auth.js */
+  if (q) document.querySelectorAll('a[href^="/#"]').forEach(function (a) { a.setAttribute("href", "/" + q + a.getAttribute("href").slice(1)); });
+  /* 2026-12-29: the grey example can be checked with one tap (example sentences are free without login) */
+  document.getElementById("kcTry").addEventListener("click", function () { open(t.placeholder, this.getAttribute("data-level")); });
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = t.value.trim();
+    if (!/[가-힣]/.test(v)) { m.textContent = "Please type a sentence in Korean (Hangul), or try the example."; m.className = "note bad"; t.focus(); return; }
+    open(v);
+  });
+  function open(v, level) {
+    try { sessionStorage.setItem("nk_draft_before_login", JSON.stringify({ text: v, level: level || undefined, run: "check", go: 1 })); } catch (e) {}
+    location.href = "/" + q + "#check";
+  }
+})();
+</script>
+</body>
+</html>

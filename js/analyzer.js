@@ -2452,6 +2452,29 @@
   var DO_NOW = { "읽어": "읽고", "먹어": "먹고", "마셔": "마시고", "공부해": "공부하고", "운동해": "운동하고", "요리해": "요리하고", "청소해": "청소하고", "일해": "일하고", "숙제해": "숙제하고", "배워": "배우고", "전화해": "전화하고", "이야기해": "이야기하고", "얘기해": "얘기하고", "기다려": "기다리고" };
   var POSE = { "앉고": "앉아서", "서고": "서서", "눕고": "누워서" };
   var WILL = { "가": "갈", "하": "할", "배우": "배울", "만나": "만날", "보": "볼", "먹": "먹을", "쉬": "쉴", "말하": "말할", "공부하": "공부할", "일하": "일할", "여행하": "여행할", "사용하": "사용할", "연습하": "연습할", "이야기하": "이야기할" };
+  /* 2027-01-02 (owner): 다리를 다쳐서 축구를 안 했어요. Both 안 and 못 are right Korean, so the site only asks (Check screen). */
+  var CANT_V = /^(?:(?:공부|운동|숙제|일|여행|요리|청소|빨래|연습|수영|참석|참가|전화|연락|대답|준비|출근|외출|산책|게임|쇼핑|예약|신청)?(?:했|해|합|한|하)|갔|가|갑|간|나갔|나가|나갑|왔|와|옵|먹|마셨|마셔|마십|마시|잤|자|잡니|만났|만나|샀|사|삽|봤|봐|봅|보았|읽|썼|써요|배웠|배워|배우|일어났|일어나|다녔|다녀|놀았|놀아|쉬었|쉬어|들었|탔|타요|끝냈|도와|냈|받았|받아|걸었|뛰었|찍|보냈|씻)/;
+  var CANT_END = /(요|다|지만|는데|는데요|[었았했갔왔봤샀잤났셨]어)$|^(해|가|나가|사|자|봐|와|먹어|만나)$/;
+  function cantReason(c, pv) {
+    if (/^(다쳐서|아파서|바빠서|(?:너무)?바빠가지고|아프니까|바쁘니까|다쳤으니까|매진돼서|매진되어서|매진이라서|매진이어서)$/.test(c)) return true;
+    if (/^(없어서|없으니까|부족해서|모자라서)$/.test(c)) return /^(시간|돈|표|자리|재료|차|교통편|버스|여유|힘|기운|비자|여권|티켓)(이|가|도)?$/.test(pv);
+    if (/^(많아서|많으니까)$/.test(c)) return /^(일|숙제|과제|할일)(이|가|도)?$/.test(pv);
+    if (c === "때문에") return /^(아프기|아팠기|바쁘기|바빴기|다쳤기)$/.test(pv);
+    return c === "나서" && /^(고장|병)(이)?$/.test(pv);
+  }
+  function askCant(cores, puncts, i) {
+    var c = cores[i], neg = c === "안", v = neg ? cores[i + 1] || "" : (cores[i - 1] || "").replace(/지$/, ""), b, j = neg ? i - 1 : i - 2;
+    if (!neg && !(/^않았/.test(c) && /지$/.test(cores[i - 1] || ""))) return null;
+    if (neg && /[.!?,…]/.test(puncts[i] || "") || !CANT_V.test(v) || !CANT_END.test(neg ? v : c)) return null;
+    for (b = i; b < cores.length; b++) { if (/\?/.test(puncts[b] || "")) return null; if (/[.!…]/.test(puncts[b] || "")) break; }
+    b = cores[j] || "";
+    if (/.밖에$/.test(b) || /^(걱정|생각|말|말씀|기억)(을|를|도|은)?$/.test(b) || /^(잠|비|눈|전화|소리|생각|답|답장|기억|연락|버스|택시|기차)(이|가)$/.test(b) || /^(술|담배|커피|약속)(을|를|은|는|도)?$/.test(b)) return null;
+    for (; j >= 0 && j > i - 7 && !/[.!?…]/.test(puncts[j] || ""); j--) {
+      if (cantReason(cores[j], cores[j - 1] || "")) return neg ? "못" : c.replace(/^않았/, "못했");
+      if (/(서|고|지만|는데|니까|면|려고|도록|다가)$/.test(cores[j]) && !/에서$/.test(cores[j])) return null;
+    }
+    return null;
+  }
   function moreSlips(cores, puncts) {
     var out = [], N = cores.length, m;
     function st(x) { return /[.!?,…]/.test(puncts[x] || ""); }
@@ -2459,6 +2482,7 @@
     for (var i = 0; i < N; i++) {
       var c = cores[i], nx = st(i) ? "" : cores[i + 1] || "", nn = nx && !st(i + 1) ? cores[i + 2] || "" : "", pv = i && !st(i - 1) ? cores[i - 1] : "", end = !nn;
       if (!c) continue;
+      if (dictOn && (m = askCant(cores, puncts, i))) { put(i, [m], "cantDo", "low"); continue; }
       /* 제이 좋아하는 → 제가; 스페인이 제 제일 좋아하는 나라 → 제가 */
       if (c === "제이" && /^(좋아|싫어|생각|제일|가장|살|태어|공부|배우|만든|쓴|하는|사는|아는)/.test(nx)) { put(i, ["제가"], "subj"); continue; }
       if (/^(제|내)$/.test(c) && /^(제일|가장)$/.test(nx) && /^(좋아하|싫어하|사랑하|좋아했|존경하)/.test(nn)) { put(i, [c + "가"], "subj"); continue; }
@@ -3033,6 +3057,7 @@
     if (i.rule === "giveTo" && LEND.test(text)) return "lend";
     if (i.rule === "pastWord" && / (거예요|거야|겁니다|거다|것입니다)$/.test(w) && ASK_WHEN.test(text)) return "when";
     if (i.rule === "missPerson") return "miss";
+    if (i.rule === "cantDo") return "cant";
     if (i.rule === "tense" && !i.fromSituation || i.rule === "pastWord" && !/겠|거예요|거야|겁니다|거다|것입니다/.test(w)) return "past";
     if ((i.rule === "future" || i.rule === "ifFuture") && ASK_FUT.test(text)) return "later";
     if (i.rule === "placeTo") return "to";

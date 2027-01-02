@@ -3699,6 +3699,14 @@
     gradu: function (w, r) { return "“" + w + "” → “" + r + "”：졸업하다（毕业）前面用 을/를：대학교를 졸업했어요。"; },
     goTo: function (w, r) { return "“" + w + "” → “" + r + "”：表示去学习，用 -(으)러 가다：공부하러 가요、공부를 하러 가요。"; } });
 
+  /* 2027-01-02 (owner): 안 or 못? asked, never fixed by itself */
+  extend(I18N.en.mean, { cant: { opts: function () { return ["It wasn’t possible: wanted to or had to, but couldn’t.", "It was a choice: decided not to, or didn’t want to."]; }, tip: function () { return "Then your sentence is right. 안 means it was a choice."; }, why: function (w, r) { return mw(w, r) + "안 means “didn’t” (a choice), and 못 means “couldn’t”. Something got in the way here, so use 못: 아파서 못 갔어요, 가지 못했어요."; } } });
+  extend(I18N.en.msg, { cantDo: function (w, r) { return I18N.en.mean.cant.why(w, r); } });
+  extend(I18N.ja.mean, { cant: { opts: function () { return ["できなかった（したかった、またはする必要があった）。", "自分で決めて、しなかった。"]; }, tip: function () { return "それなら、そのままで正しい文です。안 は自分で決めてしなかったという意味です。"; }, why: function (w, r) { return mw(w, r) + "안 は「しなかった」（自分の選択）、못 は「できなかった」という意味です。ここでは事情があってできなかったので、못 を使います：아파서 못 갔어요、가지 못했어요。"; } } });
+  extend(I18N.ja.msg, { cantDo: function (w, r) { return I18N.ja.mean.cant.why(w, r); } });
+  extend(I18N.zh.mean, { cant: { opts: function () { return ["想做或者需要做，但是没能做到。", "自己决定不做，或者不想做。"]; }, tip: function () { return "那么你的句子是对的。안 表示自己选择不做。"; }, why: function (w, r) { return mw(w, r) + "안 表示“没做”（自己的选择），못 表示“没能做”。这里是因为有情况而没能做到，所以用 못：아파서 못 갔어요、가지 못했어요。"; } } });
+  extend(I18N.zh.msg, { cantDo: function (w, r) { return I18N.zh.mean.cant.why(w, r); } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

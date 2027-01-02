@@ -3640,6 +3640,23 @@
   extend(I18N.ja, { longTip: "長い文は、短い文に分けて書いてみてください。短い文のほうがチェックしやすくなります。" });
   extend(I18N.zh, { longTip: "句子太长时，请分成几个短句。短句更容易检查。" });
 
+  /* 2027-01-02 (owner): word order. Korean content reviewed by a native teacher */
+  (function () {
+    function q(w, r, c) { return "“" + w + "” → “" + r + "”" + c; }
+    extend(I18N.en.msg, {
+      negOrder: function (w, r) { return q(w, r, ": ") + "안 and 못 go right before the verb (저는 안 가요). With noun + 하다 verbs, they go right before 하다 (수영 못 해요)."; },
+      countOrder: function (w, r) { return q(w, r, ": ") + "in Korean the thing comes first, then the number and the counting word: 사과 세 개, 친구 두 명."; },
+      verbEnd: function (w, r) { return q(w, r, ": ") + "the verb usually comes at the end of a Korean sentence. People do say it your way when they add something while speaking, but in writing the verb goes last."; } });
+    extend(I18N.ja.msg, {
+      negOrder: function (w, r) { return q(w, r, "：") + "안 と 못 は動詞のすぐ前に置きます（저는 안 가요）。「名詞 + 하다」の動詞では 하다 のすぐ前です（수영 못 해요）。"; },
+      countOrder: function (w, r) { return q(w, r, "：") + "韓国語では、物や人が先で、そのあとに数と助数詞が来ます：사과 세 개、친구 두 명。"; },
+      verbEnd: function (w, r) { return q(w, r, "：") + "韓国語の文では、動詞はふつう最後に来ます。話しながら付け足すときはこの順番でも言いますが、書くときは動詞を最後に置きます。"; } });
+    extend(I18N.zh.msg, {
+      negOrder: function (w, r) { return q(w, r, "：") + "안 和 못 要放在动词前面（저는 안 가요）。“名词 + 하다”类动词放在 하다 前面（수영 못 해요）。"; },
+      countOrder: function (w, r) { return q(w, r, "：") + "韩语里先说东西或人，再说数字和量词：사과 세 개、친구 두 명。"; },
+      verbEnd: function (w, r) { return q(w, r, "：") + "韩语句子里，动词通常放在最后。说话时临时补充，也会这样说；写的时候请把动词放在最后。"; } });
+  })();
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

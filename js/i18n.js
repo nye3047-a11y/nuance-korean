@@ -3712,6 +3712,14 @@
   extend(I18N.ja, { lnNative: "もっと詳しく話したいときは、回答した先生の1対1レッスンをどうぞ。", lnMistakes: "同じ間違いを繰り返していませんか？韓国語ネイティブの先生と1対1で練習できます。", lnSub: function (p) { return "$" + p + "から · Google Meet"; }, lnBtn: "レッスンを見る" });
   extend(I18N.zh, { lnNative: "想进一步交流？可以预约回答你的老师的一对一课程。", lnMistakes: "总是犯同样的错误？可以和韩语母语老师一对一练习。", lnSub: function (p) { return "$" + p + " 起 · Google Meet"; }, lnBtn: "查看课程" });
 
+  /* 2027-01-02 (owner): a particle that was left out, yellow suggestion (rule noPart) */
+  extend(I18N.en, { statusPart: function (n) { return "Particle left out · " + n; }, tipPartOut: "Particle left out", partTipBody: "People often leave particles out when they speak. In writing, it is clearer to keep them." });
+  extend(I18N.en.msg, { noPart: function (w, r) { return "“" + w + "” → “" + r + "”: people often leave this particle out when they speak. In writing (essays, reports, messages to your teacher), keep it: 시험이 있기 때문에, 책을 읽는다, 학교에 간다."; } });
+  extend(I18N.ja, { statusPart: function (n) { return "助詞の省略 · " + n; }, tipPartOut: "助詞の省略", partTipBody: "話すときは助詞をよく省きます。書くときは、付けたほうがわかりやすくなります。" });
+  extend(I18N.ja.msg, { noPart: function (w, r) { return "“" + w + "” → “" + r + "”：話すときは、この助詞をよく省きます。作文やレポート、先生へのメッセージなど、書くときは付けましょう：시험이 있기 때문에、책을 읽는다、학교에 간다。"; } });
+  extend(I18N.zh, { statusPart: function (n) { return "省略了助词 · " + n; }, tipPartOut: "省略了助词", partTipBody: "说话时常常省略助词。写的时候，保留助词会更清楚。" });
+  extend(I18N.zh.msg, { noPart: function (w, r) { return "“" + w + "” → “" + r + "”：说话时常常省略这个助词。写作文、报告或者给老师发信息时，请保留：시험이 있기 때문에、책을 읽는다、학교에 간다。"; } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

@@ -1872,6 +1872,40 @@
       setIssue(w, [{ t: st }, { t: sp.p, c: "bad" }], st + to, [{ t: st }, { t: to, c: "ok" }], { rule: "dictPart", card: null, conf: "low" });
     });
   }
+  /* ---------- A particle that was left out (2027-01-02, owner: a yellow suggestion, never "wrong") ----------
+     시험 있기 때문에 → 시험이 있기 때문에. Leaving it out is normal when people speak, so only in writing: the sentence ends in
+     -다 / -ㅂ니다, or the noun stands right before -기 때문에. Never with Casual. Only nouns and verbs on these lists. */
+  var NP_HAVE = /^(시험|수업|약속|시간|돈|숙제|과제|친구|사람|사람들|가족|동생|언니|오빠|형|누나|음식|자리|기회|취미|꿈|계획|질문|책|식당|카페|나라|문화|차이|차이점|장점|단점|회의|모임|행사|축제|외국인|직업|경험|추억|방법|이유|공원|바다|산|단어|선물|표|컴퓨터|휴대폰|자동차|물건|냉장고|침대|책상)$/;
+  var NP_ADJ = { "날씨": /^(좋|나쁘|춥|덥|따뜻하|시원하|흐리)$/, "음식": /^(맛있|맛없|맵|비싸|싸|많)$/, "사람": /^(많|적|친절하)$/, "사람들": /^(많|적|친절하)$/, "숙제": /^(많|어렵|쉽)$/, "시험": /^(어렵|쉽|많)$/, "돈": /^(많|부족하|필요하)$/, "시간": /^(많|부족하|필요하)$/, "친구": /^(많|적|필요하)$/, "값": /^(비싸|싸)$/, "가격": /^(비싸|싸)$/, "발음": /^(어렵|쉽|좋)$/, "문법": /^(어렵|쉽)$/, "건강": /^(좋|나쁘)$/ };
+  var NP_OBJ = "먹 마시 읽 배우 입 신 벗 사 빌리 씻 닦 외우 잃어버리 잊어버리 기다리 찾 보 부르 버리 고르 끓이 만들 보내 받 그리 찍 팔 듣 쓰 타 좋아하 싫어하 사랑하 키우 기르".split(" ");
+  function noPart(real, setIssue, preset) {
+    var has = Object.prototype.hasOwnProperty;
+    if (!real.length || /^casual/.test(preset || "")) return;
+    var end = real[real.length - 1], lv = speechLevel(end.core), written = lv === "plain" || lv === "formal" && !letsEnding(end.core) && !/시오$/.test(end.core);
+    if (/\?/.test(end.punct || "") || real.some(function (x) { return /["'“”‘’「」<>《》:]/.test((x.core || "") + (x.punct || "")); })) return;
+    real.forEach(function (w, i) {
+      var c = w.core, k = i + 1, v, x, to = null, pv = real[i - 1], after, kind;
+      if (!c || w.particle || w.fix || w.dropped || w.punct || !real[k]) return;
+      if (/^(안|못|다|많이|자주|잘)$/.test(real[k].core) && !real[k].punct && real[k + 1]) k++;
+      x = real[k]; if (x.fix || x.dropped) return;
+      after = real[k + 1] && !x.punct ? real[k + 1].core : "";
+      if (real.slice(k + 1, k + 3).some(function (z) { return /^(하고|라고|고)$/.test(z.core); }) && /(어|아|요|다|자|해)$/.test(x.core)) return; /* 밥 먹었어 하고 물었다 */
+      if (!(written || /기$/.test(x.core) && /^때문/.test(after))) return;
+      if (pv && !pv.punct && (/^(한|두|세|네|몇|다섯|여섯|일곱|여덟|아홉|열|[0-9]+)$/.test(pv.core) || (!pv.particle && isThing(pv.core) && isThing(c)) || pv.particle && /^[을를]$/.test(pv.particle.p))) return;
+      if (/^(있|없)(다|습니다|었|는데|는|고|어서|으면|으니까|지만|기)/.test(x.core) && NP_HAVE.test(c)) kind = "s";
+      else if ((v = verbInfo(x.core)) && v.stems.length) {
+        if (has.call(NP_ADJ, c) && v.stems.every(function (s) { return NP_ADJ[c].test(s); })) kind = "s";
+        else if (v.n && k === i + 1 && /^(살|볼|쓸)$/.test(x.core)) return;
+        else if (v.stems.every(function (s) { return NP_OBJ.indexOf(s) >= 0 && !(has.call(FR_ONLY, s) && !FR_ONLY[s].test(c)); }) &&
+          (c === "것" && /^(좋아하|싫어하|배우|보|먹|사)$/.test(v.stems[0]) || isThing(c) && !/^(아침|점심|저녁|일|말|약|길|문|불|방|거|물건)$/.test(c) && !/^(집|이름|번호)$/.test(c))) kind = "o";
+        else if (k === i + 1 && v.stems.every(function (s) { return s === "만나"; }) && KIN.test(c)) kind = "o";
+        else if (k === i + 1 && FR_PLACE.test(c) && v.stems.every(function (s) { return /^(가|오|다니|도착하)$/.test(s); })) kind = "e";
+      }
+      if (!kind || kind === "o" && /기(는|를|도|가|에|만|와)?$/.test(x.core) && !/^때문/.test(after)) return; /* 책 읽기, 한글 쓰기 대회 */
+      to = kind === "e" ? "에" : hasFinal(last(c)) ? (kind === "s" ? "이" : "을") : (kind === "s" ? "가" : "를");
+      setIssue(w, [{ t: c, c: "bad" }], c + to, [{ t: c }, { t: to, c: "ok" }], { rule: "noPart", card: kind === "s" ? "i-ga" : kind === "o" ? "eul-reul" : "e-eseo", conf: "high" });
+    });
+  }
   function frCheck(real, setIssue) {
     function T(i) { var st = real[i].particle.stem.replace(/^.*(?=(한국어|영어)$)/, ""); return st.length > 2 ? st.replace(/들$/, "") : st; }
     function person(st) { return FR_ANIMATE.test(st) || FR_PRON.test(st); }
@@ -3062,7 +3096,7 @@
   var LEND = /빌려(\s?)(주었|줬|줘|줍|준|줄|주)/, LEND_TO = { "주었": "빌렸", "줬": "빌렸", "줘": "빌려", "줍": "빌립", "준": "빌린", "줄": "빌릴", "주": "빌리" };
   /* 2026-12-31 (owner): every "needs review" answer is asked, not only the first four. kind "fix" = "did you mean this?" */
   var ASK_FUT = /(내일|모레|다음 ?(?:주말|주|달|해|[월화수목금토일]요일)|내년|이따가?|나중에)/;
-  var ASK_NOT = { level: 1, nuance: 1, pronoun: 1, jiNews: 1, honVerb: 1, honSelf: 1, honTo: 1, verbEnd: 1, advOrder: 1 }; /* tone, chosen by the learner */
+  var ASK_NOT = { level: 1, nuance: 1, pronoun: 1, jiNews: 1, honVerb: 1, honSelf: 1, honTo: 1, verbEnd: 1, advOrder: 1, noPart: 1 }; /* tone, chosen by the learner */
   function askKind(text, i) {
     var w = i.wrong;
     if (i.rule === "transObj" && /[이가]$/.test(w) && text.indexOf(w + " 만나서") >= 0) return "met";
@@ -3264,7 +3298,7 @@
     var b = analyzeOne(a.fixed.map(tokenText).join(""), situation);
     if (!b.issues.length || b.orig.length !== a.fixed.length || a.orig.length !== a.fixed.length) return a;
     b.issues.forEach(function (i) {
-      if (i.confidence === "low" || i.rule === "advForm" || /\s/.test(i.wrong + i.right)) return;
+      if (i.confidence === "low" || i.rule === "advForm" || i.rule === "noPart" || /\s/.test(i.wrong + i.right)) return;
       var at = [], first;
       b.orig.forEach(function (g, n) { if (bare(tokenText(g)) === i.wrong && bare(tokenText(b.fixed[n])) === i.right) at.push(n); });
       if (at.length !== 1) return;
@@ -4332,6 +4366,7 @@
     /* the particle table (2026-12-28), after every older particle rule */
     frCheck(real, setIssue);
     if (dictOn) dictPart(real, setIssue);
+    noPart(real, setIssue, situation && situation.preset);
 
     /* a word another rule already corrected to 저는 / 제가 / 저보다 … follows the tone as well (2026-12-30) */
     function downFixed(w, to, map) {

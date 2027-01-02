@@ -970,6 +970,7 @@
       head = seg.c === "bad" ? S.tipBad : seg.c === "tone" ? S.tipTone : S.tipOk;
       var it = issueFor(issues, wordOf(g), seg.c === "ok" ? "ok" : "bad");
       if (it) { body.push(issueText(S, it)); card = issueCard(it); }
+      if (it && seg.c === "tone" && it.rule === "verbEnd") head = S.tipOrder;
     } else {
       head = seg.c === "part" ? S.particle : S.ending;
       card = cardById(seg.c === "part" ? PART_CARD[seg.t] : endCard(wordOf(g)));
@@ -1324,13 +1325,14 @@
     return b;
   }
   /* 2026-12-22 (owner): the yellow badge explains itself on hover, tap or keyboard focus. */
-  function toneBadge(n) {
-    var S = s(), b = h("span", "tag status warn tone-badge", S.statusTone(n));
+  /* order = true: the word order suggestion (rule verbEnd) has its own name and explanation (2027-01-02) */
+  function toneBadge(n, order) {
+    var S = s(), b = h("span", "tag status warn tone-badge", (order ? S.statusOrder : S.statusTone)(n)), id = order ? "orderTip" : "toneTip";
     b.tabIndex = 0;
     var q = h("span", "q", "?"); q.setAttribute("aria-hidden", "true"); b.appendChild(q);
-    var tip = h("span", "tip"); tip.id = "toneTip"; tip.setAttribute("role", "tooltip");
-    tip.appendChild(h("b", null, S.toneTipTitle)); tip.appendChild(h("span", null, S.toneTipBody));
-    b.setAttribute("aria-describedby", "toneTip"); b.appendChild(tip);
+    var tip = h("span", "tip"); tip.id = id; tip.setAttribute("role", "tooltip");
+    tip.appendChild(h("b", null, S.toneTipTitle)); tip.appendChild(h("span", null, order ? S.orderTipBody : S.toneTipBody));
+    b.setAttribute("aria-describedby", id); b.appendChild(tip);
     return b;
   }
   /* "Same sentence, different feel" (2026-12-04 trial): the sentence run through each ending nuance
@@ -1525,7 +1527,9 @@
     var sure = !!teacher || nativeConfirmed(text, sit.preset);
     var nStyle = a.issues.filter(isStyle).length, nBad = n - nStyle;
     if (nBad) assumed.appendChild(h("span", "tag status bad", S.statusIncorrect(nBad)));
-    if (nStyle) assumed.appendChild(toneBadge(nStyle));
+    var nOrder = a.issues.filter(function (i) { return i.rule === "verbEnd"; }).length;
+    if (nStyle > nOrder) assumed.appendChild(toneBadge(nStyle - nOrder));
+    if (nOrder) assumed.appendChild(toneBadge(nOrder, true));
     var open = askOpen(a);
     if (open) assumed.appendChild(h("span", "tag status warn", open.pick === 1 && open.kind !== "fix" ? S.meanTagFix : S.meanTag));
     else if (!n) assumed.appendChild(h("span", "tag status " + (sure ? "ok" : "unsure"), sure ? S.statusCorrect : S.statusNoIssues));

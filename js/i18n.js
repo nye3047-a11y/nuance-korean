@@ -3657,6 +3657,17 @@
       verbEnd: function (w, r) { return q(w, r, "：") + "韩语句子里，动词通常放在最后。说话时临时补充，也会这样说；写的时候请把动词放在最后。"; } });
   })();
 
+  /* 2027-01-02 (owner): the yellow badge for word order; the guest line says "suggestion" because it can be tone or word order */
+  extend(I18N.en, { statusOrder: function (n) { return "Word order · " + n; }, tipOrder: "Word order",
+    orderTipBody: "People say it this way when they add something while speaking. In writing, the verb usually goes at the end. See “Try this” for the usual order.",
+    peekFound: function (b, t) { var x = b === 1 ? "1 thing to fix" : b + " things to fix", y = t === 1 ? "1 suggestion" : t + " suggestions"; return "We found " + (b && t ? x + " and " + y : b ? x : y) + "."; } });
+  extend(I18N.ja, { statusOrder: function (n) { return "語順 · " + n; }, tipOrder: "語順",
+    orderTipBody: "話しながら付け足すときは、この順番でも言います。書くときは、動詞をふつう最後に置きます。よくある順番は「こう直してみましょう」にあります。",
+    peekFound: function (b, t) { return b && t ? "直すところが " + b + " か所、提案が " + t + " 件あります。" : b ? "直すところが " + b + " か所あります。" : "提案が " + t + " 件あります。"; } });
+  extend(I18N.zh, { statusOrder: function (n) { return "语序 · " + n; }, tipOrder: "语序",
+    orderTipBody: "说话时临时补充，也会用这个顺序。写的时候，动词通常放在最后。常用的顺序请看“试试这样改”。",
+    peekFound: function (b, t) { return b && t ? "发现 " + b + " 处需要修改，还有 " + t + " 条建议。" : b ? "发现 " + b + " 处需要修改。" : "有 " + t + " 条建议。"; } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);

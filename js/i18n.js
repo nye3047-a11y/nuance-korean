@@ -3676,6 +3676,29 @@
   extend(I18N.ja.msg, { advOrder: function (w, r) { return "“" + w + "” → “" + r + "”：많이 と 잘 は、ふつう目的語のあと、動詞のすぐ前に置きます（책을 많이 읽어요、한국어를 잘 해요）。この順番でも通じますが、少し不自然に聞こえます。"; } });
   extend(I18N.zh.msg, { advOrder: function (w, r) { return "“" + w + "” → “" + r + "”：많이 和 잘 通常放在宾语后面、动词前面（책을 많이 읽어요、한국어를 잘 해요）。你的语序能听懂，但不太自然。"; } });
 
+  /* 2027-01-02 (owner): rules for what the old tests still missed */
+  extend(I18N.en.msg, {
+    passVerb: function (w, r) { return "“" + w + "” → “" + r + "”: nobody is named who does it, so use the passive verb: 길이 막혔어요, 전화가 끊겼어요, 산이 보여요, 생각이 바뀌었어요."; },
+    poseSeo: function (w, r) { return "“" + w + "” → “" + r + "”: when you stay in that position, or do it that way, use -아/어서: 의자에 앉아서 기다렸어요, 걸어서 가요. -고 only lists two actions."; },
+    goIng: function (w, r) { return "“" + w + "” → “" + r + "”: an action in progress is -고 있다: 책을 읽고 있어요, 밥을 먹고 있어요. -아/어 있다 is for a state that stays (앉아 있어요)."; },
+    adnPlan: function (w, r) { return "“" + w + "” → “" + r + "”: it has not happened yet, so the verb before the noun takes -(으)ㄹ: 배울 기회, 해야 할 일."; },
+    gradu: function (w, r) { return "“" + w + "” → “" + r + "”: 졸업하다 (graduate) takes 을/를: 대학교를 졸업했어요."; },
+    goTo: function (w, r) { return "“" + w + "” → “" + r + "”: to say you go somewhere in order to study, use -(으)러 가다: 공부하러 가요, 공부를 하러 가요."; } });
+  extend(I18N.ja.msg, {
+    passVerb: function (w, r) { return "“" + w + "” → “" + r + "”：誰がしたかを言わないので、受け身の形の動詞を使います：길이 막혔어요、전화가 끊겼어요、산이 보여요、생각이 바뀌었어요。"; },
+    poseSeo: function (w, r) { return "“" + w + "” → “" + r + "”：その姿勢や方法のまま次のことをするときは -아/어서 を使います：의자에 앉아서 기다렸어요、걸어서 가요。-고 は二つの動作を並べるだけです。"; },
+    goIng: function (w, r) { return "“" + w + "” → “" + r + "”：進行中の動作は -고 있다 です：책을 읽고 있어요、밥을 먹고 있어요。-아/어 있다 は続いている状態に使います（앉아 있어요）。"; },
+    adnPlan: function (w, r) { return "“" + w + "” → “" + r + "”：まだしていないことなので、名詞の前の動詞は -(으)ㄹ になります：배울 기회、해야 할 일。"; },
+    gradu: function (w, r) { return "“" + w + "” → “" + r + "”：졸업하다（卒業する）には 을/를 を使います：대학교를 졸업했어요。"; },
+    goTo: function (w, r) { return "“" + w + "” → “" + r + "”：勉強をしに行くと言うときは -(으)러 가다 を使います：공부하러 가요、공부를 하러 가요。"; } });
+  extend(I18N.zh.msg, {
+    passVerb: function (w, r) { return "“" + w + "” → “" + r + "”：这里没有说是谁做的，所以用被动形式的动词：길이 막혔어요、전화가 끊겼어요、산이 보여요、생각이 바뀌었어요。"; },
+    poseSeo: function (w, r) { return "“" + w + "” → “" + r + "”：保持那个姿势或用那种方式做下一件事时，用 -아/어서：의자에 앉아서 기다렸어요、걸어서 가요。-고 只是并列两个动作。"; },
+    goIng: function (w, r) { return "“" + w + "” → “" + r + "”：正在进行的动作用 -고 있다：책을 읽고 있어요、밥을 먹고 있어요。-아/어 있다 表示持续的状态（앉아 있어요）。"; },
+    adnPlan: function (w, r) { return "“" + w + "” → “" + r + "”：事情还没有发生，所以名词前的动词用 -(으)ㄹ：배울 기회、해야 할 일。"; },
+    gradu: function (w, r) { return "“" + w + "” → “" + r + "”：졸업하다（毕业）前面用 을/를：대학교를 졸업했어요。"; },
+    goTo: function (w, r) { return "“" + w + "” → “" + r + "”：表示去学习，用 -(으)러 가다：공부하러 가요、공부를 하러 가요。"; } });
+
   root.JE = root.JE || {};
   root.JE.I18N = I18N;
 })(this);
